@@ -1,0 +1,250 @@
+---
+// The 30-Day Default Cliff Visual Timeline
+---
+
+<section class="timeline-section" aria-label="30-Day Lawsuit Timeline">
+  <div class="section-header">
+    <span class="badge badge-emergency">Statutory Clock Progression</span>
+    <h2>The 30-Day California Summons Timeline</h2>
+    <p>Understand exactly what happens between the day papers are delivered and the moment a default judgment is recorded.</p>
+  </div>
+
+  <div class="timeline-track">
+    <!-- Step 1: Day 0 -->
+    <div class="timeline-node node-start">
+      <div class="node-marker">
+        <span class="node-day">DAY 0</span>
+      </div>
+      <div class="node-content">
+        <h4>Summons Delivered</h4>
+        <p>Physical delivery of Judicial Council Form SUM-100 and PLD-C-001 Complaint. The 30-day statutory clock begins the following day under CCP § 412.20.</p>
+        <span class="node-status-tag tag-neutral">Clock Starts</span>
+      </div>
+    </div>
+
+    <!-- Step 2: Days 1-14 -->
+    <div class="timeline-node node-golden">
+      <div class="node-marker">
+        <span class="node-day">DAYS 1–14</span>
+      </div>
+      <div class="node-content">
+        <h4>The Golden Defense Window</h4>
+        <p>The highest leverage window to audit the complaint for missing bills of sale under the CFDBPA (§ 1788.58) and negotiate immediate voluntary dismissals before high litigation costs accrue.</p>
+        <span class="node-status-tag tag-success">Highest Settlement Leverage</span>
+      </div>
+    </div>
+
+    <!-- Step 3: Days 15-29 -->
+    <div class="timeline-node node-urgent">
+      <div class="node-marker">
+        <span class="node-day">DAYS 15–29</span>
+      </div>
+      <div class="node-content">
+        <h4>Urgent Answer Preparation</h4>
+        <p>Preparing formal Judicial Council Answer (Form PLD-C-010), asserting affirmative defenses (Statute of Limitations), serving plaintiff's counsel, and lodging with the Superior Court clerk.</p>
+        <span class="node-status-tag tag-warning">Expedited Filing Required</span>
+      </div>
+    </div>
+
+    <!-- Step 4: Day 30 -->
+    <div class="timeline-node node-deadline">
+      <div class="node-marker">
+        <span class="node-day">DAY 30</span>
+      </div>
+      <div class="node-content">
+        <h4>Statutory Deadline (5:00 PM)</h4>
+        <p>Final legal moment to file an Answer or responsive pleading without plaintiff having the legal power to cut off your rights (Cal. Civ. Proc. Code § 412.20).</p>
+        <span class="node-status-tag tag-critical">Hard Legal Cutoff</span>
+      </div>
+    </div>
+
+    <!-- Step 5: Day 31+ -->
+    <div class="timeline-node node-cliff">
+      <div class="node-marker">
+        <span class="node-day">DAY 31+</span>
+      </div>
+      <div class="node-content">
+        <h4>The Default Cliff (Default Judgment)</h4>
+        <p>Plaintiff files Form CIV-100. You lose all rights to contest the debt. The judge awards 100% of the claim, compounding at 10% annual interest, triggering 25% paycheck garnishment and bank levies.</p>
+        <span class="node-status-tag tag-danger">Garnishment &amp; Levy Active</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-action-card">
+    <div class="action-card-text">
+      <strong>Do not let the collector reach Day 31.</strong>
+      <span>Retaining The Fullman Firm resets the clock and files your verified legal defense immediately.</span>
+    </div>
+    <div class="action-card-btns">
+      <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+      <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">File My Answer Online</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline-section {
+    margin: 4.5rem 0;
+    padding: 3rem 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .timeline-track {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin: 3rem 0;
+    position: relative;
+  }
+
+  @media (min-width: 900px) {
+    .timeline-track {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+
+    .timeline-track::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      left: 10%;
+      right: 10%;
+      height: 3px;
+      background: linear-gradient(90deg, #3b82f6 0%, #10b981 30%, #f59e0b 60%, #ef4444 100%);
+      z-index: 0;
+    }
+  }
+
+  .timeline-node {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .timeline-node:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .node-marker {
+    margin-bottom: 1rem;
+  }
+
+  .node-day {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    border-radius: 6px;
+  }
+
+  .node-start .node-day {
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd;
+  }
+
+  .node-golden .node-day {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+  }
+
+  .node-urgent .node-day {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fcd34d;
+  }
+
+  .node-deadline .node-day {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .node-cliff .node-day {
+    background: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+  }
+
+  .node-content h4 {
+    font-size: 1.05rem;
+    margin: 0 0 0.5rem 0;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+
+  .node-content p {
+    font-size: 0.85rem;
+    color: var(--text-body);
+    line-height: 1.5;
+    margin: 0 0 1rem 0;
+    flex-grow: 1;
+  }
+
+  .node-status-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    margin-top: auto;
+  }
+
+  .tag-neutral { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; }
+  .tag-success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  .tag-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+  .tag-critical { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+  .tag-danger { background: rgba(239, 68, 68, 0.25); color: #fca5a5; font-weight: 800; }
+
+  /* Action card */
+  .timeline-action-card {
+    background: linear-gradient(135deg, rgba(21, 34, 60, 0.85) 0%, rgba(12, 19, 34, 0.95) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (min-width: 768px) {
+    .timeline-action-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .action-card-text strong {
+    display: block;
+    font-size: 1.1rem;
+    color: #ffffff;
+    margin-bottom: 0.25rem;
+  }
+
+  .action-card-text span {
+    font-size: 0.9rem;
+    color: var(--text-body);
+  }
+
+  .action-card-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+</style>

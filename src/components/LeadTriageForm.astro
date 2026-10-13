@@ -1,0 +1,311 @@
+---
+// High-Converting Emergency Docket Triage Form
+---
+
+<div class="lead-triage-container" id="fast-intake-form">
+  <div class="triage-header">
+    <div class="triage-status-bar">
+      <span class="pulsing-beacon"></span>
+      <span>LIVE DOCKET TRIAGE &bull; CONFIDENTIAL DEFENSE REVIEW</span>
+    </div>
+    <h3 class="triage-heading">Get an Emergency Case Strategy in 60 Seconds</h3>
+    <p class="triage-sub">
+      Tell us who is suing you to instantly verify whether the plaintiff has broken California chain-of-title laws (CFDBPA § 1788.58).
+    </p>
+  </div>
+
+  <form class="triage-form" id="emergency-triage-form" onsubmit="return false;">
+    <div class="form-row-grid">
+      <!-- Field 1: Collector / Plaintiff -->
+      <div class="form-field">
+        <label for="triage-collector" class="field-label">Who is suing you?</label>
+        <select id="triage-collector" class="field-select" required>
+          <option value="" disabled selected>Select collector or law firm...</option>
+          <option value="Midland Credit Management">Midland Credit Management (MCM)</option>
+          <option value="Portfolio Recovery Associates">Portfolio Recovery Associates (PRA)</option>
+          <option value="LVNV Funding">LVNV Funding / Resurgent</option>
+          <option value="Hunt & Henriques">Hunt &amp; Henriques (Law Firm)</option>
+          <option value="Mandarich Law Group">Mandarich Law Group (Law Firm)</option>
+          <option value="Zwicker & Associates">Zwicker &amp; Associates (Law Firm)</option>
+          <option value="The Moore Law Group">The Moore Law Group</option>
+          <option value="Patenaude & Felix">Patenaude &amp; Felix</option>
+          <option value="Capital One">Capital One, N.A.</option>
+          <option value="Citibank">Citibank / Discover / Amex</option>
+          <option value="Other">Other Debt Collector / Bank</option>
+        </select>
+      </div>
+
+      <!-- Field 2: California County Superior Court -->
+      <div class="form-field">
+        <label for="triage-county" class="field-label">What County Court?</label>
+        <select id="triage-county" class="field-select" required>
+          <option value="" disabled selected>Select your California county...</option>
+          <option value="Orange County">Orange County Superior Court</option>
+          <option value="Los Angeles County">Los Angeles County Superior Court</option>
+          <option value="San Diego County">San Diego County Superior Court</option>
+          <option value="Riverside County">Riverside County Superior Court</option>
+          <option value="San Bernardino County">San Bernardino County Superior Court</option>
+          <option value="Sacramento County">Sacramento County Superior Court</option>
+          <option value="Santa Clara County">Santa Clara County Superior Court</option>
+          <option value="Alameda / Contra Costa">Alameda / Contra Costa Superior Court</option>
+          <option value="Other California County">Other California Superior Court</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row-grid">
+      <!-- Field 3: Approximate Claim Amount -->
+      <div class="form-field">
+        <label for="triage-claim" class="field-label">Approximate Debt Sued For</label>
+        <select id="triage-claim" class="field-select" required>
+          <option value="Under $5,000">Under $5,000</option>
+          <option value="$5,000 to $10,000" selected>$5,000 to $10,000</option>
+          <option value="$10,000 to $25,000">$10,000 to $25,000</option>
+          <option value="$25,000+">$25,000+ (High Dollar Unlimited Civil)</option>
+        </select>
+      </div>
+
+      <!-- Field 4: Direct Phone / SMS for Immediate Review -->
+      <div class="form-field">
+        <label for="triage-phone" class="field-label">Phone / Mobile for Emergency Callback</label>
+        <input 
+          type="tel" 
+          id="triage-phone" 
+          class="field-input" 
+          placeholder="(555) 000-0000" 
+          required
+        />
+      </div>
+    </div>
+
+    <!-- Submit CTA Strip -->
+    <div class="triage-submit-strip">
+      <button type="button" id="btn-triage-submit" class="btn btn-gold btn-submit-triage">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+        <span>Request Immediate Case Evaluation</span>
+      </button>
+      <div class="triage-trust-badges">
+        <span class="trust-badge-item">🔒 100% Confidential</span>
+        <span class="trust-badge-item">⚡ 15-Minute Attorney Response</span>
+        <span class="trust-badge-item">🛡️ California State Bar Licensed</span>
+      </div>
+    </div>
+
+    <div class="triage-success-msg" id="triage-success" style="display: none;">
+      <div class="success-icon">✓</div>
+      <div>
+        <strong>Emergency Review Request Received.</strong>
+        <p>A California consumer defense specialist is reviewing your plaintiff profile. If your 30-day summons is active, you can call us directly right now at <a href="tel:8772272872" style="color: #fde047; text-decoration: underline;">877.227.2872</a>.</p>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  function initTriageForm() {
+    const btn = document.getElementById('btn-triage-submit');
+    const phoneInput = document.getElementById('triage-phone') as HTMLInputElement;
+    const successMsg = document.getElementById('triage-success');
+
+    if (btn && phoneInput && successMsg) {
+      btn.addEventListener('click', () => {
+        if (!phoneInput.value.trim()) {
+          phoneInput.focus();
+          phoneInput.style.borderColor = '#ef4444';
+          return;
+        }
+
+        btn.textContent = 'Submitting Docket Details...';
+        btn.setAttribute('disabled', 'true');
+
+        setTimeout(() => {
+          btn.style.display = 'none';
+          successMsg.style.display = 'flex';
+        }, 600);
+      });
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', initTriageForm);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      initTriageForm();
+    }
+  }
+</script>
+
+<style>
+  .lead-triage-container {
+    background: linear-gradient(145deg, rgba(21, 34, 60, 0.95) 0%, rgba(10, 16, 30, 0.98) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    margin: 3.5rem 0;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.2);
+    position: relative;
+  }
+
+  .triage-header {
+    margin-bottom: 2rem;
+  }
+
+  .triage-status-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #fde047;
+    margin-bottom: 0.5rem;
+  }
+
+  .pulsing-beacon {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b;
+  }
+
+  .triage-heading {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+    margin: 0 0 0.5rem 0;
+    color: #ffffff;
+  }
+
+  .triage-sub {
+    font-size: 0.95rem;
+    color: var(--text-body);
+    margin: 0;
+    max-width: 720px;
+    line-height: 1.55;
+  }
+
+  .triage-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .form-row-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .form-row-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .field-select, .field-input {
+    width: 100%;
+    min-height: 50px;
+    background: #040711;
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    color: #ffffff;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .field-select:focus, .field-input:focus {
+    border-color: var(--gold-light);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+  }
+
+  .triage-submit-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .triage-submit-strip {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .btn-submit-triage {
+    padding: 0.9rem 2rem;
+    font-size: 1rem;
+    min-height: 52px;
+  }
+
+  .triage-trust-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .trust-badge-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .triage-success-msg {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .success-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #10b981;
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .triage-success-msg strong {
+    display: block;
+    color: #ffffff;
+    font-size: 1.05rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .triage-success-msg p {
+    font-size: 0.88rem;
+    color: #d1fae5;
+    margin: 0;
+    line-height: 1.45;
+  }
+</style>

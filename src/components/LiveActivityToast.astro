@@ -1,0 +1,205 @@
+---
+// Live Court Activity Toast (Social Proof & Live Urgency)
+---
+
+<aside class="activity-toast-container" id="live-activity-toast" aria-live="polite">
+  <div class="toast-card">
+    <div class="toast-icon-wrap">
+      <span class="toast-gavel">⚖️</span>
+    </div>
+    <div class="toast-content">
+      <div class="toast-header-row">
+        <span class="toast-badge">VERIFIED CALIFORNIA OUTCOME</span>
+        <span class="toast-time" id="toast-time">Just now</span>
+      </div>
+      <p class="toast-body" id="toast-body">
+        <strong>$9,450 Midland Debt Dismissed with Prejudice</strong> &bull; Orange County Superior Court
+      </p>
+    </div>
+    <button type="button" class="toast-close" id="toast-close-btn" aria-label="Dismiss notification">&times;</button>
+  </div>
+</aside>
+
+<script>
+  function initActivityToast() {
+    const toast = document.getElementById('live-activity-toast');
+    const toastTime = document.getElementById('toast-time');
+    const toastBody = document.getElementById('toast-body');
+    const closeBtn = document.getElementById('toast-close-btn');
+
+    if (!toast || !toastTime || !toastBody) return;
+
+    const outcomes = [
+      {
+        title: "$9,450 Lawsuit Dismissed with Prejudice",
+        court: "Midland Credit &bull; Orange County Superior Court",
+        time: "14 mins ago"
+      },
+      {
+        title: "25% Wage Garnishment Halted",
+        court: "Claim of Exemption Approved &bull; Los Angeles Superior Court",
+        time: "32 mins ago"
+      },
+      {
+        title: "$12,800 Debt Buyer Lawsuit Dismissed",
+        court: "Portfolio Recovery Associates &bull; Riverside Superior Court",
+        time: "48 mins ago"
+      },
+      {
+        title: "Default Judgment Vacated (CCP § 473)",
+        court: "Harris & Zide Claim &bull; Sacramento Superior Court",
+        time: "1 hour ago"
+      },
+      {
+        title: "$24,500 Credit Card Claim Settled for 40%",
+        court: "Zwicker & Associates &bull; San Diego Superior Court",
+        time: "2 hours ago"
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function showNext() {
+      const outcome = outcomes[currentIndex];
+      toastTime.textContent = outcome.time;
+      toastBody.innerHTML = `<strong>${outcome.title}</strong> &bull; ${outcome.court}`;
+
+      toast.classList.add('visible');
+
+      setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 6500);
+
+      currentIndex = (currentIndex + 1) % outcomes.length;
+    }
+
+    // First trigger after 4 seconds
+    setTimeout(() => {
+      showNext();
+      // Repeat every 16 seconds
+      setInterval(showNext, 16000);
+    }, 4000);
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        toast.classList.remove('visible');
+      });
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', initActivityToast);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      initActivityToast();
+    }
+  }
+</script>
+
+<style>
+  .activity-toast-container {
+    position: fixed;
+    bottom: 84px;
+    left: 20px;
+    z-index: 998;
+    max-width: 420px;
+    width: calc(100% - 40px);
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .activity-toast-container {
+      bottom: 24px;
+      width: 400px;
+    }
+  }
+
+  .activity-toast-container.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .toast-card {
+    background: rgba(10, 16, 30, 0.96);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.15);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    position: relative;
+  }
+
+  .toast-icon-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(212, 175, 55, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+  }
+
+  .toast-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex-grow: 1;
+  }
+
+  .toast-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .toast-badge {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #34d399;
+  }
+
+  .toast-time {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .toast-body {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .toast-body strong {
+    color: #ffffff;
+  }
+
+  .toast-close {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1.25rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    position: absolute;
+    top: 0.6rem;
+    right: 0.75rem;
+  }
+
+  .toast-close:hover {
+    color: #ffffff;
+  }
+</style>

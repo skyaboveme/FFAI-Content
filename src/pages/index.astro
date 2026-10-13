@@ -7,6 +7,9 @@ import CollectorCard from '../components/CollectorCard.astro';
 import ReviewCard from '../components/ReviewCard.astro';
 import AttorneyReviewStamp from '../components/AttorneyReviewStamp.astro';
 import LiveResultsTicker from '../components/LiveResultsTicker.astro';
+import GarnishmentRiskCalculator from '../components/GarnishmentRiskCalculator.astro';
+import Timeline30Days from '../components/Timeline30Days.astro';
+import LeadTriageForm from '../components/LeadTriageForm.astro';
 
 import { COLLECTORS } from '../data/collectors';
 import { CASE_RESULTS } from '../data/results';
@@ -98,6 +101,35 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
           </a>
         </div>
       </div>
+
+      <!-- Authority Strip -->
+      <div class="authority-proof-strip">
+        <div class="proof-pillar">
+          <span class="proof-num">$15M+</span>
+          <span class="proof-desc">Unlawful Claims Defeated</span>
+        </div>
+        <div class="proof-divider"></div>
+        <div class="proof-pillar">
+          <span class="proof-num">536+</span>
+          <span class="proof-desc">Verified 5-Star Reviews</span>
+        </div>
+        <div class="proof-divider"></div>
+        <div class="proof-pillar">
+          <span class="proof-num">40+ Yrs</span>
+          <span class="proof-desc">Combined Bar Experience</span>
+        </div>
+        <div class="proof-divider"></div>
+        <div class="proof-pillar">
+          <span class="proof-num">100%</span>
+          <span class="proof-desc">Zero Credit Impact Pre-Qual</span>
+        </div>
+      </div>
+
+      <!-- Garnishment Loss Prevention Calculator -->
+      <GarnishmentRiskCalculator />
+
+      <!-- The 30-Day Default Cliff Timeline -->
+      <Timeline30Days />
     </div>
   </section>
 
@@ -181,6 +213,13 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
           <a href="/firm/fees" class="hub-link">Pricing &amp; Financing &rarr;</a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Emergency Lead Triage Deck -->
+  <section class="triage-section">
+    <div class="container">
+      <LeadTriageForm />
     </div>
   </section>
 
@@ -717,5 +756,62 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
     flex-direction: column;
     gap: 0.85rem;
     flex-shrink: 0;
+  }
+
+  /* Authority Proof Strip */
+  .authority-proof-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-around;
+    gap: 1.5rem;
+    background: rgba(16, 25, 45, 0.75);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 2rem;
+    margin: 2.5rem 0 3.5rem 0;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .proof-pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .proof-num {
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+
+  .proof-desc {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    margin-top: 0.25rem;
+  }
+
+  .proof-divider {
+    width: 1px;
+    height: 36px;
+    background: var(--border-medium);
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .proof-divider {
+      display: block;
+    }
+  }
+
+  .triage-section {
+    padding: 2rem 0;
   }
 </style>
