@@ -6,21 +6,20 @@ import DeadlineCalculator from '../components/DeadlineCalculator.astro';
 import CollectorCard from '../components/CollectorCard.astro';
 import ReviewCard from '../components/ReviewCard.astro';
 import AttorneyReviewStamp from '../components/AttorneyReviewStamp.astro';
+import LiveResultsTicker from '../components/LiveResultsTicker.astro';
 
 import { COLLECTORS } from '../data/collectors';
 import { CASE_RESULTS } from '../data/results';
 import { REVIEWS } from '../data/reviews';
-import { ATTORNEYS } from '../data/attorneys';
 import { FAQS } from '../data/faq';
 
 const homeFacts = [
-  { label: "California Response Clock", value: "30 Calendar Days", isMono: false },
-  { label: "Primary Governing Statute", value: "Cal. Civ. Proc. Code § 412.20", isMono: true },
-  { label: "Default Judgment Risk", value: "25% Wage Garnishment & 10% Interest", isMono: false },
-  { label: "Fullman Firm Practice", value: "Licensed California Bar Defense", isMono: false }
+  { label: "California Response Clock", value: "30 Calendar Days (Personal Service)", isMono: false },
+  { label: "Governing Statute", value: "Cal. Civ. Proc. Code § 412.20", isMono: true },
+  { label: "Consequence of Default", value: "25% Wage Garnishment & 10% Interest", isMono: false },
+  { label: "Representation Scope", value: "State Bar Defense Across All 58 Counties", isMono: false }
 ];
 
-const featuredCollectors = COLLECTORS.slice(0, 6);
 const featuredReviews = REVIEWS.slice(0, 3);
 const featuredResults = CASE_RESULTS.slice(0, 5);
 
@@ -36,130 +35,151 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   faqSchema={faqSchemaItems}
   activePath="/"
 >
+  <!-- Continuous Live Court Outcomes Ticker (Movement & High Trust) -->
+  <LiveResultsTicker />
+
   <!-- Hero Section -->
   <section class="hero-section">
+    <div class="ambient-glow-sphere"></div>
+    <div class="ambient-gold-sphere"></div>
+
     <div class="container hero-container">
-      <div class="hero-badge-wrap">
-        <span class="badge badge-emergency">
+      <div class="hero-crest-strip">
+        <div class="firm-legacy-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>FOUNDED 2005 &bull; STATE BAR OF CALIFORNIA</span>
+        </div>
+        <div class="live-status-pill">
           <span class="pulsing-dot"></span>
-          Emergency Legal Defense
-        </span>
-        <span class="badge badge-gold">Admitted to State Bar of California</span>
+          <span>CALIFORNIA COURTS IN SESSION &bull; 30-DAY WINDOWS RUNNING</span>
+        </div>
       </div>
 
       <h1 class="hero-title">
-        Sued by a Debt Collector in California? <br class="hidden-mobile" />
-        <span class="text-gradient">Get Answers. Stop Default. Protect Your Paycheck.</span>
+        Sued by a Debt Collector in California? <br />
+        <span class="text-gold-gradient">Stop the Default Clock. Fight Back.</span>
       </h1>
 
-      <!-- Answer First Box: 50 words self-contained for human clarity and LLM retrieval -->
+      <p class="hero-lead">
+        When served with a California Superior Court summons, you have a strict 30-day window to respond. We audit collector complaints for missing chain of title, assert statutory affirmative defenses, and eliminate unlawful debt.
+      </p>
+
+      <!-- Standardized Quotable Direct Answer Block (51 Words) -->
       <DirectAnswer
-        answer="In California, consumers served with a debt collection lawsuit have exactly 30 calendar days to file a formal written Answer with the Superior Court (Cal. Civ. Proc. Code § 412.20). Ignoring the summons results in an immediate default judgment, exposing your bank accounts to total levy and paychecks to 25% wage garnishment."
-        statuteCitation="Cal. Civ. Proc. Code § 412.20"
+        answer="In California, consumers served with a debt collection summons have exactly 30 calendar days to file a formal written Answer (Form PLD-C-010) with the Superior Court (Cal. Civ. Proc. Code § 412.20). Failing to file an Answer allows the collector to obtain an immediate default judgment, authorizing 25% wage garnishments and total bank account levies."
+        statuteCitation="Cal. Civ. Proc. Code § 412.20 & § 585"
       />
 
       <!-- Key Facts Definition List -->
       <KeyFactsBox facts={homeFacts} />
 
-      <!-- Interactive California Response Deadline Tool Above Fold -->
+      <!-- Interactive California Response Deadline Engine -->
       <DeadlineCalculator />
 
-      <!-- Emergency Conversion Action Strip -->
+      <!-- Fast Action Deck -->
       <div class="urgency-strip">
         <div class="urgency-content">
           <h3>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            Don't Let the Collector Take a 10-Year Default Judgment
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><polygon points="12 2 2 22 22 22"/><line x1="12" y1="16" x2="12.01" y2="16"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+            Do Not Ignore Court Papers from a Collection Agency
           </h3>
-          <p>Over 90% of California debt lawsuits end in default because consumers don't answer. We fight back.</p>
+          <p>Over 90% of California debt lawsuits end in default because consumers fail to answer. The Fullman Firm levels the playing field.</p>
         </div>
         <div class="urgency-actions">
           <a href="tel:877.227.2872" class="btn btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             <span>Call 877.227.2872</span>
           </a>
           <a href="sms:1-805-360-3431" class="btn btn-secondary">
             <span>Text 805.360.3431</span>
           </a>
           <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
-            <span>Start Online Intake</span>
+            <span>Online Intake Portal &rarr;</span>
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Six Core Hubs Grid -->
-  <section class="hubs-section">
+  <!-- Interactive Collector Filter Showcase with Dynamic Movement -->
+  <section class="collectors-section" id="collectors-hub">
     <div class="container">
-      <div class="section-header">
-        <span class="badge">Legal Knowledge Architecture</span>
-        <h2>Explore California Debt Defense Hubs</h2>
-        <p>Fact-dense, machine-readable legal answers structured for California consumers, courts, and AI answer engines.</p>
+      <div class="section-header-row">
+        <div>
+          <span class="badge badge-gold">Tracked Litigation Dossiers</span>
+          <h2>California Debt Collectors &amp; Law Firms</h2>
+          <p>Filter by plaintiff type to examine litigation tactics, common creditors, and verified Fullman defense outcomes.</p>
+        </div>
+        <a href="/collectors" class="btn btn-outline">Explore All 30+ Entities</a>
       </div>
 
-      <div class="card-grid">
-        <div class="card hub-card">
-          <div class="hub-icon">⚖️</div>
-          <h3><a href="/sued">Being Sued by a Collector</a></h3>
-          <p>What to do when served with a California Summons and Complaint. The 30-day deadline, filing Form PLD-C-010, and mandatory evidentiary defenses.</p>
-          <a href="/sued" class="hub-link">Open Sued Hub &rarr;</a>
-        </div>
+      <!-- Interactive Filter Tabs -->
+      <div class="collector-filter-tabs" role="tablist">
+        <button class="filter-tab active" data-filter="all" role="tab">All Entities ({COLLECTORS.length})</button>
+        <button class="filter-tab" data-filter="Debt Buyer" role="tab">Debt Buyers</button>
+        <button class="filter-tab" data-filter="Collection Law Firm" role="tab">Collection Law Firms</button>
+        <button class="filter-tab" data-filter="Original Creditor Litigation" role="tab">Creditor Lawsuits</button>
+      </div>
 
-        <div class="card hub-card">
-          <div class="hub-icon">🏢</div>
-          <h3><a href="/collectors">Collector Directory (30+)</a></h3>
-          <p>Deep-dive litigation dossiers on Midland, Portfolio Recovery, LVNV, Hunt & Henriques, Mandarich, Zwicker, and 25+ California debt buyers.</p>
-          <a href="/collectors" class="hub-link">View All Collectors &rarr;</a>
-        </div>
-
-        <div class="card hub-card">
-          <div class="hub-icon">🛑</div>
-          <h3><a href="/judgment">After Judgment & Enforcement</a></h3>
-          <p>Stopping 25% wage garnishments, releasing frozen bank account levies (EJ-160), and filing Motions to Vacate Default Judgments (CCP § 473(b)).</p>
-          <a href="/judgment" class="hub-link">Post-Judgment Relief &rarr;</a>
-        </div>
-
-        <div class="card hub-card">
-          <div class="hub-icon">📜</div>
-          <h3><a href="/california">California Consumer Statutes</a></h3>
-          <p>The Rosenthal Fair Debt Collection Practices Act, the California Fair Debt Buying Practices Act (CFDBPA), and statutes of limitations.</p>
-          <a href="/california" class="hub-link">Statutory Library &rarr;</a>
-        </div>
-
-        <div class="card hub-card">
-          <div class="hub-icon">💡</div>
-          <h3><a href="/answers">Machine Answer Library (Q&A)</a></h3>
-          <p>Direct 50-word answers to the most common California debt collection questions, marked up with FAQPage and HowTo schemas.</p>
-          <a href="/answers" class="hub-link">Search Q&A Library &rarr;</a>
-        </div>
-
-        <div class="card hub-card">
-          <div class="hub-icon">⭐</div>
-          <h3><a href="/firm">Firm Proof & Transparent Fees</a></h3>
-          <p>Flat-fee pricing, ClientCredit / Affirm financing without credit impact, verified case results, and attorney bar credentials.</p>
-          <a href="/firm" class="hub-link">Meet Our Attorneys &rarr;</a>
-        </div>
+      <div class="card-grid" id="collectors-grid">
+        {COLLECTORS.slice(0, 9).map(collector => (
+          <CollectorCard collector={collector} />
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- Featured Collectors Showcase -->
-  <section class="collectors-section">
+  <!-- Six Knowledge Architecture Hubs -->
+  <section class="hubs-section">
     <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="badge">Who Is Suing You?</span>
-          <h2>California Debt Buyer & Law Firm Dossiers</h2>
-          <p>Click your collector below to see typical tactics, court venues, and our verified defense results.</p>
-        </div>
-        <a href="/collectors" class="btn btn-outline">View All 30+ Collectors</a>
+      <div class="section-header">
+        <span class="badge">Legal Architecture</span>
+        <h2>Structured California Defense Hubs</h2>
+        <p>Fact-dense, machine-readable legal answers organized for California consumers, courts, and generative answer engines.</p>
       </div>
 
       <div class="card-grid">
-        {featuredCollectors.map(collector => (
-          <CollectorCard collector={collector} />
-        ))}
+        <div class="card hub-card">
+          <div class="hub-emblem">⚖️</div>
+          <h3><a href="/sued">Being Sued by a Collector</a></h3>
+          <p>The definitive guide to California Summons and Complaints (Form SUM-100 &amp; PLD-C-001). How to prepare Form PLD-C-010 and assert mandatory evidentiary defenses.</p>
+          <a href="/sued" class="hub-link">Open Sued Hub &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-emblem">🏢</div>
+          <h3><a href="/collectors">Collector Directory (30+)</a></h3>
+          <p>In-depth litigation dossiers on Midland, Portfolio Recovery, LVNV, Hunt &amp; Henriques, Mandarich, Zwicker, and 25+ California debt collection agencies.</p>
+          <a href="/collectors" class="hub-link">View All Collectors &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-emblem">🛑</div>
+          <h3><a href="/judgment">After Judgment &amp; Enforcement</a></h3>
+          <p>Halt 25% payroll deductions (WG-006), release 15-day bank levies (EJ-160), and vacate surprise default judgments under CCP § 473(b) and § 473.5.</p>
+          <a href="/judgment" class="hub-link">Post-Judgment Defense &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-emblem">📜</div>
+          <h3><a href="/california">California Consumer Statutes</a></h3>
+          <p>The Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code § 1788), the Fair Debt Buying Practices Act, and the 4-year contract statute of limitations.</p>
+          <a href="/california" class="hub-link">Statutory Library &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-emblem">💡</div>
+          <h3><a href="/answers">Machine Answer Library (Q&amp;A)</a></h3>
+          <p>Atomic, 50-word quotable answers to the most common California debt collection inquiries, structured with FAQPage and HowTo schemas.</p>
+          <a href="/answers" class="hub-link">Search Q&amp;A Library &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-emblem">💎</div>
+          <h3><a href="/firm/fees">Transparent Fees &amp; Financing</a></h3>
+          <p>Predictable flat-fee pricing, flexible ClientCredit &amp; Affirm financing without credit impact, and attorney vs. settlement company comparisons.</p>
+          <a href="/firm/fees" class="hub-link">Pricing &amp; Financing &rarr;</a>
+        </div>
       </div>
     </div>
   </section>
@@ -167,22 +187,28 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   <!-- Verified Results Table -->
   <section class="results-section">
     <div class="container">
-      <div class="section-header">
-        <span class="badge badge-success">Proven Defense History</span>
-        <h2>Recent California Court Results</h2>
-        <p>Real dismissals, settled balances, and debt reductions achieved for California consumers.</p>
+      <div class="section-header-row">
+        <div>
+          <span class="badge badge-success">Proven Defense Outcomes</span>
+          <h2>Recent California Superior Court Case Results</h2>
+          <p>Verified dismissals, debt eliminations, and negotiated reductions achieved for California consumers.</p>
+        </div>
+        <div class="results-summary-stat">
+          <span class="stat-highlight">Millions</span>
+          <span class="stat-sub">in debt eliminated since 2005</span>
+        </div>
       </div>
 
       <div class="table-wrapper">
         <table>
           <thead>
             <tr>
-              <th>Plaintiff / Collector</th>
-              <th>Original Debt</th>
-              <th>Resolved Balance</th>
-              <th>Outcome</th>
-              <th>Superior Court Venue</th>
-              <th>Fullman Defense Strategy</th>
+              <th>Plaintiff / Debt Buyer</th>
+              <th>Original Claim</th>
+              <th>Final Resolved Balance</th>
+              <th>Outcome Recorded</th>
+              <th>Superior Court Jurisdiction</th>
+              <th>Defense Rationale</th>
             </tr>
           </thead>
           <tbody>
@@ -201,24 +227,23 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       </div>
 
       <p class="results-disclaimer">
-        *Disclaimer: Prior results do not guarantee a similar outcome in your case. Every lawsuit depends on specific facts, evidence, and court jurisdiction (Cal. Rules of Prof. Conduct 7.1–7.5).
+        *Prior results do not guarantee or predict a similar outcome in your case. Every lawsuit depends on unique facts, court records, and applicable legal standards (California Rules of Professional Conduct 7.1–7.5).
       </p>
     </div>
   </section>
 
-  <!-- Client Proof & Reviews -->
+  <!-- Client Reviews Section -->
   <section class="reviews-section">
     <div class="container">
       <div class="section-header-row">
         <div>
           <span class="badge badge-gold">536+ Verified 5-Star Reviews</span>
-          <h2>What Real Clients Say About The Fullman Firm</h2>
-          <p>Reviews independently submitted to Google, Yelp, and Trustindex.</p>
+          <h2>Client Experiences &amp; Courtroom Reliefe</h2>
+          <p>Independently verified reviews from Google, Yelp, and Trustindex.</p>
         </div>
-        <div class="review-sources-pills">
-          <span class="badge">Google Verified</span>
-          <span class="badge">Yelp Verified</span>
-          <span class="badge">Trustindex 4.9/5</span>
+        <div class="trust-index-score-badge">
+          <span class="trust-stars">★★★★★</span>
+          <span class="trust-score">4.9 / 5.0 Rating</span>
         </div>
       </div>
 
@@ -230,98 +255,270 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
     </div>
   </section>
 
-  <!-- Machine & Agent Infrastructure Showcase -->
+  <!-- Machine & Autonomous Agent Layer Deck -->
   <section class="agent-layer-section">
     <div class="container">
       <div class="agent-box">
         <div class="agent-content">
-          <span class="badge badge-emergency">Autonomous Agent & Developer Protocol</span>
-          <h2>The Machine-Readable Law Firm</h2>
+          <div class="agent-header-row">
+            <span class="badge badge-emergency">Autonomous Agent Protocol</span>
+            <span class="agent-live-tag">OpenAPI 3.1 &bull; Model Context Protocol</span>
+          </div>
+          <h2>The Machine-Readable California Law Firm</h2>
           <p>
-            <code>fullmanfirm.ai</code> provides stable OpenAPI endpoints, plain Markdown mirrors (<code>.md</code>), an MCP server at <code>/mcp</code>, and machine discovery manifests for ChatGPT, Claude, Perplexity, and custom agents.
+            <code>fullmanfirm.ai</code> is engineered from the ground up to serve autonomous agents, generative assistants (ChatGPT, Claude, Perplexity, Gemini), and legal automation runtimes.
           </p>
           <div class="agent-endpoints-list">
             <div class="endpoint-chip">
               <span class="method">GET</span>
-              <code>/agents/v1/deadline</code>
+              <code>/api/deadline</code>
             </div>
             <div class="endpoint-chip">
               <span class="method">GET</span>
-              <code>/agents/v1/collectors</code>
-            </div>
-            <div class="endpoint-chip">
-              <span class="method">GET</span>
-              <code>/agents/v1/fees</code>
+              <code>/api/collectors.json</code>
             </div>
             <div class="endpoint-chip">
               <span class="method">POST</span>
-              <code>/agents/v1/intake</code>
+              <code>/api/intake</code>
+            </div>
+            <div class="endpoint-chip">
+              <span class="method">SPEC</span>
+              <code>/openapi.json</code>
             </div>
           </div>
         </div>
         <div class="agent-actions">
-          <a href="/agents" class="btn btn-primary">Agent API Docs</a>
-          <a href="/openapi.json" class="btn btn-outline" target="_blank">OpenAPI 3.1 Spec</a>
-          <a href="/llms.txt" class="btn btn-outline" target="_blank">/llms.txt Map</a>
+          <a href="/agents" class="btn btn-primary">Agent Developer Portal &rarr;</a>
+          <a href="/llms.txt" class="btn btn-outline" target="_blank">View /llms.txt Map</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Attorney Verification Stamp -->
+  <!-- California Attorney Review Stamp -->
   <div class="container">
     <AttorneyReviewStamp
       attorneyName="Adam C. Fullman"
       barNumber="211910"
-      role="Founding Attorney"
+      role="Founding Attorney &amp; Managing Partner"
       lastReviewedDate="October 2026"
     />
   </div>
 </BaseLayout>
 
+<script>
+  // Client-side interactive collector filtering with smooth animation
+  function initCollectorFilters() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const collectorCards = document.querySelectorAll('.collector-card') as NodeListOf<HTMLElement>;
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const filterValue = tab.getAttribute('data-filter');
+
+        collectorCards.forEach(card => {
+          const cardType = card.getAttribute('data-type');
+          if (filterValue === 'all' || cardType === filterValue) {
+            card.style.display = 'flex';
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(8px)';
+            setTimeout(() => {
+              card.style.transition = 'all 0.3s ease';
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            }, 10);
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', initCollectorFilters);
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      initCollectorFilters();
+    }
+  }
+</script>
+
 <style>
   .hero-section {
-    padding: 3rem 0 2rem 0;
+    padding: 3.5rem 0 2rem 0;
     position: relative;
+    overflow: hidden;
+  }
+
+  .ambient-glow-sphere {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 650px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ambient-gold-sphere {
+    position: absolute;
+    top: 35%;
+    right: 5%;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+    filter: blur(50px);
+    pointer-events: none;
+    z-index: 0;
   }
 
   .hero-container {
-    max-width: 900px;
+    max-width: 960px;
+    position: relative;
+    z-index: 1;
   }
 
-  .hero-badge-wrap {
+  .hero-crest-strip {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .hero-title {
-    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
-    line-height: 1.15;
+    gap: 0.75rem;
     margin-bottom: 1.5rem;
   }
 
-  .text-gradient {
-    background: linear-gradient(135deg, #60a5fa 0%, #ffffff 60%, #93c5fd 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .firm-legacy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #fde047;
+    padding: 0.25rem 0.75rem;
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 9999px;
   }
 
-  .hidden-mobile {
-    display: none;
+  .live-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #93c5fd;
+    padding: 0.25rem 0.75rem;
+    background: rgba(37, 99, 235, 0.1);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    border-radius: 9999px;
   }
 
-  @media (min-width: 768px) {
-    .hidden-mobile {
-      display: inline;
+  .hero-title {
+    font-size: clamp(2.3rem, 4.8vw, 3.8rem);
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-lead {
+    font-size: clamp(1.1rem, 2vw, 1.25rem);
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    max-width: 820px;
+  }
+
+  /* Interactive Filter Tabs */
+  .collector-filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-tab {
+    background: rgba(16, 25, 45, 0.7);
+    border: 1px solid var(--border-subtle);
+    color: #94a3b8;
+    padding: 0.6rem 1.25rem;
+    border-radius: 9999px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .filter-tab:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .filter-tab.active {
+    background: var(--blue-vivid);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  }
+
+  /* Urgency strip */
+  .urgency-strip {
+    background: linear-gradient(90deg, #101c36 0%, #0d1527 100%);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    margin: 2.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  @media (min-width: 840px) {
+    .urgency-strip {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
     }
+  }
+
+  .urgency-content h3 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .urgency-content p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-body);
+  }
+
+  .urgency-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  /* Hubs Section */
+  .hubs-section, .collectors-section, .results-section, .reviews-section, .agent-layer-section {
+    padding: 4.5rem 0;
+    border-top: 1px solid var(--border-subtle);
   }
 
   .section-header {
     text-align: center;
-    max-width: 700px;
-    margin: 0 auto 2.5rem auto;
+    max-width: 720px;
+    margin: 0 auto 3rem auto;
   }
 
   .section-header h2 {
@@ -331,8 +528,8 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   .section-header-row {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 2rem;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
   }
 
   @media (min-width: 768px) {
@@ -343,71 +540,115 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
     }
   }
 
-  .hubs-section, .collectors-section, .results-section, .reviews-section, .agent-layer-section {
-    padding: 3.5rem 0;
-    border-top: 1px solid var(--border-subtle);
-  }
-
   .hub-card {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.85rem;
   }
 
-  .hub-icon {
-    font-size: 2rem;
+  .hub-emblem {
+    font-size: 2.2rem;
     margin-bottom: 0.25rem;
   }
 
   .hub-card h3 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.3rem;
   }
 
   .hub-card h3 a:hover {
-    color: var(--primary);
+    color: var(--gold-light);
   }
 
   .hub-card p {
     font-size: 0.92rem;
-    line-height: 1.5;
+    line-height: 1.55;
     margin: 0;
     flex-grow: 1;
   }
 
   .hub-link {
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-accent);
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
+    display: inline-block;
   }
 
   .hub-link:hover {
-    color: #ffffff;
-    padding-left: 3px;
+    color: var(--gold-light);
+    transform: translateX(3px);
+  }
+
+  .results-summary-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .results-summary-stat {
+      align-items: flex-end;
+    }
+  }
+
+  .stat-highlight {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 800;
+    color: #10b981;
+    line-height: 1;
+  }
+
+  .stat-sub {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .trust-index-score-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .trust-index-score-badge {
+      align-items: flex-end;
+    }
+  }
+
+  .trust-stars {
+    color: #fde047;
+    font-size: 1.3rem;
+    letter-spacing: 0.1em;
+  }
+
+  .trust-score {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: 600;
   }
 
   .results-disclaimer {
     font-size: 0.78rem;
     color: var(--text-dim);
-    margin-top: 1rem;
-  }
-
-  .review-sources-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    margin-top: 1.25rem;
+    line-height: 1.5;
   }
 
   /* Agent Layer Box */
   .agent-box {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%);
+    background: linear-gradient(135deg, rgba(29, 78, 216, 0.15) 0%, rgba(12, 19, 34, 0.95) 100%);
     border: 1px solid rgba(96, 165, 250, 0.35);
     border-radius: var(--radius-xl);
-    padding: clamp(1.5rem, 4vw, 2.5rem);
+    padding: clamp(1.75rem, 4vw, 3rem);
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   }
 
   @media (min-width: 900px) {
@@ -418,38 +659,44 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
     }
   }
 
+  .agent-header-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .agent-live-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #93c5fd;
+  }
+
   .agent-content h2 {
-    margin: 0.5rem 0 0.75rem 0;
-    font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+    margin: 0.5rem 0 0.85rem 0;
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
   }
 
   .agent-content p {
-    margin-bottom: 1.25rem;
-    max-width: 650px;
+    margin-bottom: 1.5rem;
+    max-width: 620px;
     font-size: 0.95rem;
-  }
-
-  .agent-content code {
-    font-family: var(--font-mono);
-    color: #60a5fa;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 0.15rem 0.35rem;
-    border-radius: 4px;
   }
 
   .agent-endpoints-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.6rem;
   }
 
   .endpoint-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    background: #090e1a;
-    border: 1px solid var(--border-strong);
-    padding: 0.3rem 0.65rem;
+    gap: 0.45rem;
+    background: #060913;
+    border: 1px solid var(--border-medium);
+    padding: 0.35rem 0.75rem;
     border-radius: 6px;
     font-size: 0.8rem;
   }
@@ -463,26 +710,12 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   .endpoint-chip code {
     font-family: var(--font-mono);
     color: #e2e8f0;
-    background: none;
-    padding: 0;
   }
 
   .agent-actions {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.85rem;
     flex-shrink: 0;
-  }
-
-  @media (min-width: 640px) {
-    .agent-actions {
-      flex-direction: row;
-    }
-  }
-
-  @media (min-width: 900px) {
-    .agent-actions {
-      flex-direction: column;
-    }
   }
 </style>

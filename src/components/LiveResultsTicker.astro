@@ -1,0 +1,109 @@
+---
+import { CASE_RESULTS } from '../data/results';
+
+// Duplicate the list so the CSS ticker loops seamlessly at 50%
+const tickerItems = [...CASE_RESULTS, ...CASE_RESULTS];
+---
+
+<div class="ticker-wrap" aria-label="Live California Court Outcomes Ticker">
+  <div class="ticker-content">
+    {tickerItems.map((item) => (
+      <div class="ticker-item">
+        <span class="ticker-badge-success">{item.outcome.toUpperCase()}</span>
+        <strong>{item.plaintiff}</strong>
+        <span>Original: <s>${item.originalDebt.toLocaleString()}</s></span>
+        <span class="ticker-resolved">Resolved: <strong>${item.resolvedAmount.toLocaleString()}</strong></span>
+        <span class="ticker-court">({item.countyCourt})</span>
+        <span class="ticker-dot">&bull;</span>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    background: rgba(6, 10, 19, 0.95);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.65rem 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .ticker-wrap::before, .ticker-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 80px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .ticker-wrap::before {
+    left: 0;
+    background: linear-gradient(90deg, rgba(6, 10, 19, 1) 0%, transparent 100%);
+  }
+
+  .ticker-wrap::after {
+    right: 0;
+    background: linear-gradient(270deg, rgba(6, 10, 19, 1) 0%, transparent 100%);
+  }
+
+  .ticker-content {
+    display: flex;
+    width: max-content;
+    animation: tickerLoop 45s linear infinite;
+  }
+
+  .ticker-content:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes tickerLoop {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 1.75rem;
+    font-size: 0.82rem;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+
+  .ticker-item strong {
+    color: #ffffff;
+  }
+
+  .ticker-badge-success {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .ticker-resolved strong {
+    color: #10b981;
+  }
+
+  .ticker-court {
+    color: #64748b;
+    font-size: 0.78rem;
+  }
+
+  .ticker-dot {
+    color: var(--gold-light);
+    font-weight: 800;
+    margin-left: 0.5rem;
+  }
+</style>

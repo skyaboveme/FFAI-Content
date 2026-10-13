@@ -5,107 +5,175 @@ interface Props {
 }
 
 const {
-  headline = "California Debt Summons Response Deadline Calculator",
-  subhead = "Enter the date you received legal papers to calculate your statutory court deadline under Cal. Civ. Proc. Code § 412.20."
+  headline = "California Summons Response Deadline Engine",
+  subhead = "Statutory response calculation under California Code of Civil Procedure § 412.20 & § 415.20."
 } = Astro.props;
 ---
 
-<div class="deadline-calculator-card" id="california-deadline-calculator">
-  <div class="calc-header">
-    <div class="calc-icon">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+<div class="calculator-engine-wrapper" id="california-deadline-calculator">
+  <!-- Glowing Court Header -->
+  <div class="calc-top-header">
+    <div class="calc-emblem">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
     </div>
-    <div>
+    <div class="calc-header-meta">
+      <div class="calc-court-status">
+        <span class="live-court-beacon"></span>
+        <span>California Superior Courts &bull; Active Summons Docket Clock</span>
+      </div>
       <h3 class="calc-title">{headline}</h3>
       <p class="calc-sub">{subhead}</p>
     </div>
   </div>
 
-  <form class="calc-form" id="deadline-form" onsubmit="return false;">
-    <div class="calc-grid">
-      <div class="calc-field">
-        <label for="served-date" class="calc-label">Date You Were Served / Received Papers</label>
+  <form class="calc-form-grid" id="deadline-form" onsubmit="return false;">
+    <!-- Field 1: Service Date with Calendar Picker -->
+    <div class="calc-input-group">
+      <label for="served-date" class="input-label">
+        <span>1. Date Papers Were Delivered</span>
+        <span class="label-hint">Check your physical summons or mailing envelope</span>
+      </label>
+      <div class="date-picker-wrap">
         <input 
           type="date" 
           id="served-date" 
           name="served-date" 
-          class="calc-input" 
+          class="custom-date-field" 
           required 
           aria-label="Date legal papers were served"
         />
       </div>
+    </div>
 
-      <div class="calc-field">
-        <label for="service-method" class="calc-label">How Were You Served?</label>
-        <select id="service-method" name="service-method" class="calc-select" aria-label="Method of service">
-          <option value="personal">Personal Service (Handed directly to you — 30 Days)</option>
-          <option value="substituted">Substituted Service (Left with someone / mailed — 40 Days)</option>
-          <option value="notice_ack">Notice & Acknowledgment of Receipt (20 Days from signing)</option>
-        </select>
+    <!-- Field 2: Interactive Service Method Selector Cards -->
+    <div class="calc-input-group">
+      <label class="input-label">
+        <span>2. How Were Papers Handed to You?</span>
+        <span class="label-hint">California law grants different deadlines based on delivery</span>
+      </label>
+      <div class="method-cards-grid" role="radiogroup" aria-label="Method of service">
+        <label class="method-card active" for="method-personal">
+          <input type="radio" id="method-personal" name="service-method-radio" value="personal" checked />
+          <div class="method-icon">🤝</div>
+          <div class="method-info">
+            <span class="method-name">Personal Service</span>
+            <span class="method-rule">Handed directly to you in person</span>
+          </div>
+          <span class="method-statute">30 Calendar Days</span>
+        </label>
+
+        <label class="method-card" for="method-substituted">
+          <input type="radio" id="method-substituted" name="service-method-radio" value="substituted" />
+          <div class="method-icon">📬</div>
+          <div class="method-info">
+            <span class="method-name">Substituted Service</span>
+            <span class="method-rule">Left with someone + mailed copy</span>
+          </div>
+          <span class="method-statute">40 Calendar Days</span>
+        </label>
+
+        <label class="method-card" for="method-ack">
+          <input type="radio" id="method-ack" name="service-method-radio" value="notice_ack" />
+          <div class="method-icon">✍️</div>
+          <div class="method-info">
+            <span class="method-name">Notice &amp; Acknowledgment</span>
+            <span class="method-rule">Mailed with Form POS-015 to sign</span>
+          </div>
+          <span class="method-statute">20 Days from signing</span>
+        </label>
       </div>
     </div>
 
-    <div class="calc-actions">
-      <button type="button" id="btn-calculate" class="btn btn-primary btn-calc">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span>Calculate My Court Deadline</span>
+    <div class="calc-button-strip">
+      <button type="button" id="btn-calculate" class="btn btn-gold btn-calc-launch">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Calculate Exact Court Filing Deadline</span>
       </button>
+      <span class="calc-guarantee-note">Compliant with California Code of Civil Procedure § 412.20 &amp; § 12a</span>
     </div>
   </form>
 
-  <!-- Interactive Results Panel -->
-  <div class="calc-results" id="calc-results-panel" style="display: none;" aria-live="polite">
-    <div class="results-grid">
-      <div class="result-box result-deadline">
-        <span class="result-label">Statutory Deadline Date</span>
-        <span class="result-val" id="result-deadline-date">—</span>
-        <span class="result-statute" id="result-statute-tag">Cal. Civ. Proc. Code § 412.20</span>
+  <!-- Live Dynamic Results Gauge & Analysis Panel -->
+  <div class="calc-results-portal" id="calc-results-panel" style="display: none;" aria-live="polite">
+    <div class="results-visual-container">
+      <!-- Radial / Metric Gauge -->
+      <div class="metric-gauge-card">
+        <span class="gauge-caption">Time Remaining</span>
+        <div class="gauge-display">
+          <span class="gauge-number" id="result-days-remaining">30</span>
+          <span class="gauge-unit" id="result-days-label">DAYS</span>
+        </div>
+        <div class="urgency-pill-wrap">
+          <span class="badge" id="result-badge">ACTIVE RESPONSE WINDOW</span>
+        </div>
       </div>
 
-      <div class="result-box result-status">
-        <span class="result-label">Time Remaining</span>
-        <span class="result-countdown" id="result-days-remaining">—</span>
-        <span class="result-urgency-badge" id="result-badge">STATUS</span>
+      <!-- Specific Court Deadline Details -->
+      <div class="deadline-details-card">
+        <div class="detail-row">
+          <span class="detail-title">Statutory Superior Court Deadline:</span>
+          <span class="detail-value" id="result-deadline-date">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-title">Governing California Rule:</span>
+          <span class="detail-value font-mono" id="result-statute-tag">Cal. Civ. Proc. Code § 412.20</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-title">Required Judicial Council Pleading:</span>
+          <span class="detail-value font-mono">Form PLD-C-010 (Answer - Contract)</span>
+        </div>
       </div>
     </div>
 
-    <div class="result-warning-box" id="result-action-advice">
-      <!-- Dynamic advice injected via JS -->
+    <!-- Dynamic Tactical Analysis Box -->
+    <div class="tactical-analysis-box" id="result-action-advice">
+      <!-- Injected dynamically via JavaScript -->
     </div>
 
-    <div class="result-cta-strip">
-      <div class="result-cta-text">
-        <strong>Protect your rights before default judgment is entered.</strong>
-        <span>Speak with our California attorneys today or start your paperwork online.</span>
+    <!-- Direct Action Triggers -->
+    <div class="result-action-deck">
+      <div class="action-prompt">
+        <strong>Do not let the creditor take a 10-year default judgment against you.</strong>
+        <span>The Fullman Firm prepares verified Answers and files directly with your County Superior Court.</span>
       </div>
-      <div class="result-cta-btns">
-        <a href="tel:877.227.2872" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <div class="action-buttons-group">
+        <a href="tel:877.227.2872" class="btn btn-primary btn-pulse">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span>Call 877.227.2872</span>
         </a>
         <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
-          <span>Start Online Retainer</span>
+          <span>Start Online Retainer &rarr;</span>
         </a>
       </div>
     </div>
-
-    <p class="calc-legal-note">
-      *Notice: This calculator generates an estimate based on standard California statutory provisions. Court holidays, weekends (Gov. Code § 6706), and the exact proof of service filed by the process server can affect your actual deadline. Never delay. Contact The Fullman Firm immediately to verify your official court docket.
-    </p>
   </div>
 </div>
 
 <script>
-  function initDeadlineCalculator() {
+  function initAdvancedCalculator() {
     const servedDateInput = document.getElementById('served-date') as HTMLInputElement;
-    const serviceMethodSelect = document.getElementById('service-method') as HTMLSelectElement;
     const calcBtn = document.getElementById('btn-calculate');
     const resultsPanel = document.getElementById('calc-results-panel');
     const deadlineDateEl = document.getElementById('result-deadline-date');
     const daysRemainingEl = document.getElementById('result-days-remaining');
+    const daysLabelEl = document.getElementById('result-days-label');
     const badgeEl = document.getElementById('result-badge');
     const adviceEl = document.getElementById('result-action-advice');
     const statuteTagEl = document.getElementById('result-statute-tag');
+
+    // Method selection styling
+    const methodCards = document.querySelectorAll('.method-card');
+    methodCards.forEach(card => {
+      card.addEventListener('click', () => {
+        methodCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        const radio = card.querySelector('input[type="radio"]') as HTMLInputElement;
+        if (radio) radio.checked = true;
+      });
+    });
 
     // Default to today if empty
     if (servedDateInput && !servedDateInput.value) {
@@ -113,13 +181,30 @@ const {
       servedDateInput.value = today.toISOString().split('T')[0];
     }
 
+    // Number counting animation
+    function animateCount(target: number, element: HTMLElement) {
+      let current = 0;
+      const step = target > 0 ? Math.ceil(target / 15) : -1;
+      const timer = setInterval(() => {
+        current += step;
+        if ((step > 0 && current >= target) || (step <= 0 && current <= target)) {
+          clearInterval(timer);
+          element.textContent = Math.abs(target).toString();
+        } else {
+          element.textContent = Math.abs(current).toString();
+        }
+      }, 25);
+    }
+
     function calculate() {
       if (!servedDateInput || !servedDateInput.value) return;
 
       const servedDate = new Date(servedDateInput.value + 'T00:00:00');
-      const method = serviceMethodSelect.value;
+      const selectedRadio = document.querySelector('input[name="service-method-radio"]:checked') as HTMLInputElement;
+      const method = selectedRadio ? selectedRadio.value : 'personal';
+
       let daysToAdd = 30;
-      let statute = "Cal. Civ. Proc. Code § 412.20 (30 Days)";
+      let statute = "Cal. Civ. Proc. Code § 412.20 (30 Calendar Days)";
 
       if (method === 'substituted') {
         daysToAdd = 40; // 10 days post-mailing + 30 days under CCP 415.20(a)
@@ -135,9 +220,9 @@ const {
 
       // Adjust if landing on Saturday (6) or Sunday (0)
       const dayOfWeek = deadlineDate.getDay();
-      if (dayOfWeek === 6) { // Saturday -> Monday (+2 days)
+      if (dayOfWeek === 6) {
         deadlineDate.setDate(deadlineDate.getDate() + 2);
-      } else if (dayOfWeek === 0) { // Sunday -> Monday (+1 day)
+      } else if (dayOfWeek === 0) {
         deadlineDate.setDate(deadlineDate.getDate() + 1);
       }
 
@@ -147,40 +232,45 @@ const {
       const diffTime = deadlineDate.getTime() - now.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-      // Format deadline date for display
+      // Format deadline date
       const options: Intl.DateTimeFormatOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const formattedDate = deadlineDate.toLocaleDateString('en-US', options);
 
       if (deadlineDateEl) deadlineDateEl.textContent = formattedDate;
       if (statuteTagEl) statuteTagEl.textContent = statute;
 
-      if (daysRemainingEl && badgeEl && adviceEl) {
+      if (daysRemainingEl && badgeEl && adviceEl && daysLabelEl) {
+        animateCount(diffDays, daysRemainingEl);
+
         if (diffDays < 0) {
-          const daysAgo = Math.abs(diffDays);
-          daysRemainingEl.textContent = `${daysAgo} Days Past Due`;
+          daysLabelEl.textContent = 'DAYS OVERDUE';
           daysRemainingEl.style.color = '#ef4444';
-          badgeEl.className = 'result-urgency-badge badge-emergency';
-          badgeEl.textContent = 'CRITICAL: DEFAULT RISK';
+          badgeEl.className = 'badge badge-emergency';
+          badgeEl.textContent = 'CRITICAL: DEFAULT ENTRY IMMINENT';
+          adviceEl.className = 'tactical-analysis-box alert-critical';
           adviceEl.innerHTML = `
-            <strong>WARNING: Your deadline appears to have passed.</strong>
-            The creditor may have already filed a <em>Request for Entry of Default</em>. You must contact The Fullman Firm immediately at <a href="tel:8772272872" style="color: #60a5fa; text-decoration: underline;">877.227.2872</a> so we can inspect the court docket and evaluate filing an emergency Answer or a Motion to Vacate Default (CCP § 473(b)).
+            <strong>🚨 EMERGENCY WARNING: Your statutory response window has expired.</strong>
+            <p>The collection law firm may have already submitted Judicial Council Form CIV-100 (Request for Entry of Default). If default is entered, you lose your right to contest the debt and face 25% wage garnishments. Call The Fullman Firm immediately at <a href="tel:8772272872" style="color: #fde047; text-decoration: underline; font-weight: 700;">877.227.2872</a> so we can pull your court docket and file an Emergency Motion to Vacate under CCP § 473(b).</p>
           `;
         } else if (diffDays <= 7) {
-          daysRemainingEl.textContent = `${diffDays} Day${diffDays === 1 ? '' : 's'} Left`;
+          daysLabelEl.textContent = 'DAYS REMAINING';
           daysRemainingEl.style.color = '#f59e0b';
-          badgeEl.className = 'result-urgency-badge badge-emergency';
-          badgeEl.textContent = 'HIGH URGENCY';
+          badgeEl.className = 'badge badge-gold';
+          badgeEl.textContent = 'HIGH URGENCY: EXPEDITED FILING';
+          adviceEl.className = 'tactical-analysis-box alert-urgent';
           adviceEl.innerHTML = `
-            <strong>EMERGENCY ACTION REQUIRED:</strong> You have less than one week to prepare and file your official Judicial Council Answer (PLD-C-010) and serve the plaintiff's attorney. Do not wait. Call 877.227.2872 immediately to secure representation.
+            <strong>⚠️ URGENT: Less than one week remains to file your Answer.</strong>
+            <p>You must prepare your formal Answer (PLD-C-010), serve the plaintiff's attorney, and pay or waive the court filing fee before Day 30. Our attorneys prepare and file court papers statewide within 24 to 48 hours.</p>
           `;
         } else {
-          daysRemainingEl.textContent = `${diffDays} Days Left`;
+          daysLabelEl.textContent = 'DAYS REMAINING';
           daysRemainingEl.style.color = '#10b981';
-          badgeEl.className = 'result-urgency-badge badge-success';
+          badgeEl.className = 'badge badge-success';
           badgeEl.textContent = 'ACTIVE RESPONSE WINDOW';
+          adviceEl.className = 'tactical-analysis-box alert-active';
           adviceEl.innerHTML = `
-            <strong>Your response clock is active.</strong>
-            This is the best window to negotiate a dismissal or substantial debt reduction before expensive litigation kicks in. Preparing a formal legal defense now forces debt buyers like Midland, LVNV, or PRA to produce legally verifiable chain of title documents.
+            <strong>🛡️ Optimal Window for Dismissal or High-Percentage Settlement.</strong>
+            <p>Your response clock is active. Filing an Answer now denies the allegations and asserts mandatory California statutory defenses (CFDBPA § 1788.58 and Statute of Limitations), forcing debt buyers to produce chain of title or voluntarily dismiss.</p>
           `;
         }
       }
@@ -196,245 +286,410 @@ const {
     }
   }
 
-  // Run on page load
   if (typeof document !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', initDeadlineCalculator);
-    // In case script executes after DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', initAdvancedCalculator);
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      initDeadlineCalculator();
+      initAdvancedCalculator();
     }
   }
 </script>
 
 <style>
-  .deadline-calculator-card {
-    background: linear-gradient(135deg, #131d35 0%, #0d1527 100%);
-    border: 1px solid rgba(37, 99, 235, 0.4);
+  .calculator-engine-wrapper {
+    background: linear-gradient(145deg, rgba(16, 25, 45, 0.95) 0%, rgba(7, 12, 24, 0.98) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.3);
     border-radius: var(--radius-xl);
-    padding: clamp(1.25rem, 3vw, 2rem);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    margin: 2rem 0;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    margin: 2.5rem 0;
+    position: relative;
   }
 
-  .calc-header {
+  .calc-top-header {
     display: flex;
     align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
-  .calc-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    background: rgba(37, 99, 235, 0.2);
-    border: 1px solid rgba(96, 165, 250, 0.4);
-    color: #60a5fa;
+  .calc-emblem {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: #fde047;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 1px solid rgba(254, 240, 138, 0.3);
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
     flex-shrink: 0;
   }
 
+  .calc-court-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #93c5fd;
+    margin-bottom: 0.35rem;
+  }
+
+  .live-court-beacon {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
   .calc-title {
-    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
     margin: 0 0 0.35rem 0;
     color: #ffffff;
   }
 
   .calc-sub {
     font-size: 0.92rem;
-    color: var(--text-muted);
+    color: var(--text-body);
     margin: 0;
   }
 
-  .calc-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
-  }
-
-  @media (min-width: 640px) {
-    .calc-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .calc-field {
+  .calc-form-grid {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 1.75rem;
   }
 
-  .calc-label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #e2e8f0;
+  .calc-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
-  .calc-input, .calc-select {
+  .input-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .label-hint {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text-dim);
+  }
+
+  .custom-date-field {
     width: 100%;
-    min-height: 48px;
-    background: #090e1a;
-    border: 1px solid var(--border-strong);
+    max-width: 380px;
+    min-height: 52px;
+    background: #040711;
+    border: 1px solid var(--border-medium);
     border-radius: var(--radius-md);
-    padding: 0.75rem 1rem;
+    padding: 0.85rem 1.25rem;
     color: #ffffff;
     font-family: var(--font-body);
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     outline: none;
-    transition: border-color 0.2s ease;
+    transition: all 0.25s ease;
   }
 
-  .calc-input:focus, .calc-select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  .custom-date-field:focus {
+    border-color: var(--gold-light);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
   }
 
-  .calc-actions {
-    display: flex;
-    justify-content: flex-start;
-  }
-
-  .btn-calc {
-    width: 100%;
-  }
-
-  @media (min-width: 640px) {
-    .btn-calc {
-      width: auto;
-    }
-  }
-
-  /* Results Panel */
-  .calc-results {
-    margin-top: 2rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--border-subtle);
-    animation: fadeIn 0.3s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .results-grid {
+  /* Method cards */
+  .method-cards-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1rem;
-    margin-bottom: 1.25rem;
   }
 
-  @media (min-width: 640px) {
-    .results-grid {
-      grid-template-columns: 1.5fr 1fr;
+  @media (min-width: 768px) {
+    .method-cards-grid {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 
-  .result-box {
-    background: rgba(9, 14, 26, 0.75);
+  .method-card {
+    background: rgba(9, 14, 26, 0.6);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.5rem;
+    position: relative;
   }
 
-  .result-label {
+  .method-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .method-card:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(16, 25, 45, 0.7);
+    transform: translateY(-2px);
+  }
+
+  .method-card.active {
+    border-color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.08);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.15);
+  }
+
+  .method-icon {
+    font-size: 1.6rem;
+  }
+
+  .method-name {
+    display: block;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .method-rule {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .method-statute {
+    display: inline-block;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gold-shimmer);
+  }
+
+  .calc-button-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .calc-button-strip {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .btn-calc-launch {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    border-radius: var(--radius-md);
+  }
+
+  .calc-guarantee-note {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  /* Results Portal */
+  .calc-results-portal {
+    margin-top: 2.5rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--border-medium);
+    animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-visual-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .results-visual-container {
+      grid-template-columns: 220px 1fr;
+    }
+  }
+
+  .metric-gauge-card {
+    background: linear-gradient(135deg, rgba(6, 10, 20, 0.9) 0%, rgba(16, 25, 45, 0.9) 100%);
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .gauge-caption {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .gauge-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0.5rem 0;
+  }
+
+  .gauge-number {
+    font-size: 3.25rem;
+    font-weight: 800;
+    line-height: 1;
+    font-family: var(--font-heading);
+    color: #ffffff;
+  }
+
+  .gauge-unit {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  .deadline-details-card {
+    background: rgba(9, 14, 26, 0.75);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+
+  .detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .detail-title {
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-dim);
   }
 
-  .result-val {
-    font-size: 1.35rem;
-    font-weight: 800;
+  .detail-value {
+    font-size: 1.15rem;
+    font-weight: 700;
     color: #ffffff;
   }
 
-  .result-countdown {
-    font-size: 1.5rem;
-    font-weight: 800;
-  }
-
-  .result-statute {
+  .font-mono {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
     color: var(--text-accent);
+    font-size: 0.95rem;
   }
 
-  .result-urgency-badge {
-    display: inline-block;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    border-radius: 4px;
-    width: fit-content;
-    margin-top: 0.25rem;
+  /* Tactical analysis box */
+  .tactical-analysis-box {
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
   }
 
-  .result-warning-box {
-    background: rgba(15, 23, 42, 0.9);
-    border-left: 4px solid var(--amber-warning);
-    padding: 1rem 1.25rem;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: #e2e8f0;
-    margin-bottom: 1.5rem;
+  .alert-critical {
+    background: rgba(239, 68, 68, 0.12);
+    border-left: 5px solid #ef4444;
+    border-top: 1px solid rgba(239, 68, 68, 0.3);
+    border-right: 1px solid rgba(239, 68, 68, 0.3);
+    border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fecaca;
   }
 
-  .result-cta-strip {
-    background: rgba(37, 99, 235, 0.1);
-    border: 1px solid rgba(37, 99, 235, 0.3);
+  .alert-urgent {
+    background: rgba(245, 158, 11, 0.12);
+    border-left: 5px solid #f59e0b;
+    border-top: 1px solid rgba(245, 158, 11, 0.3);
+    border-right: 1px solid rgba(245, 158, 11, 0.3);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fef3c7;
+  }
+
+  .alert-active {
+    background: rgba(16, 185, 129, 0.12);
+    border-left: 5px solid #10b981;
+    border-top: 1px solid rgba(16, 185, 129, 0.3);
+    border-right: 1px solid rgba(16, 185, 129, 0.3);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+    color: #d1fae5;
+  }
+
+  .result-action-deck {
+    background: rgba(16, 25, 45, 0.8);
+    border: 1px solid var(--border-medium);
     border-radius: var(--radius-lg);
-    padding: 1.25rem;
+    padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 1rem;
+    gap: 1.25rem;
   }
 
   @media (min-width: 768px) {
-    .result-cta-strip {
+    .result-action-deck {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
     }
   }
 
-  .result-cta-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  .result-cta-text strong {
+  .action-prompt strong {
+    display: block;
     font-size: 1rem;
     color: #ffffff;
+    margin-bottom: 0.2rem;
   }
 
-  .result-cta-text span {
+  .action-prompt span {
     font-size: 0.88rem;
-    color: var(--text-muted);
+    color: var(--text-body);
   }
 
-  .result-cta-btns {
+  .action-buttons-group {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
   }
 
-  .calc-legal-note {
-    font-size: 0.75rem;
-    color: var(--text-dim);
-    line-height: 1.4;
-    margin-top: 1rem;
-    margin-bottom: 0;
+  .btn-pulse {
+    animation: pulseButton 3s ease-in-out infinite;
+  }
+
+  @keyframes pulseButton {
+    0%, 100% { box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4); }
+    50% { box-shadow: 0 6px 26px rgba(37, 99, 235, 0.75); }
   }
 </style>

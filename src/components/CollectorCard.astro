@@ -8,12 +8,15 @@ interface Props {
 const { collector } = Astro.props;
 ---
 
-<article class="collector-card" id={`collector-${collector.slug}`}>
+<article class="collector-card" id={`collector-${collector.slug}`} data-type={collector.type}>
+  <div class="card-glow-overlay"></div>
+
   <div class="collector-card-header">
     <span class={`collector-type-badge ${collector.type === 'Debt Buyer' ? 'badge-buyer' : collector.type === 'Collection Law Firm' ? 'badge-firm' : 'badge-creditor'}`}>
+      <span class="badge-dot"></span>
       {collector.type}
     </span>
-    <span class="collector-hq">{collector.headquarters}</span>
+    <span class="collector-hq">{collector.headquarters.split('(')[0]}</span>
   </div>
 
   <h3 class="collector-name">
@@ -24,14 +27,14 @@ const { collector } = Astro.props;
     {collector.description}
   </p>
 
-  <div class="collector-creditors">
-    <span class="creditor-title">Typical Accounts:</span>
+  <div class="collector-creditors-wrap">
+    <span class="creditor-title">Assigned Debts / Portfolios:</span>
     <div class="creditor-tags">
       {collector.typicalOriginalCreditors.slice(0, 3).map((creditor) => (
         <span class="creditor-pill">{creditor}</span>
       ))}
       {collector.typicalOriginalCreditors.length > 3 && (
-        <span class="creditor-pill">+{collector.typicalOriginalCreditors.length - 3} more</span>
+        <span class="creditor-pill pill-more">+{collector.typicalOriginalCreditors.length - 3}</span>
       )}
     </div>
   </div>
@@ -39,10 +42,13 @@ const { collector } = Astro.props;
   {collector.sampleResult && (
     <div class="collector-result-preview">
       <div class="result-badge-strip">
-        <span class="result-outcome-tag">{collector.sampleResult.outcome}</span>
+        <span class="result-outcome-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          {collector.sampleResult.outcome}
+        </span>
       </div>
       <div class="result-amounts">
-        <span class="result-from">Debt: <s>{collector.sampleResult.originalDebt}</s></span>
+        <span class="result-from">Original: <s>{collector.sampleResult.originalDebt}</s></span>
         <span class="result-to">Resolved: <strong>{collector.sampleResult.resolvedAmount}</strong></span>
       </div>
     </div>
@@ -50,7 +56,7 @@ const { collector } = Astro.props;
 
   <div class="collector-card-footer">
     <a href={`/collectors/${collector.slug}`} class="btn btn-secondary btn-full">
-      <span>Fight {collector.name.split(' ')[0]}</span>
+      <span>Fight {collector.name.split(' ')[0]} Dossier</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     </a>
   </div>
@@ -61,17 +67,19 @@ const { collector } = Astro.props;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    padding: 1.5rem;
+    padding: 1.75rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.25s ease;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
   }
 
   .collector-card:hover {
-    border-color: rgba(96, 165, 250, 0.4);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    border-color: rgba(212, 175, 55, 0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 25px rgba(212, 175, 55, 0.1);
   }
 
   .collector-card-header {
@@ -79,73 +87,92 @@ const { collector } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 1rem;
   }
 
   .collector-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    padding: 0.2rem 0.55rem;
-    border-radius: 4px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
   }
 
   .badge-buyer {
-    background: rgba(239, 68, 68, 0.15);
+    background: rgba(239, 68, 68, 0.12);
     color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid rgba(239, 68, 68, 0.35);
   }
+  .badge-buyer .badge-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
   .badge-firm {
-    background: rgba(245, 158, 11, 0.15);
+    background: rgba(245, 158, 11, 0.12);
     color: #fcd34d;
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    border: 1px solid rgba(245, 158, 11, 0.35);
   }
+  .badge-firm .badge-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
 
   .badge-creditor {
-    background: rgba(59, 130, 246, 0.15);
+    background: rgba(59, 130, 246, 0.12);
     color: #93c5fd;
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    border: 1px solid rgba(59, 130, 246, 0.35);
   }
+  .badge-creditor .badge-dot { background: #3b82f6; box-shadow: 0 0 6px #3b82f6; }
 
   .collector-hq {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     color: var(--text-dim);
+    font-family: var(--font-mono);
   }
 
   .collector-name {
     font-size: 1.25rem;
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.6rem 0;
     line-height: 1.3;
+    font-weight: 700;
+  }
+
+  .collector-name a {
+    color: #ffffff;
   }
 
   .collector-name a:hover {
-    color: var(--primary);
+    color: var(--gold-light);
   }
 
   .collector-desc {
     font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    margin-bottom: 1rem;
+    color: var(--text-body);
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
-  .collector-creditors {
+  .collector-creditors-wrap {
     margin-bottom: 1.25rem;
   }
 
   .creditor-title {
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--text-dim);
     display: block;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.4rem;
   }
 
   .creditor-tags {
@@ -156,33 +183,43 @@ const { collector } = Astro.props;
 
   .creditor-pill {
     font-size: 0.75rem;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-subtle);
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
     color: #e2e8f0;
   }
 
+  .pill-more {
+    color: var(--gold-light);
+    font-weight: 700;
+  }
+
   .collector-result-preview {
-    background: rgba(9, 14, 26, 0.6);
-    border: 1px solid rgba(16, 185, 129, 0.25);
+    background: rgba(6, 10, 19, 0.7);
+    border: 1px solid rgba(16, 185, 129, 0.3);
     border-radius: var(--radius-sm);
-    padding: 0.75rem;
+    padding: 0.85rem 1rem;
     margin-bottom: 1.25rem;
   }
 
   .result-outcome-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #34d399;
     text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
 
   .result-amounts {
     display: flex;
     justify-content: space-between;
-    font-size: 0.85rem;
-    margin-top: 0.3rem;
+    align-items: baseline;
+    font-size: 0.88rem;
+    margin-top: 0.35rem;
   }
 
   .result-from {
@@ -191,11 +228,13 @@ const { collector } = Astro.props;
 
   .result-to strong {
     color: #10b981;
+    font-size: 0.95rem;
   }
 
   .btn-full {
     width: 100%;
     font-size: 0.88rem;
-    padding: 0.6rem 1rem;
+    padding: 0.7rem 1rem;
+    min-height: 44px;
   }
 </style>
