@@ -314,7 +314,7 @@ const {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #93c5fd;
+    color: var(--legal-teal);
     margin-bottom: 0.35rem;
   }
 
@@ -322,13 +322,13 @@ const {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #059669;
+    background: #047857;
   }
 
   .calc-title {
     font-size: clamp(1.25rem, 2vw, 1.6rem);
     margin: 0 0 0.35rem 0;
-    color: #ffffff;
+    color: var(--slate-charcoal);
   }
 
   .calc-sub {
@@ -355,7 +355,7 @@ const {
     gap: 0.2rem;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--slate-charcoal);
   }
 
   .label-hint {
@@ -368,11 +368,11 @@ const {
     width: 100%;
     max-width: 360px;
     min-height: 48px;
-    background: #040711;
-    border: 1px solid var(--slate-border-strong);
+    background: #ffffff;
+    border: 1px solid var(--border-medium);
     border-radius: var(--radius-sm);
     padding: 0.75rem 1rem;
-    color: #ffffff;
+    color: var(--slate-charcoal);
     font-family: var(--font-body);
     font-size: 0.95rem;
     outline: none;
@@ -380,7 +380,8 @@ const {
   }
 
   .custom-date-field:focus {
-    border-color: var(--gold-primary);
+    border-color: var(--legal-teal);
+    box-shadow: 0 0 0 3px var(--legal-teal-subtle);
   }
 
   .method-cards-grid {
@@ -396,8 +397,8 @@ const {
   }
 
   .method-card {
-    background: var(--bg-primary);
-    border: 1px solid var(--slate-border);
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     padding: 1.25rem;
     cursor: pointer;
@@ -406,6 +407,7 @@ const {
     flex-direction: column;
     gap: 0.5rem;
     position: relative;
+    box-shadow: var(--shadow-sm);
   }
 
   .method-card input[type="radio"] {
@@ -415,23 +417,24 @@ const {
   }
 
   .method-card:hover {
-    border-color: var(--slate-border-strong);
-    background: var(--bg-surface-elevated);
+    border-color: var(--legal-teal);
+    background: #f8fafc;
   }
 
   .method-card.active {
-    border-color: var(--gold-primary);
-    background: var(--gold-subtle);
+    border-color: var(--legal-teal);
+    background: var(--legal-teal-subtle);
+    box-shadow: 0 0 0 2px var(--legal-teal);
   }
 
   .method-icon-svg {
-    color: var(--gold-light);
+    color: var(--legal-teal);
   }
 
   .method-name {
     display: block;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--slate-charcoal);
     font-size: 0.92rem;
   }
 
@@ -449,7 +452,7 @@ const {
     font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 700;
-    color: var(--gold-light);
+    color: var(--legal-teal);
   }
 
   .calc-button-strip {
@@ -482,7 +485,7 @@ const {
   .calc-results-portal {
     margin-top: 2rem;
     padding-top: 2rem;
-    border-top: 1px solid var(--slate-border);
+    border-top: 1px solid var(--border-subtle);
   }
 
   .results-visual-container {
@@ -499,8 +502,8 @@ const {
   }
 
   .metric-gauge-card {
-    background: var(--bg-primary);
-    border: 1px solid var(--slate-border);
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 1.5rem;
     display: flex;
@@ -508,6 +511,7 @@ const {
     align-items: center;
     justify-content: center;
     text-align: center;
+    box-shadow: var(--shadow-sm);
   }
 
   .gauge-caption {
@@ -530,7 +534,7 @@ const {
     font-weight: 800;
     line-height: 1;
     font-family: var(--font-heading);
-    color: #ffffff;
+    color: var(--slate-charcoal);
   }
 
   .gauge-unit {
@@ -541,14 +545,15 @@ const {
   }
 
   .deadline-details-card {
-    background: var(--bg-primary);
-    border: 1px solid var(--slate-border);
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 0.75rem;
+    box-shadow: var(--shadow-sm);
   }
 
   .detail-row {
@@ -568,12 +573,12 @@ const {
   .detail-value {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--slate-charcoal);
   }
 
   .font-mono {
     font-family: var(--font-mono);
-    color: #93c5fd;
+    color: var(--legal-teal);
     font-size: 0.9rem;
   }
 
@@ -586,18 +591,64 @@ const {
   }
 
   .alert-critical {
-    background: rgba(220, 38, 38, 0.08);
-    border-left: 4px solid #dc2626;
-    border-top: 1px solid rgba(220, 38, 38, 0.25);
-    border-right: 1px solid rgba(220, 38, 38, 0.25);
-    border-bottom: 1px solid rgba(220, 38, 38, 0.25);
-    color: #fca5a5;
+    background: #fef2f2;
+    border-left: 4px solid #b91c1c;
+    border-top: 1px solid #fecaca;
+    border-right: 1px solid #fecaca;
+    border-bottom: 1px solid #fecaca;
+    color: #991b1b;
   }
 
   .alert-urgent {
-    background: rgba(217, 119, 6, 0.08);
-    border-left: 4px solid #d97706;
-    border-top: 1px solid rgba(217, 119, 6, 0.25);
+    background: #fef7ed;
+    border-left: 4px solid #c2410c;
+    border-top: 1px solid #fed7aa;
+    border-right: 1px solid #fed7aa;
+    border-bottom: 1px solid #fed7aa;
+    color: #9a3412;
+  }
+
+  .alert-active {
+    background: #ecfdf5;
+    border-left: 4px solid #047857;
+    border-top: 1px solid #a7f3d0;
+    border-right: 1px solid #a7f3d0;
+    border-bottom: 1px solid #a7f3d0;
+    color: #065f46;
+  }
+
+  .action-guidance-card {
+    background: #084b52;
+    border: 1px solid #053338;
+    border-radius: var(--radius-md);
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(8, 75, 82, 0.2);
+  }
+
+  @media (min-width: 768px) {
+    .action-guidance-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .guidance-text strong {
+    display: block;
+    font-size: 1.05rem;
+    color: #ffffff;
+    margin-bottom: 0.25rem;
+  }
+
+  .guidance-text p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+  }
     border-right: 1px solid rgba(217, 119, 6, 0.25);
     border-bottom: 1px solid rgba(217, 119, 6, 0.25);
     color: #fde68a;

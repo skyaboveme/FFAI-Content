@@ -7,11 +7,14 @@
       <!-- Column 1: Identity & Offices -->
       <div class="footer-col footer-identity">
         <div class="footer-brand">
-          <div class="brand-symbol">FF</div>
-          <div>
-            <span class="footer-brand-title">THE FULLMAN FIRM</span>
-            <span class="footer-brand-sub">California Debt Defense Attorneys</span>
-          </div>
+          <img 
+            src="/images/fullman-firm-logo-white.png" 
+            alt="The Fullman Firm - California Debt Defense Attorneys" 
+            class="footer-logo-img" 
+            width="210" 
+            height="55"
+            loading="lazy"
+          />
         </div>
         <p class="footer-mission">
           Dedicated consumer protection and credit defense law firm defending Californians against junk debt buyers, collection lawsuits, default judgments, and wage garnishments.
@@ -125,11 +128,12 @@
 
 <style>
   .site-footer {
-    background: #060913;
-    border-top: 1px solid var(--border-subtle);
+    background: #182232;
+    border-top: 3px solid #084b52;
     padding: 4rem 0 2rem 0;
     margin-top: 5rem;
     font-size: 0.9rem;
+    color: #94a3b8;
   }
 
   .footer-grid {
@@ -158,36 +162,26 @@
     margin-bottom: 1rem;
   }
 
-  .brand-symbol {
-    width: 36px;
-    height: 36px;
-    border-radius: 6px;
-    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
-    color: #ffffff;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .footer-logo-img {
+    height: 48px;
+    width: auto;
+    max-width: 220px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 0.5rem;
   }
 
-  .footer-brand-title {
-    display: block;
+  .footer-col-title {
+    color: #facc87;
     font-family: var(--font-heading);
-    font-weight: 800;
-    color: #ffffff;
-    font-size: 1.05rem;
-  }
-
-  .footer-brand-sub {
-    display: block;
-    font-size: 0.72rem;
-    color: var(--text-dim);
-  }
-
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.25rem;
   .footer-mission {
     font-size: 0.88rem;
-    color: var(--text-muted);
-    line-height: 1.5;
+    color: #cbd5e1;
+    line-height: 1.55;
     margin-bottom: 1.25rem;
   }
 
@@ -201,11 +195,14 @@
 
   .location-item strong {
     display: block;
-    color: #e2e8f0;
+    color: #f1f5f9;
+    margin-bottom: 0.15rem;
   }
 
   .location-item span {
-    color: var(--text-dim);
+    color: #cbd5e1;
+    line-height: 1.4;
+    display: block;
   }
 
   .footer-contact-links {
@@ -216,7 +213,11 @@
   }
 
   .footer-phone, .footer-sms {
-    color: #60a5fa;
+    color: var(--laurel-gold-light);
+  }
+
+  .footer-phone:hover, .footer-sms:hover {
+    color: #ffffff;
   }
 
   .footer-col-title {

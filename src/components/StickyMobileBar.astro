@@ -25,16 +25,14 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background: rgba(9, 14, 26, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    background: #ffffff;
+    border-top: 1px solid var(--border-medium);
     padding: 0.55rem 0.75rem;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.5rem;
     z-index: 1000;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
   }
 
   @media (min-width: 768px) {
@@ -63,20 +61,19 @@
   }
 
   .mobile-action-call {
-    background: #2563eb;
+    background: var(--legal-teal);
     color: #ffffff;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 2px 8px rgba(8, 75, 82, 0.25);
   }
 
   .mobile-action-text {
-    background: #1e293b;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #f1f5f9;
+    background: var(--slate-charcoal);
+    color: #ffffff;
   }
 
   .mobile-action-signup {
-    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    background: var(--laurel-gold);
     color: #ffffff;
-    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+    box-shadow: 0 2px 8px rgba(212, 148, 56, 0.3);
   }
 </style>

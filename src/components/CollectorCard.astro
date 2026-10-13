@@ -64,22 +64,23 @@ const { collector } = Astro.props;
 
 <style>
   .collector-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    border: 1px solid var(--border-medium);
     border-radius: var(--radius-lg);
     padding: 1.75rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.25s ease;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   }
 
   .collector-card:hover {
-    border-color: rgba(212, 175, 55, 0.4);
+    border-color: var(--legal-teal);
     transform: translateY(-4px);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 25px rgba(212, 175, 55, 0.1);
+    box-shadow: 0 12px 28px rgba(8, 75, 82, 0.12);
   }
 
   .collector-card-header {
@@ -109,25 +110,25 @@ const { collector } = Astro.props;
   }
 
   .badge-buyer {
-    background: rgba(239, 68, 68, 0.12);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.35);
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
   }
-  .badge-buyer .badge-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+  .badge-buyer .badge-dot { background: #dc2626; }
 
   .badge-firm {
-    background: rgba(245, 158, 11, 0.12);
-    color: #fcd34d;
-    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
   }
-  .badge-firm .badge-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
+  .badge-firm .badge-dot { background: #d97706; }
 
   .badge-creditor {
-    background: rgba(59, 130, 246, 0.12);
-    color: #93c5fd;
-    border: 1px solid rgba(59, 130, 246, 0.35);
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
   }
-  .badge-creditor .badge-dot { background: #3b82f6; box-shadow: 0 0 6px #3b82f6; }
+  .badge-creditor .badge-dot { background: #2563eb; }
 
   .collector-hq {
     font-size: 0.72rem;
@@ -143,11 +144,11 @@ const { collector } = Astro.props;
   }
 
   .collector-name a {
-    color: #ffffff;
+    color: var(--text-heading);
   }
 
   .collector-name a:hover {
-    color: var(--gold-light);
+    color: var(--legal-teal);
   }
 
   .collector-desc {
@@ -183,21 +184,23 @@ const { collector } = Astro.props;
 
   .creditor-pill {
     font-size: 0.75rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border-subtle);
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
     padding: 0.2rem 0.55rem;
     border-radius: 6px;
-    color: #e2e8f0;
+    color: var(--text-body);
   }
 
   .pill-more {
-    color: var(--gold-light);
+    color: var(--legal-teal);
     font-weight: 700;
+    background: var(--legal-teal-subtle);
+    border-color: var(--legal-teal-border);
   }
 
   .collector-result-preview {
-    background: rgba(6, 10, 19, 0.7);
-    border: 1px solid rgba(16, 185, 129, 0.3);
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
     border-radius: var(--radius-sm);
     padding: 0.85rem 1rem;
     margin-bottom: 1.25rem;
@@ -209,7 +212,7 @@ const { collector } = Astro.props;
     gap: 0.35rem;
     font-size: 0.72rem;
     font-weight: 800;
-    color: #34d399;
+    color: #065f46;
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
@@ -227,7 +230,7 @@ const { collector } = Astro.props;
   }
 
   .result-to strong {
-    color: #10b981;
+    color: #047857;
     font-size: 0.95rem;
   }
 

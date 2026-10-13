@@ -269,26 +269,28 @@ const feeFacts = [
   }
 
   .pricing-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: #ffffff;
+    border: 1px solid var(--border-medium);
     border-radius: var(--radius-xl);
     padding: 2.25rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-    transition: transform 0.25s ease, border-color 0.25s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .pricing-card:hover {
     transform: translateY(-3px);
-    border-color: rgba(197, 160, 89, 0.4);
+    border-color: var(--legal-teal);
+    box-shadow: 0 12px 28px rgba(8, 75, 82, 0.1);
   }
 
   .card-featured {
-    border-color: rgba(197, 160, 89, 0.45);
-    background: linear-gradient(145deg, rgba(22, 33, 56, 0.95) 0%, rgba(13, 19, 34, 0.98) 100%);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(212, 175, 55, 0.2);
+    border: 2px solid var(--legal-teal);
+    border-top: 5px solid var(--laurel-gold);
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(8, 75, 82, 0.12);
   }
 
   .pricing-card h3 {
@@ -296,6 +298,7 @@ const feeFacts = [
     font-size: 1.4rem;
     font-family: var(--font-heading);
     letter-spacing: -0.01em;
+    color: var(--text-heading);
   }
 
   .pricing-sub {
@@ -306,18 +309,17 @@ const feeFacts = [
   }
 
   .price-highlight {
-    background: rgba(8, 13, 24, 0.85);
-    border: 1px solid var(--border-subtle);
+    background: var(--legal-teal-subtle);
+    border: 1px solid var(--legal-teal-border);
     border-radius: var(--radius-md);
-    padding: 0.85rem 1.25rem;
+    padding: 0.85rem 125rem;
     margin-bottom: 1.75rem;
     text-align: center;
   }
 
   .price-type {
-    font-size: 1rem;
     font-weight: 700;
-    color: var(--gold-light);
+    color: var(--legal-teal);
     letter-spacing: 0.03em;
     text-transform: uppercase;
     font-size: 0.85rem;
@@ -334,7 +336,7 @@ const feeFacts = [
 
   .pricing-features li {
     font-size: 0.92rem;
-    color: #e2e8f0;
+    color: var(--text-body);
     display: flex;
     align-items: flex-start;
     gap: 0.65rem;
@@ -344,7 +346,7 @@ const feeFacts = [
   .pricing-features li svg {
     flex-shrink: 0;
     margin-top: 0.2rem;
-    color: var(--gold-primary);
+    color: var(--legal-teal);
   }
 
   .btn-full {
@@ -353,31 +355,33 @@ const feeFacts = [
   }
 
   .financing-banner {
-    background: linear-gradient(145deg, rgba(22, 33, 56, 0.7) 0%, rgba(13, 20, 36, 0.9) 100%);
-    border: 1px solid rgba(197, 160, 89, 0.3);
+    background: #ffffff;
+    border: 1px solid var(--border-medium);
+    border-left: 5px solid var(--laurel-gold);
     border-radius: var(--radius-xl);
     padding: 2.25rem;
     margin-bottom: 4rem;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
   }
 
   .financing-content h2 {
     margin: 0.75rem 0 0.85rem 0;
     font-size: 1.6rem;
     font-family: var(--font-heading);
+    color: var(--text-heading);
   }
 
   .affirm-callout {
     display: flex;
     align-items: center;
     gap: 0.85rem;
-    background: rgba(8, 13, 24, 0.75);
-    border: 1px solid rgba(197, 160, 89, 0.25);
+    background: #fef7ed;
+    border: 1px solid rgba(212, 148, 56, 0.35);
     border-radius: var(--radius-md);
     padding: 1.1rem 1.35rem;
     margin-top: 1.5rem;
     font-size: 0.92rem;
-    color: #cbd5e1;
+    color: var(--text-body);
   }
 
   .comparison-section {
@@ -388,13 +392,14 @@ const feeFacts = [
     font-size: 1.6rem;
     font-family: var(--font-heading);
     margin-bottom: 0.75rem;
+    color: var(--text-heading);
   }
 
   .table-feature-yes {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #34d399;
+    color: #047857;
     font-weight: 700;
     font-size: 0.88rem;
   }
@@ -403,7 +408,7 @@ const feeFacts = [
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #94a3b8;
+    color: var(--text-dim);
     font-weight: 500;
     font-size: 0.88rem;
   }
