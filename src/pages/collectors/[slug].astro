@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../components/KeyFactsBox.astro';
+import DeadlineCalculator from '../../components/DeadlineCalculator.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+import { COLLECTORS, type CollectorProfile } from '../../data/collectors';
+import { CASE_RESULTS } from '../../data/results';
+
+export function getStaticPaths() {
+  return COLLECTORS.map((collector) => ({
+    params: { slug: collector.slug },
+    props: { collector },
+  }));
+}
+
+interface Props {
+  collector: CollectorProfile;
+}
+
+const { collector } = Astro.props;
+
+// Filter results for this collector or provide recent matching results
+const collectorResults = CASE_RESULTS.filter(r => r.collectorSlug === collector.slug || r.plaintiff.toLowerCase().includes(collector.name.toLowerCase().split(' ')[0]));
+const displayResults = collectorResults.length > 0 ? collectorResults : CASE_RESULTS.slice(0, 3);
+
+const collectorFacts = [
+  { label: "Entity Type", value: collector.type, isMono: false },
+  { label: "Headquarters", value: collector.headquarters, isMono: false },
+  { label: "Governing Statute", value: collector.californiaStatuteViolations[0] || "Cal. Civ. Code § 1788.17", isMono: true },
+  { label: "California Response Clock", value: "30 Calendar Days (CCP § 412.20)", isMono: false }
+];
+---
+
+<BaseLayout
+  title={`Sued by ${collector.name} in California? Lawsuit Defense Guide & Results`}
+  description={`Facing a lawsuit from ${collector.name} in California? Learn their litigation tactics, courts, debt defenses, and how The Fullman Firm eliminates debt.`}
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Collectors", url: "/collectors" },
+    { name: collector.name, url: `/collectors/${collector.slug}` }
+  ]}
+  activePath={`/collectors/${collector.slug}`}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <div class="header-pills">
+        <span class="badge badge-emergency">{collector.type} Profile</span>
+        <span class="badge">California Civil Litigation</span>
+      </div>
+
+      <h1 class="page-h1">
+        Sued by {collector.name} in California: How to Fight &amp; Win
+      </h1>
+
+      <!-- Answer First Box: tailored specifically to this collector -->
+      <DirectAnswer
+        answer={`If ${collector.name} has sued you in California Superior Court, you have exactly 30 calendar days from service to file an official Answer (Form PLD-C-010) under Cal. Civ. Proc. Code § 412.20. Failing to respond triggers an automatic default judgment, enabling them to garnish 25% of your wages and freeze your bank accounts.`}
+        statuteCitation="Cal. Civ. Proc. Code § 412.20"
+      />
+
+      <!-- Key Facts Definition List -->
+      <KeyFactsBox facts={collectorFacts} />
+    </div>
+
+    <!-- Above the fold summons deadline calculator -->
+    <DeadlineCalculator
+      headline={`Calculate Your ${collector.name.split(' ')[0]} Response Deadline`}
+      subhead="Enter the date you received the summons to find your exact court deadline and remaining days."
+    />
+
+    <!-- Urgency action strip -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          We Fight {collector.name.split(' ')[0]} in California Courts
+        </h3>
+        <p>The Fullman Firm audits complaints for missing bills of sale, improper affidavits, and expired statutes of limitation.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Retain Counsel Online</a>
+      </div>
+    </div>
+
+    <!-- Sub-question sections -->
+    <section class="content-body">
+      <h2>1. Who is {collector.name}?</h2>
+      <p>{collector.description}</p>
+      {collector.parentCompany && (
+        <p>
+          Corporate Structure: <strong>{collector.name}</strong> operates as a subsidiary or affiliate of <strong>{collector.parentCompany}</strong>.
+        </p>
+      )}
+
+      <h2>2. What Original Creditors Does {collector.name} Commonly Represent or Buy From?</h2>
+      <p>
+        In California, lawsuits initiated by or on behalf of {collector.name} frequently involve defaulted consumer accounts originating from:
+      </p>
+      <ul>
+        {collector.typicalOriginalCreditors.map(creditor => (
+          <li><strong>{creditor}</strong></li>
+        ))}
+      </ul>
+
+      <h2>3. Where Does {collector.name} File Lawsuits in California?</h2>
+      <p>
+        {collector.name} files lawsuits across California Superior Courts, including high concentrations in:
+      </p>
+      <ul>
+        {collector.californiaCourts.map(court => (
+          <li>{court}</li>
+        ))}
+      </ul>
+
+      <h2>4. Typical Litigation Tactics Used by {collector.name}</h2>
+      <ul>
+        {collector.tactics.map(tactic => (
+          <li>{tactic}</li>
+        ))}
+      </ul>
+
+      <h2>5. How The Fullman Firm Defends Against {collector.name}</h2>
+      <p>
+        Our California consumer defense attorneys utilize aggressive, multi-tiered strategies to defeat or heavily discount claims brought by {collector.name}:
+      </p>
+      <ul>
+        {collector.defenses.map(defense => (
+          <li>{defense}</li>
+        ))}
+      </ul>
+
+      <h2>6. Governing California Statutes</h2>
+      <p>
+        Lawsuits by debt collectors in California are governed by strict consumer protection laws:
+      </p>
+      <ul>
+        {collector.californiaStatuteViolations.map(statute => (
+          <li><code>{statute}</code></li>
+        ))}
+        <li><code>Cal. Civ. Proc. Code § 337 (California 4-Year Written Contract Statute of Limitations)</code></li>
+        <li><code>Cal. Civ. Code § 1788 et seq. (California Rosenthal Fair Debt Collection Practices Act)</code></li>
+      </ul>
+    </section>
+
+    <!-- Relevant Case Results -->
+    <section class="page-results-section">
+      <h3>Verified Results Against {collector.name.split(' ')[0]} &amp; Similar Plaintiffs</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Plaintiff</th>
+              <th>Claim Amount</th>
+              <th>Final Outcome</th>
+              <th>Court Venue</th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayResults.map(r => (
+              <tr>
+                <td><strong>{r.plaintiff}</strong></td>
+                <td><s>${r.originalDebt.toLocaleString()}</s></td>
+                <td><strong style="color: #10b981;">{r.outcome} (${r.resolvedAmount.toLocaleString()})</strong></td>
+                <td>{r.countyCourt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Attorney Verification -->
+    <AttorneyReviewStamp
+      attorneyName="Sam Dehbozorgi"
+      barNumber="318281"
+      role="Partner & Trial Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .header-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(2rem, 3.8vw, 2.9rem);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .content-body {
+    margin-top: 2.5rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.4rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    color: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .content-body p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .content-body ul {
+    margin: 1rem 0 1.5rem 1.5rem;
+  }
+
+  .content-body li {
+    font-size: 1rem;
+    color: #cbd5e1;
+    margin-bottom: 0.5rem;
+  }
+
+  .content-body code {
+    font-family: var(--font-mono);
+    color: var(--text-accent);
+    background: rgba(37, 99, 235, 0.1);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    border: 1px solid rgba(37, 99, 235, 0.2);
+  }
+
+  .page-results-section {
+    margin: 3rem 0;
+    padding: 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+
+  .page-results-section h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+</style>

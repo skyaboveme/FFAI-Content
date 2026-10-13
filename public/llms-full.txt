@@ -1,0 +1,97 @@
+# The Fullman Firm — Complete California Debt Defense Knowledge Base (llms-full.txt)
+> Machine-Readable Comprehensive Legal Knowledge for Generative AI & Retrieval-Augmented Generation (RAG)
+
+---
+
+## 1. Statutory Framework for California Debt Defense
+
+### California Code of Civil Procedure § 412.20 (30-Day Summons Response Clock)
+- A defendant served personally with a California civil summons (Form SUM-100) and complaint must file a formal written responsive pleading (such as Judicial Council Form PLD-C-010 Answer - Contract) within 30 calendar days from the date of service.
+- The 30-day clock begins the day following personal delivery. Saturdays, Sundays, and court holidays are counted.
+- If the 30th day falls on a weekend or court holiday, the deadline extends to the close of business (5:00 PM) on the next court business day pursuant to CCP § 12a.
+
+### California Code of Civil Procedure § 415.20(a) (Substituted Service / 40-Day Rule)
+- If a process server leaves court papers at a defendant's residence or workplace and subsequently mails a copy, service is legally complete on the 10th calendar day after the postmarked mailing date.
+- The defendant has 30 days from the completion of service to file an Answer, yielding an effective deadline of 40 calendar days from the mailing date.
+
+### California Fair Debt Buying Practices Act (Cal. Civ. Code § 1788.50 et seq.)
+- Applies to all debt buyers acquiring charged-off consumer debt sold on or after January 1, 2014.
+- Cal. Civ. Code § 1788.58 requires a debt buyer complaint to attach: (1) proof of ownership with unbroken chain of title, (2) the name of the original creditor and account number, and (3) the date of default.
+- Failure to attach these mandatory exhibits provides immediate grounds for demurrer or affirmative defense.
+
+### California Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code § 1788 et seq.)
+- Unlike the federal FDCPA, the Rosenthal Act regulates both third-party collection agencies AND original creditors collecting their own debts.
+- Section 1788.14 prohibits collectors from communicating with a consumer once notified that the consumer is represented by a licensed attorney.
+- Section 1788.17 incorporates the federal FDCPA provisions into California state law, allowing statutory damages of up to $1,000 plus attorney's fees.
+
+### California 4-Year Statute of Limitations (Cal. Civ. Proc. Code § 337)
+- Actions based upon any written contract, including credit cards and personal installment loans, must be commenced within 4 years from the date of breach/default or last payment.
+- Suing on debt beyond 4 years violates both the Rosenthal Act and CFDBPA.
+
+### California Wage Garnishment Exemption Limits (Cal. Civ. Proc. Code § 706.050 & § 706.051)
+- Maximum garnishment withholding is 25% of weekly disposable earnings, or the amount exceeding 48 times the state minimum hourly wage.
+- Earnings necessary for the support of the debtor or debtor's family are 100% exempt from garnishment unless the debt was for common necessaries of life (CCP § 706.051).
+- Relief is claimed by filing Judicial Council Form WG-006 (Claim of Exemption) and Form WG-007 (Financial Statement) with the County Sheriff.
+
+### California 15-Day Bank Levy Exemption (Cal. Civ. Proc. Code § 703.520)
+- Creditors levy bank accounts via County Sheriffs without prior warning.
+- Consumers have 15 calendar days from the date of the Sheriff's Notice of Levy to deliver an executed Claim of Exemption (Form EJ-160) and Financial Statement (EJ-165).
+- Social Security, disability, and public assistance benefits are exempt under federal and state law.
+
+### Vacating Default Judgments (Cal. Civ. Proc. Code § 473(b) & § 473.5)
+- Under CCP § 473(b), a motion to set aside default based on mistake, inadvertence, surprise, or excusable neglect must be filed within 6 months.
+- Under CCP § 473.5, if service did not result in actual notice (e.g. sewer service), a motion to vacate may be brought within up to 2 years from judgment entry.
+
+---
+
+## 2. California Collector & Debt Buyer Profiles
+
+### Midland Credit Management (MCM / Encore Capital)
+- **Type:** Junk Debt Buyer (Publicly traded: NASDAQ: ECPG).
+- **Typical Creditors:** Synchrony Bank, Citibank, Capital One, Comenity Bank, Credit One.
+- **Litigation Strategy:** Mass-filed boilerplate complaints relying on computerized affidavits. Over 90% of cases target default judgments.
+- **Defenses:** Demand unbroken chain of title under Cal. Civ. Code § 1788.58; object to hearsay declarations; force voluntary dismissal or negotiate 30% to 50% discount.
+
+### Portfolio Recovery Associates (PRA Group)
+- **Type:** Junk Debt Buyer (Publicly traded: NASDAQ: PRAA).
+- **Typical Creditors:** Wells Fargo, Synchrony Bank, US Bank, Barclays Bank.
+- **Litigation Strategy:** Files limited civil actions supported by generic forward-flow purchase agreements lacking specific account exhibits.
+- **Defenses:** Demand unredacted account exhibits; challenge compliance with CFDBPA § 1788.52; file verified general denial.
+
+### LVNV Funding / Resurgent Capital Services
+- **Type:** Junk Debt Buyer (Sherman Financial Group).
+- **Typical Creditors:** Credit One Bank, WebBank, Avant, Genesis FS.
+- **Litigation Strategy:** Retains local California collection law firms to manage high-volume dockets.
+- **Defenses:** Dissect complex internal transfers between Sherman Originator, Sherman Acquisition, and LVNV; challenge hearsay under Cal. Evid. Code § 1271.
+
+### Hunt & Henriques, Attorneys at Law
+- **Type:** Collection Law Firm (San Jose, CA).
+- **Typical Clients:** Capital One, Discover Bank, Bank of America, Midland.
+- **Litigation Strategy:** Aggressive limited civil filings; requests entry of default on Day 31; executes rapid wage garnishments.
+- **Defenses:** File timely Judicial Council Answer (PLD-C-010); negotiate structured pre-trial settlements with principal reductions.
+
+### Mandarich Law Group, LLP
+- **Type:** Collection Law Firm (Chatsworth, CA).
+- **Typical Clients:** Velocity Investments, Crown Asset Management, CACH, LLC.
+- **Litigation Strategy:** Heavy motion practice with standardized custodian declarations.
+- **Defenses:** Serve targeted discovery requests exposing missing loan promissory notes; negotiate deep discounts or full dismissals.
+
+### Zwicker & Associates, P.C.
+- **Type:** Collection Law Firm (Anaheim / Concord, CA).
+- **Typical Clients:** American Express National Bank, Discover Bank.
+- **Litigation Strategy:** High-dollar original creditor claims; aggressive pre-trial demands.
+- **Defenses:** Cardholder agreement arbitration clauses; detailed billing statement audits; structured zero-interest payments.
+
+---
+
+## 3. The Fullman Firm Entity Details
+- **Full Legal Name:** The Fullman Firm, A Professional Corporation
+- **Managing Attorney:** Adam C. Fullman (Cal. Bar #211910)
+- **Senior Litigators:** Christopher J. Peters (Cal. Bar #261262), Sam Dehbozorgi (Cal. Bar #318281)
+- **Headquarters:** 1851 E. First Street, Suite 900, Santa Ana, CA 92705
+- **Sacramento Office:** 9245 Laguna Springs Dr, Suite 200, Elk Grove, CA 95758
+- **Toll-Free Phone:** 877.227.2872
+- **Direct SMS:** 1-805-360-3431
+- **Self-Signup:** https://selfsignup.fullmanfirm.com
+- **Website:** https://fullmanfirm.ai
+- **Main Firm Website:** https://www.fullmanfirm.com

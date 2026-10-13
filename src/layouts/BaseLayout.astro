@@ -1,0 +1,264 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyMobileBar from '../components/StickyMobileBar.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalUrl?: string;
+  activePath?: string;
+  pageType?: "WebPage" | "FAQPage" | "HowTo" | "AboutPage" | "ItemPage";
+  breadcrumbs?: Array<{ name: string; url: string }>;
+  faqSchema?: Array<{ question: string; answer: string }>;
+  howToSchema?: {
+    name: string;
+    description: string;
+    steps: Array<{ name: string; text: string }>;
+  };
+}
+
+const {
+  title,
+  description,
+  canonicalUrl = Astro.url.href,
+  activePath = Astro.url.pathname,
+  breadcrumbs = [],
+  faqSchema,
+  howToSchema
+} = Astro.props;
+
+// Build JSON-LD Graph
+const schemaGraph: any[] = [
+  {
+    "@type": ["LegalService", "Organization"],
+    "@id": "https://fullmanfirm.ai/#organization",
+    "name": "The Fullman Firm",
+    "legalName": "The Fullman Firm, A Professional Corporation",
+    "alternateName": "Fullman Firm California Debt Defense",
+    "url": "https://fullmanfirm.ai",
+    "logo": "https://fullmanfirm.ai/favicon.svg",
+    "telephone": "+1-877-227-2872",
+    "priceRange": "$$",
+    "currenciesAccepted": "USD",
+    "paymentAccepted": "Credit Card, Debit Card, ClientCredit, Affirm, Bank Transfer",
+    "areaServed": {
+      "@type": "State",
+      "name": "California",
+      "containsPlace": [
+        { "@type": "AdministrativeArea", "name": "Orange County, CA" },
+        { "@type": "AdministrativeArea", "name": "Los Angeles County, CA" },
+        { "@type": "AdministrativeArea", "name": "San Diego County, CA" },
+        { "@type": "AdministrativeArea", "name": "Riverside County, CA" },
+        { "@type": "AdministrativeArea", "name": "San Bernardino County, CA" },
+        { "@type": "AdministrativeArea", "name": "Sacramento County, CA" },
+        { "@type": "AdministrativeArea", "name": "Santa Clara County, CA" },
+        { "@type": "AdministrativeArea", "name": "Alameda County, CA" }
+      ]
+    },
+    "address": [
+      {
+        "@type": "PostalAddress",
+        "streetAddress": "1851 E. First Street, Suite 900",
+        "addressLocality": "Santa Ana",
+        "addressRegion": "CA",
+        "postalCode": "92705",
+        "addressCountry": "US"
+      },
+      {
+        "@type": "PostalAddress",
+        "streetAddress": "9245 Laguna Springs Dr, Suite 200",
+        "addressLocality": "Elk Grove",
+        "addressRegion": "CA",
+        "postalCode": "95758",
+        "addressCountry": "US"
+      }
+    ],
+    "sameAs": [
+      "https://www.fullmanfirm.com",
+      "https://www.google.com/maps/place/The+Fullman+Firm/@33.7468224,-117.8385609,15z",
+      "https://www.yelp.com/biz/the-fullman-firm-santa-ana",
+      "https://www.youtube.com/user/fullmanfirm/featured",
+      "https://www.facebook.com/TheFullmanFirmPc",
+      "https://instagram.com/thefullmanfirmpc",
+      "https://www.tiktok.com/@the.fullman.firm"
+    ],
+    "potentialAction": [
+      {
+        "@type": "ContactAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "tel:8772272872",
+          "actionPlatform": ["http://schema.org/MobilePlatform", "http://schema.org/DesktopPlatform"]
+        },
+        "result": {
+          "@type": "CommunicateAction",
+          "name": "Telephone Consultation"
+        }
+      },
+      {
+        "@type": "ReserveAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://selfsignup.fullmanfirm.com",
+          "inLanguage": "en-US",
+          "actionPlatform": ["http://schema.org/MobilePlatform", "http://schema.org/DesktopPlatform"]
+        },
+        "result": {
+          "@type": "Reservation",
+          "name": "Online Legal Retainer & Intake"
+        }
+      }
+    ]
+  },
+  {
+    "@type": "Person",
+    "@id": "https://fullmanfirm.ai/firm#adam-c-fullman",
+    "name": "Adam C. Fullman",
+    "jobTitle": "Founding Partner & Attorney at Law",
+    "worksFor": { "@id": "https://fullmanfirm.ai/#organization" },
+    "memberOf": {
+      "@type": "Organization",
+      "name": "State Bar of California",
+      "identifier": "211910"
+    },
+    "alumniOf": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "University of San Diego School of Law"
+      },
+      {
+        "@type": "EducationalOrganization",
+        "name": "University of California, Irvine"
+      }
+    ]
+  },
+  {
+    "@type": "Person",
+    "@id": "https://fullmanfirm.ai/firm#christopher-j-peters",
+    "name": "Christopher J. Peters",
+    "jobTitle": "Partner & Litigation Attorney",
+    "worksFor": { "@id": "https://fullmanfirm.ai/#organization" },
+    "memberOf": {
+      "@type": "Organization",
+      "name": "State Bar of California",
+      "identifier": "261262"
+    },
+    "alumniOf": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "Western State College of Law"
+      }
+    ]
+  },
+  {
+    "@type": "Person",
+    "@id": "https://fullmanfirm.ai/firm#sam-dehbozorgi",
+    "name": "Sam Dehbozorgi",
+    "jobTitle": "Partner & Trial Attorney",
+    "worksFor": { "@id": "https://fullmanfirm.ai/#organization" },
+    "memberOf": {
+      "@type": "Organization",
+      "name": "State Bar of California",
+      "identifier": "318281"
+    },
+    "alumniOf": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "Whittier Law School"
+      }
+    ]
+  }
+];
+
+// Add Breadcrumbs schema
+if (breadcrumbs.length > 0) {
+  schemaGraph.push({
+    "@type": "BreadcrumbList",
+    "itemListElement": breadcrumbs.map((crumb, idx) => ({
+      "@type": "ListItem",
+      "position": idx + 1,
+      "name": crumb.name,
+      "item": crumb.url.startsWith("http") ? crumb.url : `https://fullmanfirm.ai${crumb.url}`
+    }))
+  });
+}
+
+// Add FAQ schema
+if (faqSchema && faqSchema.length > 0) {
+  schemaGraph.push({
+    "@type": "FAQPage",
+    "mainEntity": faqSchema.map((item) => ({
+      "@type": "Question",
+      "name": item.question,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": item.answer
+      }
+    }))
+  });
+}
+
+// Add HowTo schema
+if (howToSchema) {
+  schemaGraph.push({
+    "@type": "HowTo",
+    "name": howToSchema.name,
+    "description": howToSchema.description,
+    "step": howToSchema.steps.map((step, idx) => ({
+      "@type": "HowToStep",
+      "position": idx + 1,
+      "name": step.name,
+      "text": step.text
+    }))
+  });
+}
+
+const jsonLdString = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": schemaGraph
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    
+    <!-- Machine-readable twin link for agents & LLMs -->
+    <link rel="alternate" type="text/markdown" href={`${canonicalUrl.replace(/\/$/, '')}.md`} title="Plain Markdown Twin" />
+    <link rel="llms-txt" href="/llms.txt" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="The Fullman Firm AI Answer Library" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- High-Fidelity Schema.org JSON-LD -->
+    <script type="application/ld+json" set:html={jsonLdString} />
+  </head>
+  <body>
+    <Header activePath={activePath} />
+    
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+    <StickyMobileBar />
+  </body>
+</html>

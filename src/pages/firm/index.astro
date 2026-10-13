@@ -1,0 +1,312 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { ATTORNEYS } from '../../data/attorneys';
+
+const firmFacts = [
+  { label: "Founding Year", value: "2005 (20+ Years in Practice)", isMono: false },
+  { label: "Combined Legal Experience", value: "Over 40 Years", isMono: false },
+  { label: "State Bar Licensing", value: "State Bar of California", isMono: false },
+  { label: "Client Reviews", value: "536+ 5-Star Verified Ratings", isMono: false }
+];
+---
+
+<BaseLayout
+  title="California Debt Defense Attorneys — The Fullman Firm Legal Team"
+  description="Meet the California debt defense attorneys at The Fullman Firm. Founded in 2005 by Adam C. Fullman (Bar #211910). We defend consumers statewide in all 58 California counties."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Firm & Team", url: "/firm" }
+  ]}
+  activePath="/firm"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <span class="badge badge-emergency">California State Bar Licensed Advocates</span>
+      <h1 class="page-h1">The Fullman Firm: Consumer Defense Legal Team</h1>
+      <p class="directory-lead">
+        Founded in 2005, The Fullman Firm is a premier California consumer protection law firm. We defend everyday individuals and small businesses against aggressive junk debt buyers, national banks, default judgments, and wage garnishments.
+      </p>
+
+      <div class="firm-stats-strip">
+        <div class="stat-cell">
+          <span class="stat-number">2005</span>
+          <span class="stat-label">Firm Founded</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-number">40+</span>
+          <span class="stat-label">Years Combined Experience</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-number">536+</span>
+          <span class="stat-label">5-Star Verified Reviews</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-number">Millions</span>
+          <span class="stat-label">Saved for Clients</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attorney Bio Profiles -->
+    <section class="attorneys-list">
+      <h2>Our California Attorneys</h2>
+      <div class="attorney-cards">
+        {ATTORNEYS.map(attorney => (
+          <article class="attorney-card" id={attorney.slug}>
+            <div class="attorney-card-top">
+              <div class="attorney-avatar-lg">
+                {attorney.name.split(' ').map(n => n[0]).join('')}
+              </div>
+              <div class="attorney-headline">
+                <h3>{attorney.name}</h3>
+                <span class="attorney-role">{attorney.role}</span>
+                <span class="attorney-bar-id">State Bar of California #{attorney.barNumber} (Admitted {attorney.barAdmissionYear})</span>
+              </div>
+            </div>
+
+            <div class="attorney-body">
+              <p>{attorney.bio}</p>
+              
+              <div class="attorney-credentials">
+                <div class="cred-item">
+                  <strong>Law School:</strong> {attorney.education}
+                </div>
+                <div class="cred-item">
+                  <strong>Undergraduate:</strong> {attorney.undergrad}
+                </div>
+              </div>
+
+              <div class="attorney-focus">
+                <strong>Focus Areas:</strong>
+                <ul>
+                  {attorney.areasOfPractice.map(area => (
+                    <li>{area}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Office Locations -->
+    <section class="offices-section">
+      <h2>California Office Locations</h2>
+      <div class="office-cards-grid">
+        <div class="office-card">
+          <span class="badge">Headquarters</span>
+          <h3>Southern California Office</h3>
+          <p>
+            1851 E. First Street, Suite 900<br />
+            Santa Ana, California 92705
+          </p>
+          <a href="tel:877.227.2872" class="office-phone">877.227.2872</a>
+        </div>
+
+        <div class="office-card">
+          <span class="badge">Northern California</span>
+          <h3>Sacramento Area Office</h3>
+          <p>
+            9245 Laguna Springs Dr, Suite 200<br />
+            Elk Grove, California 95758
+          </p>
+          <a href="tel:877.227.2872" class="office-phone">877.227.2872</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Urgency Action Strip -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>Speak Directly With a California Debt Defense Attorney</h3>
+        <p>We review your court documents for free and provide transparent flat-fee defense pricing.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="/firm/fees" class="btn btn-secondary">Review Pricing &amp; Fees</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .directory-lead {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1rem 0 1.75rem 0;
+  }
+
+  .firm-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 640px) {
+    .firm-stats-strip {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .stat-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #ffffff;
+    font-family: var(--font-heading);
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .attorneys-list {
+    margin-bottom: 3.5rem;
+  }
+
+  .attorneys-list h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  .attorney-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .attorney-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+  }
+
+  .attorney-card-top {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .attorney-avatar-lg {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    color: #ffffff;
+    font-size: 1.3rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--primary);
+  }
+
+  .attorney-headline h3 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .attorney-role {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .attorney-bar-id {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-accent);
+    margin-top: 0.2rem;
+  }
+
+  .attorney-credentials {
+    background: rgba(9, 14, 26, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .attorney-focus {
+    margin-top: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .attorney-focus ul {
+    margin: 0.5rem 0 0 1.25rem;
+    color: var(--text-muted);
+  }
+
+  .offices-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .office-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .office-cards-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .office-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+  }
+
+  .office-card h3 {
+    margin: 0.5rem 0 0.4rem 0;
+    font-size: 1.15rem;
+  }
+
+  .office-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .office-phone {
+    font-weight: 700;
+    color: #60a5fa;
+  }
+</style>

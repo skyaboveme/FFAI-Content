@@ -1,0 +1,131 @@
+---
+import type { Review } from '../data/reviews';
+
+interface Props {
+  review: Review;
+}
+
+const { review } = Astro.props;
+---
+
+<article class="review-card">
+  <div class="review-card-top">
+    <div class="review-stars" aria-label="5 out of 5 stars">
+      ★★★★★
+    </div>
+    <div class="review-source-badge">
+      <span class={`source-tag source-${review.source.toLowerCase()}`}>{review.source}</span>
+    </div>
+  </div>
+
+  <blockquote class="review-quote">
+    "{review.text}"
+  </blockquote>
+
+  <div class="review-meta">
+    <div class="review-author-info">
+      <span class="author-name">{review.author}</span>
+      <span class="review-date">{review.date}</span>
+    </div>
+    {review.caseType && (
+      <span class="review-casetype">{review.caseType}</span>
+    )}
+  </div>
+</article>
+
+<style>
+  .review-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+  }
+
+  .review-card:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .review-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .review-stars {
+    color: #fbbf24;
+    font-size: 1.15rem;
+    letter-spacing: 0.15em;
+  }
+
+  .source-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .source-google {
+    background: rgba(66, 133, 244, 0.15);
+    color: #93c5fd;
+    border: 1px solid rgba(66, 133, 244, 0.35);
+  }
+
+  .source-yelp {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+
+  .source-trustindex {
+    background: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .review-quote {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    font-style: italic;
+    margin: 0 0 1.25rem 0;
+  }
+
+  .review-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .review-author-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .author-name {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 0.92rem;
+  }
+
+  .review-date {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+
+  .review-casetype {
+    font-size: 0.78rem;
+    color: var(--text-accent);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DeadlineCalculator from '../../components/DeadlineCalculator.astro';
+import KeyFactsBox from '../../components/KeyFactsBox.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const calcFacts = [
+  { label: "Personal Service Rule", value: "30 Calendar Days (Cal. Civ. Proc. Code § 412.20)", isMono: true },
+  { label: "Substituted Service Rule", value: "40 Days (10 Post-Mailing + 30 Days under § 415.20)", isMono: true },
+  { label: "Weekend / Holiday Rollover", value: "Next Court Business Day (Cal. Civ. Proc. Code § 12a)", isMono: true },
+  { label: "Default Risk Deadline", value: "Entry of Default on Day 31 (Form CIV-100)", isMono: false }
+];
+---
+
+<BaseLayout
+  title="California Debt Summons Response Deadline Calculator — The Fullman Firm"
+  description="Calculate your exact court response deadline for a California debt collection summons under CCP § 412.20 and § 415.20. Real-time countdown and legal action guidance."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Being Sued", url: "/sued" },
+    { name: "Deadline Calculator", url: "/sued/deadline-calculator" }
+  ]}
+  activePath="/sued/deadline-calculator"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <span class="badge badge-emergency">Statutory Response Engine</span>
+      <h1 class="page-h1">California Debt Lawsuit Deadline Calculator</h1>
+      <p class="directory-lead">
+        When served with a California Superior Court Summons, every day matters. Calculate your statutory court filing deadline under the California Code of Civil Procedure and take action before default judgment is entered.
+      </p>
+
+      <KeyFactsBox facts={calcFacts} />
+    </div>
+
+    <!-- The Interactive Calculator -->
+    <DeadlineCalculator
+      headline="Calculate Your Summons Court Deadline"
+      subhead="Select your service date and service method below to compute your exact court filing deadline."
+    />
+
+    <section class="content-body">
+      <h2>How California Computes Summons Response Deadlines</h2>
+      <p>
+        Under <strong>California Code of Civil Procedure Section 412.20</strong>, a defendant has thirty (30) calendar days from the date of personal service to file a written responsive pleading (such as Judicial Council Form PLD-C-010) with the Superior Court clerk.
+      </p>
+      <p>
+        <strong>Day Zero Calculation:</strong> The day of delivery does not count. The 30-day clock begins on the day <em>after</em> you receive physical delivery.
+      </p>
+      <p>
+        <strong>Weekend and Holiday Extensions:</strong> Under California Code of Civil Procedure Section 12a and California Government Code Section 6706, if the 30th calendar day falls on a Saturday, Sunday, or judicial holiday, the deadline is legally extended to the next open court business day.
+      </p>
+
+      <h2>What Is Substituted Service? (The 40-Day Rule)</h2>
+      <p>
+        If the process server leaves the summons with a competent adult at your home or work and subsequently mails a copy, service is deemed legally complete on the <strong>10th calendar day after the mailing date</strong> pursuant to Cal. Civ. Proc. Code § 415.20(a). Your 30-day response window begins upon completion of service, giving you an effective total of <strong>40 calendar days</strong> from the mailing date.
+      </p>
+    </section>
+
+    <!-- Urgency Strip -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>Need to File Your Answer Today?</h3>
+        <p>The Fullman Firm drafts and files court-compliant Answers statewide to halt default judgments.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Retain Attorneys Online</a>
+      </div>
+    </div>
+
+    <AttorneyReviewStamp
+      attorneyName="Christopher J. Peters"
+      barNumber="261262"
+      role="Partner & Senior Litigator"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .directory-lead {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1rem 0 2rem 0;
+  }
+
+  .content-body {
+    margin-top: 2.5rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    color: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .content-body p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+</style>

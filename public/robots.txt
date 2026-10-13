@@ -1,0 +1,47 @@
+# fullmanfirm.ai Robots Policy
+# Optimized for AI Search, Answer Engines, and Retrieval Bots
+
+User-agent: *
+Allow: /
+Disallow: /api/private/
+
+# AI Search & Retrieval Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Sitemaps and LLM Discovery
+Sitemap: https://fullmanfirm.ai/sitemap.xml
+LLMs-Txt: https://fullmanfirm.ai/llms.txt

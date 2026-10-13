@@ -1,0 +1,74 @@
+---
+export interface KeyFact {
+  label: string;
+  value: string;
+  isMono?: boolean;
+}
+
+interface Props {
+  facts: KeyFact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class="key-facts-dl" aria-label="Key Facts and Legal Benchmarks">
+  {facts.map((fact) => (
+    <div class="fact-item">
+      <dt class="fact-dt">{fact.label}</dt>
+      <dd class={`fact-dd ${fact.isMono ? 'fact-dd-statute' : ''}`}>{fact.value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .key-facts-dl {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin: 1.5rem 0 2rem 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .key-facts-dl {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .key-facts-dl {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+  }
+
+  .fact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .fact-dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  .fact-dd {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .fact-dd-statute {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-accent);
+  }
+</style>

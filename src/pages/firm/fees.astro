@@ -1,0 +1,275 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const feeFacts = [
+  { label: "Fee Model", value: "Transparent Flat Fees", isMono: false },
+  { label: "Financing Partner", value: "ClientCredit (Powered by LawPay & Affirm)", isMono: false },
+  { label: "Credit Impact to Check", value: "Zero (Does NOT affect your credit score)", isMono: false },
+  { label: "Court Defense Inclusion", value: "Full Superior Court Representation", isMono: false }
+];
+---
+
+<BaseLayout
+  title="Transparent Flat Legal Fees & Flexible Financing — The Fullman Firm"
+  description="Transparent California debt defense pricing. Flat fees, no hidden hourly charges, and flexible legal financing via ClientCredit powered by LawPay and Affirm without credit impact."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Firm", url: "/firm" },
+    { name: "Fees & Pricing", url: "/firm/fees" }
+  ]}
+  activePath="/firm/fees"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <span class="badge badge-gold">Transparent Flat-Fee Pricing</span>
+      <h1 class="page-h1">California Debt Defense Fees &amp; Flexible Financing</h1>
+      <p class="directory-lead">
+        We believe legal defense should be transparent, accessible, and free of surprise hourly bills. We charge straightforward flat fees for lawsuit defense and debt resolution, putting our skin in the game with our clients.
+      </p>
+    </div>
+
+    <!-- Pricing Model Highlights -->
+    <section class="pricing-cards-section">
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <span class="badge">Lawsuit Defense</span>
+          <h3>Summons &amp; Complaint Defense</h3>
+          <p class="pricing-sub">Full Superior Court representation from Answer to final dismissal or settlement.</p>
+          <div class="price-highlight">
+            <span class="price-type">Predictable Flat Fee</span>
+          </div>
+          <ul class="pricing-features">
+            <li>Drafting and filing Judicial Council Answer (PLD-C-010)</li>
+            <li>Direct notice of attorney representation (halting collector calls)</li>
+            <li>Formal demand for chain of title &amp; CFDBPA compliance</li>
+            <li>Negotiation of dismissal or deep lump-sum debt discount</li>
+            <li>No hourly billing surprises</li>
+          </ul>
+          <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full">Start Online Retainer</a>
+        </div>
+
+        <div class="pricing-card card-featured">
+          <span class="badge badge-emergency">Emergency Post-Judgment</span>
+          <h3>Garnishment &amp; Levy Relief</h3>
+          <p class="pricing-sub">Emergency court actions to stop 25% payroll deductions and unfreeze bank accounts.</p>
+          <div class="price-highlight">
+            <span class="price-type">Fixed Flat Rate</span>
+          </div>
+          <ul class="pricing-features">
+            <li>Emergency Claim of Exemption (WG-006 / EJ-160) filed with Sheriff</li>
+            <li>Motion to Vacate Default Judgment (CCP § 473(b) / § 473.5)</li>
+            <li>Stay of execution and enforcement halt</li>
+            <li>Direct settlement negotiation to permanently eliminate debt</li>
+            <li>Expedited handling for immediate relief</li>
+          </ul>
+          <a href="tel:877.227.2872" class="btn btn-gold btn-full">Emergency Call 877.227.2872</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ClientCredit & Affirm Financing -->
+    <section class="financing-banner">
+      <div class="financing-content">
+        <span class="badge badge-gold">Flexible Legal Lending</span>
+        <h2>ClientCredit Powered by LawPay &amp; Affirm</h2>
+        <p>
+          We are pleased to offer flexible payment options through <strong>ClientCredit</strong>. Powered by LawPay and Affirm, this allows you to retain experienced California defense attorneys immediately without paying the full fee upfront.
+        </p>
+        <div class="affirm-callout">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span><strong>Zero Credit Impact:</strong> Checking if you prequalify or applying for financing through Affirm does <em>NOT</em> affect your credit score.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attorney vs Debt Settlement Company Comparison Table -->
+    <section class="comparison-section">
+      <h2>Why Choose a Licensed California Attorney vs. a Debt Settlement Company?</h2>
+      <p>
+        Many consumers fall victim to out-of-state debt settlement telemarketers who promise "pennies on the dollar" but leave clients completely defenseless when a real lawsuit is filed in California Superior Court.
+      </p>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature / Legal Protection</th>
+              <th>The Fullman Firm (California Law Firm)</th>
+              <th>Non-Lawyer Debt Settlement Company</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Can File an Answer in Court?</strong></td>
+              <td><strong style="color: #10b981;">YES</strong> (Licensed California Bar Attorneys)</td>
+              <td><strong style="color: #ef4444;">NO</strong> (Cannot practice law)</td>
+            </tr>
+            <tr>
+              <td><strong>Can Stop Default Judgments?</strong></td>
+              <td><strong style="color: #10b981;">YES</strong> (Files formal court motions)</td>
+              <td><strong style="color: #ef4444;">NO</strong> (Client gets default judgments)</td>
+            </tr>
+            <tr>
+              <td><strong>Attorney-Client Privilege?</strong></td>
+              <td><strong style="color: #10b981;">YES</strong> (Strict confidential protection)</td>
+              <td><strong style="color: #ef4444;">NO</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Ethical Oversight</strong></td>
+              <td>State Bar of California Regulated</td>
+              <td>Unregulated Sales Call Centers</td>
+            </tr>
+            <tr>
+              <td><strong>Stops Creditor Phone Calls?</strong></td>
+              <td><strong style="color: #10b981;">YES</strong> (Cal. Civ. Code § 1788.14 mandates collectors cease contact)</td>
+              <td>Collectors can continue calling</td>
+            </tr>
+            <tr>
+              <td><strong>Can Vacate Void Judgments?</strong></td>
+              <td><strong style="color: #10b981;">YES</strong> (CCP § 473(b) / § 473.5 motions)</td>
+              <td><strong style="color: #ef4444;">NO</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Attorney Review Stamp -->
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="211910"
+      role="Founding Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .directory-lead {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1rem 0 2rem 0;
+  }
+
+  .pricing-cards-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .pricing-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .pricing-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-featured {
+    border-color: rgba(239, 68, 68, 0.4);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, #131d35 100%);
+  }
+
+  .pricing-card h3 {
+    margin: 0.5rem 0 0.25rem 0;
+    font-size: 1.35rem;
+  }
+
+  .pricing-sub {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .price-highlight {
+    background: rgba(9, 14, 26, 0.7);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .price-type {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .pricing-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .pricing-features li {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .pricing-features li::before {
+    content: "✓";
+    color: #10b981;
+    font-weight: 800;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  .financing-banner {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .financing-content h2 {
+    margin: 0.5rem 0 0.75rem 0;
+    font-size: 1.5rem;
+  }
+
+  .affirm-callout {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(9, 14, 26, 0.6);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .comparison-section h2 {
+    font-size: 1.45rem;
+    margin-bottom: 0.5rem;
+  }
+</style>

@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../components/KeyFactsBox.astro';
+import DeadlineCalculator from '../../components/DeadlineCalculator.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { CASE_RESULTS } from '../../data/results';
+
+const suedFacts = [
+  { label: "Personal Service Clock", value: "30 Calendar Days", isMono: false },
+  { label: "Substituted Service Clock", value: "40 Calendar Days (CCP § 415.20)", isMono: true },
+  { label: "Judicial Council Answer Form", value: "Form PLD-C-010 (Contract)", isMono: true },
+  { label: "Court Filing Fee Waiver", value: "Form FW-001 (If eligible)", isMono: true },
+  { label: "Failure to Answer Risk", value: "Automatic Default Judgment (CCP § 585)", isMono: false },
+  { label: "Fullman Defense", value: "Verified Answer & Dismissal Demand", isMono: false }
+];
+
+const suedResults = CASE_RESULTS.filter(r => r.outcome.includes("Dismiss") || r.outcome === "Settled").slice(0, 4);
+
+const faqList = [
+  {
+    question: "What is an Answer to a California debt collection lawsuit?",
+    answer: "An Answer (Form PLD-C-010) is your formal legal defense filed in Superior Court. It denies the plaintiff's factual claims, asserts statutory affirmative defenses (such as lack of standing or statute of limitations), and prevents the court clerk from entering a default judgment against you."
+  },
+  {
+    question: "How long do I have to file an Answer in California?",
+    answer: "You have 30 calendar days from the date of personal service under Cal. Civ. Proc. Code § 412.20. If served by substituted service (left at your residence or workplace and subsequently mailed), you have 40 calendar days from the date of mailing (CCP § 415.20(a))."
+  },
+  {
+    question: "What happens if I cannot afford the court filing fee for an Answer?",
+    answer: "You can apply for a fee waiver by filing Judicial Council Form FW-001 (Request to Waive Court Fees) and Form FW-003 (Order on Court Fee Waiver) alongside your Answer. If your income falls below statutory poverty guidelines or you receive public assistance, the court waives all filing fees."
+  },
+  {
+    question: "Can I settle the lawsuit without going to trial?",
+    answer: "Yes. The vast majority of debt collection lawsuits handled by The Fullman Firm settle without a trial. By filing a formal Answer and demanding proof of chain of title, we create immediate litigation risk for the collector, forcing deep settlements (often 30% to 50% of the claim) or outright dismissals."
+  }
+];
+---
+
+<BaseLayout
+  title="Being Sued by a Debt Collector in California: 30-Day Summons Response Guide"
+  description="California debt collection lawsuit defense guide. Calculate your 30-day response deadline under CCP § 412.20, file Form PLD-C-010, assert affirmative defenses, and avoid default judgments."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Being Sued", url: "/sued" }
+  ]}
+  faqSchema={faqList}
+  howToSchema={{
+    name: "How to Respond to a California Debt Collection Lawsuit",
+    description: "Step-by-step statutory instructions for responding to a California Superior Court Summons and Complaint within 30 days.",
+    steps: [
+      { name: "Verify the Date of Service", text: "Confirm the exact date and method you received the Summons (Form SUM-100) and Complaint (Form PLD-C-001) to calculate your 30-day deadline under CCP § 412.20." },
+      { name: "Audit Plaintiff Standing & Chain of Title", text: "Check whether the plaintiff is the original creditor or a debt buyer under the California Fair Debt Buying Practices Act (Civ. Code § 1788.58)." },
+      { name: "Prepare Judicial Council Form PLD-C-010", text: "Draft your formal Answer denying the common counts and asserting affirmative defenses including Statute of Limitations (CCP § 337) and lack of standing." },
+      { name: "Serve Plaintiff & File with Superior Court", text: "Have a non-party adult mail a copy to the plaintiff's attorney with a Proof of Service (Form POS-030), and file the original with the court clerk before day 30." }
+    ]
+  }}
+  activePath="/sued"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <div class="header-pills">
+        <span class="badge badge-emergency">Flagship Answer Guide</span>
+        <span class="badge">Cal. Civ. Proc. Code § 412.20</span>
+      </div>
+
+      <h1 class="page-h1">
+        What to Do When Sued by a Debt Collector in California: The 30-Day Action Guide
+      </h1>
+
+      <!-- Answer First Box: 52 Words, Quotable -->
+      <DirectAnswer
+        answer="When served with a debt collection lawsuit in California, you have exactly 30 calendar days to file a written Answer (Form PLD-C-010) with the Superior Court (Cal. Civ. Proc. Code § 412.20). Doing nothing results in an immediate default judgment, enabling 25% wage garnishment, frozen bank accounts, and 10% annual statutory interest."
+        statuteCitation="Cal. Civ. Proc. Code § 412.20 & § 585"
+      />
+
+      <!-- Key Facts Definition List -->
+      <KeyFactsBox facts={suedFacts} />
+    </div>
+
+    <!-- Above-the-fold interactive deadline tool -->
+    <DeadlineCalculator
+      headline="Calculate Your Summons Response Countdown"
+      subhead="Enter the date papers were delivered to see your deadline date and days remaining under California court rules."
+    />
+
+    <!-- Urgency and Action Strip -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Need an Answer Prepared and Filed Fast?
+        </h3>
+        <p>The Fullman Firm prepares court-verified Answers, asserts California statutory defenses, and files directly with your local Superior Court.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Start Online Now</a>
+      </div>
+    </div>
+
+    <!-- Detailed Explanation in Semantic H2 Sub-questions -->
+    <section class="content-body">
+      <h2>1. How Does the 30-Day Response Clock Work in California?</h2>
+      <p>
+        The 30-day response clock begins the day <em>after</em> you receive physical delivery of the Summons (Form SUM-100) and Complaint. Under California Code of Civil Procedure Section 412.20, every calendar day counts, including Saturdays, Sundays, and legal court holidays.
+      </p>
+      <p>
+        However, if the 30th calendar day lands on a weekend or an official California court holiday, California Code of Civil Procedure Section 12a extends your filing deadline to 5:00 PM on the next open court business day.
+      </p>
+
+      <h2>2. What Is Substituted Service in California (The 40-Day Rule)?</h2>
+      <p>
+        Under California Code of Civil Procedure Section 415.20, if a process server attempts personal delivery with reasonable diligence but cannot reach you, they may leave the papers with a competent member of your household (at least 18 years old) or someone in charge of your usual place of business.
+      </p>
+      <p>
+        The process server must also mail a secondary copy of the summons and complaint to you via first-class mail. Under CCP § 415.20(a), substituted service is deemed legally complete on the <strong>10th calendar day after mailing</strong>. Therefore, you have a total of <strong>40 calendar days</strong> from the date of the postmarked mailing to file your Answer.
+      </p>
+
+      <h2>3. What Happens If You Do Not File an Answer?</h2>
+      <p>
+        If no responsive pleading is lodged with the court clerk by the deadline, the plaintiff's attorney will immediately file Judicial Council Form CIV-100 (Request for Entry of Default).
+      </p>
+      <p>
+        Once default is recorded by the court clerk:
+      </p>
+      <ul>
+        <li>You forfeit all legal rights to contest the debt, demand documentation, or assert defenses.</li>
+        <li>The court issues a civil judgment awarding the plaintiff 100% of the requested principal, accrued interest, court costs, and attorney's fees.</li>
+        <li>The judgment accrues interest at California's statutory rate of 10% per year (Cal. Civ. Proc. Code § 685.010).</li>
+        <li>The plaintiff obtains a Writ of Execution (EJ-130) authorizing County Sheriffs to garnish 25% of your paychecks and seize all balances in your bank accounts.</li>
+      </ul>
+
+      <h2>4. Common Affirmative Defenses in California Debt Lawsuits</h2>
+      <p>
+        When The Fullman Firm files an Answer on your behalf, we do not simply deny the allegations; we audit the complaint for mandatory California statutory defenses:
+      </p>
+      <ul>
+        <li><strong>California Statute of Limitations (CCP § 337):</strong> In California, lawsuits based on written contracts (including credit cards and personal loans) must be filed within 4 years from the date of default or last payment. If the plaintiff sues on a stale account, the case must be dismissed with prejudice.</li>
+        <li><strong>California Fair Debt Buying Practices Act (Civ. Code § 1788.58):</strong> Debt buyers like Midland, Portfolio Recovery, and LVNV must attach authenticated proof of debt ownership, original account number, and date of default to their complaint. Missing exhibits violate California law.</li>
+        <li><strong>Lack of Standing / Broken Chain of Title:</strong> Debt buyers purchase massive electronic spreadsheets. If they cannot produce unredacted bills of sale tracing the exact account from the original bank to the plaintiff, they cannot prove they own the debt.</li>
+        <li><strong>Improper Service of Process:</strong> If you were never served or papers were delivered to an old address, the court lacks personal jurisdiction.</li>
+      </ul>
+
+      <h2>5. What The Fullman Firm Does When You Hire Us</h2>
+      <p>
+        We handle your entire defense so you never have to face aggressive collection lawyers or walk into a courtroom alone:
+      </p>
+      <ol>
+        <li><strong>Emergency Filing:</strong> We draft, execute, and file your formal Answer with your County Superior Court, eliminating the risk of default.</li>
+        <li><strong>Direct Attorney Representation:</strong> We serve notice of representation on the collection law firm. From that moment, collectors are legally prohibited from calling or harassing you directly (Cal. Civ. Code § 1788.14).</li>
+        <li><strong>Litigation Audits:</strong> We demand complete accounting statements, chain-of-title assignments, and forward-flow contracts.</li>
+        <li><strong>Aggressive Resolution:</strong> We force voluntary dismissals with prejudice or negotiate pennies-on-the-dollar lump sums or long-term interest-free payment terms.</li>
+      </ol>
+    </section>
+
+    <!-- Relevant Case Results -->
+    <section class="page-results-section">
+      <h3>Verified California Sued Case Outcomes</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Plaintiff</th>
+              <th>Original Claim</th>
+              <th>Final Outcome</th>
+              <th>Court</th>
+            </tr>
+          </thead>
+          <tbody>
+            {suedResults.map(r => (
+              <tr>
+                <td><strong>{r.plaintiff}</strong></td>
+                <td><s>${r.originalDebt.toLocaleString()}</s></td>
+                <td><strong style="color: #10b981;">{r.outcome} (${r.resolvedAmount.toLocaleString()})</strong></td>
+                <td>{r.countyCourt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Related Questions Cluster -->
+    <section class="faq-cluster-section">
+      <h3>Frequently Asked Questions About California Debt Summons</h3>
+      <div class="faq-grid">
+        {faqList.map(item => (
+          <div class="faq-card">
+            <h4>{item.question}</h4>
+            <p>{item.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Attorney Verification & Disclaimers -->
+    <AttorneyReviewStamp
+      attorneyName="Christopher J. Peters"
+      barNumber="261262"
+      role="Partner & Senior Litigator"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .header-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .content-body {
+    margin-top: 2.5rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    color: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .content-body p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .content-body ul, .content-body ol {
+    margin: 1rem 0 1.5rem 1.5rem;
+  }
+
+  .content-body li {
+    font-size: 1rem;
+    color: #cbd5e1;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-results-section {
+    margin: 3rem 0;
+    padding: 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+
+  .page-results-section h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .faq-cluster-section {
+    margin: 3rem 0;
+  }
+
+  .faq-cluster-section h3 {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .faq-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .faq-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .faq-card h4 {
+    font-size: 1.05rem;
+    margin-top: 0;
+    margin-bottom: 0.6rem;
+    color: #ffffff;
+  }
+
+  .faq-card p {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+</style>

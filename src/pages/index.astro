@@ -1,0 +1,488 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DirectAnswer from '../components/DirectAnswer.astro';
+import KeyFactsBox from '../components/KeyFactsBox.astro';
+import DeadlineCalculator from '../components/DeadlineCalculator.astro';
+import CollectorCard from '../components/CollectorCard.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import AttorneyReviewStamp from '../components/AttorneyReviewStamp.astro';
+
+import { COLLECTORS } from '../data/collectors';
+import { CASE_RESULTS } from '../data/results';
+import { REVIEWS } from '../data/reviews';
+import { ATTORNEYS } from '../data/attorneys';
+import { FAQS } from '../data/faq';
+
+const homeFacts = [
+  { label: "California Response Clock", value: "30 Calendar Days", isMono: false },
+  { label: "Primary Governing Statute", value: "Cal. Civ. Proc. Code § 412.20", isMono: true },
+  { label: "Default Judgment Risk", value: "25% Wage Garnishment & 10% Interest", isMono: false },
+  { label: "Fullman Firm Practice", value: "Licensed California Bar Defense", isMono: false }
+];
+
+const featuredCollectors = COLLECTORS.slice(0, 6);
+const featuredReviews = REVIEWS.slice(0, 3);
+const featuredResults = CASE_RESULTS.slice(0, 5);
+
+const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
+  question: f.question,
+  answer: f.shortAnswer
+}));
+---
+
+<BaseLayout
+  title="The Fullman Firm AI — California Debt Lawsuit Defense & Answer Engine"
+  description="Authoritative, machine-readable California debt lawsuit defense library. Sued by Midland, Portfolio Recovery, LVNV, or Hunt & Henriques? Calculate your 30-day court deadline and get verified defense representation."
+  faqSchema={faqSchemaItems}
+  activePath="/"
+>
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-container">
+      <div class="hero-badge-wrap">
+        <span class="badge badge-emergency">
+          <span class="pulsing-dot"></span>
+          Emergency Legal Defense
+        </span>
+        <span class="badge badge-gold">Admitted to State Bar of California</span>
+      </div>
+
+      <h1 class="hero-title">
+        Sued by a Debt Collector in California? <br class="hidden-mobile" />
+        <span class="text-gradient">Get Answers. Stop Default. Protect Your Paycheck.</span>
+      </h1>
+
+      <!-- Answer First Box: 50 words self-contained for human clarity and LLM retrieval -->
+      <DirectAnswer
+        answer="In California, consumers served with a debt collection lawsuit have exactly 30 calendar days to file a formal written Answer with the Superior Court (Cal. Civ. Proc. Code § 412.20). Ignoring the summons results in an immediate default judgment, exposing your bank accounts to total levy and paychecks to 25% wage garnishment."
+        statuteCitation="Cal. Civ. Proc. Code § 412.20"
+      />
+
+      <!-- Key Facts Definition List -->
+      <KeyFactsBox facts={homeFacts} />
+
+      <!-- Interactive California Response Deadline Tool Above Fold -->
+      <DeadlineCalculator />
+
+      <!-- Emergency Conversion Action Strip -->
+      <div class="urgency-strip">
+        <div class="urgency-content">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Don't Let the Collector Take a 10-Year Default Judgment
+          </h3>
+          <p>Over 90% of California debt lawsuits end in default because consumers don't answer. We fight back.</p>
+        </div>
+        <div class="urgency-actions">
+          <a href="tel:877.227.2872" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Call 877.227.2872</span>
+          </a>
+          <a href="sms:1-805-360-3431" class="btn btn-secondary">
+            <span>Text 805.360.3431</span>
+          </a>
+          <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+            <span>Start Online Intake</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Six Core Hubs Grid -->
+  <section class="hubs-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge">Legal Knowledge Architecture</span>
+        <h2>Explore California Debt Defense Hubs</h2>
+        <p>Fact-dense, machine-readable legal answers structured for California consumers, courts, and AI answer engines.</p>
+      </div>
+
+      <div class="card-grid">
+        <div class="card hub-card">
+          <div class="hub-icon">⚖️</div>
+          <h3><a href="/sued">Being Sued by a Collector</a></h3>
+          <p>What to do when served with a California Summons and Complaint. The 30-day deadline, filing Form PLD-C-010, and mandatory evidentiary defenses.</p>
+          <a href="/sued" class="hub-link">Open Sued Hub &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-icon">🏢</div>
+          <h3><a href="/collectors">Collector Directory (30+)</a></h3>
+          <p>Deep-dive litigation dossiers on Midland, Portfolio Recovery, LVNV, Hunt & Henriques, Mandarich, Zwicker, and 25+ California debt buyers.</p>
+          <a href="/collectors" class="hub-link">View All Collectors &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-icon">🛑</div>
+          <h3><a href="/judgment">After Judgment & Enforcement</a></h3>
+          <p>Stopping 25% wage garnishments, releasing frozen bank account levies (EJ-160), and filing Motions to Vacate Default Judgments (CCP § 473(b)).</p>
+          <a href="/judgment" class="hub-link">Post-Judgment Relief &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-icon">📜</div>
+          <h3><a href="/california">California Consumer Statutes</a></h3>
+          <p>The Rosenthal Fair Debt Collection Practices Act, the California Fair Debt Buying Practices Act (CFDBPA), and statutes of limitations.</p>
+          <a href="/california" class="hub-link">Statutory Library &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-icon">💡</div>
+          <h3><a href="/answers">Machine Answer Library (Q&A)</a></h3>
+          <p>Direct 50-word answers to the most common California debt collection questions, marked up with FAQPage and HowTo schemas.</p>
+          <a href="/answers" class="hub-link">Search Q&A Library &rarr;</a>
+        </div>
+
+        <div class="card hub-card">
+          <div class="hub-icon">⭐</div>
+          <h3><a href="/firm">Firm Proof & Transparent Fees</a></h3>
+          <p>Flat-fee pricing, ClientCredit / Affirm financing without credit impact, verified case results, and attorney bar credentials.</p>
+          <a href="/firm" class="hub-link">Meet Our Attorneys &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Collectors Showcase -->
+  <section class="collectors-section">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <span class="badge">Who Is Suing You?</span>
+          <h2>California Debt Buyer & Law Firm Dossiers</h2>
+          <p>Click your collector below to see typical tactics, court venues, and our verified defense results.</p>
+        </div>
+        <a href="/collectors" class="btn btn-outline">View All 30+ Collectors</a>
+      </div>
+
+      <div class="card-grid">
+        {featuredCollectors.map(collector => (
+          <CollectorCard collector={collector} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Results Table -->
+  <section class="results-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-success">Proven Defense History</span>
+        <h2>Recent California Court Results</h2>
+        <p>Real dismissals, settled balances, and debt reductions achieved for California consumers.</p>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Plaintiff / Collector</th>
+              <th>Original Debt</th>
+              <th>Resolved Balance</th>
+              <th>Outcome</th>
+              <th>Superior Court Venue</th>
+              <th>Fullman Defense Strategy</th>
+            </tr>
+          </thead>
+          <tbody>
+            {featuredResults.map(res => (
+              <tr>
+                <td><strong>{res.plaintiff}</strong></td>
+                <td><s>${res.originalDebt.toLocaleString()}</s></td>
+                <td><strong style="color: #10b981;">${res.resolvedAmount.toLocaleString()}</strong></td>
+                <td><span class="badge badge-success">{res.outcome}</span></td>
+                <td>{res.countyCourt}</td>
+                <td style="font-size: 0.85rem;">{res.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="results-disclaimer">
+        *Disclaimer: Prior results do not guarantee a similar outcome in your case. Every lawsuit depends on specific facts, evidence, and court jurisdiction (Cal. Rules of Prof. Conduct 7.1–7.5).
+      </p>
+    </div>
+  </section>
+
+  <!-- Client Proof & Reviews -->
+  <section class="reviews-section">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <span class="badge badge-gold">536+ Verified 5-Star Reviews</span>
+          <h2>What Real Clients Say About The Fullman Firm</h2>
+          <p>Reviews independently submitted to Google, Yelp, and Trustindex.</p>
+        </div>
+        <div class="review-sources-pills">
+          <span class="badge">Google Verified</span>
+          <span class="badge">Yelp Verified</span>
+          <span class="badge">Trustindex 4.9/5</span>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        {featuredReviews.map(rev => (
+          <ReviewCard review={rev} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Machine & Agent Infrastructure Showcase -->
+  <section class="agent-layer-section">
+    <div class="container">
+      <div class="agent-box">
+        <div class="agent-content">
+          <span class="badge badge-emergency">Autonomous Agent & Developer Protocol</span>
+          <h2>The Machine-Readable Law Firm</h2>
+          <p>
+            <code>fullmanfirm.ai</code> provides stable OpenAPI endpoints, plain Markdown mirrors (<code>.md</code>), an MCP server at <code>/mcp</code>, and machine discovery manifests for ChatGPT, Claude, Perplexity, and custom agents.
+          </p>
+          <div class="agent-endpoints-list">
+            <div class="endpoint-chip">
+              <span class="method">GET</span>
+              <code>/agents/v1/deadline</code>
+            </div>
+            <div class="endpoint-chip">
+              <span class="method">GET</span>
+              <code>/agents/v1/collectors</code>
+            </div>
+            <div class="endpoint-chip">
+              <span class="method">GET</span>
+              <code>/agents/v1/fees</code>
+            </div>
+            <div class="endpoint-chip">
+              <span class="method">POST</span>
+              <code>/agents/v1/intake</code>
+            </div>
+          </div>
+        </div>
+        <div class="agent-actions">
+          <a href="/agents" class="btn btn-primary">Agent API Docs</a>
+          <a href="/openapi.json" class="btn btn-outline" target="_blank">OpenAPI 3.1 Spec</a>
+          <a href="/llms.txt" class="btn btn-outline" target="_blank">/llms.txt Map</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Attorney Verification Stamp -->
+  <div class="container">
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="211910"
+      role="Founding Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    padding: 3rem 0 2rem 0;
+    position: relative;
+  }
+
+  .hero-container {
+    max-width: 900px;
+  }
+
+  .hero-badge-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #60a5fa 0%, #ffffff 60%, #93c5fd 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hidden-mobile {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .hidden-mobile {
+      display: inline;
+    }
+  }
+
+  .section-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 2.5rem auto;
+  }
+
+  .section-header h2 {
+    margin-top: 0.5rem;
+  }
+
+  .section-header-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .section-header-row {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .hubs-section, .collectors-section, .results-section, .reviews-section, .agent-layer-section {
+    padding: 3.5rem 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .hub-icon {
+    font-size: 2rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .hub-card h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .hub-card h3 a:hover {
+    color: var(--primary);
+  }
+
+  .hub-card p {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .hub-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-accent);
+    margin-top: 0.5rem;
+  }
+
+  .hub-link:hover {
+    color: #ffffff;
+    padding-left: 3px;
+  }
+
+  .results-disclaimer {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 1rem;
+  }
+
+  .review-sources-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Agent Layer Box */
+  .agent-box {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(15, 23, 42, 0.9) 100%);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .agent-box {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .agent-content h2 {
+    margin: 0.5rem 0 0.75rem 0;
+    font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+  }
+
+  .agent-content p {
+    margin-bottom: 1.25rem;
+    max-width: 650px;
+    font-size: 0.95rem;
+  }
+
+  .agent-content code {
+    font-family: var(--font-mono);
+    color: #60a5fa;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+  }
+
+  .agent-endpoints-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .endpoint-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #090e1a;
+    border: 1px solid var(--border-strong);
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+  }
+
+  .endpoint-chip .method {
+    font-weight: 800;
+    color: #34d399;
+    font-size: 0.72rem;
+  }
+
+  .endpoint-chip code {
+    font-family: var(--font-mono);
+    color: #e2e8f0;
+    background: none;
+    padding: 0;
+  }
+
+  .agent-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 640px) {
+    .agent-actions {
+      flex-direction: row;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .agent-actions {
+      flex-direction: column;
+    }
+  }
+</style>

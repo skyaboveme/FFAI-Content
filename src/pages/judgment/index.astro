@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../components/KeyFactsBox.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { CASE_RESULTS } from '../../data/results';
+
+const judgmentFacts = [
+  { label: "Bank Levy Exemption Window", value: "15 Calendar Days from Notice", isMono: false },
+  { label: "Bank Exemption Form", value: "Judicial Council Form EJ-160", isMono: true },
+  { label: "Max California Wage Garnishment", value: "25% of Disposable Earnings (CCP § 706.050)", isMono: true },
+  { label: "Motion to Vacate Window", value: "6 Months (CCP § 473(b)) / 2 Yrs (CCP § 473.5)", isMono: true },
+  { label: "Statutory Interest on Judgment", value: "10% Per Year (CCP § 685.010)", isMono: false }
+];
+
+const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgment") || r.outcome.includes("Garnishment") || r.percentageSaved > 70).slice(0, 4);
+---
+
+<BaseLayout
+  title="Stop California Wage Garnishment, Bank Levies & Vacate Default Judgments"
+  description="Emergency California post-judgment relief guide. Learn how to stop 25% wage garnishments, unfreeze bank accounts within the 15-day Sheriff deadline, and vacate void default judgments under CCP § 473."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Post-Judgment Relief", url: "/judgment" }
+  ]}
+  activePath="/judgment"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <div class="header-pills">
+        <span class="badge badge-emergency">Post-Judgment Defense Hub</span>
+        <span class="badge">Cal. Civ. Proc. Code § 706.050</span>
+      </div>
+
+      <h1 class="page-h1">
+        Stop Wage Garnishments, Release Bank Levies &amp; Vacate Default Judgments in California
+      </h1>
+
+      <!-- Answer First Box: 56 Words -->
+      <DirectAnswer
+        answer="If a debt collector has obtained a default judgment in California, they can garnish up to 25% of your wages (CCP § 706.050) and seize your entire bank account without advance notice. You can stop enforcement immediately by filing a Claim of Exemption (Form EJ-160 / WG-006) or by filing a Motion to Vacate Default Judgment under CCP § 473(b)."
+        statuteCitation="Cal. Civ. Proc. Code § 706.050 & § 473(b)"
+      />
+
+      <!-- Key Facts Definition List -->
+      <KeyFactsBox facts={judgmentFacts} />
+    </div>
+
+    <!-- Urgency Strip -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Facing an Active Bank Freeze or Payroll Garnishment?
+        </h3>
+        <p>California levies have strict 15-day deadlines. Once funds transfer to the Sheriff, recovering them is exceedingly difficult.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Stop Enforcement Now</a>
+      </div>
+    </div>
+
+    <!-- Structured Post-Judgment Breakdown -->
+    <section class="content-body">
+      <h2>1. How to Stop a California Wage Garnishment</h2>
+      <p>
+        Under California Code of Civil Procedure Section 706.050, an Earnings Withholding Order (Form WG-002) requires your employer to deduct up to <strong>25% of your disposable earnings</strong> (or the amount exceeding 48 times the state hourly minimum wage).
+      </p>
+      <p>
+        To halt or reduce garnishment withholdings:
+      </p>
+      <ul>
+        <li><strong>File a Claim of Exemption (Form WG-006):</strong> Under Cal. Civ. Proc. Code § 706.051, all earnings necessary for the support of the debtor or debtor's family are exempt from execution unless the underlying debt was for basic necessities.</li>
+        <li><strong>Complete a Financial Statement (Form WG-007):</strong> Detail your monthly income, rent/mortgage, utilities, food, and dependent expenses to prove severe financial hardship.</li>
+        <li><strong>Vacate the Underlying Judgment:</strong> If you were never properly served with the original summons, vacating the judgment immediately dissolves the Earnings Withholding Order.</li>
+      </ul>
+
+      <h2>2. The 15-Day California Bank Account Levy Rule</h2>
+      <p>
+        In California, creditors execute bank levies without prior warning to prevent you from withdrawing funds. The County Sheriff serves a Notice of Levy (Form EJ-150) directly on your banking institution, freezing funds up to the total judgment amount.
+      </p>
+      <p>
+        <strong>The 15-Day Sheriff Clock:</strong> Under California Code of Civil Procedure Section 703.520, you have exactly <strong>15 calendar days</strong> from the date the Sheriff mails or delivers the Notice of Levy to deliver an official Claim of Exemption (Form EJ-160) and Financial Statement (EJ-165) to the levying officer.
+      </p>
+      <p>
+        Protected funds under California law include:
+      </p>
+      <ul>
+        <li>Direct-deposited Social Security, SSI, and disability payments (automatically protected under 31 C.F.R. Part 212).</li>
+        <li>Wages directly traceable to recent payroll earnings necessary for basic family support.</li>
+        <li>California statutory homestead and personal property exemptions.</li>
+      </ul>
+
+      <h2>3. How to Vacate a California Default Judgment (CCP § 473)</h2>
+      <p>
+        If a creditor sued you without your knowledge and obtained a judgment through "sewer service" (defective or falsified service of process), California law gives you procedural rights to wipe the slate clean:
+      </p>
+      <ul>
+        <li><strong>CCP § 473(b) (Mistake, Inadvertence, Surprise, or Excusable Neglect):</strong> Must be filed within a reasonable time, not exceeding <strong>6 months</strong> from entry of default.</li>
+        <li><strong>CCP § 473.5 (Lack of Actual Notice):</strong> If service did not result in actual notice in time to defend, you may move to set aside the default within <strong>up to 2 years</strong> from entry of judgment (or 180 days from written notice of entry).</li>
+        <li><strong>Cal. Civ. Code § 1788.60 (Debt Buyer Non-Compliance):</strong> If a debt buyer obtained a judgment without filing required statutory documentation under the Fair Debt Buying Practices Act, the judgment may be attacked and set aside.</li>
+      </ul>
+
+      <h2>4. What The Fullman Firm Does to Stop Enforcement</h2>
+      <p>
+        We act immediately to safeguard your livelihood and finances:
+      </p>
+      <ol>
+        <li>Pull and examine the complete Superior Court case file to check the Proof of Service for procedural defects.</li>
+        <li>Draft and file emergency Claims of Exemption with the County Sheriff to freeze the disbursement of seized bank funds.</li>
+        <li>File formal Motions to Vacate and Set Aside Default Judgments, requesting an immediate Stay of Enforcement.</li>
+        <li>Negotiate steep lump-sum settlements or complete dismissals once the collector's judgment leverage is neutralized.</li>
+      </ol>
+    </section>
+
+    <!-- Results Table -->
+    <section class="page-results-section">
+      <h3>Verified Post-Judgment Relief Outcomes</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Plaintiff</th>
+              <th>Judgment Claim</th>
+              <th>Relief Obtained</th>
+              <th>Court Jurisdiction</th>
+            </tr>
+          </thead>
+          <tbody>
+            {postJudgmentResults.map(r => (
+              <tr>
+                <td><strong>{r.plaintiff}</strong></td>
+                <td><s>${r.originalDebt.toLocaleString()}</s></td>
+                <td><strong style="color: #10b981;">{r.outcome} (${r.resolvedAmount.toLocaleString()})</strong></td>
+                <td>{r.countyCourt}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Attorney Verification -->
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="211910"
+      role="Founding Partner"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .header-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .content-body {
+    margin-top: 2.5rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    color: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .content-body p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .content-body ul, .content-body ol {
+    margin: 1rem 0 1.5rem 1.5rem;
+  }
+
+  .content-body li {
+    font-size: 1rem;
+    color: #cbd5e1;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-results-section {
+    margin: 3rem 0;
+    padding: 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+  }
+
+  .page-results-section h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+</style>

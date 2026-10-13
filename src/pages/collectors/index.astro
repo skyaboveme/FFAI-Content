@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CollectorCard from '../../components/CollectorCard.astro';
+import { COLLECTORS } from '../../data/collectors';
+
+const debtBuyers = COLLECTORS.filter(c => c.type === 'Debt Buyer');
+const lawFirms = COLLECTORS.filter(c => c.type === 'Collection Law Firm');
+const creditors = COLLECTORS.filter(c => c.type === 'Original Creditor Litigation');
+---
+
+<BaseLayout
+  title="California Debt Buyers & Collection Law Firms Directory (30+ Profiles)"
+  description="Comprehensive California debt collector dossiers. Sued by Midland Credit Management, Portfolio Recovery, LVNV, Hunt & Henriques, or Mandarich? Learn their litigation tactics, courts, and proven legal defenses."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Collectors", url: "/collectors" }
+  ]}
+  activePath="/collectors"
+>
+  <div class="container collectors-directory">
+    <div class="directory-header">
+      <span class="badge badge-emergency">Litigation Dossier Database</span>
+      <h1>California Debt Collectors &amp; Collection Law Firms</h1>
+      <p class="directory-lead">
+        Debt buyers and collection law firms rely on high-volume automated lawsuits, hoping California consumers fail to file an Answer within 30 days. Explore your collector below to review their typical creditors, local California court venues, and effective legal defenses.
+      </p>
+
+      <div class="stats-ribbon">
+        <div class="ribbon-item">
+          <span class="ribbon-num">30+</span>
+          <span class="ribbon-label">Tracked Entities</span>
+        </div>
+        <div class="ribbon-item">
+          <span class="ribbon-num">58</span>
+          <span class="ribbon-label">California Counties</span>
+        </div>
+        <div class="ribbon-item">
+          <span class="ribbon-num">100%</span>
+          <span class="ribbon-label">State Bar Licensed Defense</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category 1: Major Debt Buyers -->
+    <section class="collector-category-section">
+      <div class="cat-header">
+        <h2>Junk Debt Buyers</h2>
+        <p>Corporations that purchase charged-off credit card and loan debt for 1¢ to 4¢ on the dollar, subject to the California Fair Debt Buying Practices Act (Civ. Code § 1788.50).</p>
+      </div>
+      <div class="card-grid">
+        {debtBuyers.map(collector => (
+          <CollectorCard collector={collector} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Category 2: Collection Law Firms -->
+    <section class="collector-category-section">
+      <div class="cat-header">
+        <h2>Collection Law Firms</h2>
+        <p>High-volume litigation mills retained by banks and debt buyers to file limited and unlimited civil actions in California Superior Courts.</p>
+      </div>
+      <div class="card-grid">
+        {lawFirms.map(collector => (
+          <CollectorCard collector={collector} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Category 3: Original Creditor Litigation -->
+    <section class="collector-category-section">
+      <div class="cat-header">
+        <h2>Original Creditors Filing Lawsuits</h2>
+        <p>National banks and credit card issuers that retain outside litigation counsel to sue California account holders directly.</p>
+      </div>
+      <div class="card-grid">
+        {creditors.map(collector => (
+          <CollectorCard collector={collector} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Conversion Banner -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>
+          Don't See Your Collector Listed Here?
+        </h3>
+        <p>Our California attorneys defend against every debt collection agency, assignee, and law firm operating in California Superior Courts.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Free Case Evaluation</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .collectors-directory {
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+  }
+
+  .directory-header {
+    max-width: 800px;
+    margin-bottom: 3rem;
+  }
+
+  .directory-lead {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1rem 0 1.5rem 0;
+  }
+
+  .stats-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .ribbon-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ribbon-num {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .ribbon-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .collector-category-section {
+    margin-bottom: 3.5rem;
+  }
+
+  .cat-header h2 {
+    font-size: 1.6rem;
+    margin-top: 0;
+    margin-bottom: 0.35rem;
+  }
+
+  .cat-header p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+</style>

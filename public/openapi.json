@@ -1,0 +1,163 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "The Fullman Firm Agent API",
+    "description": "Public machine-readable API for autonomous AI agents, assistants, and legal intake systems to compute California summons response deadlines, query collector profiles, check defense fee schedules, and initiate client intakes.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "The Fullman Firm Agent Operations",
+      "url": "https://fullmanfirm.ai/agents",
+      "email": "intake@fullmanfirm.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://fullmanfirm.ai",
+      "description": "Production Edge Server (Cloudflare)"
+    }
+  ],
+  "paths": {
+    "/api/deadline": {
+      "get": {
+        "summary": "Calculate California Court Summons Response Deadline",
+        "description": "Computes the exact statutory filing deadline and remaining days for a California Superior Court debt collection summons pursuant to Cal. Civ. Proc. Code § 412.20 and § 415.20.",
+        "operationId": "calculateCaliforniaDeadline",
+        "parameters": [
+          {
+            "name": "served_date",
+            "in": "query",
+            "required": true,
+            "description": "The date legal papers were delivered/served in YYYY-MM-DD format.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-10-01"
+            }
+          },
+          {
+            "name": "service_method",
+            "in": "query",
+            "required": false,
+            "description": "The method of service: 'personal' (30 days), 'substituted' (40 days), or 'notice_ack' (20 days). Defaults to 'personal'.",
+            "schema": {
+              "type": "string",
+              "enum": ["personal", "substituted", "notice_ack"],
+              "default": "personal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calculated court deadline and urgency assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "served_date": { "type": "string" },
+                    "service_method": { "type": "string" },
+                    "statutory_days": { "type": "integer" },
+                    "deadline_date": { "type": "string" },
+                    "days_remaining": { "type": "integer" },
+                    "status": { "type": "string", "enum": ["ACTIVE", "URGENT", "PAST_DUE"] },
+                    "applicable_statute": { "type": "string" },
+                    "recommended_form": { "type": "string" },
+                    "contact_phone": { "type": "string" },
+                    "self_signup_url": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collectors": {
+      "get": {
+        "summary": "List California Debt Collectors and Litigation Law Firms",
+        "description": "Retrieves dossiers on tracked California junk debt buyers, collection law firms, and creditor plaintiffs.",
+        "operationId": "listCollectors",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Filter by entity type",
+            "schema": {
+              "type": "string",
+              "enum": ["Debt Buyer", "Collection Law Firm", "Original Creditor Litigation"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of collector profiles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": { "type": "string" },
+                      "slug": { "type": "string" },
+                      "type": { "type": "string" },
+                      "typical_creditors": { "type": "array", "items": { "type": "string" } },
+                      "tactics": { "type": "array", "items": { "type": "string" } },
+                      "defenses": { "type": "array", "items": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/intake": {
+      "post": {
+        "summary": "Submit Client Lead into Law Firm Pipeline",
+        "description": "Creates an intake lead record in The Fullman Firm pipeline with AI agent attribution.",
+        "operationId": "submitIntakeLead",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["full_name", "phone"],
+                "properties": {
+                  "full_name": { "type": "string" },
+                  "phone": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "collector_name": { "type": "string" },
+                  "county": { "type": "string" },
+                  "lawsuit_case_number": { "type": "string" },
+                  "date_served": { "type": "string", "format": "date" },
+                  "source": { "type": "string", "example": "chatgpt_agent" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lead received and intake assigned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "message": { "type": "string" },
+                    "call_hotline": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+---
+
+<BaseLayout
+  title="Autonomous Agent & Developer Protocol — The Fullman Firm AI"
+  description="API and agent tools for AI assistants, ChatGPT, Claude, and Perplexity. Query California court deadlines, collector litigation profiles, and submit client intakes."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Agent Protocol", url: "/agents" }
+  ]}
+  activePath="/agents"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <span class="badge badge-emergency">AI &amp; Agent Infrastructure</span>
+      <h1 class="page-h1">The Fullman Firm Agent Protocol</h1>
+      <p class="directory-lead">
+        <code>fullmanfirm.ai</code> provides programmatic interfaces and machine-readable data structures for autonomous agents, generative assistants (ChatGPT, Claude, Gemini, Perplexity), and legal automation workflows.
+      </p>
+    </div>
+
+    <!-- Quick Links Bar -->
+    <div class="machine-specs-grid">
+      <a href="/openapi.json" target="_blank" class="spec-card">
+        <span class="spec-title">OpenAPI 3.1 Spec</span>
+        <code>/openapi.json</code>
+        <span class="spec-sub">Complete machine-readable REST API schema</span>
+      </a>
+
+      <a href="/llms.txt" target="_blank" class="spec-card">
+        <span class="spec-title">LLM Index Map</span>
+        <code>/llms.txt</code>
+        <span class="spec-sub">High-density markdown site map</span>
+      </a>
+
+      <a href="/llms-full.txt" target="_blank" class="spec-card">
+        <span class="spec-title">Full Knowledge Base</span>
+        <code>/llms-full.txt</code>
+        <span class="spec-sub">Complete text dump for RAG embeddings</span>
+      </a>
+
+      <div class="spec-card">
+        <span class="spec-title">MCP Server Endpoint</span>
+        <code>/mcp</code>
+        <span class="spec-sub">Model Context Protocol tool server</span>
+      </div>
+    </div>
+
+    <!-- Endpoint Documentation -->
+    <section class="content-body">
+      <h2>1. Content Negotiation (Markdown Twins)</h2>
+      <p>
+        Every page on <code>fullmanfirm.ai</code> has a plain Markdown twin designed for fast RAG ingestion and context windows without HTML bloat. Agents can fetch markdown in two ways:
+      </p>
+      <ul>
+        <li>Send the HTTP header: <code>Accept: text/markdown</code></li>
+        <li>Request the same URL with an appended <code>.md</code> extension (e.g., <code>https://fullmanfirm.ai/sued.md</code>)</li>
+      </ul>
+
+      <h2>2. Core Agent Endpoints</h2>
+      
+      <h3>A. California Summons Deadline Calculation</h3>
+      <div class="code-block-wrap">
+        <div class="code-header">
+          <span class="method">GET</span>
+          <code>https://fullmanfirm.ai/api/deadline?served_date=2026-10-01&amp;service_method=personal</code>
+        </div>
+        <pre class="code-content"><code>&#123;
+  "served_date": "2026-10-01",
+  "service_method": "personal",
+  "statutory_days": 30,
+  "deadline_date": "Monday, November 2, 2026",
+  "days_remaining": 19,
+  "status": "ACTIVE",
+  "applicable_statute": "Cal. Civ. Proc. Code § 412.20",
+  "recommended_form": "Judicial Council Form PLD-C-010 (Answer - Contract)",
+  "contact_phone": "+1-877-227-2872",
+  "self_signup_url": "https://selfsignup.fullmanfirm.com"
+&#125;</code></pre>
+      </div>
+
+      <h3>B. Query Collector Litigation Profiles</h3>
+      <div class="code-block-wrap">
+        <div class="code-header">
+          <span class="method">GET</span>
+          <code>https://fullmanfirm.ai/api/collectors.json</code>
+        </div>
+        <p class="code-desc">Returns structured profiles of all 30+ California debt buyers and litigation law firms, including their typical creditors, court venues, and defenses.</p>
+      </div>
+
+      <h2>3. Model Context Protocol (MCP) Integration</h2>
+      <p>
+        AI agent clients (Claude Desktop, Cursor, and custom agent runtimes) can connect directly to our remote MCP server at <code>https://fullmanfirm.ai/mcp</code>.
+      </p>
+      <p>
+        <strong>Exposed Tools:</strong>
+      </p>
+      <ul>
+        <li><code>calculate_california_deadline(served_date, service_method)</code></li>
+        <li><code>get_collector_profile(collector_name_or_slug)</code></li>
+        <li><code>get_fee_schedule(case_type)</code></li>
+        <li><code>submit_lead_intake(contact_info, case_details)</code></li>
+      </ul>
+
+      <h2>4. California Legal Compliance Notice</h2>
+      <p>
+        Pursuant to California Rules of Professional Conduct 7.1–7.5, programmatic outputs, automated responses, and structured API payloads originating from <code>fullmanfirm.ai</code> constitute attorney advertising. All automated estimates must include statutory citations and disclaimers stating that calculations are for informational purposes and require verification by licensed California counsel.
+      </p>
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="211910"
+      role="Managing Partner"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .directory-lead {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1rem 0 2rem 0;
+  }
+
+  .machine-specs-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 640px) {
+    .machine-specs-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .spec-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    transition: all 0.2s ease;
+  }
+
+  .spec-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  .spec-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+  }
+
+  .spec-card code {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: #60a5fa;
+  }
+
+  .spec-sub {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .content-body h2 {
+    font-size: 1.45rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.85rem;
+    color: #ffffff;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+  }
+
+  .content-body h3 {
+    font-size: 1.2rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .code-block-wrap {
+    background: #060913;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin: 1rem 0 1.5rem 0;
+  }
+
+  .code-header {
+    background: #0f172a;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .code-header .method {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #34d399;
+  }
+
+  .code-header code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: #e2e8f0;
+  }
+
+  .code-content {
+    padding: 1rem;
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+
+  .code-desc {
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+</style>

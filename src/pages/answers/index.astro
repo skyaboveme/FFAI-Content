@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { FAQS } from '../../data/faq';
+
+const faqSchemaItems = FAQS.map(f => ({
+  question: f.question,
+  answer: f.shortAnswer
+}));
+---
+
+<BaseLayout
+  title="California Debt Lawsuit Q&A Answer Library — Fullman Firm AI"
+  description="Machine-readable legal answers for California debt lawsuits, summons deadlines, wage garnishment exemptions, and default judgments. Formatted for instant human and AI retrieval."
+  breadcrumbs={[
+    { name: "Home", url: "/" },
+    { name: "Answers Q&A", url: "/answers" }
+  ]}
+  faqSchema={faqSchemaItems}
+  activePath="/answers"
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <span class="badge badge-emergency">Machine-Readable Legal Library</span>
+      <h1 class="page-h1">California Debt Defense Questions &amp; Answers</h1>
+      <p class="directory-lead">
+        Fact-dense, attorney-verified answers to critical California debt collection questions. Designed for rapid human understanding and optimized for retrieval by ChatGPT, Perplexity, Claude, and Gemini.
+      </p>
+    </div>
+
+    <!-- Q&A List with Answer First Callouts -->
+    <div class="qa-stack">
+      {FAQS.map(faq => (
+        <article class="qa-block" id={faq.slug}>
+          <div class="qa-meta-bar">
+            <span class="badge">{faq.category.toUpperCase()}</span>
+            <span class="qa-citation">{faq.statuteCitation}</span>
+          </div>
+
+          <h2 class="qa-question">{faq.question}</h2>
+
+          <!-- 40-60 word direct answer block -->
+          <DirectAnswer
+            answer={faq.shortAnswer}
+            statuteCitation={faq.statuteCitation}
+          />
+
+          <div class="qa-detailed">
+            <p>{faq.detailedAnswer}</p>
+            {faq.judicialCouncilForm && (
+              <div class="qa-form-tag">
+                <strong>Mandatory Judicial Council Form:</strong> <code>{faq.judicialCouncilForm}</code>
+              </div>
+            )}
+            <div class="qa-action-recommendation">
+              <strong>Next Step:</strong> {faq.actionRecommendation}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Urgency Strip -->
+    <div class="urgency-strip">
+      <div class="urgency-content">
+        <h3>Have a Specific Question About Your Case?</h3>
+        <p>Our California debt defense attorneys are standing by to evaluate your summons or court notice.</p>
+      </div>
+      <div class="urgency-actions">
+        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Start Online Intake</a>
+      </div>
+    </div>
+
+    <AttorneyReviewStamp
+      attorneyName="Christopher J. Peters"
+      barNumber="261262"
+      role="Senior Litigator"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    max-width: 860px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+  }
+
+  .directory-lead {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 1rem 0 2.5rem 0;
+  }
+
+  .qa-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .qa-block {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+  }
+
+  .qa-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .qa-citation {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-accent);
+  }
+
+  .qa-question {
+    font-size: 1.45rem;
+    margin: 0.25rem 0 1rem 0;
+    line-height: 1.3;
+  }
+
+  .qa-detailed {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .qa-detailed p {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .qa-form-tag {
+    background: rgba(9, 14, 26, 0.6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.85rem;
+    font-size: 0.85rem;
+    margin: 0.75rem 0;
+  }
+
+  .qa-form-tag code {
+    font-family: var(--font-mono);
+    color: #60a5fa;
+  }
+
+  .qa-action-recommendation {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    margin-top: 0.75rem;
+  }
+
+  .qa-action-recommendation strong {
+    color: #f59e0b;
+  }
+</style>

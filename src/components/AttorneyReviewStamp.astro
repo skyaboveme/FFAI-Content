@@ -1,0 +1,96 @@
+---
+interface Props {
+  attorneyName?: string;
+  barNumber?: string;
+  role?: string;
+  lastReviewedDate?: string;
+}
+
+const {
+  attorneyName = "Adam C. Fullman",
+  barNumber = "211910",
+  role = "Founding Partner",
+  lastReviewedDate = "October 2026"
+} = Astro.props;
+---
+
+<div class="attorney-review-stamp" role="note" aria-label="Legal Content Verification">
+  <div class="stamp-icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+  </div>
+  <div class="stamp-details">
+    <div class="stamp-title">
+      <span>Verified Legal Information</span>
+      <span class="stamp-bar-badge">State Bar of California #{barNumber}</span>
+    </div>
+    <p class="stamp-meta">
+      Reviewed and audited by <strong>{attorneyName}</strong> ({role}, Admitted to CA Bar) • Last Legal Review: <strong>{lastReviewedDate}</strong>.
+    </p>
+  </div>
+</div>
+
+<style>
+  .attorney-review-stamp {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.5rem 0 1.5rem 0;
+  }
+
+  .stamp-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .stamp-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stamp-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+  }
+
+  .stamp-bar-badge {
+    font-family: var(--font-mono);
+    text-transform: none;
+    font-size: 0.72rem;
+    padding: 0.1rem 0.45rem;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #93c5fd;
+    border-radius: 4px;
+  }
+
+  .stamp-meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .stamp-meta strong {
+    color: #e2e8f0;
+  }
+</style>

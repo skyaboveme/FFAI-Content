@@ -1,0 +1,247 @@
+---
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = "" } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="top-emergency-bar">
+    <div class="container top-bar-container">
+      <span class="emergency-badge">
+        <span class="pulsing-dot"></span>
+        California Debt Defense Hotline
+      </span>
+      <div class="top-bar-contact">
+        <span class="top-bar-text">Facing a 30-Day Summons or Garnishment?</span>
+        <a href="tel:877.227.2872" class="top-phone-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <strong>877.227.2872</strong>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-nav-bar">
+    <div class="container nav-container">
+      <a href="/" class="brand-logo" aria-label="The Fullman Firm AI Answer Library">
+        <div class="brand-symbol">FF</div>
+        <div class="brand-text">
+          <span class="brand-name">THE FULLMAN FIRM</span>
+          <span class="brand-sub">California Debt Lawsuit Defense</span>
+        </div>
+        <span class="brand-ai-tag">.AI</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="/sued" class={`nav-link ${activePath.startsWith('/sued') ? 'active' : ''}`}>Being Sued</a>
+        <a href="/collectors" class={`nav-link ${activePath.startsWith('/collectors') ? 'active' : ''}`}>Collectors (30+)</a>
+        <a href="/judgment" class={`nav-link ${activePath.startsWith('/judgment') ? 'active' : ''}`}>Judgment & Levy</a>
+        <a href="/california" class={`nav-link ${activePath.startsWith('/california') ? 'active' : ''}`}>California Law</a>
+        <a href="/answers" class={`nav-link ${activePath.startsWith('/answers') ? 'active' : ''}`}>Answers Q&A</a>
+        <a href="/firm" class={`nav-link ${activePath.startsWith('/firm') ? 'active' : ''}`}>Firm & Fees</a>
+      </nav>
+
+      <!-- Action buttons -->
+      <div class="header-actions">
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          <span>Start Online Intake</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: rgba(9, 14, 26, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .top-emergency-bar {
+    background: #0b152d;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.25);
+    padding: 0.35rem 0;
+    font-size: 0.8rem;
+  }
+
+  .top-bar-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .emergency-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: #93c5fd;
+    letter-spacing: 0.02em;
+  }
+
+  .pulsing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  .top-bar-contact {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .top-bar-text {
+    color: var(--text-dim);
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .top-bar-text {
+      display: inline;
+    }
+  }
+
+  .top-phone-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #60a5fa;
+    font-weight: 700;
+  }
+
+  .top-phone-link:hover {
+    color: #ffffff;
+  }
+
+  .main-nav-bar {
+    padding: 0.75rem 0;
+  }
+
+  .nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .brand-symbol {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-name {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .brand-ai-tag {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.15rem 0.4rem;
+    background: rgba(37, 99, 235, 0.2);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #60a5fa;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .desktop-nav {
+      display: flex;
+    }
+  }
+
+  .nav-link {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 0.4rem 0.2rem;
+    position: relative;
+  }
+
+  .nav-link:hover, .nav-link.active {
+    color: #ffffff;
+  }
+
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .btn-sm {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+    min-height: 38px;
+  }
+</style>

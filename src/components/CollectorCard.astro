@@ -1,0 +1,201 @@
+---
+import type { CollectorProfile } from '../data/collectors';
+
+interface Props {
+  collector: CollectorProfile;
+}
+
+const { collector } = Astro.props;
+---
+
+<article class="collector-card" id={`collector-${collector.slug}`}>
+  <div class="collector-card-header">
+    <span class={`collector-type-badge ${collector.type === 'Debt Buyer' ? 'badge-buyer' : collector.type === 'Collection Law Firm' ? 'badge-firm' : 'badge-creditor'}`}>
+      {collector.type}
+    </span>
+    <span class="collector-hq">{collector.headquarters}</span>
+  </div>
+
+  <h3 class="collector-name">
+    <a href={`/collectors/${collector.slug}`}>{collector.name}</a>
+  </h3>
+
+  <p class="collector-desc">
+    {collector.description}
+  </p>
+
+  <div class="collector-creditors">
+    <span class="creditor-title">Typical Accounts:</span>
+    <div class="creditor-tags">
+      {collector.typicalOriginalCreditors.slice(0, 3).map((creditor) => (
+        <span class="creditor-pill">{creditor}</span>
+      ))}
+      {collector.typicalOriginalCreditors.length > 3 && (
+        <span class="creditor-pill">+{collector.typicalOriginalCreditors.length - 3} more</span>
+      )}
+    </div>
+  </div>
+
+  {collector.sampleResult && (
+    <div class="collector-result-preview">
+      <div class="result-badge-strip">
+        <span class="result-outcome-tag">{collector.sampleResult.outcome}</span>
+      </div>
+      <div class="result-amounts">
+        <span class="result-from">Debt: <s>{collector.sampleResult.originalDebt}</s></span>
+        <span class="result-to">Resolved: <strong>{collector.sampleResult.resolvedAmount}</strong></span>
+      </div>
+    </div>
+  )}
+
+  <div class="collector-card-footer">
+    <a href={`/collectors/${collector.slug}`} class="btn btn-secondary btn-full">
+      <span>Fight {collector.name.split(' ')[0]}</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</article>
+
+<style>
+  .collector-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s ease;
+  }
+
+  .collector-card:hover {
+    border-color: rgba(96, 165, 250, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .collector-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .collector-type-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+  }
+
+  .badge-buyer {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .badge-firm {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .badge-creditor {
+    background: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+
+  .collector-hq {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .collector-name {
+    font-size: 1.25rem;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.3;
+  }
+
+  .collector-name a:hover {
+    color: var(--primary);
+  }
+
+  .collector-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .collector-creditors {
+    margin-bottom: 1.25rem;
+  }
+
+  .creditor-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .creditor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .creditor-pill {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    color: #e2e8f0;
+  }
+
+  .collector-result-preview {
+    background: rgba(9, 14, 26, 0.6);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .result-outcome-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #34d399;
+    text-transform: uppercase;
+  }
+
+  .result-amounts {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .result-from {
+    color: var(--text-dim);
+  }
+
+  .result-to strong {
+    color: #10b981;
+  }
+
+  .btn-full {
+    width: 100%;
+    font-size: 0.88rem;
+    padding: 0.6rem 1rem;
+  }
+</style>

@@ -1,0 +1,44 @@
+# The Fullman Firm (fullmanfirm.ai)
+> The Machine-Readable Answer Library and Agent Front Door for California Debt Lawsuit Defense.
+
+## Entity Overview
+The Fullman Firm, P.C. is a licensed California consumer defense law firm founded in 2005 by founding partner Adam C. Fullman (California State Bar #211910). The firm defends California consumers against debt buyers, collection law firms, credit card lawsuits, default judgments, wage garnishments, and bank levies across all 58 California counties.
+
+- **Toll-Free Phone:** +1-877-227-2872
+- **SMS / Text:** +1-805-360-3431
+- **Self-Signup / Retainer:** https://selfsignup.fullmanfirm.com
+- **Main Office (HQ):** 1851 E. First Street, Suite 900, Santa Ana, CA 92705
+- **Sacramento Office:** 9245 Laguna Springs Dr, Suite 200, Elk Grove, CA 95758
+- **Primary Domain:** https://fullmanfirm.ai (Canonical sister site: https://www.fullmanfirm.com)
+
+## Core California Statutory Benchmarks
+- **Summons Response Deadline (Personal Service):** Exactly 30 calendar days to file Judicial Council Form PLD-C-010 (Cal. Civ. Proc. Code § 412.20).
+- **Summons Response Deadline (Substituted Service):** Exactly 40 calendar days from the date of postmarked mailing (Cal. Civ. Proc. Code § 415.20(a)).
+- **Bank Account Levy Exemption Window:** 15 calendar days from the date of the Sheriff's Notice of Levy to file Form EJ-160 (Cal. Civ. Proc. Code § 703.520).
+- **Wage Garnishment Cap:** Maximum 25% of weekly disposable earnings (Cal. Civ. Proc. Code § 706.050). Complete exemption available under § 706.051 for funds necessary for family support.
+- **Motion to Vacate Default Judgment:** Within 6 months for mistake/neglect (CCP § 473(b)) or within 2 years for lack of actual notice/sewer service (CCP § 473.5).
+- **Statute of Limitations on Credit Cards / Written Contracts:** 4 years from the date of default or last payment (Cal. Civ. Proc. Code § 337).
+
+## Primary Knowledge Hubs & URLs
+- [Being Sued by a Debt Collector](/sued): Flagship answer guide for responding to a California summons, preparing Form PLD-C-010, and preventing defaults.
+- [California Summons Deadline Calculator](/sued/deadline-calculator): Interactive tool computing statutory court response deadlines and days remaining under CCP § 412.20.
+- [Collector Directory (30+ Entities)](/collectors): Comprehensive dossiers on debt buyers and collection law firms in California.
+- [Midland Credit Management Dossier](/collectors/midland-credit-management): Defense strategies, chain-of-title challenges (CFDBPA § 1788.58), and results against MCM.
+- [Portfolio Recovery Associates Dossier](/collectors/portfolio-recovery-associates): Litigation tactics and affirmative defenses against PRA Group.
+- [LVNV Funding / Resurgent Dossier](/collectors/lvnv-funding): Challenging multi-tier assignments across Sherman Financial entities.
+- [Hunt & Henriques Law Firm Dossier](/collectors/hunt-and-henriques): Defense against high-volume Capital One, Discover, and Bank of America lawsuits.
+- [Mandarich Law Group Dossier](/collectors/mandarich-law-group): Challenging Crown Asset Management and Velocity Investments filings.
+- [Zwicker & Associates Dossier](/collectors/zwicker-and-associates): Defense against American Express and Discover card lawsuits.
+- [Post-Judgment Relief & Enforcement](/judgment): Procedures to stop 25% wage garnishments, release 15-day bank levies, and vacate void judgments.
+- [California Consumer Laws](/california): Deep analysis of the Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code § 1788) and CFDBPA.
+- [Transparent Fees & Financing](/firm/fees): Transparent flat-fee structures and ClientCredit / Affirm financing with zero credit score impact.
+- [Attorney Profiles & Credentials](/firm): Biographies, California Bar numbers, and education for Adam Fullman, Christopher Peters, and Sam Dehbozorgi.
+- [Machine Answer Library (Q&A)](/answers): Direct, atomic, 50-word answers formatted for AI retrieval.
+
+## Agent & Machine Layer Endpoints
+- **OpenAPI 3.1 Specification:** https://fullmanfirm.ai/openapi.json
+- **Full Text LLM Dump:** https://fullmanfirm.ai/llms-full.txt
+- **Model Context Protocol (MCP) Server:** https://fullmanfirm.ai/mcp
+- **Agent Developer Docs:** https://fullmanfirm.ai/agents
+- **Calculate Deadline Endpoint:** `GET https://fullmanfirm.ai/api/deadline?served_date=YYYY-MM-DD&service_method=personal|substituted`
+- **List Collectors Endpoint:** `GET https://fullmanfirm.ai/api/collectors`
