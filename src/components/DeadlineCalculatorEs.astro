@@ -40,7 +40,7 @@ const {
     <div class="calc-es-advice" id="es-advice"></div>
     <div class="calc-es-actions">
       <a href={SITE.phoneTel} class="btn btn-primary">Llame al {SITE.phoneDisplay}</a>
-      <a href={SITE.retainerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-gold">Registro fácil en línea</a>
+      <a href={SITE.retainerUrlEs} id="es-calc-signup-btn" class="btn btn-gold">Continuar en el Chat de Inscripción →</a>
     </div>
   </div>
 </div>
@@ -94,6 +94,32 @@ const {
       box.hidden = false;
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+
+    var esSignupBtn = document.getElementById('es-calc-signup-btn');
+    if (esSignupBtn) {
+      esSignupBtn.addEventListener('click', function (ev) {
+        if (typeof window.openFullmanSignupBot !== 'function') return;
+        ev.preventDefault();
+        var deadlineTxt = (document.getElementById('es-deadline-date') || {}).textContent || '';
+        var daysTxt = (document.getElementById('es-days-num') || {}).textContent || '';
+        var daysLbl = (document.getElementById('es-days-label') || {}).textContent || '';
+        var methodVal = (document.querySelector('input[name="es-method"]:checked') || {}).value || 'personal';
+        var servedVal = dateEl ? dateEl.value : '';
+        window.openFullmanSignupBot(
+          {
+            debtCollectorAction: 'Sent me a new lawsuit (Summons)',
+            lawsuitState: 'California',
+            additionalInfo:
+              'Notificado el ' + servedVal + ' (' + methodVal + '). Fecha límite calculada en California: ' + deadlineTxt + ' (' + daysTxt + ' ' + daysLbl + ').',
+          },
+          {
+            lang: 'es',
+            introMessage:
+              'Traje su fecha límite calculada en California (' + deadlineTxt + ' — ' + daysTxt + ' ' + daysLbl + '). Completemos su cotización fija ahora para protegerle contra un fallo por rebeldía.',
+          }
+        );
+      });
+    }
   })();
 </script>
 

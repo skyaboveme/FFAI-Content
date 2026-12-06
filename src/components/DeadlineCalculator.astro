@@ -145,8 +145,8 @@ const {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <span>Call 877.227.2872</span>
         </a>
-        <a href="/signup" data-open-signup-bot class="btn btn-gold">
-          <span>Easy Online Sign Up &rarr;</span>
+        <a href="/signup" id="deadline-calc-signup-btn" class="btn btn-gold">
+          <span>Continue to Live Quote &amp; Sign-Up Chat &rarr;</span>
         </a>
       </div>
     </div>
@@ -261,9 +261,39 @@ const {
       }
     }
 
+    const signupBtn = document.getElementById('deadline-calc-signup-btn');
+    let lastDeadlineSummary = '';
+
     if (calcBtn) {
       calcBtn.addEventListener('click', calculate);
     }
+
+    const origCalculate = calculate;
+    if (signupBtn) {
+      signupBtn.addEventListener('click', (ev) => {
+        if (typeof (window as any).openFullmanSignupBot !== 'function') return;
+        ev.preventDefault();
+        const servedVal = servedDateInput ? servedDateInput.value : '';
+        const selectedRadio = document.querySelector('input[name="service-method-radio"]:checked') as HTMLInputElement;
+        const method = selectedRadio ? selectedRadio.value : 'personal';
+        const deadlineText = deadlineDateEl ? deadlineDateEl.textContent : '';
+        const daysNum = daysRemainingEl ? daysRemainingEl.textContent : '';
+        const daysUnit = daysLabelEl ? daysLabelEl.textContent : '';
+        lastDeadlineSummary = `Served ${servedVal} (${method} service). Calculated California response deadline: ${deadlineText} (${daysNum} ${daysUnit}).`;
+
+        (window as any).openFullmanSignupBot(
+          {
+            debtCollectorAction: 'Sent me a new lawsuit (Summons)',
+            lawsuitState: 'California',
+            additionalInfo: lastDeadlineSummary,
+          },
+          {
+            introMessage: `I've brought over your California summons deadline (${deadlineText} — ${daysNum} ${daysUnit}). Let's get your flat-fee defense quote and protect you from default judgment right away.`,
+          }
+        );
+      });
+    }
+    void origCalculate;
   }
 
   if (typeof document !== 'undefined') {
@@ -648,19 +678,6 @@ const {
     margin: 0;
     font-size: 0.88rem;
     color: #e2e8f0;
-  }
-    border-right: 1px solid rgba(217, 119, 6, 0.25);
-    border-bottom: 1px solid rgba(217, 119, 6, 0.25);
-    color: #fde68a;
-  }
-
-  .alert-active {
-    background: rgba(5, 150, 105, 0.08);
-    border-left: 4px solid #059669;
-    border-top: 1px solid rgba(5, 150, 105, 0.25);
-    border-right: 1px solid rgba(5, 150, 105, 0.25);
-    border-bottom: 1px solid rgba(5, 150, 105, 0.25);
-    color: #a7f3d0;
   }
 
   .result-action-deck {

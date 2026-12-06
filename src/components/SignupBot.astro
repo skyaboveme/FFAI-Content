@@ -55,7 +55,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       <button type="button" class="ff-bot-lang-btn" data-ff-lang-toggle>
         {lang === 'es' ? 'EN' : 'ES'}
       </button>
-      <button type="button" class="ff-bot-icon-btn" data-ff-reset title="Start over">
+      <button type="button" class="ff-bot-icon-btn" data-ff-reset title={lang === 'es' ? 'Reiniciar' : 'Start over'}>
         ↺
       </button>
       {mode === 'drawer' && (
@@ -81,6 +81,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   <form class="ff-bot-composer" data-ff-chat-form>
     <input
       type="text"
+      id={`${instanceId}-chat-input`}
+      name="chatMessage"
       data-ff-chat-input
       placeholder={lang === 'es'
         ? 'Haga una pregunta o cuéntenos su caso...'
@@ -94,7 +96,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
   <div class="ff-bot-footer-bar">
     <span>
-      {lang === 'es' ? '¿Prefiere llamar?' : 'Prefer to talk?'}{' '}
+      <span data-ff-footer-talk>{lang === 'es' ? '¿Prefiere llamar?' : 'Prefer to talk?'}</span>{' '}
       <a href="tel:+18772272872">877-227-2872</a>
     </span>
     <span data-ff-footer-secure>
@@ -220,6 +222,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       launcher: 'Instant Quote & Sign Up',
       placeholder: 'Ask a question or tell us about your lawsuit...',
       ask: 'Ask',
+      talk: 'Prefer to talk?',
+      resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
       welcome:
         "Hi! I'm The Fullman Firm's AI intake assistant. Answer the quick steps below—or type any question about California debt lawsuits, our flat fees, or LawPay—and I'll walk you all the way through your quote and sign-up.",
@@ -290,6 +294,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       launcher: 'Cotización e Inscripción',
       placeholder: 'Haga una pregunta o cuéntenos su caso...',
       ask: 'Enviar',
+      talk: '¿Prefiere llamar?',
+      resetTip: 'Reiniciar',
       secure: 'Pago seguro con LawPay',
       welcome:
         '¡Hola! Soy el asistente de inscripción de The Fullman Firm. Complete los pasos rápidos abajo—o escriba cualquier pregunta sobre demandas de deudas en California, nuestras tarifas fijas o LawPay—y le guiaré hasta completar su inscripción.',
@@ -413,6 +419,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const closeBtn = root.querySelector('[data-ff-close]');
     const titleEl = root.querySelector('[data-ff-title]');
     const subtitleEl = root.querySelector('[data-ff-subtitle]');
+    const talkEl = root.querySelector('[data-ff-footer-talk]');
     const secureEl = root.querySelector('[data-ff-footer-secure]');
 
     function defaultState(lang) {
@@ -472,7 +479,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const c = t();
       if (titleEl) titleEl.textContent = c.title;
       if (subtitleEl) subtitleEl.textContent = c.subtitle;
+      if (talkEl) talkEl.textContent = c.talk;
       if (secureEl) secureEl.textContent = c.secure;
+      if (resetBtn) resetBtn.setAttribute('title', c.resetTip);
       if (chatInput) chatInput.placeholder = c.placeholder;
       if (chatSend) chatSend.textContent = c.ask;
       if (langToggle) langToggle.textContent = state.lang === 'es' ? 'EN' : 'ES';
@@ -1158,12 +1167,67 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         if (ev.key === 'Escape' && root.getAttribute('data-open') === 'true') setOpen(false);
       });
 
-      window.openFullmanSignupBot = (prefill) => {
-        if (prefill && typeof prefill === 'object') {
-          state.intake = { ...state.intake, ...prefill };
-          persist();
-          render();
+      function resolveCreditorName(rawName) {
+        if (!rawName) return '';
+        const norm = String(rawName).trim().toLowerCase();
+        if (!norm || !creditors.length) return String(rawName).trim();
+        const exact = creditors.find((cr) => cr.toLowerCase() === norm);
+        if (exact) return exact;
+        const starts = creditors.find((cr) => cr.toLowerCase().startsWith(norm));
+        if (starts) return starts;
+        return String(rawName).trim();
+      }
+
+      function computeNextMissingStep(intakeObj) {
+        if (!intakeObj.debtCollectorAction) return 'debtCollectorAction';
+        const phoneDigits = String(intakeObj.phone || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+        if (
+          !intakeObj.firstName ||
+          !intakeObj.lastName ||
+          !/^\d{10}$/.test(phoneDigits) ||
+          !intakeObj.email ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(intakeObj.email)
+        ) {
+          return 'userInfo';
         }
+        if (!intakeObj.userGoal) return 'userGoal';
+        if (!intakeObj.lawsuitState || !intakeObj.creditor) return 'lawsuitDetails';
+        if (!intakeObj.creditorType) return 'creditorType';
+        if (!intakeObj.debtAmount || Number(intakeObj.debtAmount) <= 1) return 'debtAmount';
+        if (!intakeObj.debtType) return 'debtType';
+        if (!intakeObj.additionalInfo || String(intakeObj.additionalInfo).trim().length < 10) return 'additionalInfo';
+        return 'quote';
+      }
+
+      window.openFullmanSignupBot = (prefill, options) => {
+        const opts = options && typeof options === 'object' ? options : {};
+        if (opts.lang === 'es' || opts.lang === 'en') {
+          state.lang = opts.lang;
+        }
+        if (prefill && typeof prefill === 'object') {
+          const cleaned = { ...prefill };
+          if (cleaned.creditor) {
+            cleaned.creditor = resolveCreditorName(cleaned.creditor);
+          }
+          if (cleaned.phone) {
+            cleaned.phone = String(cleaned.phone).replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+          }
+          state.intake = { ...state.intake, ...cleaned };
+          state.quote = null;
+          state.accepted = null;
+          state.error = null;
+          if (opts.autoAdvance !== false) {
+            state.step = computeNextMissingStep(state.intake);
+          }
+        }
+        if (opts.introMessage) {
+          const last = state.messages[state.messages.length - 1];
+          if (!last || last.content !== opts.introMessage) {
+            state.messages.push({ role: 'assistant', content: opts.introMessage });
+          }
+        }
+        persist();
+        render();
         setOpen(true);
       };
 
@@ -1173,7 +1237,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         if (!trigger) return;
         ev.preventDefault();
         const creditor = trigger.getAttribute('data-creditor') || undefined;
-        window.openFullmanSignupBot(creditor ? { creditor } : undefined);
+        const action = trigger.getAttribute('data-action') || undefined;
+        const prefill = {};
+        if (creditor) prefill.creditor = creditor;
+        if (action) prefill.debtCollectorAction = action;
+        const hasPrefill = Object.keys(prefill).length > 0;
+        window.openFullmanSignupBot(hasPrefill ? prefill : undefined);
       });
     }
 
