@@ -1,0 +1,90 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../components/KeyFactsBox.astro';
+import DeadlineCalculatorEs from '../../components/DeadlineCalculatorEs.astro';
+import CtaStrip from '../../components/CtaStrip.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { SITUATIONS } from '../../data/situations';
+import { COUNTIES } from '../../data/counties';
+import { FAQS } from '../../data/faq';
+import { FAQS_ES } from '../../data/faq.es';
+import { SITE } from '../../data/site';
+import { FILING_STEPS } from '../../lib/content';
+
+const facts = [
+  { label: 'Plazo con notificación personal', value: '30 días calendario', isMono: false },
+  { label: 'Plazo con notificación sustituta', value: '40 días (CCP § 415.20)', isMono: true },
+  { label: 'Formulario de Respuesta', value: 'PLD-C-010 (Contrato)', isMono: true },
+  { label: 'Exención de cuotas', value: 'Formulario FW-001', isMono: true },
+  { label: 'Riesgo si no responde', value: 'Sentencia en rebeldía (CCP § 585)', isMono: false },
+];
+
+const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
+  question: FAQS_ES[f.id].question,
+  answer: FAQS_ES[f.id].shortAnswer,
+}));
+---
+
+<ArticleLayout
+  lang="es"
+  title="¿Lo demandó un cobrador de deudas en California? Tiene 30 días para responder"
+  description="Guía en español: plazo de 30 días para responder una demanda de cobro de deudas en California, calculadora de fecha límite, exención de cuotas, tribunales por condado y protecciones según su situación."
+  breadcrumbs={[{ name: 'Inicio', url: '/es' }]}
+  activePath="/es"
+  faqSchema={faqs}
+  alternates={[
+    { lang: 'en', href: '/' },
+    { lang: 'es', href: '/es' },
+    { lang: 'x-default', href: '/' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/" hreflang="en" lang="en">Read in English</a>
+      <div class="header-pills">
+        <span class="badge badge-emergency">Defensa de demandas por deudas</span>
+        <span class="badge">Código de Proc. Civil § 412.20</span>
+      </div>
+      <h1 class="page-h1">¿Lo demandó un cobrador de deudas en California? Tiene 30 días para responder</h1>
+
+      <DirectAnswer
+        answer="Si le entregaron un citatorio por una deuda en California, tiene exactamente 30 días calendario para presentar una Respuesta escrita (Formulario PLD-C-010) ante el Tribunal Superior (Código de Proc. Civil § 412.20). Si no responde, el demandante puede obtener una sentencia en rebeldía que permite embargos de salario, gravámenes bancarios y 10% de interés anual."
+        statuteCitation="Código de Proc. Civil §§ 412.20 y 585"
+      />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <DeadlineCalculatorEs />
+
+    <CtaStrip lang="es" />
+
+    <section class="content-body">
+      <h2>Qué hacer en los próximos 30 días</h2>
+      <ol>
+        {FILING_STEPS.es.map((s) => <li><strong>{s.title}.</strong> {s.body}</li>)}
+      </ol>
+
+      <h2>Proteja sus ingresos: guías según su situación</h2>
+      <p>Lo que un cobrador puede alcanzar depende del origen de su ingreso. Elija su situación:</p>
+      <ul class="link-grid">
+        {SITUATIONS.map((s) => <li><a href={`/es/situaciones/${s.slug}`}>{s.label.es}<small>{s.citation.split(';')[0]}</small></a></li>)}
+      </ul>
+
+      <h2>Tribunales por condado</h2>
+      <p>Direcciones de juzgados, proceso de presentación y exención de cuotas en los siete condados con mayor volumen de demandas de deudas.</p>
+      <ul class="link-grid">
+        {COUNTIES.map((c) => <li><a href={`/es/condados/${c.slug}`}>{c.name}<small>{c.formalCourtName}</small></a></li>)}
+      </ul>
+
+      <h2>Preguntas frecuentes</h2>
+      <FaqList items={faqs} />
+      <p><a href="/es/respuestas">Ver todas las preguntas y respuestas</a> · <a href="/es/glosario">Glosario legal</a></p>
+
+      <p class="verify-note">Esta p&aacute;gina es informaci&oacute;n general en espa&ntilde;ol y no constituye asesor&iacute;a legal. Traducci&oacute;n con fines informativos; en caso de discrepancia prevalece la versi&oacute;n en ingl&eacute;s.</p>
+    </section>
+
+    <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Socio y abogado litigante" lastReviewedDate={SITE.lastReviewed} />
+  </div>
+</ArticleLayout>

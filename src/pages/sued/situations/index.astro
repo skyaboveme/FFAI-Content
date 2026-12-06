@@ -1,0 +1,35 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { SITUATIONS } from '../../../data/situations';
+---
+
+<ArticleLayout
+  title="Sued While on SSDI, SSI, as a Veteran or on a Low Income? California Guides"
+  description="California debt lawsuit guides by situation: SSDI, SSI, veterans, active-duty military, seniors, unemployment and low income. See what is protected and how to respond."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Being Sued', url: '/sued' },
+    { name: 'Situations', url: '/sued/situations' },
+  ]}
+  activePath="/sued"
+  alternates={[
+    { lang: 'en', href: '/sued/situations' },
+    { lang: 'es', href: '/es/situaciones' },
+    { lang: 'x-default', href: '/sued/situations' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/es/situaciones" hreflang="es" lang="es">Leer en español</a>
+      <h1 class="page-h1">Sued by a Debt Collector? Guides by Income and Circumstance</h1>
+      <p class="directory-lead">Your income source changes what a collector can reach. Choose your situation to see what California and federal law protect, and why you must still respond within 30 days.</p>
+    </div>
+    <ul class="link-grid">
+      {SITUATIONS.map((s) => (
+        <li><a href={`/sued/situations/${s.slug}`}>{s.label.en}<small>{s.citation.split(';')[0]}</small></a></li>
+      ))}
+    </ul>
+    <CtaStrip lang="en" />
+  </div>
+</ArticleLayout>

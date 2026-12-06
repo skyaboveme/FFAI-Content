@@ -1,6 +1,76 @@
 ---
+interface Props {
+  lang?: "en" | "es";
+}
+const { lang = "en" } = Astro.props;
 ---
 
+{lang === "es" && (
+  <footer class="site-footer">
+    <div class="container footer-container">
+      <div class="footer-grid">
+        <div class="footer-col footer-identity">
+          <div class="footer-brand">
+            <img src="/images/fullman-firm-logo-white.png" alt="The Fullman Firm - Abogados de defensa de deudas en California" class="footer-logo-img" width="210" height="55" loading="lazy" />
+          </div>
+          <p class="footer-mission">
+            Bufete de protección al consumidor y defensa de crédito que defiende a los californianos contra compradores de deudas, demandas de cobranza, sentencias en rebeldía y embargos de salario.
+          </p>
+          <div class="footer-locations">
+            <div class="location-item">
+              <strong>Sur de California (sede, condado de Orange):</strong>
+              <span>1851 E. First Street, Suite 900, Santa Ana, CA 92705</span>
+            </div>
+            <div class="location-item">
+              <strong>Norte de California (área de Sacramento):</strong>
+              <span>9245 Laguna Springs Dr, Suite 200, Elk Grove, CA 95758</span>
+            </div>
+          </div>
+          <div class="footer-contact-links">
+            <a href="tel:877.227.2872" class="footer-phone"><strong>Llamada gratuita:</strong> 877.227.2872</a>
+            <a href="sms:1-805-360-3431" class="footer-sms"><strong>Mensaje de texto:</strong> 1-805-360-3431</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">Recursos en español</h4>
+          <ul class="footer-links">
+            <li><a href="/es">Inicio</a></li>
+            <li><a href="/es/situaciones">Su situación (SSDI, veteranos y más)</a></li>
+            <li><a href="/es/condados">Tribunales por condado</a></li>
+            <li><a href="/es/respuestas">Preguntas y respuestas</a></li>
+            <li><a href="/es/glosario">Glosario legal</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="footer-col-title">English</h4>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/sued">Being sued by a collector</a></li>
+            <li><a href="/california">California courts</a></li>
+            <li><a href="/answers">Q&amp;A library</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legal-compliance-section">
+        <p class="compliance-text">
+          <strong>Publicidad de abogados y avisos legales:</strong> El contenido de <code>fullmanfirm.ai</code> es información general con fines educativos y no constituye asesoría legal. Visitar este sitio, enviar un formulario o llamar no crea una relación abogado-cliente con The Fullman Firm, A Professional Corporation. Dicha relación se forma solo después de que ambas partes firmen un acuerdo escrito de representación.
+        </p>
+        <p class="compliance-text">
+          <strong>Resultados anteriores:</strong> Los resultados, desestimaciones, acuerdos y testimonios anteriores no garantizan ni predicen un resultado similar en su caso (Reglas de Conducta Profesional de California 7.1–7.5; Código de Negocios y Profesiones §§ 6157–6159.2). Cada caso depende de sus hechos, del tribunal y de la ley aplicable.
+        </p>
+        <p class="compliance-text">
+          The Fullman Firm es un bufete de California con licencia dedicado a la defensa del consumidor; no somos una empresa de liquidación de deudas, de reparación de crédito ni de asesoría crediticia. Abogados admitidos al Colegio de Abogados de California: Adam C. Fullman (n.º 211910), Christopher J. Peters (n.º 261262), Sam Dehbozorgi (n.º 318281). Traducción al español con fines informativos; en caso de discrepancia, prevalece la versión en inglés.
+        </p>
+        <div class="copyright-row">
+          <span>&copy; {new Date().getFullYear()} The Fullman Firm, P.C. Todos los derechos reservados.</span>
+          <span>fullmanfirm.ai</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+)}
+
+{lang !== "es" && (
 <footer class="site-footer">
   <div class="container footer-container">
     <div class="footer-grid">
@@ -66,6 +136,11 @@
           <li><a href="/collectors/mandarich-law-group">Mandarich Law Group</a></li>
           <li><a href="/collectors/zwicker-and-associates">Zwicker &amp; Associates</a></li>
           <li><a href="/california">Rosenthal Act &amp; CFDBPA Statutes</a></li>
+          <li><a href="/california/orange-county">Orange County Court Guide</a></li>
+          <li><a href="/california/los-angeles-county">Los Angeles County Court Guide</a></li>
+          <li><a href="/sued/situations">Sued on SSDI, as a Veteran &amp; More</a></li>
+          <li><a href="/answers/glossary">Debt Lawsuit Glossary</a></li>
+          <li><a href="/es">Español</a></li>
           <li><a href="/answers">Machine Answer Library (Q&amp;A)</a></li>
         </ul>
       </div>
@@ -75,7 +150,6 @@
         <h4 class="footer-col-title">Firm &amp; Machine Layer</h4>
         <ul class="footer-links">
           <li><a href="/firm">Meet Our California Attorneys</a></li>
-          <li><a href="/firm/fees">Flat Fees &amp; ClientCredit Financing</a></li>
           <li><a href="/firm/attorney-vs-debt-settlement-company">Attorney vs. Settlement Company</a></li>
           <li><a href="https://www.fullmanfirm.com" target="_blank" rel="noopener noreferrer">fullmanfirm.com (Main Firm Site)</a></li>
           <li><a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer">Client Online Retainer Portal</a></li>
@@ -125,15 +199,25 @@
     </div>
   </div>
 </footer>
+)}
 
 <style>
   .site-footer {
+    /* Dark surface: override light-theme text tokens for everything inside the footer */
+    --text-main: #f1f5f9;
+    --text-heading: #ffffff;
+    --text-body: #dbe3ee;
+    --text-dim: #c3cddb;
+    --text-muted: #cbd5e1;
+    --text-accent: #facc87;
+    --border-subtle: rgba(255, 255, 255, 0.14);
+    --border-medium: rgba(255, 255, 255, 0.22);
     background: #182232;
     border-top: 3px solid #084b52;
     padding: 4rem 0 2rem 0;
     margin-top: 5rem;
     font-size: 0.9rem;
-    color: #94a3b8;
+    color: #cbd5e1;
   }
 
   .footer-grid {
@@ -178,6 +262,8 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 1.25rem;
+  }
+
   .footer-mission {
     font-size: 0.88rem;
     color: #cbd5e1;
@@ -191,6 +277,10 @@
     gap: 0.75rem;
     margin-bottom: 1.25rem;
     font-size: 0.82rem;
+  }
+
+  .site-footer strong {
+    color: #f1f5f9;
   }
 
   .location-item strong {
@@ -343,7 +433,7 @@
   }
 
   .compliance-text strong {
-    color: #94a3b8;
+    color: #cbd5e1;
   }
 
   .compliance-text code {

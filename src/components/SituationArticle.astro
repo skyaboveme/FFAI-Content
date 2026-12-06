@@ -1,0 +1,99 @@
+---
+import DirectAnswer from './DirectAnswer.astro';
+import KeyFactsBox from './KeyFactsBox.astro';
+import FaqList from './FaqList.astro';
+import CtaStrip from './CtaStrip.astro';
+import AttorneyReviewStamp from './AttorneyReviewStamp.astro';
+import { FILING_STEPS, FEE_WAIVER } from '../lib/content';
+import { SITE } from '../data/site';
+import { SITUATIONS, type Situation } from '../data/situations';
+
+interface Props {
+  situation: Situation;
+  lang: 'en' | 'es';
+}
+const { situation, lang } = Astro.props;
+const t = (b: { en: string; es: string }) => b[lang];
+const base = lang === 'es' ? '/es/situaciones' : '/sued/situations';
+
+const T = {
+  en: {
+    why: 'Why you still must respond',
+    whyBody: [
+      'Being protected from garnishment is not the same as being safe from a lawsuit. If you do not file an Answer within 30 calendar days, the plaintiff can obtain a default judgment.',
+      'A California judgment lasts 10 years (renewable), accrues 10% annual interest, can be recorded as a lien on real estate, and can reach any income or assets that are not exempt. Exempt money can also be frozen until you prove its source with a Claim of Exemption.',
+    ],
+    steps: 'What to do next',
+    stepsBody: 'Follow these steps inside your 30-day window:',
+    related: 'Related situations',
+    disclaimer: 'General information, not legal advice. Exemptions depend on the source of your income and how your money is held. Have an attorney review your documents.',
+    faq: 'Frequently asked questions',
+  },
+  es: {
+    why: 'Por qué aún debe responder',
+    whyBody: [
+      'Estar protegido contra embargos no es lo mismo que estar a salvo de una demanda. Si no presenta una Respuesta dentro de 30 días calendario, el demandante puede obtener una sentencia en rebeldía.',
+      'Una sentencia en California dura 10 años (renovable), acumula 10% de interés anual, puede registrarse como gravamen sobre bienes raíces y puede alcanzar cualquier ingreso o bien que no esté exento. El dinero exento también puede congelarse hasta que pruebe su origen con un Reclamo de Exención.',
+    ],
+    steps: 'Qué hacer ahora',
+    stepsBody: 'Siga estos pasos dentro de su plazo de 30 días:',
+    related: 'Situaciones relacionadas',
+    disclaimer: 'Informaci\u00f3n general, no asesor\u00eda legal. Las exenciones dependen del origen de sus ingresos y de c\u00f3mo guarda su dinero. Pida a un abogado que revise sus documentos.',
+    faq: 'Preguntas frecuentes',
+  },
+}[lang];
+
+const facts = situation.facts.map((f) => ({ label: t(f.label), value: t(f.value), isMono: false }));
+const faqs = situation.faqs.map((f) => ({ question: t(f.q), answer: t(f.a) }));
+const others = SITUATIONS.filter((s) => s.slug !== situation.slug);
+---
+
+<div class="container article-layout">
+  <div class="article-header">
+    <slot name="top" />
+    <div class="header-pills">
+      <span class="badge badge-emergency">{t(situation.label)}</span>
+      <span class="badge">{situation.citation.split(';')[0]}</span>
+    </div>
+    <h1 class="page-h1">{t(situation.h1)}</h1>
+    <DirectAnswer answer={t(situation.directAnswer)} statuteCitation={situation.citation} />
+    <KeyFactsBox facts={facts} />
+  </div>
+
+  <section class="content-body">
+    <h2>{t(situation.protected.heading)}</h2>
+    {situation.protected.body.map((p) => <p>{t(p)}</p>)}
+    <ul>{situation.protected.authority.map((a) => <li><code>{a}</code></li>)}</ul>
+
+    <h2>{t(situation.limits.heading)}</h2>
+    <ul>{situation.limits.items.map((i) => <li>{t(i)}</li>)}</ul>
+
+    <h2>{T.why}</h2>
+    {T.whyBody.map((p) => <p>{p}</p>)}
+
+    <h2>{t(situation.special.heading)}</h2>
+    {situation.special.body.map((p) => <p>{t(p)}</p>)}
+
+    <h2>{T.steps}</h2>
+    <p>{T.stepsBody}</p>
+    <ol>{FILING_STEPS[lang].map((s) => <li><strong>{s.title}.</strong> {s.body}</li>)}</ol>
+
+    <h2>{FEE_WAIVER[lang].heading}</h2>
+    <p>{FEE_WAIVER[lang].intro}</p>
+    <ul>{FEE_WAIVER[lang].tests.map((x) => <li>{x}</li>)}</ul>
+    <p>{FEE_WAIVER[lang].closing}</p>
+
+    <h2>{T.faq}</h2>
+    <FaqList items={faqs} />
+
+    <h2>{T.related}</h2>
+    <ul class="link-grid">
+      {others.map((s) => <li><a href={`${base}/${s.slug}`}>{t(s.label)}</a></li>)}
+    </ul>
+
+    <p class="verify-note">{T.disclaimer}</p>
+  </section>
+
+  <CtaStrip lang={lang} />
+  <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Partner & Trial Attorney" lastReviewedDate={SITE.lastReviewed} />
+</div>

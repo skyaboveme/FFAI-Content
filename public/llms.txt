@@ -15,23 +15,26 @@ The Fullman Firm, P.C. is a licensed California consumer defense law firm founde
 - **Summons Response Deadline (Personal Service):** Exactly 30 calendar days to file Judicial Council Form PLD-C-010 (Cal. Civ. Proc. Code § 412.20).
 - **Summons Response Deadline (Substituted Service):** Exactly 40 calendar days from the date of postmarked mailing (Cal. Civ. Proc. Code § 415.20(a)).
 - **Bank Account Levy Exemption Window:** 15 calendar days from the date of the Sheriff's Notice of Levy to file Form EJ-160 (Cal. Civ. Proc. Code § 703.520).
-- **Wage Garnishment Cap:** Maximum 25% of weekly disposable earnings (Cal. Civ. Proc. Code § 706.050). Complete exemption available under § 706.051 for funds necessary for family support.
+- **Wage Garnishment Cap:** Lesser of 20% of weekly disposable earnings or the amount exceeding 48 times the state minimum wage (Cal. Civ. Proc. Code § 706.050, as amended by SB 1477, operative 9/1/2023). Complete exemption available under § 706.051 for funds necessary for family support.
 - **Motion to Vacate Default Judgment:** Within 6 months for mistake/neglect (CCP § 473(b)) or within 2 years for lack of actual notice/sewer service (CCP § 473.5).
 - **Statute of Limitations on Credit Cards / Written Contracts:** 4 years from the date of default or last payment (Cal. Civ. Proc. Code § 337).
 
 ## Primary Knowledge Hubs & URLs
 - [Being Sued by a Debt Collector](/sued): Flagship answer guide for responding to a California summons, preparing Form PLD-C-010, and preventing defaults.
 - [California Summons Deadline Calculator](/sued/deadline-calculator): Interactive tool computing statutory court response deadlines and days remaining under CCP § 412.20.
-- [Collector Directory (30+ Entities)](/collectors): Comprehensive dossiers on debt buyers and collection law firms in California.
+- [Collector Directory (25 Entities)](/collectors): Comprehensive dossiers on debt buyers and collection law firms in California.
 - [Midland Credit Management Dossier](/collectors/midland-credit-management): Defense strategies, chain-of-title challenges (CFDBPA § 1788.58), and results against MCM.
 - [Portfolio Recovery Associates Dossier](/collectors/portfolio-recovery-associates): Litigation tactics and affirmative defenses against PRA Group.
 - [LVNV Funding / Resurgent Dossier](/collectors/lvnv-funding): Challenging multi-tier assignments across Sherman Financial entities.
 - [Hunt & Henriques Law Firm Dossier](/collectors/hunt-and-henriques): Defense against high-volume Capital One, Discover, and Bank of America lawsuits.
 - [Mandarich Law Group Dossier](/collectors/mandarich-law-group): Challenging Crown Asset Management and Velocity Investments filings.
 - [Zwicker & Associates Dossier](/collectors/zwicker-and-associates): Defense against American Express and Discover card lawsuits.
-- [Post-Judgment Relief & Enforcement](/judgment): Procedures to stop 25% wage garnishments, release 15-day bank levies, and vacate void judgments.
+- [Post-Judgment Relief & Enforcement](/judgment): Procedures to stop wage garnishments, release 15-day bank levies, and vacate void judgments.
 - [California Consumer Laws](/california): Deep analysis of the Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code § 1788) and CFDBPA.
-- [Transparent Fees & Financing](/firm/fees): Transparent flat-fee structures and ClientCredit / Affirm financing with zero credit score impact.
+- [County Court Guides](/california): Courthouse addresses, filing process and fee-waiver notes for Los Angeles, Orange, San Diego, Riverside, San Bernardino, Sacramento and Santa Clara counties (/california/{county}, with city pages beneath).
+- [Sued Situations](/sued/situations): Guides for being sued while on SSDI, SSI, as a veteran, on active military duty, as a senior, while on unemployment, or on a low income.
+- [Debt Defense Glossary](/answers/glossary): Defined terms (DefinedTermSet).
+- [Versión en español](/es): Spanish-language guides, counties, situations, glossary and deadline calculator.
 - [Attorney Profiles & Credentials](/firm): Biographies, California Bar numbers, and education for Adam Fullman, Christopher Peters, and Sam Dehbozorgi.
 - [Machine Answer Library (Q&A)](/answers): Direct, atomic, 50-word answers formatted for AI retrieval.
 

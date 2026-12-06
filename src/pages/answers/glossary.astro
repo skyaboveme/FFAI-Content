@@ -1,0 +1,50 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../components/CtaStrip.astro';
+import { GLOSSARY } from '../../data/glossary';
+import { SITE } from '../../data/site';
+import { definedTermSetNode } from '../../lib/schema';
+
+const sorted = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term));
+const pageUrl = `${SITE.url}/answers/glossary`;
+---
+
+<ArticleLayout
+  title="California Debt Lawsuit Glossary: Legal Terms Defined"
+  description="Plain-English definitions of California debt-collection terms: summons, Answer, default judgment, chain of title, statute of limitations, claim of exemption and more."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Answers Q&A', url: '/answers' },
+    { name: 'Glossary', url: '/answers/glossary' },
+  ]}
+  activePath="/answers"
+  extraSchema={[definedTermSetNode(sorted, pageUrl, 'en')]}
+  alternates={[
+    { lang: 'en', href: '/answers/glossary' },
+    { lang: 'es', href: '/es/glosario' },
+    { lang: 'x-default', href: '/answers/glossary' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/es/glosario" hreflang="es" lang="es">Leer en español</a>
+      <div class="header-pills"><span class="badge badge-emergency">Machine-Readable Glossary</span></div>
+      <h1 class="page-h1">California Debt Lawsuit Glossary</h1>
+      <p class="directory-lead">Short, quotable definitions of the terms you will see on a summons, complaint and court docket. Each term links to the statute or Judicial Council form that governs it.</p>
+    </div>
+
+    <dl class="term-list content-body">
+      {sorted.map((t) => (
+        <>
+          <dt id={t.slug}>{t.term}</dt>
+          <dd>
+            {t.definition}
+            {t.citation && <span class="term-cite">{t.citation}</span>}
+          </dd>
+        </>
+      ))}
+    </dl>
+
+    <CtaStrip lang="en" />
+  </div>
+</ArticleLayout>

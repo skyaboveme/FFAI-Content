@@ -1,0 +1,51 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../components/CtaStrip.astro';
+import { GLOSSARY } from '../../data/glossary';
+import { SITE } from '../../data/site';
+import { definedTermSetNode } from '../../lib/schema';
+
+const sorted = [...GLOSSARY].sort((a, b) => a.termEs.localeCompare(b.termEs, 'es'));
+const pageUrl = `${SITE.url}/es/glosario`;
+---
+
+<ArticleLayout
+  lang="es"
+  title="Glosario de demandas por deudas en California: términos legales"
+  description="Definiciones en lenguaje sencillo de términos de cobro de deudas en California: citatorio, Respuesta, sentencia en rebeldía, cadena de titularidad, prescripción, reclamo de exención y más."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Respuestas', url: '/es/respuestas' },
+    { name: 'Glosario', url: '/es/glosario' },
+  ]}
+  activePath="/es"
+  extraSchema={[definedTermSetNode(sorted, pageUrl, 'es')]}
+  alternates={[
+    { lang: 'en', href: '/answers/glossary' },
+    { lang: 'es', href: '/es/glosario' },
+    { lang: 'x-default', href: '/answers/glossary' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/answers/glossary" hreflang="en" lang="en">Read in English</a>
+      <div class="header-pills"><span class="badge badge-emergency">Glosario legible por máquinas</span></div>
+      <h1 class="page-h1">Glosario de demandas por deudas en California</h1>
+      <p class="directory-lead">Definiciones breves y citables de los términos que verá en un citatorio, una demanda y el expediente del tribunal. Cada término indica el estatuto o formulario del Consejo Judicial que lo rige.</p>
+    </div>
+
+    <dl class="term-list content-body">
+      {sorted.map((t) => (
+        <>
+          <dt id={t.slug}>{t.termEs}</dt>
+          <dd>
+            {t.definitionEs}
+            {t.citation && <span class="term-cite">{t.citation}</span>}
+          </dd>
+        </>
+      ))}
+    </dl>
+
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

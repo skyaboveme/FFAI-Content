@@ -1,0 +1,123 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../components/KeyFactsBox.astro';
+import DeadlineCalculatorEs from '../../../components/DeadlineCalculatorEs.astro';
+import AttorneyReviewStamp from '../../../components/AttorneyReviewStamp.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import FaqList from '../../../components/FaqList.astro';
+import { COUNTIES, civilCourthouse, type County } from '../../../data/counties';
+import { SITE } from '../../../data/site';
+import { countyPath } from '../../../lib/local';
+import { FILING_STEPS, FEE_WAIVER, VERIFY_NOTE, countyFaqs } from '../../../lib/content';
+import { courthouseNode, countyLegalServiceNode } from '../../../lib/schema';
+
+export function getStaticPaths() {
+  return COUNTIES.map((county) => ({ params: { county: county.slug }, props: { county } }));
+}
+
+interface Props {
+  county: County;
+}
+const { county } = Astro.props;
+const lang = 'es' as const;
+const filing = civilCourthouse(county);
+const faqs = countyFaqs(county, lang);
+const countyShort = county.name.replace(' County', '');
+const pageUrl = `${SITE.url}${countyPath(county, 'es')}`;
+
+const facts = [
+  { label: 'Tribunal', value: county.formalCourtName, isMono: false },
+  { label: 'Lugar de presentación civil', value: `${filing.name}, ${filing.address}`, isMono: false },
+  { label: 'Plazo para responder', value: '30 días calendario (CCP § 412.20)', isMono: false },
+  { label: 'Exención de cuotas', value: 'FW-001 (Código de Gobierno § 68632)', isMono: true },
+  { label: 'Sitio web del tribunal', value: county.courtWebsite.replace('https://', ''), isMono: true },
+];
+const extraSchema = [
+  ...county.courthouses.map((ch) => courthouseNode(ch, county)),
+  { ...countyLegalServiceNode(county, pageUrl), name: `The Fullman Firm — Defensa de demandas por deudas en el condado de ${countyShort}`, serviceType: 'Defensa de demandas de cobro de deudas de consumo' },
+];
+---
+
+<ArticleLayout
+  lang="es"
+  title={`¿Lo demandaron en el condado de ${countyShort}? Juzgado, proceso de presentación y exención de cuotas`}
+  description={`Demandado por un cobrador de deudas en el condado de ${countyShort}, California: dirección del juzgado (${filing.address.split(',')[0]}), cómo presentar su Respuesta y cómo exentar las cuotas.`}
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Condados', url: '/es/condados' },
+    { name: county.name, url: countyPath(county, 'es') },
+  ]}
+  activePath="/es/condados"
+  faqSchema={faqs}
+  extraSchema={extraSchema}
+  alternates={[
+    { lang: 'en', href: countyPath(county) },
+    { lang: 'es', href: countyPath(county, 'es') },
+    { lang: 'x-default', href: countyPath(county) },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href={countyPath(county)} hreflang="en" lang="en">Read in English</a>
+      <div class="header-pills">
+        <span class="badge badge-emergency">Tribunal Superior de {countyShort}</span>
+        <span class="badge">Código de Proc. Civil § 412.20</span>
+      </div>
+      <h1 class="page-h1">¿Lo demandó un cobrador de deudas en el condado de {countyShort}, California?</h1>
+
+      <DirectAnswer
+        answer={`Si lo demandaron en el ${county.formalCourtName.replace('Superior Court of California, County of', 'Tribunal Superior de California, Condado de')}, tiene 30 días calendario desde la notificación personal para presentar una Respuesta (Formulario PLD-C-010), o 40 días después de una notificación sustituta. Los casos civiles de cobranza generalmente se presentan en ${filing.name}, ${filing.address}. Si no puede pagar la cuota, presente el Formulario FW-001 para solicitar una exención.`}
+        statuteCitation="Código de Proc. Civil §§ 412.20, 415.20"
+      />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <DeadlineCalculatorEs headline={`Calculadora de plazo: condado de ${countyShort}`} />
+
+    <section class="content-body">
+      <h2>Dónde presentar en el condado de {countyShort}</h2>
+      <div class="info-card">
+        <h3>{filing.name}</h3>
+        <address>{filing.address}</address>
+        <p>{filing.roleEs}</p>
+        <p><a href={county.courtWebsite} target="_blank" rel="noopener noreferrer">{county.courtWebsite.replace('https://', '')}</a></p>
+      </div>
+
+      {county.courthouses.length > 1 && (
+        <>
+          <h3>Otros juzgados del condado</h3>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Juzgado</th><th>Dirección</th><th>Qué atiende normalmente</th></tr></thead>
+              <tbody>
+                {county.courthouses.map((ch) => <tr><td><strong>{ch.name}</strong></td><td>{ch.address}</td><td>{ch.roleEs}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <h2>Cómo presentar su Respuesta, paso a paso</h2>
+      <ol>{FILING_STEPS.es.map((s) => <li><strong>{s.title}.</strong> {s.body}</li>)}</ol>
+
+      <h2>Notas de procedimiento local</h2>
+      <ul>{county.localProcessEs.map((p) => <li>{p}</li>)}</ul>
+      <p><strong>Oficina más cercana de The Fullman Firm:</strong> {county.nearestOfficeEs}.</p>
+
+      <h2>{FEE_WAIVER.es.heading}</h2>
+      <p>{FEE_WAIVER.es.intro}</p>
+      <ul>{FEE_WAIVER.es.tests.map((t) => <li>{t}</li>)}</ul>
+      <p>{FEE_WAIVER.es.closing}</p>
+      <div class="callout"><strong>No omita su respuesta por la cuota.</strong> Presente juntos su Respuesta y la solicitud de exención para proteger su plazo de 30 días.</div>
+
+      <h2>Preguntas frecuentes: condado de {countyShort}</h2>
+      <FaqList items={faqs} />
+
+      <p class="verify-note">{VERIFY_NOTE.es(county.lastVerified, county.courtWebsite.replace('https://', ''))}</p>
+    </section>
+
+    <CtaStrip lang="es" />
+    <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Socio y abogado litigante" lastReviewedDate={SITE.lastReviewed} />
+  </div>
+</ArticleLayout>

@@ -1,9 +1,21 @@
 ---
 interface Props {
   activePath?: string;
+  lang?: "en" | "es";
+  /** Path of the same page in the other language, for the toggle. */
+  altHref?: string;
 }
 
-const { activePath = "" } = Astro.props;
+const { activePath = "", lang = "en", altHref } = Astro.props;
+const es = lang === "es";
+const toggleHref = altHref ?? (es ? "/" : "/es");
+const esNav = [
+  { href: "/es", label: "Inicio", match: (p: string) => p === "/es" },
+  { href: "/es/situaciones", label: "Su situación", match: (p: string) => p.startsWith("/es/situaciones") },
+  { href: "/es/condados", label: "Condados", match: (p: string) => p.startsWith("/es/condados") },
+  { href: "/es/respuestas", label: "Respuestas", match: (p: string) => p.startsWith("/es/respuestas") },
+  { href: "/es/glosario", label: "Glosario", match: (p: string) => p.startsWith("/es/glosario") },
+];
 ---
 
 <header class="site-header">
@@ -12,11 +24,11 @@ const { activePath = "" } = Astro.props;
     <div class="container top-bar-container">
       <div class="top-status-indicator">
         <span class="live-radar-dot"></span>
-        <span class="status-court-text">California Superior Courts &bull; Direct Consumer Defense</span>
+        <span class="status-court-text">{es ? "Tribunales Superiores de California • Defensa directa del consumidor" : <>California Superior Courts &bull; Direct Consumer Defense</>}</span>
       </div>
 
       <div class="top-bar-contact">
-        <span class="served-question">Been served with a 30-day summons?</span>
+        <span class="served-question">{es ? "¿Le entregaron un citatorio con plazo de 30 días?" : "Been served with a 30-day summons?"}</span>
         <a href="tel:877.227.2872" class="top-phone-link" aria-label="Call California Defense Hotline">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
           <span>877.227.2872</span>
@@ -41,31 +53,41 @@ const { activePath = "" } = Astro.props;
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="desktop-nav" aria-label="Primary Navigation">
-        <a href="/sued" class={`nav-item ${activePath.startsWith('/sued') ? 'active' : ''}`}>
-          <span>Being Sued</span>
-        </a>
-        <a href="/collectors" class={`nav-item ${activePath.startsWith('/collectors') ? 'active' : ''}`}>
-          <span>Collectors (30+)</span>
-        </a>
-        <a href="/judgment" class={`nav-item ${activePath.startsWith('/judgment') ? 'active' : ''}`}>
-          <span>Judgment &amp; Levy</span>
-        </a>
-        <a href="/california" class={`nav-item ${activePath.startsWith('/california') ? 'active' : ''}`}>
-          <span>California Law</span>
-        </a>
-        <a href="/answers" class={`nav-item ${activePath.startsWith('/answers') ? 'active' : ''}`}>
-          <span>Q&amp;A Library</span>
-        </a>
-        <a href="/firm/fees" class={`nav-item ${activePath.startsWith('/firm') ? 'active' : ''}`}>
-          <span>Fees &amp; Financing</span>
+      <nav class="desktop-nav" aria-label={es ? "Navegación principal" : "Primary Navigation"}>
+        {es ? (
+          esNav.map((item) => (
+            <a href={item.href} class={`nav-item ${item.match(activePath) ? 'active' : ''}`}>
+              <span>{item.label}</span>
+            </a>
+          ))
+        ) : (
+          <>
+            <a href="/sued" class={`nav-item ${activePath.startsWith('/sued') ? 'active' : ''}`}>
+              <span>Being Sued</span>
+            </a>
+            <a href="/collectors" class={`nav-item ${activePath.startsWith('/collectors') ? 'active' : ''}`}>
+              <span>Collectors (25)</span>
+            </a>
+            <a href="/judgment" class={`nav-item ${activePath.startsWith('/judgment') ? 'active' : ''}`}>
+              <span>Judgment &amp; Levy</span>
+            </a>
+            <a href="/california" class={`nav-item ${activePath.startsWith('/california') ? 'active' : ''}`}>
+              <span>California Law</span>
+            </a>
+            <a href="/answers" class={`nav-item ${activePath.startsWith('/answers') ? 'active' : ''}`}>
+              <span>Q&amp;A Library</span>
+            </a>
+          </>
+        )}
+        <a href={toggleHref} class="nav-item lang-toggle" hreflang={es ? "en" : "es"} lang={es ? "en" : "es"}>
+          <span>{es ? "English" : "Español"}</span>
         </a>
       </nav>
 
       <!-- Action Buttons -->
       <div class="header-action-deck">
         <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-header-action">
-          <span>Start Online Retainer</span>
+          <span>{es ? "Registro fácil en línea" : "Easy Online Sign Up"}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>

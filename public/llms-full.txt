@@ -29,7 +29,7 @@
 - Suing on debt beyond 4 years violates both the Rosenthal Act and CFDBPA.
 
 ### California Wage Garnishment Exemption Limits (Cal. Civ. Proc. Code § 706.050 & § 706.051)
-- Maximum garnishment withholding is 25% of weekly disposable earnings, or the amount exceeding 48 times the state minimum hourly wage.
+- Maximum garnishment withholding is the lesser of 20% of weekly disposable earnings or the amount exceeding 48 times the state minimum hourly wage (CCP § 706.050, SB 1477, operative 9/1/2023).
 - Earnings necessary for the support of the debtor or debtor's family are 100% exempt from garnishment unless the debt was for common necessaries of life (CCP § 706.051).
 - Relief is claimed by filing Judicial Council Form WG-006 (Claim of Exemption) and Form WG-007 (Financial Statement) with the County Sheriff.
 

@@ -2,6 +2,8 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StickyMobileBar from '../components/StickyMobileBar.astro';
+import { ATTORNEYS } from '../data/attorneys';
+import { SITE } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -17,6 +19,14 @@ interface Props {
     description: string;
     steps: Array<{ name: string; text: string }>;
   };
+  /** Page language. Drives <html lang>, og:locale and schema inLanguage. */
+  lang?: "en" | "es";
+  /** hreflang alternates, e.g. [{ lang: "es", href: "/es/respuestas" }]. */
+  alternates?: Array<{ lang: string; href: string }>;
+  /** Emit noindex,follow (used for thin programmatic pages). */
+  noindex?: boolean;
+  /** Extra JSON-LD nodes appended to the @graph (DefinedTermSet, Place, etc.). */
+  extraSchema?: any[];
 }
 
 const {
@@ -26,8 +36,80 @@ const {
   activePath = Astro.url.pathname,
   breadcrumbs = [],
   faqSchema,
-  howToSchema
+  howToSchema,
+  lang = "en",
+  alternates = [],
+  noindex = false,
+  extraSchema = []
 } = Astro.props;
+
+const absolute = (href: string) => (href.startsWith("http") ? href : `${SITE.url}${href}`);
+
+// Attorney Person nodes are generated from src/data/attorneys.ts so bar numbers,
+// credentials and practice areas never drift between the page and the schema.
+const cleanSchool = (s: string) => s.replace(/\s*\((J\.D\.|B\.A\.)\)\s*$/, "");
+const attorneyNodes = ATTORNEYS.map((a) => ({
+  "@type": "Person",
+  "@id": `${SITE.url}/firm#${a.slug}`,
+  "name": a.name,
+  "jobTitle": a.role,
+  "url": `${SITE.url}/firm#${a.slug}`,
+  "description": a.bio,
+  "worksFor": { "@id": `${SITE.url}/#organization` },
+  "memberOf": {
+    "@type": "Organization",
+    "name": "State Bar of California",
+    "identifier": a.barNumber
+  },
+  "hasCredential": {
+    "@type": "EducationalOccupationalCredential",
+    "credentialCategory": "Law license",
+    "name": `State Bar of California License No. ${a.barNumber}`,
+    "recognizedBy": { "@type": "Organization", "name": "State Bar of California" },
+    "dateCreated": String(a.barAdmissionYear)
+  },
+  "knowsAbout": a.areasOfPractice,
+  "alumniOf": [a.education, a.undergrad].map((s) => ({
+    "@type": "EducationalOrganization",
+    "name": cleanSchool(s)
+  }))
+}));
+
+// Office-level Attorney (schema.org/Attorney) nodes, one per physical office.
+const officeNodes = [
+  {
+    "@type": "Attorney",
+    "@id": `${SITE.url}/#office-santa-ana`,
+    "name": "The Fullman Firm — Santa Ana (Orange County HQ)",
+    "parentOrganization": { "@id": `${SITE.url}/#organization` },
+    "telephone": "+1-877-227-2872",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "1851 E. First Street, Suite 900",
+      "addressLocality": "Santa Ana",
+      "addressRegion": "CA",
+      "postalCode": "92705",
+      "addressCountry": "US"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 33.7468, "longitude": -117.8386 },
+    "employee": ATTORNEYS.map((a) => ({ "@id": `${SITE.url}/firm#${a.slug}` }))
+  },
+  {
+    "@type": "Attorney",
+    "@id": `${SITE.url}/#office-elk-grove`,
+    "name": "The Fullman Firm — Elk Grove (Northern California)",
+    "parentOrganization": { "@id": `${SITE.url}/#organization` },
+    "telephone": "+1-877-227-2872",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "9245 Laguna Springs Dr, Suite 200",
+      "addressLocality": "Elk Grove",
+      "addressRegion": "CA",
+      "postalCode": "95758",
+      "addressCountry": "US"
+    }
+  }
+];
 
 // Build JSON-LD Graph
 const schemaGraph: any[] = [
@@ -38,6 +120,7 @@ const schemaGraph: any[] = [
     "legalName": "The Fullman Firm, A Professional Corporation",
     "alternateName": "Fullman Firm California Debt Defense",
     "url": "https://fullmanfirm.ai",
+    "knowsLanguage": SITE.spanishIntakeAvailable ? ["en", "es"] : ["en"],
     "logo": "https://fullmanfirm.ai/images/fullman-firm-logo.png",
     "telephone": "+1-877-227-2872",
     "priceRange": "$$",
@@ -112,64 +195,19 @@ const schemaGraph: any[] = [
       }
     ]
   },
+  ...attorneyNodes,
+  ...officeNodes,
   {
-    "@type": "Person",
-    "@id": "https://fullmanfirm.ai/firm#adam-c-fullman",
-    "name": "Adam C. Fullman",
-    "jobTitle": "Founding Partner & Attorney at Law",
-    "worksFor": { "@id": "https://fullmanfirm.ai/#organization" },
-    "memberOf": {
-      "@type": "Organization",
-      "name": "State Bar of California",
-      "identifier": "211910"
-    },
-    "alumniOf": [
-      {
-        "@type": "EducationalOrganization",
-        "name": "University of San Diego School of Law"
-      },
-      {
-        "@type": "EducationalOrganization",
-        "name": "University of California, Irvine"
-      }
-    ]
+    "@type": "WebPage",
+    "@id": `${canonicalUrl}#webpage`,
+    "url": canonicalUrl,
+    "name": title,
+    "description": description,
+    "inLanguage": lang === "es" ? "es-US" : "en-US",
+    "isPartOf": { "@id": `${SITE.url}/#organization` },
+    "about": { "@id": `${SITE.url}/#organization` }
   },
-  {
-    "@type": "Person",
-    "@id": "https://fullmanfirm.ai/firm#christopher-j-peters",
-    "name": "Christopher J. Peters",
-    "jobTitle": "Partner & Litigation Attorney",
-    "worksFor": { "@id": "https://fullmanfirm.ai/#organization" },
-    "memberOf": {
-      "@type": "Organization",
-      "name": "State Bar of California",
-      "identifier": "261262"
-    },
-    "alumniOf": [
-      {
-        "@type": "EducationalOrganization",
-        "name": "Western State College of Law"
-      }
-    ]
-  },
-  {
-    "@type": "Person",
-    "@id": "https://fullmanfirm.ai/firm#sam-dehbozorgi",
-    "name": "Sam Dehbozorgi",
-    "jobTitle": "Partner & Trial Attorney",
-    "worksFor": { "@id": "https://fullmanfirm.ai/#organization" },
-    "memberOf": {
-      "@type": "Organization",
-      "name": "State Bar of California",
-      "identifier": "318281"
-    },
-    "alumniOf": [
-      {
-        "@type": "EducationalOrganization",
-        "name": "Whittier Law School"
-      }
-    ]
-  }
+  ...extraSchema
 ];
 
 // Add Breadcrumbs schema
@@ -222,14 +260,22 @@ const jsonLdString = JSON.stringify({
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.lang} href={absolute(alt.href)} />
+    ))}
     
     <!-- Machine-readable twin link for agents & LLMs -->
     <link rel="alternate" type="text/markdown" href={`${canonicalUrl.replace(/\/$/, '')}.md`} title="Plain Markdown Twin" />
@@ -241,7 +287,7 @@ const jsonLdString = JSON.stringify({
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="The Fullman Firm AI Answer Library" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={lang === "es" ? "es_US" : "en_US"} />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -252,13 +298,13 @@ const jsonLdString = JSON.stringify({
     <script type="application/ld+json" set:html={jsonLdString} />
   </head>
   <body>
-    <Header activePath={activePath} />
+    <Header activePath={activePath} lang={lang} altHref={alternates.find((a) => a.lang === (lang === 'es' ? 'en' : 'es'))?.href} />
     
     <main id="main-content">
       <slot />
     </main>
 
-    <Footer />
-    <StickyMobileBar />
+    <Footer lang={lang} />
+    <StickyMobileBar lang={lang} />
   </body>
 </html>

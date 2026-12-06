@@ -638,3 +638,12 @@ tr:hover td {
   background: linear-gradient(135deg, #facc87 0%, #d49438 100%);
   color: #1e2430;
 }
+
+/* Button groups: .urgency-actions was only styled on the home page (scoped), so
+   sibling buttons on other pages touched. Shared spacing for all pages. */
+.urgency-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}

@@ -1,0 +1,132 @@
+---
+import ArticleLayout from '../../../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../../components/KeyFactsBox.astro';
+import AttorneyReviewStamp from '../../../../components/AttorneyReviewStamp.astro';
+import CtaStrip from '../../../../components/CtaStrip.astro';
+import FaqList from '../../../../components/FaqList.astro';
+import { COUNTIES, civilCourthouse, type County, type CountyCity } from '../../../../data/counties';
+import { SITE } from '../../../../data/site';
+import { countyPath, cityPath, cityCollectorPath, collectorsForCounty, resultsForCounty, shortName } from '../../../../lib/local';
+import { FEE_WAIVER, VERIFY_NOTE, cityFaqs } from '../../../../lib/content';
+import { courthouseNode } from '../../../../lib/schema';
+
+export function getStaticPaths() {
+  return COUNTIES.flatMap((county) =>
+    county.cities.map((city) => ({ params: { county: county.slug, city: city.slug }, props: { county, city } }))
+  );
+}
+
+interface Props {
+  county: County;
+  city: CountyCity;
+}
+const { county, city } = Astro.props;
+const nearest = county.courthouses[city.courthouse];
+const filing = civilCourthouse(county);
+const faqs = cityFaqs(county, city, 'en');
+const ranked = collectorsForCounty(county, 4);
+const results = resultsForCounty(county);
+const siblings = county.cities.filter((c) => c.slug !== city.slug);
+
+const facts = [
+  { label: 'City', value: `${city.name}, ${county.name}`, isMono: false },
+  { label: 'Nearest Courthouse', value: `${nearest.name}, ${nearest.address}`, isMono: false },
+  { label: 'Civil Filing Location', value: `${filing.name}, ${filing.address}`, isMono: false },
+  { label: 'Response Deadline', value: '30 Calendar Days (CCP § 412.20)', isMono: false },
+  { label: 'Fee Waiver Form', value: 'FW-001 (Gov. Code § 68632)', isMono: true },
+];
+---
+
+<ArticleLayout
+  title={`Sued by a Debt Collector in ${city.name}, CA? Where to File & Your Deadline`}
+  description={`Sued in ${city.name}, California? Your nearest courthouse is ${nearest.name} (${nearest.address.split(',')[0]}). Learn the 30-day deadline, where to file, fee waivers and which collectors sue there.`}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'California', url: '/california' },
+    { name: county.name, url: countyPath(county) },
+    { name: city.name, url: cityPath(county, city) },
+  ]}
+  activePath="/california"
+  faqSchema={faqs}
+  extraSchema={[courthouseNode(nearest, county)]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <div class="header-pills">
+        <span class="badge badge-emergency">{city.name}, CA</span>
+        <span class="badge">{county.name}</span>
+      </div>
+      <h1 class="page-h1">Sued by a Debt Collector in {city.name}, California</h1>
+      <DirectAnswer
+        answer={`If you live in ${city.name} and were served with a debt-collection lawsuit, you have 30 calendar days from personal service to file an Answer (Form PLD-C-010). ${city.note} Your nearest courthouse is ${nearest.name}, ${nearest.address}; civil cases are generally filed at ${filing.name}.`}
+        statuteCitation="Cal. Civ. Proc. Code § 412.20"
+      />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <section class="content-body">
+      <h2>Your courthouse if you live in {city.name}</h2>
+      <div class="info-card">
+        <h3>{nearest.name}</h3>
+        <address>{nearest.address}</address>
+        <p>{nearest.role}</p>
+      </div>
+      {nearest.name !== filing.name && (
+        <div class="info-card">
+          <h3>Civil filing location: {filing.name}</h3>
+          <address>{filing.address}</address>
+          <p>{filing.role}</p>
+        </div>
+      )}
+      <p>{city.note}</p>
+      <p>For the full step-by-step filing process, local procedure notes and every {county.name} courthouse, see the <a href={countyPath(county)}>{county.name} court guide</a>.</p>
+
+      <h2>Collectors and creditors active near {city.name}</h2>
+      <ul class="link-grid">
+        {ranked.map((r) => (
+          <li><a href={cityCollectorPath(county, city, r.collector)}>{shortName(r.collector)} in {city.name}<small>{r.collector.type}</small></a></li>
+        ))}
+      </ul>
+
+      {results.length > 0 && (
+        <>
+          <h2>Documented {county.name} results</h2>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Plaintiff</th><th>Claimed</th><th>Outcome</th></tr></thead>
+              <tbody>
+                {results.map((r) => (
+                  <tr><td><strong>{r.plaintiff}</strong></td><td>${r.originalDebt.toLocaleString()}</td><td>{r.outcome} (${r.resolvedAmount.toLocaleString()})</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="verify-note">Prior results do not guarantee a similar outcome.</p>
+        </>
+      )}
+
+      <h2>{FEE_WAIVER.en.heading}</h2>
+      <p>{FEE_WAIVER.en.intro}</p>
+      <ul>{FEE_WAIVER.en.tests.map((t) => <li>{t}</li>)}</ul>
+      <p>{FEE_WAIVER.en.closing}</p>
+
+      <h2>{city.name} debt lawsuit FAQ</h2>
+      <FaqList items={faqs} />
+
+      {siblings.length > 0 && (
+        <>
+          <h2>Other {county.name} cities</h2>
+          <ul class="link-grid">
+            {siblings.map((c) => <li><a href={cityPath(county, c)}>{c.name}</a></li>)}
+          </ul>
+        </>
+      )}
+
+      <p class="verify-note">{VERIFY_NOTE.en(county.lastVerified, county.courtWebsite.replace('https://', ''))}</p>
+    </section>
+
+    <CtaStrip lang="en" />
+    <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Partner & Trial Attorney" lastReviewedDate={SITE.lastReviewed} />
+  </div>
+</ArticleLayout>

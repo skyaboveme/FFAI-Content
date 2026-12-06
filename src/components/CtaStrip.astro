@@ -1,0 +1,38 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  heading?: string;
+  body?: string;
+  lang?: 'en' | 'es';
+}
+
+const { lang = 'en' } = Astro.props;
+const copy = {
+  en: {
+    heading: 'Need an Answer Prepared and Filed Fast?',
+    body: 'The Fullman Firm prepares verified Answers, asserts California statutory defenses, and files with your local Superior Court.',
+    call: `Call ${SITE.phoneDisplay}`,
+    online: 'Easy Online Sign Up',
+  },
+  es: {
+    heading: '¿Necesita que le preparen y presenten su Respuesta rápidamente?',
+    body: 'The Fullman Firm prepara Respuestas verificadas, hace valer las defensas legales de California y presenta ante su Tribunal Superior local.',
+    call: `Llame al ${SITE.phoneDisplay}`,
+    online: 'Registro fácil en línea',
+  },
+}[lang];
+const heading = Astro.props.heading ?? copy.heading;
+const body = Astro.props.body ?? copy.body;
+---
+
+<div class="cta-strip" role="region" aria-label={heading}>
+  <div>
+    <h3>{heading}</h3>
+    <p>{body}</p>
+  </div>
+  <div class="cta-actions">
+    <a href={SITE.phoneTel} class="btn btn-primary">{copy.call}</a>
+    <a href={SITE.retainerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-gold">{copy.online}</a>
+  </div>
+</div>

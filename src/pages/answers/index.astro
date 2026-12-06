@@ -69,9 +69,11 @@ const faqSchemaItems = FAQS.map(f => ({
       </div>
       <div class="urgency-actions">
         <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Start Online Intake</a>
+        <a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Easy Online Sign Up</a>
       </div>
     </div>
+
+    <p style="margin:2rem 0"><a href="/answers/glossary">Debt defense glossary</a> · <a href="/es/respuestas">Respuestas en español</a> · <a href="/es/glosario">Glosario</a></p>
 
     <AttorneyReviewStamp
       attorneyName="Christopher J. Peters"
@@ -143,7 +145,7 @@ const faqSchemaItems = FAQS.map(f => ({
   }
 
   .qa-form-tag {
-    background: rgba(9, 14, 26, 0.6);
+    background: var(--bg-secondary);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
     padding: 0.6rem 0.85rem;
@@ -153,16 +155,16 @@ const faqSchemaItems = FAQS.map(f => ({
 
   .qa-form-tag code {
     font-family: var(--font-mono);
-    color: #60a5fa;
+    color: #1d4ed8;
   }
 
   .qa-action-recommendation {
     font-size: 0.9rem;
-    color: #cbd5e1;
+    color: var(--text-body);
     margin-top: 0.75rem;
   }
 
   .qa-action-recommendation strong {
-    color: #f59e0b;
+    color: var(--text-gold);
   }
 </style>

@@ -1,0 +1,172 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../components/KeyFactsBox.astro';
+import DeadlineCalculator from '../../../components/DeadlineCalculator.astro';
+import AttorneyReviewStamp from '../../../components/AttorneyReviewStamp.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import FaqList from '../../../components/FaqList.astro';
+import { COUNTIES, civilCourthouse, type County } from '../../../data/counties';
+import { SITE } from '../../../data/site';
+import { countyPath, cityPath, cityCollectorPath, collectorsForCounty, resultsForCounty, shortName } from '../../../lib/local';
+import { FILING_STEPS, FEE_WAIVER, VERIFY_NOTE, countyFaqs } from '../../../lib/content';
+import { courthouseNode, countyLegalServiceNode } from '../../../lib/schema';
+
+export function getStaticPaths() {
+  return COUNTIES.map((county) => ({ params: { county: county.slug }, props: { county } }));
+}
+
+interface Props {
+  county: County;
+}
+const { county } = Astro.props;
+const lang = 'en' as const;
+const filing = civilCourthouse(county);
+const ranked = collectorsForCounty(county, 6);
+const results = resultsForCounty(county);
+const faqs = countyFaqs(county, lang);
+const pageUrl = `${SITE.url}${countyPath(county)}`;
+
+const facts = [
+  { label: 'Court', value: county.formalCourtName, isMono: false },
+  { label: 'Civil Filing Location', value: `${filing.name}, ${filing.address}`, isMono: false },
+  { label: 'Response Deadline', value: '30 Calendar Days (CCP § 412.20)', isMono: false },
+  { label: 'Fee Waiver Form', value: 'FW-001 (Gov. Code § 68632)', isMono: true },
+  { label: 'Court Website', value: county.courtWebsite.replace('https://', ''), isMono: true },
+];
+
+const extraSchema = [
+  ...county.courthouses.map((ch) => courthouseNode(ch, county)),
+  countyLegalServiceNode(county, pageUrl),
+];
+---
+
+<ArticleLayout
+  title={`Sued in ${county.name}, CA? Courthouse, Filing Process & Fee Waivers`}
+  description={`Sued by a debt collector in ${county.name}? Find your courthouse address (${filing.address.split(',')[0]}), how to file your Answer, fee-waiver rules, and which collectors file there.`}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'California', url: '/california' },
+    { name: county.name, url: countyPath(county) },
+  ]}
+  activePath="/california"
+  faqSchema={faqs}
+  extraSchema={extraSchema}
+  alternates={[
+    { lang: 'en', href: countyPath(county) },
+    { lang: 'es', href: countyPath(county, 'es') },
+    { lang: 'x-default', href: countyPath(county) },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href={countyPath(county, 'es')} hreflang="es" lang="es">Leer en español</a>
+      <div class="header-pills">
+        <span class="badge badge-emergency">{county.name} Superior Court</span>
+        <span class="badge">Cal. Civ. Proc. Code § 412.20</span>
+      </div>
+      <h1 class="page-h1">Sued by a Debt Collector in {county.name}, California</h1>
+
+      <DirectAnswer
+        answer={`If you were sued in ${county.formalCourtName}, you have 30 calendar days from personal service to file an Answer (Form PLD-C-010), or 40 days after substituted service. Civil collection cases are generally filed at ${filing.name}, ${filing.address}. If you cannot afford the filing fee, file Form FW-001 for a fee waiver.`}
+        statuteCitation="Cal. Civ. Proc. Code §§ 412.20, 415.20"
+      />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <DeadlineCalculator
+      headline={`${county.name} Response Deadline Calculator`}
+      subhead="Enter the date you received the summons to see the last day to file your Answer."
+    />
+
+    <section class="content-body">
+      <h2>Where to file in {county.name}</h2>
+      <div class="info-card">
+        <h3>{filing.name}</h3>
+        <address>{filing.address}</address>
+        <p>{filing.role}</p>
+        <p><a href={county.courtWebsite} target="_blank" rel="noopener noreferrer">{county.courtWebsite.replace('https://', '')}</a></p>
+      </div>
+
+      {county.courthouses.length > 1 && (
+        <>
+          <h3>Other {county.name} courthouses</h3>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Courthouse</th><th>Address</th><th>What it typically handles</th></tr></thead>
+              <tbody>
+                {county.courthouses.map((ch) => (
+                  <tr><td><strong>{ch.name}</strong></td><td>{ch.address}</td><td>{ch.role}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <h2>How to file your Answer, step by step</h2>
+      <ol>
+        {FILING_STEPS.en.map((s) => (
+          <li><strong>{s.title}.</strong> {s.body}</li>
+        ))}
+      </ol>
+
+      <h2>Local procedure notes for {county.name}</h2>
+      <ul>
+        {county.localProcess.map((p) => <li>{p}</li>)}
+      </ul>
+      <p><strong>Nearest Fullman Firm office:</strong> {county.nearestOffice}.</p>
+
+      <h2>{FEE_WAIVER.en.heading} in {county.name}</h2>
+      <p>{FEE_WAIVER.en.intro}</p>
+      <ul>{FEE_WAIVER.en.tests.map((t) => <li>{t}</li>)}</ul>
+      <p>{FEE_WAIVER.en.closing}</p>
+      <div class="callout"><strong>Do not skip the response because of the fee.</strong> File your Answer and the fee-waiver request together so your 30-day clock is protected.</div>
+
+      <h2>Cities in {county.name}</h2>
+      <ul class="link-grid">
+        {county.cities.map((city) => (
+          <li><a href={cityPath(county, city)}>Sued in {city.name}<small>{county.courthouses[city.courthouse].name}</small></a></li>
+        ))}
+      </ul>
+
+      <h2>Collectors active in {county.name}</h2>
+      <p>These collectors are documented in our dataset as filing in {county.name} or statewide. Open a profile for their tactics and the defenses that apply.</p>
+      <ul class="link-grid">
+        {ranked.map((r) => (
+          <li><a href={`/collectors/${r.collector.slug}`}>{shortName(r.collector)}<small>{r.collector.type}{r.results.length ? ` · ${r.results.length} documented ${county.name} result${r.results.length > 1 ? 's' : ''}` : ''}</small></a></li>
+        ))}
+      </ul>
+
+      {results.length > 0 && (
+        <>
+          <h2>Documented results in {county.name} Superior Court</h2>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Plaintiff</th><th>Claimed</th><th>Outcome</th><th>Year</th></tr></thead>
+              <tbody>
+                {results.map((r) => (
+                  <tr>
+                    <td><strong>{r.plaintiff}</strong></td>
+                    <td>${r.originalDebt.toLocaleString()}</td>
+                    <td>{r.outcome} (${r.resolvedAmount.toLocaleString()})</td>
+                    <td>{r.year}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="verify-note">Prior results do not guarantee a similar outcome. Each case depends on its own facts and venue.</p>
+        </>
+      )}
+
+      <h2>{county.name} debt lawsuit FAQ</h2>
+      <FaqList items={faqs} />
+
+      <p class="verify-note">{VERIFY_NOTE.en(county.lastVerified, county.courtWebsite.replace('https://', ''))}</p>
+    </section>
+
+    <CtaStrip lang="en" />
+    <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Partner & Trial Attorney" lastReviewedDate={SITE.lastReviewed} />
+  </div>
+</ArticleLayout>

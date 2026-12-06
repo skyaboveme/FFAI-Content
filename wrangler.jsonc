@@ -1,0 +1,12 @@
+{
+  "name": "ffai-content",
+  "compatibility_date": "2026-10-01",
+  "account_id": "263de487f4bfbed5d985bd7e6b6e3a80",
+  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash" },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

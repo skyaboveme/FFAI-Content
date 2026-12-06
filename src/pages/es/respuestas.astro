@@ -1,0 +1,50 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import CtaStrip from '../../components/CtaStrip.astro';
+import { FAQS } from '../../data/faq';
+import { FAQS_ES } from '../../data/faq.es';
+
+const items = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({ en: f, es: FAQS_ES[f.id] }));
+const faqSchemaItems = items.map(({ es }) => ({ question: es.question, answer: es.shortAnswer }));
+---
+
+<ArticleLayout
+  lang="es"
+  title="Preguntas y respuestas sobre demandas por deudas en California"
+  description="Respuestas claras y verificadas por abogados sobre plazos de citatorio, embargo de salario, gravámenes bancarios y sentencias en rebeldía en California."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Respuestas', url: '/es/respuestas' },
+  ]}
+  activePath="/es/respuestas"
+  faqSchema={faqSchemaItems}
+  alternates={[
+    { lang: 'en', href: '/answers' },
+    { lang: 'es', href: '/es/respuestas' },
+    { lang: 'x-default', href: '/answers' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/answers" hreflang="en" lang="en">Read in English</a>
+      <div class="header-pills"><span class="badge badge-emergency">Biblioteca de respuestas legales</span></div>
+      <h1 class="page-h1">Preguntas y respuestas sobre demandas por deudas en California</h1>
+      <p class="directory-lead">Respuestas breves y con fundamento legal a las preguntas más importantes sobre demandas de cobro de deudas. <a href="/es/glosario">Ver glosario</a>.</p>
+    </div>
+
+    <div class="content-body">
+      {items.map(({ en, es }) => (
+        <article id={es.slug}>
+          <h2>{es.question}</h2>
+          <DirectAnswer answer={es.shortAnswer} statuteCitation={en.statuteCitation} />
+          <p>{es.detailedAnswer}</p>
+          {es.judicialCouncilForm && <p><strong>Formulario obligatorio del Consejo Judicial:</strong> <code>{es.judicialCouncilForm}</code></p>}
+          <div class="callout"><strong>Siguiente paso:</strong> {es.actionRecommendation}</div>
+        </article>
+      ))}
+    </div>
+
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

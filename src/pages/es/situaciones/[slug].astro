@@ -1,0 +1,37 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import SituationArticle from '../../../components/SituationArticle.astro';
+import { SITUATIONS, type Situation } from '../../../data/situations';
+
+export function getStaticPaths() {
+  return SITUATIONS.map((situation) => ({ params: { slug: situation.slug }, props: { situation } }));
+}
+
+interface Props {
+  situation: Situation;
+}
+const { situation } = Astro.props;
+const faqs = situation.faqs.map((f) => ({ question: f.q.es, answer: f.a.es }));
+---
+
+<ArticleLayout
+  lang="es"
+  title={situation.h1.es}
+  description={situation.metaDescription.es}
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Su situación', url: '/es/situaciones' },
+    { name: situation.label.es, url: `/es/situaciones/${situation.slug}` },
+  ]}
+  activePath="/es/situaciones"
+  faqSchema={faqs}
+  alternates={[
+    { lang: 'en', href: `/sued/situations/${situation.slug}` },
+    { lang: 'es', href: `/es/situaciones/${situation.slug}` },
+    { lang: 'x-default', href: `/sued/situations/${situation.slug}` },
+  ]}
+>
+  <SituationArticle situation={situation} lang="es">
+    <a slot="top" class="lang-switch" href={`/sued/situations/${situation.slug}`} hreflang="en" lang="en">Read in English</a>
+  </SituationArticle>
+</ArticleLayout>

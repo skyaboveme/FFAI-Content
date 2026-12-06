@@ -1,0 +1,127 @@
+---
+// Spanish deadline calculator. Same rules as DeadlineCalculator.astro:
+//   personal service = 30 days (CCP 412.20), substituted = 40 days (CCP 415.20(a)),
+//   notice & acknowledgment = 20 days from signing (CCP 415.30(a)).
+// A deadline that lands on a weekend moves to Monday (CCP 12a).
+import { SITE } from '../data/site';
+
+interface Props {
+  headline?: string;
+  subhead?: string;
+}
+const {
+  headline = 'Calculadora de plazo para responder su citatorio en California',
+  subhead = 'Cálculo según el Código de Procedimiento Civil de California § 412.20 y § 415.20.',
+} = Astro.props;
+---
+
+<div class="calc-es" id="calc-es">
+  <h3 class="calc-es-title">{headline}</h3>
+  <p class="calc-es-sub">{subhead}</p>
+
+  <form class="calc-es-form" onsubmit="return false;">
+    <label for="es-served-date" class="calc-es-label">1. Fecha en que recibió los documentos del tribunal</label>
+    <input type="date" id="es-served-date" class="calc-es-input" required />
+
+    <fieldset class="calc-es-methods">
+      <legend class="calc-es-label">2. Método de notificación</legend>
+      <label><input type="radio" name="es-method" value="personal" checked /> Notificación personal (en mano) <span>30 días</span></label>
+      <label><input type="radio" name="es-method" value="substituted" /> Notificación sustituta (dejado con otra persona y enviado por correo) <span>40 días</span></label>
+      <label><input type="radio" name="es-method" value="notice_ack" /> Aviso y acuse de recibo (Formulario POS-015) <span>20 días desde la firma</span></label>
+    </fieldset>
+
+    <button type="button" id="es-calc-btn" class="btn btn-gold">Calcular fecha límite</button>
+  </form>
+
+  <div id="es-calc-result" class="calc-es-result" hidden aria-live="polite">
+    <div class="calc-es-days"><span id="es-days-num">30</span> <small id="es-days-label">DÍAS RESTANTES</small></div>
+    <p class="calc-es-deadline">Fecha límite: <strong id="es-deadline-date">—</strong></p>
+    <p class="calc-es-rule" id="es-rule">Código de Proc. Civil § 412.20</p>
+    <div class="calc-es-advice" id="es-advice"></div>
+    <div class="calc-es-actions">
+      <a href={SITE.phoneTel} class="btn btn-primary">Llame al {SITE.phoneDisplay}</a>
+      <a href={SITE.retainerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-gold">Registro fácil en línea</a>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('es-calc-btn');
+    if (!btn) return;
+    var dateEl = document.getElementById('es-served-date');
+    if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().split('T')[0];
+
+    btn.addEventListener('click', function () {
+      if (!dateEl.value) return;
+      var served = new Date(dateEl.value + 'T00:00:00');
+      var method = (document.querySelector('input[name="es-method"]:checked') || {}).value || 'personal';
+      var days = 30;
+      var rule = 'Código de Proc. Civil § 412.20 (30 días calendario)';
+      if (method === 'substituted') { days = 40; rule = 'Código de Proc. Civil § 415.20(a) (10 días tras el envío por correo + 30 días = 40 días)'; }
+      if (method === 'notice_ack') { days = 20; rule = 'Código de Proc. Civil § 415.30(a) (20 días desde la firma del acuse)'; }
+
+      var d = new Date(served);
+      d.setDate(d.getDate() + days);
+      if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+      else if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var diff = Math.ceil((d.getTime() - today.getTime()) / 86400000);
+
+      document.getElementById('es-deadline-date').textContent =
+        d.toLocaleDateString('es-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('es-rule').textContent = rule;
+      document.getElementById('es-days-num').textContent = Math.abs(diff);
+
+      var label = document.getElementById('es-days-label');
+      var advice = document.getElementById('es-advice');
+      var box = document.getElementById('es-calc-result');
+      box.className = 'calc-es-result';
+      if (diff < 0) {
+        label.textContent = 'DÍAS VENCIDOS';
+        box.classList.add('is-critical');
+        advice.innerHTML = '<strong>Posible rebeldía:</strong> el plazo parece haber vencido. Si el demandante ya presentó el Formulario CIV-100, sus derechos de defensa están limitados. Llame de inmediato para revisar el expediente y evaluar una moción de emergencia para anular bajo el Código de Proc. Civil § 473(b).';
+      } else if (diff <= 7) {
+        label.textContent = 'DÍAS RESTANTES';
+        box.classList.add('is-urgent');
+        advice.innerHTML = '<strong>Presentación urgente:</strong> le quedan menos de siete días para preparar, notificar y presentar su Respuesta (Formulario PLD-C-010).';
+      } else {
+        label.textContent = 'DÍAS RESTANTES';
+        box.classList.add('is-ok');
+        advice.innerHTML = '<strong>Plazo activo:</strong> presentar una Respuesta ahora niega las alegaciones y hace valer sus defensas, incluyendo la prescripción y la falta de legitimación del demandante.';
+      }
+      box.hidden = false;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  })();
+</script>
+
+<style>
+  .calc-es {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-medium);
+    border-top: 4px solid var(--laurel-gold);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    box-shadow: 0 6px 24px rgba(8, 75, 82, 0.07);
+  }
+  .calc-es-title { margin: 0 0 0.25rem; font-size: 1.3rem; }
+  .calc-es-sub { margin: 0 0 1.25rem; color: var(--text-dim); font-size: 0.95rem; }
+  .calc-es-label { display: block; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-heading); }
+  .calc-es-input { width: 100%; max-width: 260px; padding: 0.65rem 0.8rem; border: 1px solid var(--border-medium); border-radius: var(--radius-sm); font: inherit; margin-bottom: 1.25rem; }
+  .calc-es-methods { border: 0; padding: 0; margin: 0 0 1.25rem; }
+  .calc-es-methods label { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.6rem 0.8rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: 0.5rem; cursor: pointer; font-weight: 500; }
+  .calc-es-methods label span { margin-left: auto; font-family: var(--font-mono); font-size: 0.8rem; color: var(--legal-teal); white-space: nowrap; }
+  .calc-es-result { margin-top: 1.5rem; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-secondary); }
+  .calc-es-result[hidden] { display: none; }
+  .calc-es-days { font-family: var(--font-heading); font-size: 3rem; font-weight: 800; line-height: 1; color: var(--status-success); }
+  .calc-es-days small { font-size: 0.85rem; letter-spacing: 0.05em; font-weight: 700; margin-left: 0.4rem; }
+  .calc-es-result.is-urgent .calc-es-days { color: var(--status-urgent); }
+  .calc-es-result.is-critical .calc-es-days { color: var(--status-critical); }
+  .calc-es-deadline { margin: 0.75rem 0 0.25rem; }
+  .calc-es-rule { font-family: var(--font-mono); font-size: 0.8rem; color: var(--legal-teal); margin: 0 0 0.75rem; }
+  .calc-es-advice { margin-bottom: 1rem; line-height: 1.6; }
+  .calc-es-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+</style>

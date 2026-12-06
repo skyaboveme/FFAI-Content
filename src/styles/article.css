@@ -1,0 +1,315 @@
+/* Shared styles for long-form content pages (county, city, situation, glossary, Spanish pages).
+   Uses the global design tokens from global.css. Imported by ArticleLayout.astro. */
+
+.article-layout {
+  max-width: 880px;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+.article-layout.wide {
+  max-width: 1100px;
+}
+
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.page-h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  line-height: 1.2;
+  margin-bottom: 1.25rem;
+}
+
+.crumbs {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+}
+.crumbs a {
+  color: var(--legal-teal);
+  text-decoration: none;
+}
+.crumbs a:hover {
+  text-decoration: underline;
+}
+.crumbs span.sep {
+  margin: 0 0.4rem;
+  color: var(--border-strong);
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--legal-teal);
+  border: 1px solid var(--legal-teal-border);
+  background: var(--legal-teal-subtle);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+.lang-switch:hover {
+  background: var(--legal-teal);
+  color: #fff;
+}
+
+.content-body {
+  margin-top: 2.25rem;
+}
+.content-body h2 {
+  font-size: 1.4rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  color: var(--text-heading);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.5rem;
+}
+.content-body h3 {
+  font-size: 1.1rem;
+  margin: 1.5rem 0 0.5rem;
+  color: var(--text-heading);
+}
+.content-body p {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text-body);
+  margin-bottom: 1rem;
+}
+.content-body ul,
+.content-body ol {
+  margin: 0.75rem 0 1.5rem 1.5rem;
+}
+.content-body li {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-body);
+  margin-bottom: 0.5rem;
+}
+.content-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--legal-teal);
+  background: var(--legal-teal-subtle);
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--legal-teal-border);
+}
+.content-body a {
+  color: var(--legal-teal);
+}
+
+.info-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+}
+.info-card h3 {
+  margin-top: 0;
+}
+.info-card address {
+  font-style: normal;
+  color: var(--text-body);
+  line-height: 1.6;
+}
+
+.callout {
+  border-left: 4px solid var(--laurel-gold);
+  background: var(--laurel-gold-soft);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  font-size: 0.98rem;
+  color: var(--text-body);
+}
+.callout strong {
+  color: var(--text-heading);
+}
+
+.verify-note {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  border-top: 1px dashed var(--border-medium);
+  padding-top: 0.75rem;
+  margin-top: 2rem;
+}
+
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+.link-grid li {
+  margin: 0;
+}
+.link-grid a {
+  display: block;
+  height: 100%;
+  padding: 0.95rem 1.1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--text-heading);
+  font-weight: 600;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.link-grid a:hover {
+  border-color: var(--legal-teal);
+  box-shadow: 0 6px 18px rgba(8, 75, 82, 0.1);
+  transform: translateY(-1px);
+}
+.link-grid a small {
+  display: block;
+  margin-top: 0.3rem;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.data-table-wrap {
+  overflow-x: auto;
+  margin: 1.25rem 0 2rem;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.data-table th {
+  background: var(--bg-secondary);
+  color: var(--text-heading);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.faq-list details {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  margin-bottom: 0.75rem;
+  padding: 0 1.1rem;
+}
+.faq-list summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-heading);
+  padding: 0.95rem 0;
+  list-style: none;
+}
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+.faq-list summary::after {
+  content: "+";
+  float: right;
+  color: var(--legal-teal);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.faq-list details[open] summary::after {
+  content: "\2212";
+}
+.faq-list details > div {
+  padding: 0 0 1rem;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.term-list dt {
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+}
+.term-list dd {
+  margin: 0.25rem 0 0;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+.term-list dd .term-cite {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--legal-teal);
+}
+
+.cta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+  background: var(--legal-teal-dark);
+  border-radius: var(--radius-lg);
+  color: #fff;
+}
+.cta-strip h3 {
+  margin: 0 0 0.25rem;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.cta-strip p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+}
+.cta-strip .cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stat-ribbon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin: 1.5rem 0;
+}
+.stat-ribbon .stat {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+.stat-ribbon .stat b {
+  display: block;
+  font-size: 1.35rem;
+  color: var(--legal-teal);
+  font-family: var(--font-heading);
+}
+.stat-ribbon .stat span {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.directory-lead {
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--text-body);
+  max-width: 70ch;
+  margin-bottom: 1.5rem;
+}

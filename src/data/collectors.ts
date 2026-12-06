@@ -10,7 +10,8 @@ export interface CollectorProfile {
   tactics: string[];
   defenses: string[];
   californiaStatuteViolations: string[];
-  sampleResult: {
+  /** Only present when the firm has a documented, reviewed result. Never invent one. */
+  sampleResult?: {
     originalDebt: string;
     resolvedAmount: string;
     outcome: string;
@@ -342,17 +343,28 @@ export const COLLECTORS: CollectorProfile[] = [
     name: "Capital One, N.A. (Direct Litigation)",
     slug: "capital-one",
     type: "Original Creditor Litigation",
+    parentCompany: "Capital One Financial Corporation (NYSE: COF)",
     headquarters: "McLean, VA (Retains CA law firms)",
-    description: "Capital One aggressively sues delinquent California cardholders directly, utilizing law firms like Hunt & Henriques or internal legal counsel.",
-    typicalOriginalCreditors: ["Capital One Quicksilver", "Capital One Platinum", "Capital One Spark Business"],
+    description: "Capital One sues delinquent California cardholders directly as the original creditor, usually through retained outside collection counsel. Because the bank is suing on its own account, standing is rarely the issue; the fight is over the balance, the interest and fees charged, the cardholder agreement, and the age of the debt.",
+    typicalOriginalCreditors: ["Capital One Quicksilver", "Capital One Platinum", "Capital One Spark Business", "Capital One Savor", "Capital One Venture"],
     californiaCourts: ["Statewide Superior Courts"],
-    tactics: ["Suing with authentic account statements", "Quickly seeking summary judgment"],
-    defenses: [
-      "Challenge computational methods and late fees",
-      "Negotiate 40% to 50% structured settlements before default",
-      "Assert financial hardship for reduced lump-sum"
+    tactics: [
+      "Suing on account-stated and breach-of-contract theories supported by a records-custodian declaration and account statements",
+      "Quickly moving for default, or for summary judgment if an Answer is filed without supporting evidence",
+      "Pursuing statutory interest and costs once judgment is entered"
     ],
-    californiaStatuteViolations: ["Cal. Civ. Proc. Code § 412.20"],
+    defenses: [
+      "Demand the signed or governing cardholder agreement and every monthly statement; an account-stated claim needs proof you received and accepted the statements",
+      "Audit the balance: separate principal from interest, late fees and over-limit fees, and challenge amounts that the agreement does not authorize",
+      "Check the date of last payment against the four-year written-contract limitations period (Code Civ. Proc. § 337)",
+      "Evaluate whether the cardholder agreement contains an arbitration clause and whether it was waived by the bank's choice to litigate",
+      "Negotiate a structured settlement before default (often 40% to 50% of the balance) or assert hardship for a reduced lump sum"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts)",
+      "15 U.S.C. § 1692e and § 1692f (FDCPA applies to retained collection law firms)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ],
     sampleResult: {
       originalDebt: "$9,100.00",
       resolvedAmount: "$3,600.00",
@@ -397,13 +409,26 @@ export const COLLECTORS: CollectorProfile[] = [
     name: "Discover Bank",
     slug: "discover-bank",
     type: "Original Creditor Litigation",
-    headquarters: "Greenwood, DE",
-    description: "Discover Bank sues delinquent California cardholders through law firms such as Zwicker & Associates and Hunt & Henriques.",
-    typicalOriginalCreditors: ["Discover it Card", "Discover Personal Loans"],
+    parentCompany: "Discover Financial Services (now part of Capital One Financial Corporation)",
+    headquarters: "Riverwoods, IL (Discover Bank is chartered in Greenwood, DE)",
+    description: "Discover Bank sues delinquent California cardholders and personal-loan borrowers as the original creditor, typically through retained collection law firms. Discover's corporate parent was acquired by Capital One in 2025, so expect continuing changes in servicing and litigation counsel; always confirm who the named plaintiff is on your summons.",
+    typicalOriginalCreditors: ["Discover it Card", "Discover Personal Loans", "Discover Student Loans (private)"],
     californiaCourts: ["Statewide Superior Courts"],
-    tactics: ["Standardized lawsuits", "Fast pursuit of defaults"],
-    defenses: ["Timely response filing", "Aggressive pre-trial settlement conference negotiations"],
-    californiaStatuteViolations: ["Cal. Civ. Proc. Code § 412.20"],
+    tactics: [
+      "Filing standardized breach-of-contract and account-stated complaints through retained counsel",
+      "Seeking a fast default when the Answer deadline is missed",
+      "Supporting claims with a records-custodian declaration and account statements"
+    ],
+    defenses: [
+      "File a timely Answer so no default can be entered (30 calendar days, Code Civ. Proc. § 412.20)",
+      "Demand the cardholder or loan agreement and complete statement history; test the interest and fee computations",
+      "Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337)",
+      "Negotiate at the pre-trial settlement conference once the plaintiff must prove its documents"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ],
     sampleResult: {
       originalDebt: "$7,900.00",
       resolvedAmount: "$3,100.00",
@@ -432,16 +457,134 @@ export const COLLECTORS: CollectorProfile[] = [
     slug: "velocity-investments",
     type: "Debt Buyer",
     headquarters: "Wall, NJ",
-    description: "Velocity Investments buys charged-off consumer installment loans and credit lines, hiring California litigation attorneys to sue consumers.",
-    typicalOriginalCreditors: ["Upstart", "Prosper", "LendingClub", "Avant"],
+    description: "Velocity Investments buys charged-off consumer installment loans and credit lines, then hires California litigation attorneys to sue. Its portfolios skew toward online and fintech lenders, so these cases usually turn on whether the original loan was validly formed electronically and whether the chain of assignment is documented.",
+    typicalOriginalCreditors: ["Upstart", "Prosper", "LendingClub", "Avant", "Online installment lenders"],
     californiaCourts: ["Statewide Superior Courts"],
-    tactics: ["Filing breach of contract lawsuits with electronic signatures"],
-    defenses: ["Challenge digital signature authenticity and transfer chain"],
-    californiaStatuteViolations: ["California Uniform Electronic Transactions Act (UETA)"],
+    tactics: [
+      "Filing breach-of-contract lawsuits that rely on electronically signed loan agreements",
+      "Attaching generic bills of sale that do not identify your specific account",
+      "Relying on a records-custodian declaration from someone with no personal knowledge of the original lender's systems"
+    ],
+    defenses: [
+      "Challenge authenticity and attribution of the electronic signature under the Uniform Electronic Transactions Act (Civ. Code § 1633.9)",
+      "Demand the complete chain of title; a debt buyer must plead the specific facts required by Civ. Code § 1788.58",
+      "Verify that the original lender held the California license required to make the loan, since lending without one can limit enforceability",
+      "Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337)"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (Mandatory lawsuit documentation requirements)",
+      "Cal. Civ. Code § 1633.9 (Attribution of electronic signatures under UETA)",
+      "Cal. Civ. Code § 1788.52"
+    ],
     sampleResult: {
       originalDebt: "$13,400.00",
       resolvedAmount: "$3,500.00",
       outcome: "Settled for 26%"
     }
+  },
+  {
+    name: "Jefferson Capital Systems, LLC",
+    slug: "jefferson-capital-systems",
+    type: "Debt Buyer",
+    parentCompany: "Jefferson Capital, Inc.",
+    headquarters: "St. Cloud, MN (Collects in California)",
+    description: "Jefferson Capital Systems buys charged-off consumer receivables, including credit card and personal-loan accounts, and collects them through its own call centers and retained law firms. As a debt buyer collecting in California it is covered by the California Fair Debt Buying Practices Act and the Rosenthal Act.",
+    typicalOriginalCreditors: ["Credit card issuers", "Personal installment lenders", "Retail store card issuers"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court"],
+    tactics: [
+      "Pleading common counts (account stated, money lent) in a short form complaint",
+      "Seeking default judgment on a Request for Entry of Default (Form CIV-100) when no Answer is filed within 30 days",
+      "Relying on declarations that summarize purchase records instead of attaching account-level documents"
+    ],
+    defenses: [
+      "Demand proof the plaintiff owns this specific account: the bill of sale, the schedule listing your account, and every prior assignment",
+      "Test the complaint against the pleading requirements of Civ. Code § 1788.58",
+      "Challenge the balance, including post-charge-off interest and fees that the original agreement does not support",
+      "Evaluate the date of last payment against the four-year limitations period (Code Civ. Proc. § 337)"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.52",
+      "Cal. Civ. Code § 1788.58",
+      "Cal. Civ. Code § 1788.17 (Rosenthal Act incorporation of FDCPA)"
+    ]
+  },
+  {
+    name: "Unifund CCR, LLC",
+    slug: "unifund-ccr",
+    type: "Debt Buyer",
+    parentCompany: "Unifund Corporation (privately held)",
+    headquarters: "Cincinnati, OH (Collects in California)",
+    description: "Unifund CCR buys portfolios of charged-off consumer credit card debt, often older accounts, and collects through retained attorneys. With older debt, the first questions are whether the four-year limitations period has already run and whether Unifund can document each link in the chain of ownership.",
+    typicalOriginalCreditors: ["Credit card issuers (varies by portfolio)", "Retail store card issuers"],
+    californiaCourts: ["Los Angeles County Superior Court", "San Bernardino County Superior Court", "Riverside County Superior Court"],
+    tactics: [
+      "Suing on aged accounts and relying on the consumer not to raise the statute of limitations",
+      "Filing form complaints supported by an assignment affidavit instead of account-level proof",
+      "Seeking default judgment and post-judgment enforcement quickly after day 30"
+    ],
+    defenses: [
+      "Raise the statute of limitations as an affirmative defense: four years from breach for written contracts (Code Civ. Proc. § 337)",
+      "Suing or threatening to sue on a debt known to be time-barred can itself violate the Rosenthal Act and the FDCPA (Civ. Code § 1788.17; 15 U.S.C. § 1692e(5))",
+      "Demand each assignment in the chain and a schedule that identifies your account number",
+      "Beware of payments or written acknowledgments that may restart the clock; do not make them without legal advice"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.52",
+      "Cal. Civ. Code § 1788.58",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "JPMorgan Chase Bank, N.A. (Chase Card Services)",
+    slug: "chase-bank",
+    type: "Original Creditor Litigation",
+    parentCompany: "JPMorgan Chase & Co. (NYSE: JPM)",
+    headquarters: "New York, NY (Retains CA law firms)",
+    description: "Chase is the original creditor on its own credit cards, auto loans and personal lines of credit. When a California cardholder stops paying, Chase may sue directly through retained outside counsel or charge the account off and sell it to a debt buyer. If you are sued, the summons will tell you which one it is.",
+    typicalOriginalCreditors: ["Chase Freedom", "Chase Sapphire", "Chase Slate", "Chase co-branded airline and hotel cards", "Chase personal and business credit lines"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Retaining outside collection counsel to file breach-of-contract and account-stated complaints",
+      "Supporting claims with a records-custodian declaration and monthly statements",
+      "Seeking judgment promptly when no Answer is filed, then pursuing wage garnishment or bank levy"
+    ],
+    defenses: [
+      "Confirm the plaintiff: if Chase sold the account, the named plaintiff must be able to prove ownership under Civ. Code § 1788.58",
+      "Demand the cardholder agreement, application and full statement history; challenge fees and interest the agreement does not authorize",
+      "Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337)",
+      "Review the agreement for an arbitration clause and consider whether it is advantageous to invoke it",
+      "Negotiate a reduced lump-sum or a structured settlement before trial"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts)",
+      "15 U.S.C. § 1692e and § 1692f (FDCPA applies to retained collection law firms)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "Synchrony Bank",
+    slug: "synchrony-bank",
+    type: "Original Creditor Litigation",
+    parentCompany: "Synchrony Financial (NYSE: SYF)",
+    headquarters: "Stamford, CT (Retains CA law firms)",
+    description: "Synchrony Bank issues private-label and co-branded store cards and financing accounts for retailers and online platforms. Many delinquent Synchrony accounts are sold to debt buyers, so a California consumer may be sued by Synchrony itself or by an assignee; the named plaintiff determines which legal rules and defenses matter most.",
+    typicalOriginalCreditors: ["PayPal Credit", "Amazon Store Card", "Lowe's Advantage", "Sam's Club Mastercard", "CareCredit", "Old Navy and Gap cards"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Filing form complaints through retained counsel when Synchrony keeps the account",
+      "Selling charged-off store-card accounts in bulk to debt buyers who then file suit",
+      "Supporting claims with a records-custodian declaration and account statements"
+    ],
+    defenses: [
+      "Identify who currently owns the account; if it was sold, the plaintiff must plead and prove the assignment (Civ. Code § 1788.58)",
+      "Demand the credit application and cardholder agreement; if the account carried promotional deferred-interest financing, audit exactly how and when the deferred interest was charged",
+      "Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337)",
+      "Negotiate a reduced lump-sum or payment plan before the case is set for trial"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts)",
+      "Cal. Civ. Code § 1788.58 (when the plaintiff is a debt buyer)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
   }
 ];

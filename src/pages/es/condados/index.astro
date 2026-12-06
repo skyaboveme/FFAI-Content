@@ -1,0 +1,36 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { COUNTIES, civilCourthouse } from '../../../data/counties';
+import { countyPath } from '../../../lib/local';
+---
+
+<ArticleLayout
+  lang="es"
+  title="Tribunales de California por condado: dónde presentar su Respuesta"
+  description="Direcciones de juzgados, proceso de presentación y exención de cuotas en los condados de Los Ángeles, Orange, San Diego, Riverside, San Bernardino, Sacramento y Santa Clara."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Condados', url: '/es/condados' },
+  ]}
+  activePath="/es/condados"
+  alternates={[
+    { lang: 'en', href: '/california' },
+    { lang: 'es', href: '/es/condados' },
+    { lang: 'x-default', href: '/california' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/california" hreflang="en" lang="en">Read in English</a>
+      <h1 class="page-h1">Tribunales de California por condado</h1>
+      <p class="directory-lead">Elija su condado para ver la dirección del juzgado donde se presentan los casos civiles de cobranza, el proceso de presentación y cómo solicitar una exención de cuotas.</p>
+    </div>
+    <ul class="link-grid">
+      {COUNTIES.map((c) => (
+        <li><a href={countyPath(c, 'es')}>{c.name}<small>{civilCourthouse(c).name} · {civilCourthouse(c).address}</small></a></li>
+      ))}
+    </ul>
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

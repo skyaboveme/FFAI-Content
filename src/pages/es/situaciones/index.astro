@@ -1,0 +1,35 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { SITUATIONS } from '../../../data/situations';
+---
+
+<ArticleLayout
+  lang="es"
+  title="¿Lo demandaron con SSDI, SSI, como veterano o con bajos ingresos? Guías de California"
+  description="Guías en español sobre demandas por deudas en California según su situación: SSDI, SSI, veteranos, servicio militar activo, adultos mayores, desempleo y bajos ingresos."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Su situación', url: '/es/situaciones' },
+  ]}
+  activePath="/es/situaciones"
+  alternates={[
+    { lang: 'en', href: '/sued/situations' },
+    { lang: 'es', href: '/es/situaciones' },
+    { lang: 'x-default', href: '/sued/situations' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/sued/situations" hreflang="en" lang="en">Read in English</a>
+      <h1 class="page-h1">¿Lo demandó un cobrador? Guías según su ingreso y circunstancia</h1>
+      <p class="directory-lead">La fuente de su ingreso cambia lo que un cobrador puede alcanzar. Elija su situación para ver qué protegen las leyes de California y federales, y por qué aún debe responder en 30 días.</p>
+    </div>
+    <ul class="link-grid">
+      {SITUATIONS.map((s) => (
+        <li><a href={`/es/situaciones/${s.slug}`}>{s.label.es}<small>{s.citation.split(';')[0]}</small></a></li>
+      ))}
+    </ul>
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

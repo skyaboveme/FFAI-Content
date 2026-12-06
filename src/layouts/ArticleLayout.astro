@@ -1,0 +1,12 @@
+---
+// Thin wrapper over BaseLayout for long-form content pages. Adds the shared article
+// stylesheet and forwards every BaseLayout prop.
+import BaseLayout from './BaseLayout.astro';
+import '../styles/article.css';
+
+const props = Astro.props as Record<string, any>;
+---
+
+<BaseLayout {...props}>
+  <slot />
+</BaseLayout>

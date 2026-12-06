@@ -1,0 +1,128 @@
+---
+import ArticleLayout from '../../../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../../components/KeyFactsBox.astro';
+import AttorneyReviewStamp from '../../../../components/AttorneyReviewStamp.astro';
+import CtaStrip from '../../../../components/CtaStrip.astro';
+import FaqList from '../../../../components/FaqList.astro';
+import { civilCourthouse, type County, type CountyCity } from '../../../../data/counties';
+import type { CollectorProfile } from '../../../../data/collectors';
+import { SITE } from '../../../../data/site';
+import { allCityCollectorPairs, countyPath, cityPath, cityCollectorPath, resultsForCountyCollector, shortName } from '../../../../lib/local';
+import { VERIFY_NOTE, cityCollectorFaqs } from '../../../../lib/content';
+
+export function getStaticPaths() {
+  return allCityCollectorPairs().map(({ county, city, ranked }) => ({
+    params: { county: county.slug, city: city.slug, collector: ranked.collector.slug },
+    props: { county, city, collector: ranked.collector },
+  }));
+}
+
+interface Props {
+  county: County;
+  city: CountyCity;
+  collector: CollectorProfile;
+}
+const { county, city, collector } = Astro.props;
+const name = shortName(collector);
+const filing = civilCourthouse(county);
+const nearest = county.courthouses[city.courthouse];
+const localResults = resultsForCountyCollector(county, collector);
+const faqs = cityCollectorFaqs(county, city, collector);
+
+// Programmatic pages are indexable only with firm-verified local evidence (see SITE config).
+const noindex = localResults.length < SITE.programmaticIndexThreshold;
+
+const facts = [
+  { label: 'Plaintiff Type', value: collector.type, isMono: false },
+  { label: 'Parent / Affiliation', value: collector.parentCompany ?? 'Not applicable', isMono: false },
+  { label: 'Where to File', value: `${filing.name}, ${filing.address}`, isMono: false },
+  { label: 'Governing Statute', value: collector.californiaStatuteViolations[0] ?? 'Cal. Civ. Code § 1788.17', isMono: true },
+  { label: 'Response Deadline', value: '30 Calendar Days (CCP § 412.20)', isMono: false },
+];
+---
+
+<ArticleLayout
+  title={`Sued by ${name} in ${city.name}, CA? Defenses, Deadline & Courthouse`}
+  description={`${name} lawsuit in ${city.name}, California: your 30-day deadline, the ${county.name} courthouse, how ${name} litigates, and the defenses that apply.`}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'California', url: '/california' },
+    { name: county.name, url: countyPath(county) },
+    { name: city.name, url: cityPath(county, city) },
+    { name, url: cityCollectorPath(county, city, collector) },
+  ]}
+  activePath="/california"
+  faqSchema={faqs}
+  noindex={noindex}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <div class="header-pills">
+        <span class="badge badge-emergency">{collector.type}</span>
+        <span class="badge">{city.name}, {county.name}</span>
+      </div>
+      <h1 class="page-h1">Sued by {name} in {city.name}, California</h1>
+      <DirectAnswer
+        answer={`If ${name} sued you in ${city.name}, you have 30 calendar days from personal service to file an Answer (Form PLD-C-010). The case is generally heard at ${filing.name}, ${filing.address}. ${collector.type === 'Debt Buyer' ? 'As a debt buyer, the plaintiff must plead and prove specific facts about the debt and its chain of ownership (Civ. Code § 1788.58).' : 'As an original creditor, the plaintiff must still prove the balance, the agreement and the fees and interest charged.'}`}
+        statuteCitation="Cal. Civ. Proc. Code § 412.20"
+      />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <section class="content-body">
+      <h2>About {name}</h2>
+      <p>{collector.description}</p>
+
+      <h2>How {name} litigates</h2>
+      <ul>{collector.tactics.map((t) => <li>{t}</li>)}</ul>
+
+      <h2>Defenses to raise against {name}</h2>
+      <ul>{collector.defenses.map((d) => <li>{d}</li>)}</ul>
+
+      <h2>Your courthouse in {city.name}</h2>
+      <div class="info-card">
+        <h3>{nearest.name}</h3>
+        <address>{nearest.address}</address>
+        <p>{city.note}</p>
+      </div>
+      {nearest.name !== filing.name && (
+        <p>Civil collection cases are generally filed at <strong>{filing.name}</strong>, {filing.address}. Confirm against your summons.</p>
+      )}
+
+      {localResults.length > 0 && (
+        <>
+          <h2>Documented {name} results in {county.name}</h2>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Claimed</th><th>Outcome</th><th>Year</th></tr></thead>
+              <tbody>
+                {localResults.map((r) => (
+                  <tr><td>${r.originalDebt.toLocaleString()}</td><td>{r.outcome} (${r.resolvedAmount.toLocaleString()})</td><td>{r.year}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="verify-note">Prior results do not guarantee a similar outcome. Each case depends on its own facts and venue.</p>
+        </>
+      )}
+
+      <h2>Governing California statutes</h2>
+      <ul>{collector.californiaStatuteViolations.map((s) => <li><code>{s}</code></li>)}</ul>
+
+      <h2>FAQ: {name} in {city.name}</h2>
+      <FaqList items={faqs} />
+
+      <p>
+        More: <a href={`/collectors/${collector.slug}`}>full {name} profile</a> ·
+        <a href={cityPath(county, city)}> {city.name} guide</a> ·
+        <a href={countyPath(county)}> {county.name} court guide</a>
+      </p>
+
+      <p class="verify-note">{VERIFY_NOTE.en(county.lastVerified, county.courtWebsite.replace('https://', ''))}</p>
+    </section>
+
+    <CtaStrip lang="en" />
+    <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Partner & Trial Attorney" lastReviewedDate={SITE.lastReviewed} />
+  </div>
+</ArticleLayout>
