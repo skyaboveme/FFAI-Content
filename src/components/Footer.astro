@@ -152,7 +152,7 @@ const { lang = "en" } = Astro.props;
           <li><a href="/firm">Meet Our California Attorneys</a></li>
           <li><a href="/firm/attorney-vs-debt-settlement-company">Attorney vs. Settlement Company</a></li>
           <li><a href="https://www.fullmanfirm.com" target="_blank" rel="noopener noreferrer">fullmanfirm.com (Main Firm Site)</a></li>
-          <li><a href="https://selfsignup.fullmanfirm.com" target="_blank" rel="noopener noreferrer">Client Online Retainer Portal</a></li>
+          <li><a href={lang === "es" ? "/es/registro" : "/signup"} data-open-signup-bot>Client Online Retainer Portal</a></li>
         </ul>
 
         <div class="machine-links-box">

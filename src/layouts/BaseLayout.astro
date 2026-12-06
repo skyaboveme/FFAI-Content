@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import StickyMobileBar from '../components/StickyMobileBar.astro';
+import SignupBot from '../components/SignupBot.astro';
 import { ATTORNEYS } from '../data/attorneys';
 import { SITE } from '../data/site';
 import '../styles/global.css';
@@ -184,7 +185,7 @@ const schemaGraph: any[] = [
         "@type": "ReserveAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://selfsignup.fullmanfirm.com",
+          "urlTemplate": "https://fullmanfirm.ai/signup",
           "inLanguage": "en-US",
           "actionPlatform": ["http://schema.org/MobilePlatform", "http://schema.org/DesktopPlatform"]
         },
@@ -306,5 +307,8 @@ const jsonLdString = JSON.stringify({
 
     <Footer lang={lang} />
     <StickyMobileBar lang={lang} />
+    {activePath !== '/signup' && activePath !== '/es/registro' && (
+      <SignupBot mode="drawer" lang={lang} />
+    )}
   </body>
 </html>

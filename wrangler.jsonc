@@ -1,8 +1,32 @@
 {
   "name": "ffai-content",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-10-01",
   "account_id": "263de487f4bfbed5d985bd7e6b6e3a80",
-  "assets": { "directory": "./dist", "html_handling": "drop-trailing-slash" },
+  "upload_source_maps": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/api/signup/*", "/api/mycase/*", "/api/admin/*"]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ffai-signup",
+      "database_id": "eb2f71c1-d9f9-49aa-afee-b35252b3159a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "LAWPAY_OPERATING_URL": "https://secure.lawpay.com/pages/fullmanfirm/operating",
+    "MYCASE_AUTH_URL": "https://auth.mycase.com/login_sessions/new",
+    "MYCASE_TOKEN_URL": "https://auth.mycase.com/tokens",
+    "MYCASE_API_BASE": "https://external-integrations.mycase.com/v1"
+  },
   "observability": {
     "enabled": true,
     "traces": {

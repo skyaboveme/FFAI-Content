@@ -11,9 +11,9 @@ import { allCityCollectorPairs, resultsForCountyCollector } from '../lib/local';
  */
 export const GET: APIRoute = () => {
   const paths = new Set<string>([
-    '/', '/sued', '/sued/deadline-calculator', '/sued/situations', '/judgment', '/california',
+    '/', '/signup', '/sued', '/sued/deadline-calculator', '/sued/situations', '/judgment', '/california',
     '/collectors', '/answers', '/answers/glossary', '/firm', '/agents',
-    '/es', '/es/respuestas', '/es/glosario', '/es/condados', '/es/situaciones',
+    '/es', '/es/registro', '/es/respuestas', '/es/glosario', '/es/condados', '/es/situaciones',
   ]);
 
   for (const c of COLLECTORS) paths.add(`/collectors/${c.slug}`);

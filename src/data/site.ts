@@ -5,7 +5,8 @@ export const SITE = {
   phoneDisplay: "877.227.2872",
   phoneTel: "tel:877.227.2872",
   smsDisplay: "1-805-360-3431",
-  retainerUrl: "https://selfsignup.fullmanfirm.com",
+  retainerUrl: "/signup",
+  retainerUrlEs: "/es/registro",
 
   /**
    * COMPLIANCE FLAG — set to `true` ONLY after the firm confirms it can actually

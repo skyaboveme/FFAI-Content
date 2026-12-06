@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SignupBot from '../../components/SignupBot.astro';
+---
+
+<BaseLayout
+  title="Inscripción en Línea y Cotización Instantánea | The Fullman Firm"
+  description="Obtenga una cotización instantánea de tarifa fija para su demanda de deuda en California, revise los servicios incluidos y complete su pago en LawPay."
+  activePath="/es/registro"
+  lang="es"
+  alternates={[
+    { lang: 'es', href: '/es/registro' },
+    { lang: 'en', href: '/signup' },
+  ]}
+>
+  <section style="padding: 36px 20px 64px; background: var(--bg-darkest);">
+    <div style="max-width: 820px; margin: 0 auto 24px; text-align: center;">
+      <p style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin-bottom: 8px;">
+        Defensa de Demandas de Deudas en California · Cotización Instantánea
+      </p>
+      <h1 style="font-family: var(--font-serif); font-size: clamp(1.75rem, 3.2vw, 2.4rem); color: var(--legal-teal); margin-bottom: 10px;">
+        Inscríbase en Línea en Minutos
+      </h1>
+      <p style="color: var(--text-body); max-width: 640px; margin: 0 auto; font-size: 0.98rem;">
+        Responda unas breves preguntas—o consulte a nuestro asistente de IA en cualquier paso—para recibir su cotización de tarifa fija, revisar los servicios incluidos y pagar de forma segura con LawPay.
+      </p>
+    </div>
+
+    <SignupBot mode="page" lang="es" />
+  </section>
+</BaseLayout>
