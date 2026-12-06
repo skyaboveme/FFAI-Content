@@ -743,11 +743,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
 
       if (s === 'lawsuitDetails') {
-        const listId = `ff-creditors-${mode}`;
+        const isDontKnow = state.intake.creditor === "Don't know";
+        const initialCreditorVal = isDontKnow ? '' : (state.intake.creditor || '');
+        const comboInputId = `ff-creditor-input-${mode}`;
+        const comboMenuId = `ff-creditor-menu-${mode}`;
+        const dontKnowId = `ff-creditor-dontknow-${mode}`;
+
         cardEl.innerHTML = `
           <div class="ff-step-heading">${esc(c.steps.lawsuitDetails.heading)}</div>
           <div class="ff-step-sub">${esc(c.steps.lawsuitDetails.sub)}</div>
-          <form data-step-form>
+          <form data-step-form novalidate>
             <div class="ff-field-grid">
               <div class="ff-field ff-field-full">
                 <label>${state.lang === 'es' ? 'Estado donde se presentó la demanda' : 'State the lawsuit was filed in'} *</label>
@@ -758,18 +763,28 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 </select>
               </div>
               <div class="ff-field ff-field-full">
-                <label>${state.lang === 'es' ? 'Acreedor / Demandante (empiece a escribir)' : 'Creditor / Plaintiff (start typing)'} *</label>
-                <input
-                  class="ff-input"
-                  name="creditor"
-                  list="${listId}"
-                  required
-                  placeholder="${state.lang === 'es' ? 'Ej. Midland Credit Management, Portfolio Recovery...' : 'e.g. Midland Credit Management, Portfolio Recovery...'}"
-                  value="${esc(state.intake.creditor || '')}"
-                />
-                <datalist id="${listId}">
-                  ${creditors.map((cr) => `<option value="${esc(cr)}"></option>`).join('')}
-                </datalist>
+                <label for="${comboInputId}">${state.lang === 'es' ? 'Acreedor / Demandante (empiece a escribir)' : 'Creditor / Plaintiff (start typing)'} *</label>
+                <div class="ff-combo-wrap">
+                  <input
+                    id="${comboInputId}"
+                    class="ff-input"
+                    name="creditor"
+                    type="text"
+                    autocomplete="off"
+                    role="combobox"
+                    aria-expanded="false"
+                    aria-controls="${comboMenuId}"
+                    aria-autocomplete="list"
+                    placeholder="${state.lang === 'es' ? 'Ej. Midland Credit Management, Portfolio Recovery...' : 'e.g. Midland Credit Management, Portfolio Recovery...'}"
+                    value="${esc(initialCreditorVal)}"
+                    ${isDontKnow ? 'disabled' : ''}
+                  />
+                  <div id="${comboMenuId}" class="ff-combo-menu" role="listbox" hidden></div>
+                </div>
+                <label class="ff-dontknow-row" for="${dontKnowId}">
+                  <input type="checkbox" id="${dontKnowId}" name="creditorDontKnow" ${isDontKnow ? 'checked' : ''} />
+                  <span>${state.lang === 'es' ? 'No sé el nombre del acreedor / demandante todavía' : "I don't know the creditor / plaintiff name yet"}</span>
+                </label>
               </div>
             </div>
             ${errHtml}
@@ -779,19 +794,171 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             </div>
           </form>
         `;
+
+        const credInput = cardEl.querySelector(`#${comboInputId}`);
+        const credMenu = cardEl.querySelector(`#${comboMenuId}`);
+        const dontKnowCb = cardEl.querySelector(`#${dontKnowId}`);
+        let activeIdx = -1;
+        let currentItems = [];
+
+        function highlightMatch(text, query) {
+          if (!query) return esc(text);
+          const idx = text.toLowerCase().indexOf(query.toLowerCase());
+          if (idx === -1) return esc(text);
+          return (
+            esc(text.slice(0, idx)) +
+            '<mark>' +
+            esc(text.slice(idx, idx + query.length)) +
+            '</mark>' +
+            esc(text.slice(idx + query.length))
+          );
+        }
+
+        function closeMenu() {
+          if (!credMenu) return;
+          credMenu.hidden = true;
+          credInput?.setAttribute('aria-expanded', 'false');
+          activeIdx = -1;
+        }
+
+        function renderMenu(queryRaw) {
+          if (!credMenu || !credInput || dontKnowCb?.checked) {
+            closeMenu();
+            return;
+          }
+          const q = String(queryRaw || '').trim();
+          const ql = q.toLowerCase();
+          let matches = [];
+          if (!ql) {
+            matches = creditors.slice(0, 25);
+          } else {
+            const starts = [];
+            const contains = [];
+            for (let i = 0; i < creditors.length; i++) {
+              const name = creditors[i];
+              const nl = name.toLowerCase();
+              if (nl.startsWith(ql)) starts.push(name);
+              else if (nl.includes(ql)) contains.push(name);
+            }
+            matches = starts.concat(contains).slice(0, 25);
+          }
+
+          const hasExact = ql && creditors.some((cr) => cr.toLowerCase() === ql);
+          currentItems = matches.map((name) => ({ value: name, custom: false }));
+          if (q.length >= 2 && !hasExact) {
+            currentItems.push({ value: q, custom: true });
+          }
+
+          if (!currentItems.length) {
+            closeMenu();
+            return;
+          }
+
+          activeIdx = -1;
+          credMenu.innerHTML = currentItems
+            .map((item, i) => {
+              if (item.custom) {
+                const label =
+                  state.lang === 'es'
+                    ? `Usar "${esc(item.value)}"`
+                    : `Use "${esc(item.value)}"`;
+                return `<button type="button" class="ff-combo-item ff-combo-custom" role="option" data-combo-idx="${i}">${label}</button>`;
+              }
+              return `<button type="button" class="ff-combo-item" role="option" data-combo-idx="${i}">${highlightMatch(item.value, q)}</button>`;
+            })
+            .join('');
+
+          credMenu.hidden = false;
+          credInput.setAttribute('aria-expanded', 'true');
+
+          credMenu.querySelectorAll('[data-combo-idx]').forEach((btn) => {
+            btn.addEventListener('mousedown', (ev) => {
+              ev.preventDefault();
+              const idx = Number(btn.getAttribute('data-combo-idx'));
+              const chosen = currentItems[idx];
+              if (chosen && credInput) {
+                credInput.value = chosen.value;
+                state.intake.creditor = chosen.value;
+                closeMenu();
+              }
+            });
+          });
+        }
+
+        function setActive(newIdx) {
+          if (!credMenu || !currentItems.length) return;
+          activeIdx = ((newIdx % currentItems.length) + currentItems.length) % currentItems.length;
+          credMenu.querySelectorAll('[data-combo-idx]').forEach((el, i) => {
+            el.setAttribute('data-active', i === activeIdx ? 'true' : 'false');
+            if (i === activeIdx) el.scrollIntoView({ block: 'nearest' });
+          });
+        }
+
+        credInput?.addEventListener('focus', () => renderMenu(credInput.value));
+        credInput?.addEventListener('input', () => {
+          state.intake.creditor = credInput.value;
+          renderMenu(credInput.value);
+        });
+        credInput?.addEventListener('blur', () => {
+          setTimeout(closeMenu, 120);
+        });
+        credInput?.addEventListener('keydown', (ev) => {
+          if (credMenu?.hidden) {
+            if (ev.key === 'ArrowDown') {
+              ev.preventDefault();
+              renderMenu(credInput.value);
+            }
+            return;
+          }
+          if (ev.key === 'ArrowDown') {
+            ev.preventDefault();
+            setActive(activeIdx + 1);
+          } else if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            setActive(activeIdx - 1);
+          } else if (ev.key === 'Enter' && activeIdx >= 0 && currentItems[activeIdx]) {
+            ev.preventDefault();
+            credInput.value = currentItems[activeIdx].value;
+            state.intake.creditor = currentItems[activeIdx].value;
+            closeMenu();
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            closeMenu();
+          }
+        });
+
+        dontKnowCb?.addEventListener('change', () => {
+          if (!credInput) return;
+          if (dontKnowCb.checked) {
+            credInput.value = '';
+            credInput.disabled = true;
+            state.intake.creditor = "Don't know";
+            state.error = null;
+            closeMenu();
+          } else {
+            credInput.disabled = false;
+            state.intake.creditor = '';
+            credInput.focus();
+          }
+        });
+
         cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
         cardEl.querySelector('[data-step-form]')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
           const lawsuitState = String(fd.get('lawsuitState') || '').trim();
-          const creditor = String(fd.get('creditor') || '').trim();
+          const checkedDontKnow = Boolean(dontKnowCb?.checked);
+          const creditor = checkedDontKnow ? "Don't know" : String(credInput?.value || '').trim();
           if (lawsuitState !== 'California') {
             state.error = c.caOnlyError;
             render();
             return;
           }
-          if (creditor.length < 2) {
-            state.error = state.lang === 'es' ? 'Ingrese el nombre del acreedor.' : 'Please enter the creditor / plaintiff name.';
+          if (!checkedDontKnow && creditor.length < 2) {
+            state.error =
+              state.lang === 'es'
+                ? 'Escriba o seleccione el acreedor, o marque "No sé todavía".'
+                : 'Please type or select the creditor, or check "I don\'t know yet".';
             render();
             return;
           }
@@ -799,7 +966,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           state.intake.creditor = creditor;
           state.error = null;
           state.step = 'creditorType';
-          pushMessage('user', `${lawsuitState} · ${creditor}`);
+          const displayCreditor =
+            checkedDontKnow && state.lang === 'es' ? 'No sé todavía' : creditor;
+          pushMessage('user', `${lawsuitState} · ${displayCreditor}`);
           render();
         });
         return;
@@ -1249,7 +1418,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     loadConfig().then((cfg) => {
       creditors = Array.isArray(cfg.creditors) ? cfg.creditors : [];
       minAmount = Number(cfg.minAmount) || 7000;
-      render();
+      if (!cardEl?.contains(document.activeElement)) {
+        render();
+      }
     });
 
     render();

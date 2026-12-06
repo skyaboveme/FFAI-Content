@@ -187,9 +187,10 @@ export function calculateQuote(
   }
 
   if (!approvedCreditor) {
+    const isUnknown = /^(don'?t know|unknown|not sure|no s[eé])/i.test(intake.creditor.trim());
     return {
       qualified: false,
-      disqualificationReason: 'creditor_manual_review',
+      disqualificationReason: isUnknown ? 'creditor_unknown' : 'creditor_manual_review',
       status: 'manual_review',
       flatFee: 0,
       businessSurcharge: 0,
