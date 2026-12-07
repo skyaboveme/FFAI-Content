@@ -64,7 +64,8 @@ const shortCreditor = creditor
         </p>
 
         <ul class="hope-trust-points">
-          <li>{isEs ? 'Tarifa fija clara (pago único o Pay Later)' : 'Clear flat fee (upfront or Pay Later)'}</li>
+          <li>{isEs ? 'Tarifa fija clara (pago único o Pay Later mensual)' : 'Clear flat fee (upfront or monthly Pay Later)'}</li>
+          <li>{isEs ? 'Más de 558 reseñas verificadas de 5 estrellas' : '558+ verified 5-star Google & Yelp reviews'}</li>
           <li>{isEs ? 'Sin afectar su puntaje de crédito' : 'Zero credit impact to check your quote'}</li>
           <li>{isEs ? 'Abogados con licencia en California desde 2005' : 'CA State Bar defense attorneys since 2005'}</li>
         </ul>
@@ -84,7 +85,7 @@ const shortCreditor = creditor
 
 <style>
   .hope-showcase {
-    margin: 2rem 0 2.5rem;
+    margin: 1rem 0 1.85rem;
     scroll-margin-top: 96px;
   }
 
@@ -243,12 +244,20 @@ const shortCreditor = creditor
   }
 
   @media (max-width: 959px) {
+    .hope-chat-column {
+      order: -1;
+    }
+
+    .hope-chat-column :global(.ff-bot-page-shell) {
+      min-height: 480px;
+    }
+
     .hope-portrait-panel {
-      padding: 1.15rem;
+      padding: 1.1rem;
     }
 
     .hope-sketch-frame {
-      max-width: 190px;
+      max-width: 150px;
     }
   }
 </style>

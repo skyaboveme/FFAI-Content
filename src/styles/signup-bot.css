@@ -226,16 +226,45 @@
 
 .ff-bot-progress-wrap {
   background: #f1f5f9;
-  padding: 8px 20px;
+  padding: 8px 18px 9px;
   border-bottom: 1px solid #e2e8f0;
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ff-progress-steps {
+  display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ff-pstep {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.ff-pstep.is-active {
+  color: #084b52;
+  font-weight: 700;
+}
+
+.ff-pstep.is-done {
+  color: #047857;
+}
+
+.ff-progress-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .ff-bot-progress-track {
   flex: 1;
-  height: 6px;
+  height: 5px;
   background: #cbd5e1;
   border-radius: 999px;
   overflow: hidden;
@@ -244,14 +273,15 @@
 .ff-bot-progress-fill {
   height: 100%;
   background: linear-gradient(90deg, #084b52 0%, #d49438 100%);
-  width: 11%;
-  transition: width 0.3s ease;
+  width: 18%;
+  transition: width 0.35s ease;
 }
 
 .ff-bot-progress-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.74rem;
-  color: #475569;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: #084b52;
   white-space: nowrap;
 }
 
@@ -1029,6 +1059,244 @@
   color: #64748b;
 }
 
+.ff-ps-edge {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.81rem;
+  color: #065f46;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Value-First Qualification Banner on Contact Form */
+.ff-qual-banner {
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+  border: 1px solid #a7f3d0;
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+}
+
+.ff-qual-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #047857;
+  margin-bottom: 3px;
+}
+
+.ff-qual-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
+.ff-contact-trust-row {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.ff-mini-review {
+  margin-top: 10px;
+  padding: 8px 11px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  color: #334155;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ff-mini-review-stars {
+  color: #f59e0b;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+/* Highlighted Monthly Pay Later Fee Card */
+.ff-fee-card-highlight {
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+  border-color: #d49438;
+  position: relative;
+}
+
+.ff-fee-pill {
+  display: inline-block;
+  background: #084b52;
+  color: #ffffff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.ff-fee-mo {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.ff-paylater-tip {
+  margin-top: 8px;
+  padding: 8px 11px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 8px;
+  font-size: 0.77rem;
+  color: #053338;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* What Happens Next 3-Step Timeline */
+.ff-next-steps-box {
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.ff-next-steps-title {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #084b52;
+  margin-bottom: 7px;
+}
+
+.ff-next-steps-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+/* Compact 3-Partner Horizontal Grid */
+.ff-attorneys-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ff-attorney-tile {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ff-attorney-photo-sm {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid #d49438;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.ff-attorney-tile-name {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.ff-attorney-tile-role {
+  font-size: 0.65rem;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.ff-attorney-stars-sm {
+  color: #f59e0b;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* Collapsible 9-Point Scope Accordion */
+.ff-scope-details {
+  margin-top: 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ff-scope-details summary {
+  padding: 10px 13px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #084b52;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+}
+
+.ff-scope-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.ff-scope-details summary::after {
+  content: '▾';
+  font-size: 0.85rem;
+  color: #084b52;
+  transition: transform 0.15s ease;
+}
+
+.ff-scope-details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.ff-scope-details-body {
+  padding: 12px 13px;
+  border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 480px) {
+  .ff-attorneys-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .ff-attorney-tile {
+    flex-direction: row;
+    text-align: left;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .ff-attorney-photo-sm {
+    margin-bottom: 0;
+  }
+}
+
 /* Attorney Partner List with Real Photos & 5 Stars */
 .ff-attorneys-list {
   display: flex;
@@ -1222,16 +1490,20 @@
 
 .ff-share-btn {
   flex: 1;
-  min-width: 150px;
+  min-width: 118px;
   background: #ffffff;
   color: #084b52;
   border: 1px solid rgba(8, 75, 82, 0.35);
   border-radius: 8px;
   padding: 8px 10px;
-  font-size: 0.8rem;
+  font-size: 0.77rem;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
