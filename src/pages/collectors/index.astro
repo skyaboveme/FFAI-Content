@@ -51,29 +51,10 @@ const creditors = COLLECTORS.filter(c => c.type === 'Original Creditor Litigatio
           </div>
         </div>
       </div>
-
-      <div class="stats-ribbon">
-        <div class="ribbon-item">
-          <span class="ribbon-num">25</span>
-          <span class="ribbon-label">Tracked Entities</span>
-        </div>
-        <div class="ribbon-item">
-          <span class="ribbon-num">58</span>
-          <span class="ribbon-label">California Counties</span>
-        </div>
-        <div class="ribbon-item">
-          <span class="ribbon-num">100%</span>
-          <span class="ribbon-label">State Bar Licensed Defense</span>
-        </div>
-      </div>
     </div>
 
     <!-- Category 1: Major Debt Buyers -->
     <section class="collector-category-section">
-      <div class="cat-header">
-        <h2>Junk Debt Buyers</h2>
-        <p>Corporations that purchase charged-off credit card and loan debt for 1¢ to 4¢ on the dollar, subject to the California Fair Debt Buying Practices Act (Civ. Code § 1788.50).</p>
-      </div>
       <div class="card-grid">
         {debtBuyers.map(collector => (
           <CollectorCard collector={collector} />
@@ -241,8 +222,8 @@ const creditors = COLLECTORS.filter(c => c.type === 'Original Creditor Litigatio
   }
 
   .directory-header {
-    max-width: 800px;
-    margin-bottom: 3rem;
+    max-width: 820px;
+    margin-bottom: 1.5rem;
   }
 
   .directory-lead {
