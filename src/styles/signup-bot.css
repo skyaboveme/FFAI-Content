@@ -1088,13 +1088,12 @@
 /* 1-tap Objection Question Chips */
 .ff-quick-chips {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px 0;
+  padding: 8px 16px 2px;
   background: #ffffff;
   border-top: 1px solid #e2e8f0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .ff-quick-chips::-webkit-scrollbar {

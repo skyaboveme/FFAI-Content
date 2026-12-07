@@ -1537,9 +1537,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     });
 
     render();
-    if (mode === 'page') {
-      setTimeout(() => chatInput?.focus({ preventScroll: true }), 120);
-    }
   }
 
   document.querySelectorAll('[data-ff-bot]').forEach(initBotRoot);
