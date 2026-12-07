@@ -1,0 +1,548 @@
+---
+import { REVIEWS, REVIEW_SUMMARY } from '../data/reviews';
+
+interface Props {
+  lang?: 'en' | 'es';
+}
+
+const { lang = 'en' } = Astro.props;
+const isEs = lang === 'es';
+const avatarColors = ['#8c7b75', '#b96f6b', '#084b52', '#7c6f9c', '#3b6e8c', '#b47b38'];
+---
+
+<section class="ff-reviews-band" aria-label={isEs ? 'Reseñas recientes en Google y Yelp' : 'Recent Google and Yelp Reviews'}>
+  <div class="ff-reviews-container">
+    <h2 class="ff-reviews-heading">
+      {isEs ? 'Reseñas Recientes en Google y Yelp' : 'Recent Google & Yelp Reviews'}
+    </h2>
+
+    <div class="ff-reviews-layout">
+      <!-- Left Firm Rating Summary -->
+      <div class="ff-reviews-summary">
+        <div class="ff-reviews-firm-row">
+          <div class="ff-reviews-firm-mark" aria-hidden="true">
+            <img src="/images/fullman-firm-logo.png" alt="" width="44" height="44" />
+          </div>
+          <div>
+            <div class="ff-reviews-firm-name">The Fullman Firm</div>
+            <div class="ff-reviews-summary-stars" aria-label="4.9 out of 5 stars">★★★★★</div>
+            <div class="ff-reviews-count">
+              {REVIEW_SUMMARY.totalCount} {isEs ? 'reseñas' : 'reviews'}
+            </div>
+          </div>
+        </div>
+        <a
+          class="ff-write-review-btn"
+          href={REVIEW_SUMMARY.writeReviewUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {isEs ? 'Escribir una reseña' : 'Write a review'}
+        </a>
+      </div>
+
+      <!-- Horizontal Carousel with Arrows -->
+      <div class="ff-reviews-carousel-wrap">
+        <button
+          type="button"
+          class="ff-rev-arrow ff-rev-prev"
+          data-rev-prev
+          aria-label={isEs ? 'Reseñas anteriores' : 'Previous reviews'}
+        >
+          ‹
+        </button>
+
+        <div class="ff-reviews-track" data-rev-track>
+          {REVIEWS.slice(0, 10).map((rev, idx) => {
+            const initial = (rev.author.trim()[0] || 'C').toUpperCase();
+            const bg = avatarColors[idx % avatarColors.length];
+            const isLong = rev.text.length > 155;
+            const shortText = isLong ? `${rev.text.slice(0, 152).trimEnd()}...` : rev.text;
+            const srcKey = rev.source.toLowerCase();
+            return (
+              <article class="ff-ti-card">
+                <div class="ff-ti-top">
+                  <div class="ff-ti-author-row">
+                    <span class="ff-ti-avatar" style={`background:${bg};`} aria-hidden="true">
+                      {initial}
+                    </span>
+                    <div class="ff-ti-author-meta">
+                      <div class="ff-ti-name">{rev.author}</div>
+                      <div class="ff-ti-date">{rev.date}</div>
+                    </div>
+                  </div>
+                  <span class={`ff-ti-platform ff-ti-platform-${srcKey}`} title={`Posted on ${rev.source}`} aria-label={rev.source}>
+                    {srcKey === 'google' && (
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+                        <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/>
+                        <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.6-5 6.8-5z"/>
+                      </svg>
+                    )}
+                    {srcKey === 'yelp' && (
+                      <span class="ff-yelp-mark" aria-hidden="true">✳</span>
+                    )}
+                    {srcKey === 'trustindex' && (
+                      <span class="ff-ti-check-mark" aria-hidden="true">✓</span>
+                    )}
+                  </span>
+                </div>
+
+                <div class="ff-ti-stars-row">
+                  {srcKey === 'yelp' ? (
+                    <span class="ff-yelp-stars" aria-label="5 out of 5 stars">
+                      <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                    </span>
+                  ) : (
+                    <span class={`ff-ti-stars ff-ti-stars-${srcKey}`} aria-label="5 out of 5 stars">★★★★★</span>
+                  )}
+                  <span class="ff-ti-verified-dot" title="Verified review" aria-label="Verified">✓</span>
+                </div>
+
+                <p class="ff-ti-text" data-full={rev.text} data-short={shortText} data-expanded="false">
+                  {shortText}
+                </p>
+
+                {isLong && (
+                  <button
+                    type="button"
+                    class="ff-ti-readmore"
+                    data-rev-toggle
+                    data-more-label={isEs ? 'Leer más' : 'Read more'}
+                    data-less-label={isEs ? 'Ocultar' : 'Hide'}
+                  >
+                    {isEs ? 'Leer más' : 'Read more'}
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          class="ff-rev-arrow ff-rev-next"
+          data-rev-next
+          aria-label={isEs ? 'Siguientes reseñas' : 'Next reviews'}
+        >
+          ›
+        </button>
+      </div>
+    </div>
+
+    <div class="ff-reviews-footer">
+      <a
+        href={REVIEW_SUMMARY.reviewsPageUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ff-trustindex-pill"
+      >
+        <span>Verified by <strong>Trustindex</strong></span>
+        <span aria-hidden="true">ⓘ</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+(() => {
+  document.querySelectorAll('.ff-reviews-band').forEach((section) => {
+    if (section.getAttribute('data-rev-bound') === 'true') return;
+    section.setAttribute('data-rev-bound', 'true');
+
+    const track = section.querySelector('[data-rev-track]');
+    const prevBtn = section.querySelector('[data-rev-prev]');
+    const nextBtn = section.querySelector('[data-rev-next]');
+
+    const scrollByCard = (dir) => {
+      if (!track) return;
+      const card = track.querySelector('.ff-ti-card');
+      const step = card ? card.getBoundingClientRect().width + 14 : 300;
+      track.scrollBy({ left: dir * step, behavior: 'smooth' });
+    };
+
+    prevBtn?.addEventListener('click', () => scrollByCard(-1));
+    nextBtn?.addEventListener('click', () => scrollByCard(1));
+
+    section.querySelectorAll('[data-rev-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.ff-ti-card');
+        const p = card?.querySelector('.ff-ti-text');
+        if (!p) return;
+        const expanded = p.getAttribute('data-expanded') === 'true';
+        p.textContent = expanded ? p.getAttribute('data-short') : p.getAttribute('data-full');
+        p.setAttribute('data-expanded', expanded ? 'false' : 'true');
+        btn.textContent = expanded
+          ? btn.getAttribute('data-more-label') || 'Read more'
+          : btn.getAttribute('data-less-label') || 'Hide';
+      });
+    });
+  });
+})();
+</script>
+
+<style>
+  .ff-reviews-band {
+    background: #ffffff;
+    border-top: 1px solid var(--border-subtle, #e2e8f0);
+    border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+    padding: 3.25rem 0 2.75rem;
+  }
+
+  .ff-reviews-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ff-reviews-heading {
+    text-align: center;
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    color: #084b52;
+    margin: 0 0 2rem;
+    font-weight: 700;
+  }
+
+  .ff-reviews-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .ff-reviews-layout {
+      grid-template-columns: 205px minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+
+  .ff-reviews-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ff-reviews-firm-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ff-reviews-firm-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #1d2b3a;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ff-reviews-firm-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ff-reviews-firm-name {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: #111827;
+    line-height: 1.2;
+  }
+
+  .ff-reviews-summary-stars {
+    color: #f6b01e;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .ff-reviews-count {
+    font-size: 0.82rem;
+    color: #475569;
+  }
+
+  .ff-write-review-btn {
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .ff-write-review-btn:hover {
+    border-color: #084b52;
+    background: #f8fafc;
+  }
+
+  .ff-reviews-carousel-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .ff-reviews-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 6px 4px 10px;
+  }
+
+  .ff-reviews-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ff-ti-card {
+    flex: 0 0 calc(86% - 8px);
+    scroll-snap-align: start;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: box-shadow 0.18s ease, transform 0.18s ease;
+  }
+
+  @media (min-width: 640px) {
+    .ff-ti-card {
+      flex: 0 0 calc(50% - 10px);
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .ff-ti-card {
+      flex: 0 0 calc(25% - 11px);
+    }
+  }
+
+  .ff-ti-card:hover {
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+    transform: translateY(-2px);
+  }
+
+  .ff-ti-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ff-ti-author-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ff-ti-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ff-ti-author-meta {
+    min-width: 0;
+  }
+
+  .ff-ti-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #111827;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ff-ti-date {
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
+  .ff-ti-platform {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ff-yelp-mark {
+    color: #d32323;
+    font-size: 1.15rem;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .ff-ti-check-mark {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #1f8a5b;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ff-ti-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ff-ti-stars {
+    font-size: 0.98rem;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .ff-ti-stars-google {
+    color: #f6b01e;
+  }
+
+  .ff-ti-stars-trustindex {
+    color: #1f8a5b;
+  }
+
+  .ff-yelp-stars {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .ff-yelp-stars span {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background: #d32323;
+    color: #ffffff;
+    font-size: 0.68rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .ff-ti-verified-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ff-ti-text {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #1f2937;
+    margin: 0;
+  }
+
+  .ff-ti-readmore {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ff-ti-readmore:hover {
+    color: #084b52;
+    text-decoration: underline;
+  }
+
+  .ff-rev-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-size: 1.35rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .ff-rev-arrow:hover {
+    background: #084b52;
+    color: #ffffff;
+    border-color: #084b52;
+  }
+
+  .ff-rev-prev {
+    left: -14px;
+  }
+
+  .ff-rev-next {
+    right: -14px;
+  }
+
+  @media (max-width: 639px) {
+    .ff-rev-arrow {
+      display: none;
+    }
+  }
+
+  .ff-reviews-footer {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ff-trustindex-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #146c43;
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 5px;
+    text-decoration: none;
+  }
+
+  .ff-trustindex-pill:hover {
+    background: #0f5132;
+  }
+</style>

@@ -4,7 +4,7 @@ import DirectAnswer from '../components/DirectAnswer.astro';
 import KeyFactsBox from '../components/KeyFactsBox.astro';
 import DeadlineCalculator from '../components/DeadlineCalculator.astro';
 import CollectorCard from '../components/CollectorCard.astro';
-import ReviewCard from '../components/ReviewCard.astro';
+import ReviewsCarousel from '../components/ReviewsCarousel.astro';
 import AttorneyReviewStamp from '../components/AttorneyReviewStamp.astro';
 import LiveResultsTicker from '../components/LiveResultsTicker.astro';
 import GarnishmentRiskCalculator from '../components/GarnishmentRiskCalculator.astro';
@@ -15,7 +15,6 @@ import OfferingsBar from '../components/OfferingsBar.astro';
 
 import { COLLECTORS } from '../data/collectors';
 import { CASE_RESULTS } from '../data/results';
-import { REVIEWS } from '../data/reviews';
 import { FAQS } from '../data/faq';
 
 const homeFacts = [
@@ -25,7 +24,6 @@ const homeFacts = [
   { label: "Representation Scope", value: "State Bar Defense Across All 58 Counties", isMono: false }
 ];
 
-const featuredReviews = REVIEWS.slice(0, 3);
 const featuredResults = CASE_RESULTS.slice(0, 5);
 
 const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
@@ -74,7 +72,15 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
 
       <!-- Live Embedded Hope Intake & Instant Quote Spotlight -->
       <HopeHomeShowcase lang="en" />
+    </div>
+  </section>
 
+  <!-- Recent Google & Yelp Reviews Carousel (from fullmanfirm.com) -->
+  <ReviewsCarousel lang="en" />
+
+  <!-- California Calculators & Statutory Guide Tools -->
+  <section style="padding: 2.5rem 0 1.5rem;">
+    <div class="container">
       <!-- Standardized Quotable Direct Answer Block (51 Words) -->
       <DirectAnswer
         answer="In California, consumers served with a debt collection summons have exactly 30 calendar days to file a formal written Answer (Form PLD-C-010) with the Superior Court (Cal. Civ. Proc. Code § 412.20). Failing to file an Answer allows the collector to obtain an immediate default judgment, authorizing 25% wage garnishments and total bank account levies."
@@ -95,8 +101,8 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
         </div>
         <div class="proof-divider"></div>
         <div class="proof-pillar">
-          <span class="proof-num">536+</span>
-          <span class="proof-desc">Verified 5-Star Reviews</span>
+          <span class="proof-num">558+</span>
+          <span class="proof-desc">Verified Google &amp; Yelp Reviews</span>
         </div>
         <div class="proof-divider"></div>
         <div class="proof-pillar">
@@ -256,29 +262,6 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       <p class="results-disclaimer">
         *Prior results do not guarantee or predict a similar outcome in your case. Every lawsuit depends on unique facts, court records, and applicable legal standards (California Rules of Professional Conduct 7.1–7.5).
       </p>
-    </div>
-  </section>
-
-  <!-- Client Reviews Section -->
-  <section class="reviews-section">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="badge badge-gold">536+ Verified 5-Star Reviews</span>
-          <h2>Client Experiences &amp; Courtroom Relief</h2>
-          <p>Independently verified reviews from Google, Yelp, and Trustindex.</p>
-        </div>
-        <div class="trust-index-score-badge">
-          <span class="trust-stars">★★★★★</span>
-          <span class="trust-score">4.9 / 5.0 Rating</span>
-        </div>
-      </div>
-
-      <div class="card-grid">
-        {featuredReviews.map(rev => (
-          <ReviewCard review={rev} />
-        ))}
-      </div>
     </div>
   </section>
 

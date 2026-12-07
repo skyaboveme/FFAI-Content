@@ -5,6 +5,7 @@ import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import DeadlineCalculatorEs from '../../components/DeadlineCalculatorEs.astro';
 import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
 import OfferingsBar from '../../components/OfferingsBar.astro';
+import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
 import CtaStrip from '../../components/CtaStrip.astro';
 import FaqList from '../../components/FaqList.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
@@ -64,6 +65,8 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
     <DeadlineCalculatorEs />
 
     <CtaStrip lang="es" />
+
+    <ReviewsCarousel lang="es" />
 
     <section class="content-body">
       <h2>Qué hacer en los próximos 30 días</h2>
