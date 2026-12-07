@@ -636,6 +636,48 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       renderQuickChips();
     }
 
+    function splitAssistantSegments(text) {
+      const raw = String(text || '');
+      if (!raw) return [];
+      const segments = [];
+      const lines = raw.split('\n');
+      lines.forEach((line, lineIdx) => {
+        if (lineIdx > 0) segments.push({ text: '\n', isQuestion: false, isBreak: true });
+        let start = 0;
+        const re = /([.!?]+)(\s+)/g;
+        let m;
+        while ((m = re.exec(line)) !== null) {
+          const endOfPunct = m.index + m[1].length;
+          const before = line.slice(start, endOfPunct);
+          const isDotOnly = m[1] === '.';
+          const isAbbrev =
+            isDotOnly &&
+            /(?:^|[\s(])(?:mr|mrs|ms|dr|jr|sr|st|ext|vs|inc|llc|ltd|co|no|e\.g|i\.e)\.$/i.test(before);
+          if (isAbbrev) continue;
+          const isQuestion = /\?["”'’)]*$/.test(before.trim());
+          segments.push({ text: before, isQuestion, isBreak: false });
+          segments.push({ text: m[2], isQuestion: false, isBreak: false });
+          start = endOfPunct + m[2].length;
+        }
+        if (start < line.length) {
+          const tail = line.slice(start);
+          const isQuestion = /\?["”'’)]*$/.test(tail.trim());
+          segments.push({ text: tail, isQuestion, isBreak: false });
+        }
+      });
+      return segments;
+    }
+
+    function formatAssistantHtml(text) {
+      return splitAssistantSegments(text)
+        .map((seg) => {
+          if (seg.isBreak) return '<br />';
+          const safe = esc(seg.text);
+          return seg.isQuestion ? `<strong class="ff-msg-question">${safe}</strong>` : safe;
+        })
+        .join('');
+    }
+
     function renderMessages() {
       if (!messagesEl) return;
       messagesEl.innerHTML = state.messages
@@ -650,7 +692,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               <div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">
                 <img src="/images/hope-avatar.jpg" alt="" width="28" height="28" />
               </div>
-              <div class="ff-msg ff-msg-assistant">${esc(m.content)}</div>
+              <div class="ff-msg ff-msg-assistant">${formatAssistantHtml(m.content)}</div>
             </div>
           `;
         })
@@ -729,10 +771,46 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           messagesEl?.appendChild(row);
           scrollBottom();
 
-          const words = text.split(/(\s+)/);
+          const segments = splitAssistantSegments(text);
+          const tokens = [];
+          segments.forEach((seg) => {
+            if (seg.isBreak) {
+              tokens.push({ text: '\n', isQuestion: false, isBreak: true });
+              return;
+            }
+            seg.text.split(/(\s+)/).forEach((w) => {
+              if (w) tokens.push({ text: w, isQuestion: seg.isQuestion, isBreak: false });
+            });
+          });
           const totalDuration = Math.min(1150, Math.max(320, text.length * 9));
-          const stepMs = Math.max(14, Math.floor(totalDuration / Math.max(1, words.length)));
+          const stepMs = Math.max(14, Math.floor(totalDuration / Math.max(1, tokens.length)));
           let idx = 0;
+
+          const renderTokens = (count) => {
+            let html = '';
+            let inQ = false;
+            for (let i = 0; i < count; i++) {
+              const tok = tokens[i];
+              if (tok.isBreak) {
+                if (inQ) {
+                  html += '</strong>';
+                  inQ = false;
+                }
+                html += '<br />';
+                continue;
+              }
+              if (tok.isQuestion && !inQ) {
+                html += '<strong class="ff-msg-question">';
+                inQ = true;
+              } else if (!tok.isQuestion && inQ) {
+                html += '</strong>';
+                inQ = false;
+              }
+              html += esc(tok.text);
+            }
+            if (inQ) html += '</strong>';
+            return html;
+          };
 
           const tick = () => {
             if (seq !== typingSeq) {
@@ -741,9 +819,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               return;
             }
             idx += 1;
-            textSpan.textContent = words.slice(0, idx).join('');
+            textSpan.innerHTML = renderTokens(idx);
             scrollBottom();
-            if (idx < words.length) {
+            if (idx < tokens.length) {
               setTimeout(tick, stepMs);
             } else {
               cursor.remove();

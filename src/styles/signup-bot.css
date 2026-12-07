@@ -321,6 +321,11 @@
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
+.ff-msg-assistant .ff-msg-question {
+  font-weight: 700;
+  color: #053338;
+}
+
 .ff-msg-user {
   align-self: flex-end;
   max-width: 82%;
