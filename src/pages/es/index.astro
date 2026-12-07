@@ -4,6 +4,7 @@ import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import DeadlineCalculatorEs from '../../components/DeadlineCalculatorEs.astro';
 import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
+import OfferingsBar from '../../components/OfferingsBar.astro';
 import CtaStrip from '../../components/CtaStrip.astro';
 import FaqList from '../../components/FaqList.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
@@ -30,8 +31,8 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
 
 <ArticleLayout
   lang="es"
-  title="¿Lo demandó un cobrador de deudas en California? Tiene 30 días para responder"
-  description="Guía en español: plazo de 30 días para responder una demanda de cobro de deudas en California, calculadora de fecha límite, exención de cuotas, tribunales por condado y protecciones según su situación."
+  title="Abogados de Defensa y Alivio de Deudas en California | The Fullman Firm"
+  description="Defensa legal contra demandas de deudas, negociación de deudas, embargos de salario, embargos bancarios y gravámenes de propiedad en los 58 condados de California."
   breadcrumbs={[{ name: 'Inicio', url: '/es' }]}
   activePath="/es"
   faqSchema={faqs}
@@ -41,14 +42,15 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
     { lang: 'x-default', href: '/' },
   ]}
 >
+  <OfferingsBar lang="es" />
   <div class="container article-layout">
     <div class="article-header">
       <a class="lang-switch" href="/" hreflang="en" lang="en">Read in English</a>
       <div class="header-pills">
-        <span class="badge badge-emergency">Defensa de demandas por deudas</span>
-        <span class="badge">Código de Proc. Civil § 412.20</span>
+        <span class="badge badge-emergency">Defensa y Alivio de Deudas en California</span>
+        <span class="badge">Los 58 Condados</span>
       </div>
-      <h1 class="page-h1">¿Lo demandó un cobrador de deudas en California? Tiene 30 días para responder</h1>
+      <h1 class="page-h1">Abogados de Defensa y Alivio de Deudas en California: Proteja su Salario, Banco y Hogar</h1>
 
       <HopeHomeShowcase lang="es" />
 

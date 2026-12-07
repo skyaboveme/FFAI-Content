@@ -11,6 +11,7 @@ import GarnishmentRiskCalculator from '../components/GarnishmentRiskCalculator.a
 import Timeline30Days from '../components/Timeline30Days.astro';
 import LeadTriageForm from '../components/LeadTriageForm.astro';
 import HopeHomeShowcase from '../components/HopeHomeShowcase.astro';
+import OfferingsBar from '../components/OfferingsBar.astro';
 
 import { COLLECTORS } from '../data/collectors';
 import { CASE_RESULTS } from '../data/results';
@@ -34,13 +35,16 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
 ---
 
 <BaseLayout
-  title="The Fullman Firm AI — California Debt Lawsuit Defense & Answer Engine"
-  description="Authoritative, machine-readable California debt lawsuit defense library. Sued by Midland, Portfolio Recovery, LVNV, or Hunt & Henriques? Calculate your 30-day court deadline and get verified defense representation."
+  title="The Fullman Firm — California Debt Defense, Settlement & Asset Protection Attorneys"
+  description="California consumer debt defense law firm. Get help with debt lawsuits, debt settlement, wage garnishments, bank account levies, property judgment liens, and full debt protection across all 58 counties."
   faqSchema={faqSchemaItems}
   activePath="/"
 >
   <!-- Continuous Live Court Outcomes Ticker (Movement & High Trust) -->
   <LiveResultsTicker />
+
+  <!-- 6 Core Fullman Firm Offerings Bar (matches fullmanfirm.com) -->
+  <OfferingsBar lang="en" />
 
   <!-- Hero Section -->
   <section class="hero-section">
@@ -55,17 +59,17 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
         </div>
         <div class="live-status-pill">
           <span class="pulsing-dot"></span>
-          <span>CALIFORNIA COURTS IN SESSION &bull; 30-DAY WINDOWS RUNNING</span>
+          <span>CALIFORNIA DEBT DEFENSE ATTORNEYS &bull; ALL 58 COUNTIES</span>
         </div>
       </div>
 
       <h1 class="hero-title">
-        Sued by a Debt Collector in California? <br />
-        <span class="text-gold-gradient">Stop the Default Clock. Fight Back.</span>
+        California Debt Defense &amp; Relief Attorneys <br />
+        <span class="text-gold-gradient">Protect Your Paycheck, Bank Account &amp; Home.</span>
       </h1>
 
       <p class="hero-lead">
-        When served with a California Superior Court summons, you have a strict 30-day window to respond. We audit collector complaints for missing chain of title, assert statutory affirmative defenses, and eliminate unlawful debt.
+        Whether you're being sued by a creditor, need help settling overwhelming debt, or are facing a wage garnishment, bank account levy, or property lien, our California attorneys step in to protect your assets and fight for the lowest possible outcome.
       </p>
 
       <!-- Live Embedded Hope Intake & Instant Quote Spotlight -->

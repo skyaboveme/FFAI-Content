@@ -340,8 +340,11 @@ function extractDeterministicFields(
       out.debtCollectorAction = 'Put a lien on my property (Abstract of Judgment)';
     } else if (/\b(summons|complaint|served|sued|lawsuit|court papers|demanda|citaci[oó]n|demandando|demandaron)\b/i.test(lower)) {
       out.debtCollectorAction = 'Sent me a new lawsuit (Summons)';
-    } else if (/\b(collection calls|phone calls|letters|harassing|calling me|llamadas|cartas de cobro)\b/i.test(lower)) {
+    } else if (/\b(collection calls|phone calls|letters|harassing|calling me|settle|settling|settlement|negociar|liquidar|llamadas|cartas de cobro)\b/i.test(lower)) {
       out.debtCollectorAction = 'Receiving collection phone calls or letters';
+      if (/\b(settle|settling|settlement|negociar|liquidar)\b/i.test(lower)) {
+        out.userGoal = 'I need help to Negotiate my debt & settle';
+      }
     }
   }
 

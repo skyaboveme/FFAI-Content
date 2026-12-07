@@ -1,0 +1,242 @@
+---
+interface Props {
+  lang?: 'en' | 'es';
+}
+
+const { lang = 'en' } = Astro.props;
+const isEs = lang === 'es';
+
+const offerings = isEs
+  ? [
+      {
+        title: 'Ayuda, Me Están Demandando',
+        action: 'Sent me a new lawsuit (Summons)',
+        goal: '',
+        autoSend: 'Necesito ayuda, me está demandando un acreedor (Summons)',
+        icon: 'gavel',
+      },
+      {
+        title: 'Ayuda para Negociar Mi Deuda',
+        action: 'Receiving collection phone calls or letters',
+        goal: 'I need help to Negotiate my debt & settle',
+        autoSend: 'Necesito ayuda para negociar y liquidar mi deuda',
+        icon: 'card',
+      },
+      {
+        title: 'Detener Embargo de Salario',
+        action: 'Garnishing my paycheck (Wage Garnishment)',
+        goal: '',
+        autoSend: 'Necesito detener un embargo de salario (Wage Garnishment)',
+        icon: 'wage',
+      },
+      {
+        title: 'Detener Embargo Bancario',
+        action: 'Taking money from my bank account (Bank Levy)',
+        goal: '',
+        autoSend: 'Necesito detener un embargo en mi cuenta bancaria (Bank Levy)',
+        icon: 'bank',
+      },
+      {
+        title: 'Quitar Gravamen de Propiedad',
+        action: 'Put a lien on my property (Abstract of Judgment)',
+        goal: '',
+        autoSend: 'Necesito quitar un gravamen judicial de mi propiedad',
+        icon: 'home',
+      },
+      {
+        title: 'Servicios de Protección de Deudas',
+        action: '',
+        goal: '',
+        autoSend: '',
+        icon: 'shield',
+      },
+    ]
+  : [
+      {
+        title: "Help I'm Being Sued by a Creditor",
+        action: 'Sent me a new lawsuit (Summons)',
+        goal: '',
+        autoSend: "Help, I'm being sued by a creditor (Summons & Complaint)",
+        icon: 'gavel',
+      },
+      {
+        title: 'I Need Help Settling My Debt',
+        action: 'Receiving collection phone calls or letters',
+        goal: 'I need help to Negotiate my debt & settle',
+        autoSend: 'I need help settling my debt and dealing with collectors',
+        icon: 'card',
+      },
+      {
+        title: 'Stop Wage Garnishment',
+        action: 'Garnishing my paycheck (Wage Garnishment)',
+        goal: '',
+        autoSend: 'I need help stopping a wage garnishment on my paycheck',
+        icon: 'wage',
+      },
+      {
+        title: 'Stop Bank Account Levy',
+        action: 'Taking money from my bank account (Bank Levy)',
+        goal: '',
+        autoSend: 'I need help stopping a bank account levy',
+        icon: 'bank',
+      },
+      {
+        title: 'Remove Judgment Lien from Your Property',
+        action: 'Put a lien on my property (Abstract of Judgment)',
+        goal: '',
+        autoSend: 'I need help removing a judgment lien from my property',
+        icon: 'home',
+      },
+      {
+        title: 'Debt Protection Services',
+        action: '',
+        goal: '',
+        autoSend: '',
+        icon: 'shield',
+      },
+    ];
+---
+
+<nav class="offerings-bar" aria-label={isEs ? 'Servicios de Defensa de Deudas' : 'Debt Defense Services'}>
+  <div class="offerings-grid">
+    {offerings.map((item) => (
+      <button
+        type="button"
+        class="offering-tile"
+        data-open-signup-bot
+        data-action={item.action || undefined}
+        data-goal={item.goal || undefined}
+        data-auto-send={item.autoSend || undefined}
+      >
+        <span class="offering-icon" aria-hidden="true">
+          {item.icon === 'gavel' && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10" />
+              <path d="m16 16 6-6" />
+              <path d="m8 8 6-6" />
+              <path d="m9 7 8 8" />
+              <path d="m21 11-8-8" />
+            </svg>
+          )}
+          {item.icon === 'card' && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="14" x="2" y="5" rx="2" />
+              <line x1="2" x2="22" y1="10" y2="10" />
+            </svg>
+          )}
+          {item.icon === 'wage' && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" x2="12" y1="2" y2="22" />
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+          )}
+          {item.icon === 'bank' && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" x2="21" y1="22" y2="22" />
+              <line x1="6" x2="6" y1="18" y2="11" />
+              <line x1="10" x2="10" y1="18" y2="11" />
+              <line x1="14" x2="14" y1="18" y2="11" />
+              <line x1="18" x2="18" y1="18" y2="11" />
+              <polygon points="12 2 20 7 4 7" />
+            </svg>
+          )}
+          {item.icon === 'home' && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+          )}
+          {item.icon === 'shield' && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          )}
+        </span>
+        <span class="offering-label">{item.title}</span>
+      </button>
+    ))}
+  </div>
+</nav>
+
+<style>
+  .offerings-bar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-subtle, #e2e8f0);
+    box-shadow: 0 2px 10px rgba(8, 75, 82, 0.05);
+  }
+
+  .offerings-grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    .offerings-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .offerings-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .offering-tile {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.9rem 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.16s ease;
+  }
+
+  @media (min-width: 1120px) {
+    .offering-tile {
+      border-bottom: none;
+    }
+
+    .offering-tile:last-child {
+      border-right: none;
+    }
+  }
+
+  .offering-tile:hover {
+    background: #f0fdfa;
+  }
+
+  .offering-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #084b52;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.16s ease, transform 0.16s ease;
+  }
+
+  .offering-tile:hover .offering-icon {
+    background: #053338;
+    transform: scale(1.05);
+  }
+
+  .offering-label {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #084b52;
+  }
+</style>

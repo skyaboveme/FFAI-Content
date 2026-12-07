@@ -88,8 +88,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       name="chatMessage"
       data-ff-chat-input
       placeholder={lang === 'es'
-        ? 'Cuéntele a Hope qué pasó (ej. demanda, llamadas, embargo)...'
-        : 'Tell Hope what happened (e.g. lawsuit, calls, garnishment)...'}
+        ? 'Cuéntele a Hope cómo podemos ayudarle (demanda, negociación, embargo)...'
+        : 'Tell Hope how we can help (lawsuit, debt settlement, garnishment, levy, lien)...'}
       autocomplete="off"
     />
     <button type="submit" class="ff-bot-send" data-ff-chat-send>
@@ -115,60 +115,66 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v4';
+  const STORAGE_KEY = 'ffai_signup_bot_v5';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
       {
-        label: 'Served with a Summons & Complaint',
-        value: 'I was served with a Summons and Complaint',
+        label: "Help, I'm being sued",
+        value: "Help, I'm being sued by a creditor (Summons & Complaint)",
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: 'Collection calls or letters',
-        value: 'I am receiving collection phone calls or letters',
-        patch: { debtCollectorAction: 'Receiving collection phone calls or letters' },
+        label: 'Help settling my debt',
+        value: 'I need help settling my debt and dealing with collectors',
+        patch: {
+          debtCollectorAction: 'Receiving collection phone calls or letters',
+          userGoal: 'I need help to Negotiate my debt & settle',
+        },
       },
       {
-        label: 'Wage Garnishment',
-        value: 'They are garnishing my paycheck (Wage Garnishment)',
+        label: 'Stop wage garnishment',
+        value: 'I need help stopping a wage garnishment on my paycheck',
         patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
       },
       {
-        label: 'Bank Levy',
-        value: 'They froze or took money from my bank account (Bank Levy)',
+        label: 'Stop bank account levy',
+        value: 'I need help stopping a bank account levy',
         patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
       },
       {
-        label: 'Property Lien',
-        value: 'They put a judgment lien on my property',
+        label: 'Remove property lien',
+        value: 'I need help removing a judgment lien from my property',
         patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
       },
     ],
     es: [
       {
-        label: 'Recibí una demanda (Summons)',
-        value: 'Me entregaron una demanda (Summons y Complaint)',
+        label: 'Me están demandando',
+        value: 'Necesito ayuda, me está demandando un acreedor (Summons)',
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: 'Llamadas o cartas de cobro',
-        value: 'Estoy recibiendo llamadas o cartas de cobro',
-        patch: { debtCollectorAction: 'Receiving collection phone calls or letters' },
+        label: 'Ayuda para negociar mi deuda',
+        value: 'Necesito ayuda para negociar y liquidar mi deuda',
+        patch: {
+          debtCollectorAction: 'Receiving collection phone calls or letters',
+          userGoal: 'I need help to Negotiate my debt & settle',
+        },
       },
       {
-        label: 'Embargo de salario',
-        value: 'Están embargando mi salario',
+        label: 'Detener embargo de salario',
+        value: 'Necesito detener un embargo de salario (Wage Garnishment)',
         patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
       },
       {
-        label: 'Embargo bancario (Bank Levy)',
-        value: 'Congelaron o tomaron dinero de mi cuenta bancaria',
+        label: 'Detener embargo bancario',
+        value: 'Necesito detener un embargo en mi cuenta bancaria (Bank Levy)',
         patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
       },
       {
-        label: 'Gravamen en propiedad',
-        value: 'Descubrí un gravamen en mi propiedad',
+        label: 'Quitar gravamen de propiedad',
+        value: 'Necesito quitar un gravamen judicial de mi propiedad',
         patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
       },
     ],
@@ -230,7 +236,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       talk: 'Prefer to call?',
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
-      welcome: "Hi, I'm Hope with The Fullman Firm! What's going on with the debt collector today?",
+      welcome: "Hi, I'm Hope with The Fullman Firm! How can we help protect you today?",
       underMinCallLabel: 'Call Collection Defense: 877-227-2872 (Ext. 735)',
       acceptPrompt:
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
@@ -247,7 +253,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       talk: '¿Prefiere llamar?',
       resetTip: 'Reiniciar conversación',
       secure: 'Pago seguro con LawPay',
-      welcome: '¡Hola, soy Hope de The Fullman Firm! ¿Qué está pasando con el cobrador de deudas hoy?',
+      welcome: '¡Hola, soy Hope de The Fullman Firm! ¿Cómo podemos ayudarle a protegerse hoy?',
       underMinCallLabel: 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)',
       acceptPrompt:
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
@@ -522,8 +528,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       switch (state.stage) {
         case 'issue':
           return isEs
-            ? 'Cuéntele a Hope qué pasó (ej. demanda, llamadas, embargo)...'
-            : 'Tell Hope what happened (e.g. lawsuit, calls, garnishment)...';
+            ? 'Cuéntele a Hope cómo podemos ayudarle (demanda, negociación, embargo)...'
+            : 'Tell Hope how we can help (lawsuit, debt settlement, garnishment, levy, lien)...';
         case 'debtAndCreditor':
           if (state.intake.debtAmount && !state.intake.creditor) {
             return isEs
@@ -1598,10 +1604,21 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       ev.preventDefault();
       const creditor = trigger.getAttribute('data-creditor') || undefined;
       const action = trigger.getAttribute('data-action') || undefined;
+      const goal = trigger.getAttribute('data-goal') || undefined;
+      const autoSend = trigger.getAttribute('data-auto-send') || undefined;
       const prefill = {};
       if (creditor) prefill.creditor = creditor;
       if (action) prefill.debtCollectorAction = action;
+      if (goal) prefill.userGoal = goal;
       const hasPrefill = Object.keys(prefill).length > 0;
+      if (autoSend && state.messages.length <= 1 && !state.busy) {
+        if (hasPrefill) {
+          state.intake = { ...state.intake, ...prefill };
+        }
+        openUi();
+        sendChatMessage(autoSend);
+        return;
+      }
       window.openFullmanSignupBot(hasPrefill ? prefill : undefined);
     });
 
