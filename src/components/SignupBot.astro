@@ -189,9 +189,30 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   };
 
   const ATTORNEYS = [
-    { initials: 'AF', name: 'Adam C. Fullman', bar: 'CA Bar #211910' },
-    { initials: 'CP', name: 'Christopher J. Peters', bar: 'CA Bar #261262' },
-    { initials: 'SD', name: 'Sam Dehbozorgi', bar: 'CA Bar #318281' },
+    {
+      initials: 'AF',
+      name: 'Adam C. Fullman',
+      roleEn: 'Attorney / Founding Partner',
+      roleEs: 'Abogado / Socio Fundador',
+      bar: 'CA Bar #211910',
+      photo: '/images/attorney-adam.jpg',
+    },
+    {
+      initials: 'SD',
+      name: 'Sam Dehbozorgi',
+      roleEn: 'Attorney / Partner',
+      roleEs: 'Abogado / Socio',
+      bar: 'CA Bar #318281',
+      photo: '/images/attorney-sam.jpg',
+    },
+    {
+      initials: 'CP',
+      name: 'Christopher J. Peters',
+      roleEn: 'Attorney / Partner',
+      roleEs: 'Abogado / Socio',
+      bar: 'CA Bar #261262',
+      photo: '/images/attorney-chris.jpg',
+    },
   ];
 
   const QUICK_QUESTIONS = {
@@ -1155,8 +1176,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             <p>${esc(acceptedText)}</p>
           </div>
           <div class="ff-options-list">
-            <a class="ff-btn-primary" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
-              ${esc(openBtnLabel)}
+            <a class="ff-btn-primary ff-btn-lawpay-hero" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
+              <span>${esc(openBtnLabel)}</span>
             </a>
             <a class="ff-btn-secondary" style="text-align:center;" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
               ${esc(c.openSummary)}
@@ -1170,24 +1191,38 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const debtNum = Number(state.intake.debtAmount || 0);
       const annualInterest = Math.round(debtNum * 0.1).toLocaleString('en-US');
       const debtFormatted = debtNum.toLocaleString('en-US');
+      const problemCreditor =
+        state.intake.creditor && state.intake.creditor !== "Don't know"
+          ? state.intake.creditor
+          : state.lang === 'es'
+            ? 'El acreedor'
+            : 'This creditor';
 
       const trustStripHtml = `
         <div class="ff-trust-strip">
           <div class="ff-trust-heading">
             <span>${
               state.lang === 'es'
-                ? 'Abogados con Licencia en California'
-                : 'California State Bar Licensed Defense Counsel'
+                ? 'Su Equipo de Defensa con Licencia en California'
+                : 'Your California State Bar Licensed Defense Attorneys'
             }</span>
           </div>
-          <div class="ff-trust-grid">
+          <div class="ff-attorneys-list">
             ${ATTORNEYS.map(
               (att) => `
-                <div class="ff-attorney-chip">
-                  <div class="ff-attorney-badge" aria-hidden="true">${esc(att.initials)}</div>
-                  <div class="ff-attorney-meta">
-                    <div class="ff-attorney-name">${esc(att.name)}</div>
-                    <div class="ff-attorney-bar">${esc(att.bar)}</div>
+                <div class="ff-attorney-row">
+                  <img
+                    class="ff-attorney-photo"
+                    src="${esc(att.photo)}"
+                    alt="${esc(att.name)}"
+                    width="54"
+                    height="54"
+                    loading="lazy"
+                  />
+                  <div class="ff-attorney-info">
+                    <div class="ff-attorney-name-lg">${esc(att.name)}</div>
+                    <div class="ff-attorney-role">${esc(state.lang === 'es' ? att.roleEs : att.roleEn)} · ${esc(att.bar)}</div>
+                    <div class="ff-attorney-stars" aria-label="5 out of 5 stars">★★★★★</div>
                   </div>
                 </div>
               `
@@ -1198,11 +1233,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       cardEl.innerHTML = `
         <div class="ff-quote-banner">
-          <h4>${state.lang === 'es' ? 'Buenas noticias, podemos protegerle.' : 'Good news, we can protect you.'}</h4>
+          <h4>${state.lang === 'es' ? '¡Buenas noticias! Podemos ayudarle.' : 'Good news! We can help.'}</h4>
           <p>${
             state.lang === 'es'
-              ? 'Una tarifa fija clara cubre toda su defensa en California. Pague de una sola vez o use Pay Later en LawPay.'
-              : 'One clear flat fee covers your full California defense. Pay upfront or use flexible Pay Later options on LawPay.'
+              ? 'Debe actuar ahora para proteger su salario y su cuenta bancaria. Tiene una fecha límite.'
+              : 'You must act now to protect your paycheck and bank account. You are up against a deadline.'
           }</p>
         </div>
         <div class="ff-fee-cards">
@@ -1223,45 +1258,45 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             <div class="ff-fee-note">${state.lang === 'es' ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
           </div>
         </div>
-        <p class="ff-step-sub" style="font-size:0.78rem;margin-bottom:10px;">
+        <p class="ff-step-sub" style="font-size:0.78rem;margin-bottom:12px;">
           * ${
             state.lang === 'es'
               ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el monto final del acuerdo.'
               : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and the settlement amount.'
           }
         </p>
-        <div class="ff-risk-anchor">
-          <div class="ff-risk-col ff-risk-col-danger">
-            <div class="ff-risk-title">${state.lang === 'es' ? 'Sin Defensa' : 'Without Defense'}</div>
-            <ul>
-              <li>${
+        <div class="ff-ps-stack">
+          <div class="ff-ps-card">
+            <div class="ff-ps-header ff-ps-header-problem">
+              ${state.lang === 'es' ? 'Su Problema' : 'Your Problem'}
+            </div>
+            <div class="ff-ps-body">
+              <p>${
                 state.lang === 'es'
-                  ? `$${esc(debtFormatted)} reclamados + $${esc(annualInterest)}/año de interés legal (10%)`
-                  : `$${esc(debtFormatted)} claimed + $${esc(annualInterest)}/yr statutory interest (10%)`
-              }</li>
-              <li>${
+                  ? `${esc(problemCreditor)} está intentando obtener una sentencia judicial para tomar su dinero por la fuerza.`
+                  : `${esc(problemCreditor)} is trying to get a court judgment to take your money by force.`
+              }</p>
+              <div class="ff-ps-meta">${
                 state.lang === 'es'
-                  ? 'Hasta 25% de embargo de salario o cuenta congelada'
-                  : 'Up to 25% wage garnishment or frozen bank account'
-              }</li>
-            </ul>
+                  ? `$${esc(debtFormatted)} reclamados + $${esc(annualInterest)}/año de interés legal (10%) y hasta 25% de embargo de salario.`
+                  : `$${esc(debtFormatted)} claimed + $${esc(annualInterest)}/yr statutory interest (10%) and up to 25% wage garnishment.`
+              }</div>
+            </div>
           </div>
-          <div class="ff-risk-col ff-risk-col-safe">
-            <div class="ff-risk-title">${state.lang === 'es' ? 'Con Fullman Firm' : 'With Fullman Firm'}</div>
-            <ul>
-              <li>${
+          <div class="ff-ps-card">
+            <div class="ff-ps-header ff-ps-header-solution">
+              ${state.lang === 'es' ? 'Nuestra Solución' : 'Our Solution'}
+            </div>
+            <div class="ff-ps-body">
+              <p>${
                 state.lang === 'es'
-                  ? `Tarifa fija de $${esc(totalPayable)} (pago único o Pay Later)`
-                  : `One $${esc(totalPayable)} flat fee (upfront or Pay Later)`
-              }</li>
-              <li>${
-                state.lang === 'es'
-                  ? `Abogados en corte + ${esc(q.savingsBonusPct)}% solo sobre ahorros`
-                  : `Attorneys handle court + ${esc(q.savingsBonusPct)}% bonus only on savings`
-              }</li>
-            </ul>
+                  ? 'Como sus abogados le protegeremos, le ganaremos tiempo (de 6 a 18 meses) y negociaremos por la menor cantidad posible, ahorrándole dinero con términos accesibles.'
+                  : 'As your lawyers we will protect you, buy you time (6 to 18 months) and settle for as little money as we can, saving you money with affordable terms.'
+              }</p>
+            </div>
           </div>
         </div>
+        ${trustStripHtml}
         <div class="ff-quote-meta">
           <div><strong>${state.lang === 'es' ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
           <div><strong>${state.lang === 'es' ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
@@ -1270,7 +1305,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           <div><strong>${state.lang === 'es' ? 'Deuda:' : 'Debt:'}</strong> $${esc(debtFormatted)}</div>
           <div><strong>${state.lang === 'es' ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
         </div>
-        ${trustStripHtml}
         <ul class="ff-services-list">
           ${services.map((item) => `<li>${esc(item)}</li>`).join('')}
         </ul>
@@ -1282,22 +1316,22 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             <span>${esc(c.acceptSuffix)}</span>
           </label>
           ${errHtml}
-          <button type="submit" class="ff-btn-primary" style="width:100%;" ${state.busy ? 'disabled' : ''}>
+          <button type="submit" class="ff-btn-primary ff-btn-lawpay-hero" style="width:100%;" ${state.busy ? 'disabled' : ''}>
             ${
               state.busy
                 ? state.lang === 'es'
-                  ? 'Guardando acuerdo...'
-                  : 'Saving agreement...'
+                  ? 'Guardando acuerdo y abriendo LawPay...'
+                  : 'Saving agreement & opening LawPay...'
                 : state.lang === 'es'
-                  ? `ACEPTAR TÉRMINOS ($${totalPayable}) →`
-                  : `ACCEPT TERMS & CONTINUE ($${totalPayable}) →`
+                  ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable}) →`
+                  : `AGREE & PROCEED TO LAWPAY ($${totalPayable}) →`
             }
           </button>
           <div class="ff-pay-note" style="margin-top:8px;">
             ${
               state.lang === 'es'
-                ? `Al hacer clic arriba se guarda su acuerdo y se abrirá una nueva ventana en LawPay con $${esc(totalPayable)} prellenado.`
-                : `Clicking above saves your agreement and opens a new LawPay window pre-filled with $${esc(totalPayable)}.`
+                ? `Al hacer clic arriba se guarda su acuerdo y se abrirá automáticamente una nueva ventana en LawPay con $${esc(totalPayable)} prellenado (pago único o Pay Later).`
+                : `Clicking above saves your agreement and automatically opens a new LawPay window pre-filled with $${esc(totalPayable)} (pay upfront or choose Pay Later).`
             }
           </div>
           <div class="ff-quote-share-row">

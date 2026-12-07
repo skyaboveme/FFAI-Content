@@ -920,6 +920,120 @@
   text-align: center;
 }
 
+/* Your Problem / Our Solution Cards */
+.ff-ps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ff-ps-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.ff-ps-header {
+  padding: 9px 14px;
+  text-align: center;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.ff-ps-header-problem {
+  background: #ef1a0b;
+}
+
+.ff-ps-header-solution {
+  background: #22b822;
+}
+
+.ff-ps-body {
+  padding: 13px 15px;
+  color: #1e2430;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ff-ps-body p {
+  margin: 0;
+  font-weight: 500;
+}
+
+.ff-ps-meta {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* Attorney Partner List with Real Photos & 5 Stars */
+.ff-attorneys-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ff-attorney-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.ff-attorney-photo {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 2px solid #d49438;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ff-attorney-info {
+  min-width: 0;
+}
+
+.ff-attorney-name-lg {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.25;
+}
+
+.ff-attorney-role {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.ff-attorney-stars {
+  color: #f6b01e;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  margin-top: 2px;
+  line-height: 1;
+}
+
+/* Big Hero LawPay Button */
+.ff-btn-lawpay-hero {
+  padding: 15px 22px;
+  font-size: 1.04rem;
+  letter-spacing: 0.02em;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(212, 148, 56, 0.42);
+}
+
 /* Savings & Risk Anchor */
 .ff-risk-anchor {
   display: grid;
