@@ -40,6 +40,13 @@ const isEs = lang === 'es';
         <span class="ff-wiz-step-counter" data-wiz-step-label>
           {isEs ? 'Pregunta 1 de 7' : 'Question 1 of 7'}
         </span>
+        <button
+          type="button"
+          class="ff-wiz-picked-pill"
+          data-wiz-picked
+          title={isEs ? 'Cambiar situación seleccionada' : 'Change selected situation'}
+          hidden
+        ></button>
       </div>
       <div class="ff-bot-progress-track">
         <div class="ff-bot-progress-fill" data-wiz-fill style="width:14%;"></div>
@@ -131,9 +138,10 @@ const isEs = lang === 'es';
 
   .ff-wiz-step-counter-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px 10px;
   }
 
   .ff-wiz-step-counter {
@@ -142,6 +150,32 @@ const isEs = lang === 'es';
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #ffffff;
+  }
+
+  .ff-wiz-picked-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(250, 204, 135, 0.16);
+    border: 1px solid rgba(250, 204, 135, 0.45);
+    color: #fef3c7;
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    max-width: 100%;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .ff-wiz-picked-pill:hover {
+    background: rgba(250, 204, 135, 0.26);
+    border-color: #facc87;
+  }
+
+  .ff-wiz-picked-pill[hidden] {
+    display: none;
   }
 
   .ff-wiz-progress .ff-bot-progress-track {
@@ -673,6 +707,7 @@ const isEs = lang === 'es';
   const bodyEl = root.querySelector('[data-wiz-body]');
   const fillEl = root.querySelector('[data-wiz-fill]');
   const stepLabelEl = root.querySelector('[data-wiz-step-label]');
+  const pickedEl = root.querySelector('[data-wiz-picked]');
   const resetBtn = root.querySelector('[data-wiz-reset]');
 
   const TOTAL_QUESTIONS = 7;
@@ -947,6 +982,15 @@ const isEs = lang === 'es';
 
     if (fillEl) fillEl.style.width = `${pct}%`;
     if (stepLabelEl) stepLabelEl.textContent = label;
+    if (pickedEl) {
+      const chosenIssue = ISSUES.find((it) => it.action === state.intake.debtCollectorAction);
+      if (chosenIssue && state.step !== 1) {
+        pickedEl.innerHTML = `<span aria-hidden="true">${chosenIssue.icon}</span><span>${esc(chosenIssue.title)}</span>`;
+        pickedEl.hidden = false;
+      } else {
+        pickedEl.hidden = true;
+      }
+    }
     if (resetBtn) resetBtn.hidden = state.step === 1 && !state.quote;
   }
 
@@ -2153,6 +2197,15 @@ const isEs = lang === 'es';
       });
     }
   }
+
+  pickedEl?.addEventListener('click', () => {
+    if (state.step === 'calculating' || state.accepted) return;
+    state.step = 1;
+    state.error = null;
+    persist();
+    render();
+    scrollTopSmooth();
+  });
 
   resetBtn?.addEventListener('click', () => {
     state = defaultState();
