@@ -79,29 +79,6 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       <!-- Interactive California Response Deadline Engine -->
       <DeadlineCalculator />
 
-      <!-- Fast Action Deck -->
-      <div class="urgency-strip">
-        <div class="urgency-content">
-          <h3>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c5a059" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            Direct Representation Across All 58 California Superior Courts
-          </h3>
-          <p>Over 90% of California debt lawsuits end in default because consumers fail to answer. The Fullman Firm levels the playing field with aggressive statutory defense.</p>
-        </div>
-        <div class="urgency-actions">
-          <a href="tel:877.227.2872" class="btn btn-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <span>Call 877.227.2872</span>
-          </a>
-          <a href="sms:1-805-360-3431" class="btn btn-secondary">
-            <span>Text 805.360.3431</span>
-          </a>
-          <a href="/signup" data-open-signup-bot class="btn btn-gold">
-            <span>Easy Online Sign Up &rarr;</span>
-          </a>
-        </div>
-      </div>
-
       <!-- Authority Strip -->
       <div class="authority-proof-strip">
         <div class="proof-pillar">
@@ -508,49 +485,6 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
     color: #ffffff;
     border-color: var(--legal-teal-dark);
     box-shadow: 0 4px 12px rgba(8, 75, 82, 0.3);
-  }
-
-  /* Urgency strip */
-  .urgency-strip {
-    background: #084b52;
-    border: 1px solid #053338;
-    border-radius: var(--radius-lg);
-    padding: 1.85rem 2.25rem;
-    margin: 2.5rem 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    box-shadow: 0 8px 24px rgba(8, 75, 82, 0.25);
-  }
-
-  @media (min-width: 840px) {
-    .urgency-strip {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-
-  .urgency-content h3 {
-    margin: 0 0 0.35rem 0;
-    font-size: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: #ffffff;
-  }
-
-  .urgency-content p {
-    margin: 0;
-    font-size: 0.95rem;
-    color: #f1f5f9;
-  }
-
-  .urgency-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    flex-shrink: 0;
   }
 
   /* Hubs Section */
