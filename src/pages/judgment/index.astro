@@ -4,6 +4,7 @@ import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
 import FunnelSidebar from '../../components/FunnelSidebar.astro';
+import GarnishmentRiskCalculator from '../../components/GarnishmentRiskCalculator.astro';
 import { CASE_RESULTS } from '../../data/results';
 
 const judgmentFacts = [
@@ -64,9 +65,14 @@ const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgmen
       </div>
     </div>
 
+    <!-- Interactive Wage Garnishment & 10-Year Exposure vs Flat-Fee Comparison -->
+    <div id="garnishment-calculator">
+      <GarnishmentRiskCalculator />
+    </div>
+
     <!-- Structured Post-Judgment Breakdown -->
     <section class="content-body">
-      <h2>1. How to Stop a California Wage Garnishment</h2>
+      <h2 id="wage-garnishment">1. How to Stop a California Wage Garnishment</h2>
       <p>
         Under California Code of Civil Procedure Section 706.050, an Earnings Withholding Order (Form WG-002) requires your employer to deduct up to <strong>25% of your disposable earnings</strong> (or the amount exceeding 48 times the state hourly minimum wage).
       </p>
@@ -79,7 +85,7 @@ const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgmen
         <li><strong>Vacate the Underlying Judgment:</strong> If you were never properly served with the original summons, vacating the judgment immediately dissolves the Earnings Withholding Order.</li>
       </ul>
 
-      <h2>2. The 15-Day California Bank Account Levy Rule</h2>
+      <h2 id="bank-levy-rule">2. The 15-Day California Bank Account Levy Rule</h2>
       <p>
         In California, creditors execute bank levies without prior warning to prevent you from withdrawing funds. The County Sheriff serves a Notice of Levy (Form EJ-150) directly on your banking institution, freezing funds up to the total judgment amount.
       </p>
@@ -95,7 +101,7 @@ const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgmen
         <li>California statutory homestead and personal property exemptions.</li>
       </ul>
 
-      <h2>3. How to Vacate a California Default Judgment (CCP § 473)</h2>
+      <h2 id="vacate-default">3. How to Vacate a California Default Judgment (CCP § 473)</h2>
       <p>
         If a creditor sued you without your knowledge and obtained a judgment through "sewer service" (defective or falsified service of process), California law gives you procedural rights to wipe the slate clean:
       </p>

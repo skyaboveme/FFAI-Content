@@ -2240,9 +2240,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         capturePartialLeadIfReady();
       }
       if (opts.introMessage) {
-        const last = state.messages[state.messages.length - 1];
-        if (!last || last.content !== opts.introMessage) {
-          state.messages.push({ role: 'assistant', content: opts.introMessage });
+        const hasUserMsg = state.messages.some((m) => m.role === 'user');
+        if (!hasUserMsg) {
+          state.messages = [{ role: 'assistant', content: opts.introMessage }];
+        } else {
+          const last = state.messages[state.messages.length - 1];
+          if (!last || last.content !== opts.introMessage) {
+            state.messages.push({ role: 'assistant', content: opts.introMessage });
+          }
         }
       }
       persist();
