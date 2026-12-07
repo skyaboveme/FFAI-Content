@@ -1253,8 +1253,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           <div class="ff-pay-note" style="margin-top:8px;">
             ${
               state.lang === 'es'
-                ? `A continuación se abrirá una nueva ventana en LawPay con $${esc(totalPayable)} prellenado.`
-                : `Next, you will open a new LawPay window pre-filled with $${esc(totalPayable)}.`
+                ? `Al hacer clic arriba se guarda su acuerdo y se abrirá una nueva ventana en LawPay con $${esc(totalPayable)} prellenado.`
+                : `Clicking above saves your agreement and opens a new LawPay window pre-filled with $${esc(totalPayable)}.`
             }
           </div>
           <div class="ff-quote-share-row">
@@ -1358,16 +1358,47 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           renderCard();
           return;
         }
+
+        // Open the new window synchronously during the user click gesture so browsers allow it
+        let lawpayWin = null;
+        try {
+          lawpayWin = window.open('about:blank', '_blank');
+          if (lawpayWin && lawpayWin.document) {
+            lawpayWin.document.open();
+            lawpayWin.document.write(
+              `<!doctype html><html><head><title>The Fullman Firm · LawPay Checkout</title></head>` +
+                `<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#084b52;">` +
+                `<div style="text-align:center;padding:32px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #084b52;border-radius:14px;max-width:420px;box-shadow:0 12px 30px rgba(8,75,82,0.1);">` +
+                `<h2 style="margin:0 0 8px;font-size:20px;">Opening Secure LawPay Checkout</h2>` +
+                `<p style="margin:0;color:#475569;font-size:15px;">Pre-filling your $${esc(totalPayable)} flat-fee quote (#${esc(q.quoteNumber)})...</p>` +
+                `</div></body></html>`
+            );
+            lawpayWin.document.close();
+          }
+        } catch {
+          lawpayWin = null;
+        }
+
         await submitAcceptance(name);
         if (state.accepted) {
+          const targetUrl = state.accepted.lawpayUrl || q.lawpayUrl;
+          if (lawpayWin && !lawpayWin.closed && targetUrl) {
+            try {
+              lawpayWin.location.href = targetUrl;
+            } catch {}
+          }
           const firstName = state.intake.firstName || name.split(' ')[0];
           const handoffMsg =
             state.lang === 'es'
-              ? `Está en buenas manos, ${firstName}. Me siento muy confiada con su caso y me da mucho gusto darle la bienvenida a The Fullman Firm. Haga clic abajo para abrir una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later).`
-              : `You're in good hands, ${firstName}! I feel confident about your case and I'm excited to welcome you to The Fullman Firm. Click below to open a new window to secure LawPay checkout pre-filled with $${totalPayable} (upfront or Pay Later).`;
-          await streamAssistantMessage(handoffMsg, { thinkingMs: 260 });
+              ? `Está en buenas manos, ${firstName}. Abrimos una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later). Si no se abrió automáticamente, haga clic en el botón abajo.`
+              : `You're in good hands, ${firstName}! We opened a new secure LawPay window pre-filled with $${totalPayable} (upfront or Pay Later). If it didn't open automatically, just click the button below.`;
+          await streamAssistantMessage(handoffMsg, { thinkingMs: 220 });
           render();
           scrollCardIntoView('smooth');
+        } else if (lawpayWin && !lawpayWin.closed) {
+          try {
+            lawpayWin.close();
+          } catch {}
         }
       });
     }
