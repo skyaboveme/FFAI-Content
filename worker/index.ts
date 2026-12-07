@@ -1,9 +1,13 @@
-import type { Env, ExecutionContext, LeadRecord, Locale, SignupIntake } from './types';
+import type { Env, ExecutionContext, LeadRecord, Locale, ScheduledEvent, SignupIntake } from './types';
 import {
   calculateQuote,
+  computeExpiryDateIso,
   generateAccessToken,
   generateQuoteNumber,
+  isValidEmail,
+  isValidPhone,
   loadPricingConfig,
+  normalizePhone,
   timingSafeEqualStr,
   validateCompleteIntake,
 } from './pricing';
@@ -18,6 +22,7 @@ import {
 } from './mycase';
 import { runHybridSignupChat, type ChatTurn } from './ai';
 import { renderQuoteSummaryHtml } from './summaryHtml';
+import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
 
 const JSON_HEADERS: Record<string, string> = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -114,12 +119,125 @@ export default {
       return jsonResponse(result);
     }
 
-    // 3. POST /api/signup/quote — deterministic validation, pricing, D1 save & MyCase sync
+    // 2b. POST /api/signup/partial — early lead capture right after Step 2 (name/phone/email)
+    if (pathname === '/api/signup/partial' && request.method === 'POST') {
+      const body = await parseJsonBody<{
+        intake?: SignupIntake;
+        locale?: Locale;
+        sourcePage?: string;
+        leadId?: string;
+        accessToken?: string;
+      }>(request);
+
+      if (!body?.intake || typeof body.intake !== 'object') {
+        return jsonResponse({ error: 'Intake payload is required.' }, 400);
+      }
+
+      const firstName = (body.intake.firstName ?? '').trim().slice(0, 80);
+      const lastName = (body.intake.lastName ?? '').trim().slice(0, 80);
+      const rawPhone = (body.intake.phone ?? '').trim();
+      const email = (body.intake.email ?? '').trim().slice(0, 160);
+      const action = (body.intake.debtCollectorAction ?? '').trim().slice(0, 140);
+
+      if (!firstName || !lastName || !isValidPhone(rawPhone) || !isValidEmail(email)) {
+        return jsonResponse({ error: 'Valid name, 10-digit phone, and email are required.' }, 422);
+      }
+
+      const phone = normalizePhone(rawPhone);
+      const locale = normalizeLocale(body.locale);
+      const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage.slice(0, 300) : null;
+
+      // Update existing partial record in place if leadId + accessToken match
+      const incomingLeadId = (body.leadId ?? '').trim();
+      const incomingToken = (body.accessToken ?? '').trim();
+      let existing: LeadRecord | null = null;
+      if (incomingLeadId && incomingToken) {
+        const candidate = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+          .bind(incomingLeadId)
+          .first<LeadRecord>();
+        if (candidate && (await timingSafeEqualStr(candidate.access_token, incomingToken))) {
+          existing = candidate;
+        }
+      }
+
+      if (existing && existing.status === 'partial') {
+        await env.DB.prepare(
+          `UPDATE signup_leads
+           SET locale = ?,
+               debt_collector_action = ?,
+               first_name = ?,
+               last_name = ?,
+               phone = ?,
+               email = ?,
+               source_page = COALESCE(?, source_page),
+               last_step = 'userInfo',
+               updated_at = datetime('now')
+           WHERE id = ?`
+        )
+          .bind(locale, action, firstName, lastName, phone, email, sourcePage, existing.id)
+          .run();
+
+        const updated = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+          .bind(existing.id)
+          .first<LeadRecord>();
+        if (updated) {
+          ctx.waitUntil(syncLeadToMyCase(env, updated));
+        }
+
+        return jsonResponse({
+          leadId: existing.id,
+          quoteNumber: existing.quote_number,
+          accessToken: existing.access_token,
+        });
+      }
+
+      const id = crypto.randomUUID();
+      const quoteNumber = generateQuoteNumber();
+      const accessToken = generateAccessToken();
+      const quoteExpiresAt = computeExpiryDateIso(7);
+
+      await env.DB.prepare(
+        `INSERT INTO signup_leads (
+          id, quote_number, access_token, locale, status, disqualification_reason,
+          debt_collector_action, first_name, last_name, phone, email, user_goal,
+          lawsuit_state, creditor, creditor_type, debt_amount, debt_type, additional_info,
+          flat_fee, business_surcharge, installment_fee, court_fee, total_fee,
+          savings_bonus_pct, quote_expires_at, lawpay_url, mycase_sync_status, source_page, last_step
+        ) VALUES (?, ?, ?, ?, 'partial', NULL, ?, ?, ?, ?, ?, '', 'California', '', '', 0, '', '', 0, 0, 0, 0, 0, 0, ?, NULL, 'pending', ?, 'userInfo')`
+      )
+        .bind(id, quoteNumber, accessToken, locale, action, firstName, lastName, phone, email, quoteExpiresAt, sourcePage)
+        .run();
+
+      const saved = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+        .bind(id)
+        .first<LeadRecord>();
+
+      if (saved) {
+        ctx.waitUntil(
+          Promise.all([
+            syncLeadToMyCase(env, saved),
+            sendQuoteNotifications(env, saved, env.PUBLIC_BASE_URL || url.origin, 'partial'),
+          ])
+        );
+      }
+
+      console.log(JSON.stringify({ event: 'signup_partial_captured', quoteNumber, locale }));
+
+      return jsonResponse({
+        leadId: id,
+        quoteNumber,
+        accessToken,
+      });
+    }
+
+    // 3. POST /api/signup/quote — deterministic validation, pricing, D1 save/upgrade, MyCase sync & quote delivery
     if (pathname === '/api/signup/quote' && request.method === 'POST') {
       const body = await parseJsonBody<{
         intake?: SignupIntake;
         locale?: Locale;
         sourcePage?: string;
+        leadId?: string;
+        accessToken?: string;
       }>(request);
 
       if (!body?.intake || typeof body.intake !== 'object') {
@@ -134,64 +252,145 @@ export default {
       const intake = validated.data;
       const locale = normalizeLocale(body.locale);
       const config = await loadPricingConfig(env);
-      const id = crypto.randomUUID();
-      const quoteNumber = generateQuoteNumber();
-      const accessToken = generateAccessToken();
-      const quote = calculateQuote(intake, config, env.LAWPAY_OPERATING_URL, quoteNumber);
       const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage.slice(0, 300) : null;
 
-      await env.DB.prepare(
-        `INSERT INTO signup_leads (
-          id, quote_number, access_token, locale, status, disqualification_reason,
-          debt_collector_action, first_name, last_name, phone, email, user_goal,
-          lawsuit_state, creditor, creditor_type, debt_amount, debt_type, additional_info,
-          flat_fee, business_surcharge, installment_fee, court_fee, total_fee,
-          savings_bonus_pct, quote_expires_at, lawpay_url, mycase_sync_status, source_page
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
-      )
-        .bind(
-          id,
-          quoteNumber,
-          accessToken,
-          locale,
-          quote.status,
-          quote.disqualificationReason,
-          intake.debtCollectorAction,
-          intake.firstName,
-          intake.lastName,
-          intake.phone,
-          intake.email,
-          intake.userGoal,
-          intake.lawsuitState,
-          intake.creditor,
-          intake.creditorType,
-          intake.debtAmount,
-          intake.debtType,
-          intake.additionalInfo,
-          quote.flatFee,
-          quote.businessSurcharge,
-          quote.installmentFee,
-          quote.courtFee,
-          quote.totalFee,
-          quote.savingsBonusPct,
-          quote.quoteExpiresAt,
-          quote.lawpayUrl,
-          sourcePage
+      // Upgrade existing partial lead in place if valid leadId + accessToken were supplied
+      const incomingLeadId = (body.leadId ?? '').trim();
+      const incomingToken = (body.accessToken ?? '').trim();
+      let existing: LeadRecord | null = null;
+      if (incomingLeadId && incomingToken) {
+        const candidate = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+          .bind(incomingLeadId)
+          .first<LeadRecord>();
+        if (candidate && (await timingSafeEqualStr(candidate.access_token, incomingToken))) {
+          existing = candidate;
+        }
+      }
+
+      const id = existing ? existing.id : crypto.randomUUID();
+      const quoteNumber = existing ? existing.quote_number : generateQuoteNumber();
+      const accessToken = existing ? existing.access_token : generateAccessToken();
+      const quote = calculateQuote(intake, config, env.LAWPAY_OPERATING_URL, quoteNumber);
+
+      if (existing) {
+        await env.DB.prepare(
+          `UPDATE signup_leads
+           SET locale = ?,
+               status = ?,
+               disqualification_reason = ?,
+               debt_collector_action = ?,
+               first_name = ?,
+               last_name = ?,
+               phone = ?,
+               email = ?,
+               user_goal = ?,
+               lawsuit_state = ?,
+               creditor = ?,
+               creditor_type = ?,
+               debt_amount = ?,
+               debt_type = ?,
+               additional_info = ?,
+               flat_fee = ?,
+               business_surcharge = ?,
+               installment_fee = ?,
+               court_fee = ?,
+               total_fee = ?,
+               savings_bonus_pct = ?,
+               quote_expires_at = ?,
+               lawpay_url = ?,
+               source_page = COALESCE(?, source_page),
+               last_step = 'quote',
+               updated_at = datetime('now')
+           WHERE id = ?`
         )
-        .run();
+          .bind(
+            locale,
+            quote.status,
+            quote.disqualificationReason,
+            intake.debtCollectorAction,
+            intake.firstName,
+            intake.lastName,
+            intake.phone,
+            intake.email,
+            intake.userGoal,
+            intake.lawsuitState,
+            intake.creditor,
+            intake.creditorType,
+            intake.debtAmount,
+            intake.debtType,
+            intake.additionalInfo,
+            quote.flatFee,
+            quote.businessSurcharge,
+            quote.installmentFee,
+            quote.courtFee,
+            quote.totalFee,
+            quote.savingsBonusPct,
+            quote.quoteExpiresAt,
+            quote.lawpayUrl,
+            sourcePage,
+            id
+          )
+          .run();
+      } else {
+        await env.DB.prepare(
+          `INSERT INTO signup_leads (
+            id, quote_number, access_token, locale, status, disqualification_reason,
+            debt_collector_action, first_name, last_name, phone, email, user_goal,
+            lawsuit_state, creditor, creditor_type, debt_amount, debt_type, additional_info,
+            flat_fee, business_surcharge, installment_fee, court_fee, total_fee,
+            savings_bonus_pct, quote_expires_at, lawpay_url, mycase_sync_status, source_page, last_step
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, 'quote')`
+        )
+          .bind(
+            id,
+            quoteNumber,
+            accessToken,
+            locale,
+            quote.status,
+            quote.disqualificationReason,
+            intake.debtCollectorAction,
+            intake.firstName,
+            intake.lastName,
+            intake.phone,
+            intake.email,
+            intake.userGoal,
+            intake.lawsuitState,
+            intake.creditor,
+            intake.creditorType,
+            intake.debtAmount,
+            intake.debtType,
+            intake.additionalInfo,
+            quote.flatFee,
+            quote.businessSurcharge,
+            quote.installmentFee,
+            quote.courtFee,
+            quote.totalFee,
+            quote.savingsBonusPct,
+            quote.quoteExpiresAt,
+            quote.lawpayUrl,
+            sourcePage
+          )
+          .run();
+      }
 
       const savedLead = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
         .bind(id)
         .first<LeadRecord>();
 
       if (savedLead) {
-        ctx.waitUntil(syncLeadToMyCase(env, savedLead));
+        ctx.waitUntil(
+          Promise.all([
+            syncLeadToMyCase(env, savedLead),
+            sendQuoteNotifications(env, savedLead, env.PUBLIC_BASE_URL || url.origin, 'quote'),
+          ])
+        );
       }
 
       console.log(
         JSON.stringify({
           event: 'signup_quote_created',
           quoteNumber,
+          upgradedPartial: Boolean(existing),
           status: quote.status,
           qualified: quote.qualified,
           totalFee: quote.totalFee,
@@ -200,10 +399,41 @@ export default {
       );
 
       return jsonResponse({
+        leadId: id,
         quoteNumber,
         accessToken,
         summaryUrl: `/api/signup/summary/${quoteNumber}?token=${accessToken}`,
         ...quote,
+      });
+    }
+
+    // 3b. POST /api/signup/send-quote — on-demand Email/SMS delivery of a generated quote
+    if (pathname === '/api/signup/send-quote' && request.method === 'POST') {
+      const body = await parseJsonBody<{
+        quoteNumber?: string;
+        accessToken?: string;
+      }>(request);
+
+      const quoteNumber = (body?.quoteNumber ?? '').trim();
+      const accessToken = (body?.accessToken ?? '').trim();
+      if (!quoteNumber || !accessToken) {
+        return jsonResponse({ error: 'Quote number and access token are required.' }, 400);
+      }
+
+      const lead = await env.DB.prepare('SELECT * FROM signup_leads WHERE quote_number = ?')
+        .bind(quoteNumber)
+        .first<LeadRecord>();
+
+      if (!lead || !(await timingSafeEqualStr(lead.access_token, accessToken))) {
+        return jsonResponse({ error: 'Quote not found or invalid access token.' }, 404);
+      }
+
+      const baseUrl = env.PUBLIC_BASE_URL || url.origin;
+      const result = await sendQuoteNotifications(env, lead, baseUrl, 'quote');
+      return jsonResponse({
+        ok: true,
+        ...result,
+        summaryUrl: `${baseUrl.replace(/\/$/, '')}/api/signup/summary/${quoteNumber}?token=${accessToken}`,
       });
     }
 
@@ -246,6 +476,7 @@ export default {
              accepted_at = ?,
              accepted_ip = ?,
              accepted_user_agent = ?,
+             last_step = 'accepted',
              updated_at = datetime('now')
          WHERE id = ?`
       )
@@ -257,7 +488,12 @@ export default {
         .first<LeadRecord>();
 
       if (updatedLead) {
-        ctx.waitUntil(syncLeadToMyCase(env, updatedLead));
+        ctx.waitUntil(
+          Promise.all([
+            syncLeadToMyCase(env, updatedLead),
+            sendQuoteNotifications(env, updatedLead, env.PUBLIC_BASE_URL || url.origin, 'accepted'),
+          ])
+        );
       }
 
       console.log(
@@ -369,8 +605,9 @@ export default {
         return jsonResponse({ error: 'Unauthorized.' }, 401);
       }
       const rows = await env.DB.prepare(
-        `SELECT quote_number, locale, status, disqualification_reason, first_name, last_name, email, phone,
+        `SELECT quote_number, locale, status, last_step, disqualification_reason, first_name, last_name, email, phone,
                 creditor, debt_amount, debt_type, total_fee, savings_bonus_pct, accepted_name, accepted_at,
+                email_sent_at, sms_sent_at, followup_24h_sent_at,
                 mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at
          FROM signup_leads
          ORDER BY created_at DESC
@@ -380,5 +617,9 @@ export default {
     }
 
     return jsonResponse({ error: 'Not found' }, 404);
+  },
+
+  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(runFollowUpSweep(env));
   },
 };

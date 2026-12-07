@@ -217,7 +217,7 @@ function buildLeadDetailsSummary(lead: LeadRecord): string {
 
 export async function syncLeadToMyCase(env: Env, lead: LeadRecord): Promise<void> {
   // Optional webhook notification (works even before MyCase OAuth is connected)
-  if (env.NOTIFY_WEBHOOK_URL) {
+  if (env.NOTIFY_WEBHOOK_URL && lead.status !== 'partial') {
     try {
       await fetch(env.NOTIFY_WEBHOOK_URL, {
         method: 'POST',

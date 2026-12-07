@@ -24,10 +24,17 @@ export interface ExecutionContext {
   passThroughOnException(): void;
 }
 
+export interface ScheduledEvent {
+  scheduledTime: number;
+  cron: string;
+}
+
 export interface Env {
   ASSETS: AssetsFetcher;
   AI: WorkersAI;
   DB: D1Database;
+  PUBLIC_BASE_URL: string;
+  FIRM_NOTIFY_EMAIL?: string;
   LAWPAY_OPERATING_URL: string;
   MYCASE_AUTH_URL: string;
   MYCASE_TOKEN_URL: string;
@@ -38,6 +45,14 @@ export interface Env {
   MYCASE_REDIRECT_URI?: string;
   ADMIN_TOKEN?: string;
   NOTIFY_WEBHOOK_URL?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  PLIVO_AUTH_ID?: string;
+  PLIVO_AUTH_TOKEN?: string;
+  PLIVO_FROM_NUMBER?: string;
+  TWILIO_ACCOUNT_SID?: string;
+  TWILIO_AUTH_TOKEN?: string;
+  TWILIO_FROM_NUMBER?: string;
 }
 
 export type Locale = 'en' | 'es';
@@ -148,6 +163,11 @@ export interface LeadRecord {
   mycase_sync_status: string;
   mycase_sync_error: string | null;
   source_page: string | null;
+  last_step?: string;
+  email_sent_at?: string | null;
+  sms_sent_at?: string | null;
+  firm_notified_at?: string | null;
+  followup_24h_sent_at?: string | null;
   created_at: string;
   updated_at: string;
 }

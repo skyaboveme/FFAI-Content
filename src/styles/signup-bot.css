@@ -744,11 +744,215 @@
   text-align: center;
 }
 
-/* Chat input bar */
-.ff-bot-composer {
-  padding: 12px 16px;
+/* Savings & Risk Anchor */
+.ff-risk-anchor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ff-risk-col {
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.ff-risk-col-danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #7f1d1d;
+}
+
+.ff-risk-col-safe {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #053338;
+}
+
+.ff-risk-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+
+.ff-risk-col ul {
+  margin: 0;
+  padding-left: 15px;
+}
+
+.ff-risk-col li {
+  margin-bottom: 3px;
+}
+
+/* Attorney Trust Strip */
+.ff-trust-strip {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.ff-trust-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #084b52;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ff-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ff-attorney-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 7px 8px;
+  min-width: 0;
+}
+
+.ff-attorney-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #084b52 0%, #053338 100%);
+  border: 1.5px solid #d49438;
+  color: #facc87;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ff-attorney-meta {
+  min-width: 0;
+}
+
+.ff-attorney-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e2430;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ff-attorney-bar {
+  font-size: 0.69rem;
+  color: #64748b;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 1-click Share / Send Quote Row */
+.ff-quote-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ff-share-btn {
+  flex: 1;
+  min-width: 150px;
+  background: #ffffff;
+  color: #084b52;
+  border: 1px solid rgba(8, 75, 82, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ff-share-btn:hover:not(:disabled) {
+  background: rgba(8, 75, 82, 0.06);
+  border-color: #084b52;
+}
+
+.ff-share-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ff-share-feedback {
+  width: 100%;
+  font-size: 0.77rem;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  text-align: center;
+}
+
+/* 1-tap Objection Question Chips */
+.ff-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 0;
   background: #ffffff;
   border-top: 1px solid #e2e8f0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ff-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ff-quick-chip {
+  flex: 0 0 auto;
+  background: #f1f5f9;
+  color: #084b52;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ff-quick-chip:hover:not(:disabled) {
+  background: rgba(8, 75, 82, 0.1);
+  border-color: #084b52;
+}
+
+.ff-quick-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Chat input bar */
+.ff-bot-composer {
+  padding: 10px 16px 12px;
+  background: #ffffff;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -815,7 +1019,9 @@
 
   .ff-field-grid,
   .ff-quote-meta,
-  .ff-fee-cards {
+  .ff-fee-cards,
+  .ff-risk-anchor,
+  .ff-trust-grid {
     grid-template-columns: 1fr;
   }
 }
