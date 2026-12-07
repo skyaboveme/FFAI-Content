@@ -40,7 +40,6 @@ const isEs = lang === 'es';
         <span class="ff-wiz-step-counter" data-wiz-step-label>
           {isEs ? 'Pregunta 1 de 7' : 'Question 1 of 7'}
         </span>
-        <span class="ff-bot-progress-label" data-wiz-eta>{isEs ? '~60 seg.' : '~60 sec'}</span>
       </div>
       <div class="ff-bot-progress-track">
         <div class="ff-bot-progress-fill" data-wiz-fill style="width:14%;"></div>
@@ -632,7 +631,6 @@ const isEs = lang === 'es';
 
   const bodyEl = root.querySelector('[data-wiz-body]');
   const fillEl = root.querySelector('[data-wiz-fill]');
-  const etaEl = root.querySelector('[data-wiz-eta]');
   const stepLabelEl = root.querySelector('[data-wiz-step-label]');
   const resetBtn = root.querySelector('[data-wiz-reset]');
 
@@ -887,35 +885,27 @@ const isEs = lang === 'es';
   function updateProgress() {
     let pct = 14;
     let label = isEs ? `Pregunta 1 de ${TOTAL_QUESTIONS}` : `Question 1 of ${TOTAL_QUESTIONS}`;
-    let eta = isEs ? '~60 seg.' : '~60 sec';
 
     if (state.accepted) {
       pct = 100;
       label = isEs ? 'Inscripción Lista' : 'Sign-Up Complete';
-      eta = isEs ? 'Acuerdo guardado ✓' : 'Agreement saved ✓';
     } else if (state.step === 8 && state.quote) {
       pct = 100;
       label = isEs ? 'Su Cotización Fija' : 'Your Flat-Fee Quote';
-      eta = isEs ? 'Cotización lista ✓' : 'Quote ready ✓';
     } else if (state.step === 'calculating') {
       pct = 96;
       label = isEs ? 'Calculando Cotización...' : 'Calculating Quote...';
-      eta = isEs ? 'Un momento...' : 'Just a moment...';
     } else if (state.step === 'underMin' || state.step === 'outsideCa') {
       pct = 100;
       label = isEs ? 'Recomendación' : 'Recommendation';
-      eta = isEs ? 'Listo' : 'Done';
     } else if (typeof state.step === 'number') {
       const s = Math.min(Math.max(state.step, 1), TOTAL_QUESTIONS);
       pct = Math.round((s / TOTAL_QUESTIONS) * 90);
       label = isEs ? `Pregunta ${s} de ${TOTAL_QUESTIONS}` : `Question ${s} of ${TOTAL_QUESTIONS}`;
-      const secLeft = Math.max(10, (TOTAL_QUESTIONS - s + 1) * 8);
-      eta = isEs ? `~${secLeft} seg.` : `~${secLeft} sec left`;
     }
 
     if (fillEl) fillEl.style.width = `${pct}%`;
     if (stepLabelEl) stepLabelEl.textContent = label;
-    if (etaEl) etaEl.textContent = eta;
     if (resetBtn) resetBtn.hidden = state.step === 1 && !state.quote;
   }
 
