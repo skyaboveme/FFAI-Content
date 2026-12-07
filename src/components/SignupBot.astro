@@ -81,8 +81,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     <div class="ff-step-card" data-ff-card hidden></div>
   </div>
 
-  <div class="ff-quick-chips" data-ff-chips aria-label={lang === 'es' ? 'Preguntas frecuentes' : 'Common questions'}></div>
-
   <form class="ff-bot-composer" data-ff-chat-form>
     <input
       type="text"
@@ -90,14 +88,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       name="chatMessage"
       data-ff-chat-input
       placeholder={lang === 'es'
-        ? 'Escriba su respuesta a Hope...'
-        : 'Type your reply to Hope...'}
+        ? 'Cuéntele a Hope qué pasó (ej. demanda, llamadas, embargo)...'
+        : 'Tell Hope what happened (e.g. lawsuit, calls, garnishment)...'}
       autocomplete="off"
     />
     <button type="submit" class="ff-bot-send" data-ff-chat-send>
       {lang === 'es' ? 'Enviar' : 'Send'}
     </button>
   </form>
+
+  <div class="ff-quick-chips" data-ff-chips aria-label={lang === 'es' ? 'Preguntas frecuentes' : 'Common questions'}></div>
 
   <div class="ff-bot-footer-bar">
     <span>
@@ -512,6 +512,48 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       });
     }
 
+    function getDynamicPlaceholder() {
+      const isEs = state.lang === 'es';
+      if (state.quote) {
+        return isEs
+          ? 'Pregúntele a Hope sobre su cotización o Pay Later...'
+          : 'Ask Hope any question about your quote or Pay Later...';
+      }
+      switch (state.stage) {
+        case 'issue':
+          return isEs
+            ? 'Cuéntele a Hope qué pasó (ej. demanda, llamadas, embargo)...'
+            : 'Tell Hope what happened (e.g. lawsuit, calls, garnishment)...';
+        case 'debtAndCreditor':
+          if (state.intake.debtAmount && !state.intake.creditor) {
+            return isEs
+              ? "Escriba el nombre del acreedor (o 'no sé')..."
+              : "Type the creditor name (or 'don't know')...";
+          }
+          if (state.intake.creditor && !state.intake.debtAmount) {
+            return isEs
+              ? 'Escriba cuánto dicen que debe (ej. $12,500)...'
+              : 'Enter the amount they say you owe (e.g. $12,500)...';
+          }
+          return isEs
+            ? 'Escriba monto y acreedor (ej. $12,500 con Midland)...'
+            : 'Enter amount & creditor (e.g. $12,500 to Midland)...';
+        case 'caseDetails':
+          if (state.intake.additionalInfo && !state.intake.debtType) {
+            return isEs ? "Escriba 'Personal' o 'Comercial'..." : "Type 'Personal' or 'Business'...";
+          }
+          return isEs
+            ? 'Cuándo ocurrió y si es deuda personal o comercial...'
+            : 'When it happened & personal or business (e.g. 10 days ago, personal)...';
+        case 'contactInfo':
+          return isEs
+            ? 'Complete el formulario arriba o hágale una pregunta a Hope...'
+            : 'Fill out the contact form above, or ask Hope a question...';
+        default:
+          return t().placeholder;
+      }
+    }
+
     function updateChrome() {
       const c = t();
       if (titleEl) titleEl.textContent = c.title;
@@ -519,7 +561,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (talkEl) talkEl.textContent = c.talk;
       if (secureEl) secureEl.textContent = c.secure;
       if (resetBtn) resetBtn.setAttribute('title', c.resetTip);
-      if (chatInput) chatInput.placeholder = c.placeholder;
+      if (chatInput) chatInput.placeholder = getDynamicPlaceholder();
       if (chatSend) {
         chatSend.textContent = c.ask;
         chatSend.disabled = state.busy;
@@ -970,11 +1012,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             <div class="ff-field-grid">
               <div class="ff-field">
                 <label>${state.lang === 'es' ? 'Nombre' : 'First Name'} *</label>
-                <input class="ff-input" name="firstName" autocomplete="given-name" required value="${esc(state.intake.firstName || '')}" />
+                <input class="ff-input" name="firstName" autocomplete="given-name" required placeholder="${state.lang === 'es' ? 'Su nombre' : 'First name'}" value="${esc(state.intake.firstName || '')}" />
               </div>
               <div class="ff-field">
                 <label>${state.lang === 'es' ? 'Apellido' : 'Last Name'} *</label>
-                <input class="ff-input" name="lastName" autocomplete="family-name" required value="${esc(state.intake.lastName || '')}" />
+                <input class="ff-input" name="lastName" autocomplete="family-name" required placeholder="${state.lang === 'es' ? 'Su apellido' : 'Last name'}" value="${esc(state.intake.lastName || '')}" />
               </div>
               <div class="ff-field">
                 <label>${state.lang === 'es' ? 'Mejor Teléfono (10 dígitos)' : 'Best Phone Number'} *</label>
