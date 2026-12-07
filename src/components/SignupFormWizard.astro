@@ -570,6 +570,47 @@ const isEs = lang === 'es';
     color: #475569;
   }
 
+  .ff-wiz-included-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #084b52;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+
+  .ff-wiz-included-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #053338;
+    margin-bottom: 10px;
+  }
+
+  .ff-wiz-included-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ff-wiz-included-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.87rem;
+    line-height: 1.45;
+    color: #1e293b;
+  }
+
+  .ff-wiz-included-check {
+    color: #084b52;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
   .ff-wiz-footer {
     background: #f8fafc;
     border-top: 1px solid #e2e8f0;
@@ -644,26 +685,26 @@ const isEs = lang === 'es';
 
   const SERVICES = isEs
     ? [
-        'Negociar el mejor resultado disponible para ahorrarle la mayor cantidad de dinero posible.',
-        'Protegerle contra un fallo por rebeldía (Default Judgment) respondiendo ante el Tribunal.',
-        'Asesoría de un Abogado por teléfono o correo electrónico/mensaje.',
-        'Comunicación directa con el abogado de la parte contraria.',
-        'Exigir pruebas al cobrador de deudas (documentos, interrogatorios y admisiones).',
-        'Preparar sus respuestas a las solicitudes de descubrimiento del cobrador.',
-        'Gestionar el caso ante el juez (administración del caso).',
-        'Preparación para juicio si fuera necesario (cada caso es diferente).',
-        'Nosotros nos encargamos de todo. Solo le pedimos responder cuando le contactemos.',
+        'Negociar el mejor resultado disponible para ahorrarle la mayor cantidad de dinero posible',
+        'Proteger al Cliente contra un fallo por rebeldía (Default Judgment) respondiendo ante el Tribunal',
+        'Asesoría y orientación de un Abogado por teléfono o correo electrónico/mensaje',
+        'Comunicación con el abogado de la parte contraria',
+        'Exigir información al cobrador de deudas (Demanda de Producción de Documentos, Interrogatorios Formales y Especiales, Solicitud de Admisiones, según sea necesario)',
+        'Preparar las respuestas del Cliente a las solicitudes de descubrimiento que el cobrador envíe al Cliente',
+        'Tratar con el juez por usted (administración del caso)',
+        'Preparación para juicio si es necesario (cada caso es diferente)',
+        '¡Nosotros nos encargamos de todo! Puede sentarse y relajarse – solo responda cuando nos comuniquemos con usted 🙂',
       ]
     : [
-        'Negotiate the best result available to save you as much money as we can.',
-        'Protect you from Default Judgment by responding to the Court.',
-        'Advice and counseling by an Attorney via telephone or email/message.',
-        'Direct communication with opposing counsel.',
-        'Demand evidence from the debt collector (Documents, Interrogatories, Admissions as needed).',
-        'Prepare your responses to Discovery demands from the debt collector.',
-        'Handle case management and court appearances with the judge.',
-        'Preparation for Trial if necessary (every case is different).',
-        'We have got this handled! Just respond when our team reaches out to you.',
+        'Negotiate the best result available to save you as much money as we can',
+        'Protect Client from Default judgment by Responding to the Court',
+        'Advice and counseling by Attorney via telephone or email/message',
+        'Communication with opposing counsel',
+        'Demand information from the debt collector (Demand for Production of Documents, Form and Special Interrogatories, Request for Admissions, as needed)',
+        "Prepare Client’s responses to Discovery demands which the debt collector might send to Client",
+        'Deal with the judge for you (case management)',
+        'Preparation for Trial if necessary (every case is different)',
+        'We have got this handled! You can sit back and relax – but please respond when we reach out to you 🙂',
       ];
 
   const ISSUES = isEs
@@ -1861,6 +1902,17 @@ const isEs = lang === 'es';
             }
           </p>
 
+          <div class="ff-wiz-included-box">
+            <div class="ff-wiz-included-title">${
+              isEs ? 'Qué incluye su tarifa fija:' : "What's included in your flat fee:"
+            }</div>
+            <ul class="ff-wiz-included-list">
+              ${SERVICES.map(
+                (s) => `<li><span class="ff-wiz-included-check" aria-hidden="true">✓</span><span>${esc(s)}</span></li>`
+              ).join('')}
+            </ul>
+          </div>
+
           <div class="ff-next-steps-box">
             <div class="ff-next-steps-title">${
               isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'
@@ -1949,8 +2001,8 @@ const isEs = lang === 'es';
           <details class="ff-scope-details">
             <summary>${
               isEs
-                ? `Ver Detalles de Cotización #${esc(q.quoteNumber)} y las 9 Protecciones Legales Incluidas`
-                : `View Quote #${esc(q.quoteNumber)} Details & All 9 Legal Protections Included`
+                ? `Ver Resumen de Cotización #${esc(q.quoteNumber)} y PDF Imprimible`
+                : `View Quote #${esc(q.quoteNumber)} Summary & Printable PDF`
             }</summary>
             <div class="ff-scope-details-body">
               <div class="ff-quote-meta">
@@ -1961,9 +2013,6 @@ const isEs = lang === 'es';
                 <div><strong>${isEs ? 'Deuda:' : 'Debt:'}</strong> $${esc(debtFormatted)}</div>
                 <div><strong>${isEs ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
               </div>
-              <ul class="ff-services-list">
-                ${SERVICES.map((s) => `<li>${esc(s)}</li>`).join('')}
-              </ul>
               <div class="ff-pay-note" style="margin-top:6px;">
                 <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
                   ${isEs ? 'Ver / Imprimir Resumen y Términos (PDF)' : 'View / Print Quote & Terms PDF'}
