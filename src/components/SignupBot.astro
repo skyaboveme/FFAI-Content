@@ -473,6 +473,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     let creditors = [];
     let typingSeq = 0;
+    let chipsExpanded = false;
 
     function persist() {
       try {
@@ -550,23 +551,192 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       } catch {}
     }
 
+    function getContextualChips() {
+      const isEs = state.lang === 'es';
+      if (state.quote || state.stage === 'underMinimum' || state.stage === 'outsideCalifornia') {
+        return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
+      }
+
+      if (state.stage === 'debtAndCreditor') {
+        const hasAmount =
+          typeof state.intake.debtAmount === 'number' &&
+          Number.isFinite(state.intake.debtAmount) &&
+          state.intake.debtAmount >= 7000;
+
+        if (!hasAmount) {
+          return {
+            label: isEs ? 'Monto que dicen que debe:' : 'Amount claiming you owe:',
+            items: isEs
+              ? [
+                  { label: 'Menos de $8,000', value: 'Menos de $8,000', patch: { debtAmount: 7500 }, kind: 'amount' },
+                  { label: 'Más de $8,000', value: 'Más de $8,000', patch: { debtAmount: 12000 }, kind: 'amount' },
+                  { label: 'Más de $20,000', value: 'Más de $20,000', patch: { debtAmount: 22500 }, kind: 'amount' },
+                  { label: 'Más de $50,000', value: 'Más de $50,000', patch: { debtAmount: 55000 }, kind: 'amount' },
+                ]
+              : [
+                  { label: 'Under $8,000', value: 'Under $8,000', patch: { debtAmount: 7500 }, kind: 'amount' },
+                  { label: 'Over $8,000', value: 'Over $8,000', patch: { debtAmount: 12000 }, kind: 'amount' },
+                  { label: 'Over $20,000', value: 'Over $20,000', patch: { debtAmount: 22500 }, kind: 'amount' },
+                  { label: 'Over $50,000', value: 'Over $50,000', patch: { debtAmount: 55000 }, kind: 'amount' },
+                ],
+            more: isEs
+              ? [
+                  { label: 'Menos de $7,000', value: 'Menos de $7,000', patch: { debtAmount: 5000 }, kind: 'amount' },
+                  { label: '$10,000 - $15,000', value: 'Entre $10,000 y $15,000', patch: { debtAmount: 12500 }, kind: 'amount' },
+                  { label: '$15,000 - $20,000', value: 'Entre $15,000 y $20,000', patch: { debtAmount: 17500 }, kind: 'amount' },
+                  { label: 'Más de $100,000', value: 'Más de $100,000', patch: { debtAmount: 110000 }, kind: 'amount' },
+                ]
+              : [
+                  { label: 'Under $7,000', value: 'Under $7,000', patch: { debtAmount: 5000 }, kind: 'amount' },
+                  { label: '$10,000 - $15,000', value: 'Between $10,000 and $15,000', patch: { debtAmount: 12500 }, kind: 'amount' },
+                  { label: '$15,000 - $20,000', value: 'Between $15,000 and $20,000', patch: { debtAmount: 17500 }, kind: 'amount' },
+                  { label: 'Over $100,000', value: 'Over $100,000', patch: { debtAmount: 110000 }, kind: 'amount' },
+                ],
+          };
+        }
+
+        if (!state.intake.creditor) {
+          return {
+            label: isEs ? 'Acreedor común:' : 'Common creditors:',
+            items: [
+              { label: 'Midland Credit', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
+              { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates (PRA Group)', patch: { creditor: 'Portfolio Recovery Associates (PRA Group)' } },
+              { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
+              { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
+              {
+                label: isEs ? 'No sé el acreedor' : "Don't know creditor",
+                value: isEs ? 'No sé el nombre del acreedor todavía.' : "I don't know the creditor name yet.",
+                patch: { creditor: "Don't know" },
+              },
+            ],
+            more: [
+              { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
+              { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
+              { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
+              { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
+              { label: 'Chase Bank', value: 'Chase Bank', patch: { creditor: 'Chase Bank' } },
+            ],
+          };
+        }
+      }
+
+      if (state.stage === 'caseDetails') {
+        const hasInfo = Boolean(state.intake.additionalInfo && state.intake.additionalInfo.trim().length >= 6);
+        const hasType = Boolean(state.intake.debtType);
+        if (hasInfo && !hasType) {
+          return {
+            label: isEs ? 'Tipo de deuda:' : 'Debt type:',
+            items: isEs
+              ? [
+                  { label: 'Deuda Personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
+                  { label: 'Deuda Comercial (LLC / Corp)', value: 'Es una deuda comercial (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+                ]
+              : [
+                  { label: 'Personal Debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
+                  { label: 'Business Debt (LLC / Corp)', value: 'It is a business debt (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+                ],
+            more: [],
+          };
+        }
+        if (!hasInfo && hasType) {
+          return {
+            label: isEs ? '¿Cuándo ocurrió?' : 'When were you served?',
+            items: isEs
+              ? [
+                  { label: 'Esta semana', value: 'Me notificaron esta semana' },
+                  { label: 'Hace 2 a 3 semanas', value: 'Me notificaron hace 2 a 3 semanas' },
+                  { label: 'Hace más de 30 días', value: 'Me notificaron hace más de 30 días' },
+                  { label: 'Todavía no me notifican', value: 'Todavía no me han notificado formalmente' },
+                ]
+              : [
+                  { label: 'This week', value: 'I was served this week' },
+                  { label: '2 to 3 weeks ago', value: 'I was served 2 to 3 weeks ago' },
+                  { label: 'Over 30 days ago', value: 'I was served over 30 days ago' },
+                  { label: 'Not served yet', value: 'I have not been formally served yet' },
+                ],
+            more: [],
+          };
+        }
+        return {
+          label: isEs ? 'Respuestas rápidas:' : 'Quick answers:',
+          items: isEs
+            ? [
+                { label: 'Personal, notificado esta semana', value: 'Es deuda personal y me notificaron esta semana', patch: { debtType: 'PERSONAL' } },
+                { label: 'Personal, hace 2-3 semanas', value: 'Es deuda personal y me notificaron hace 2-3 semanas', patch: { debtType: 'PERSONAL' } },
+                { label: 'Personal, más de 30 días', value: 'Es deuda personal y pasaron más de 30 días', patch: { debtType: 'PERSONAL' } },
+                { label: 'Deuda comercial (LLC / Corp)', value: 'Es una deuda comercial (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ]
+            : [
+                { label: 'Personal, served this week', value: 'It is a personal debt and I was served this week', patch: { debtType: 'PERSONAL' } },
+                { label: 'Personal, 2-3 weeks ago', value: 'It is a personal debt and I was served 2-3 weeks ago', patch: { debtType: 'PERSONAL' } },
+                { label: 'Personal, over 30 days ago', value: 'It is a personal debt and it has been over 30 days', patch: { debtType: 'PERSONAL' } },
+                { label: 'Business debt (LLC / Corp)', value: 'It is a business debt (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ],
+          more: isEs
+            ? [
+                { label: 'Personal, aún sin notificar', value: 'Es deuda personal y aún no me notifican', patch: { debtType: 'PERSONAL' } },
+                { label: 'Ya existe un fallo judicial', value: 'Es deuda personal y ya hay un fallo judicial en mi contra', patch: { debtType: 'PERSONAL' } },
+              ]
+            : [
+                { label: 'Personal, not served yet', value: 'It is a personal debt and I have not been served yet', patch: { debtType: 'PERSONAL' } },
+                { label: 'Judgment already entered', value: 'It is a personal debt and a judgment was already entered', patch: { debtType: 'PERSONAL' } },
+              ],
+        };
+      }
+
+      return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
+    }
+
     function renderQuickChips() {
       if (!chipsEl) return;
-      const list = QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en;
-      chipsEl.innerHTML = list
-        .map(
-          (item, i) =>
-            `<button type="button" class="ff-quick-chip" data-chip-idx="${i}" ${state.busy ? 'disabled' : ''}>${esc(item.label)}</button>`
-        )
-        .join('');
+      const isEs = state.lang === 'es';
+      const ctx = getContextualChips();
+      const visibleItems = chipsExpanded && ctx.more.length ? ctx.items.concat(ctx.more) : ctx.items;
+      const hasMore = !chipsExpanded && ctx.more.length > 0;
+
+      const htmlParts = [];
+      if (ctx.label) {
+        htmlParts.push(`<span class="ff-quick-chips-label">${esc(ctx.label)}</span>`);
+      }
+      visibleItems.forEach((item, i) => {
+        htmlParts.push(
+          `<button type="button" class="ff-quick-chip" data-chip-idx="${i}" ${state.busy ? 'disabled' : ''}>${esc(item.label)}</button>`
+        );
+      });
+      if (hasMore) {
+        htmlParts.push(
+          `<button type="button" class="ff-quick-chip ff-quick-chip-more" data-chip-more ${state.busy ? 'disabled' : ''}>${isEs ? 'Más' : 'More'}</button>`
+        );
+      }
+
+      chipsEl.innerHTML = htmlParts.join('');
+
       chipsEl.querySelectorAll('[data-chip-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-chip-idx'));
-          const chosen = list[idx];
-          if (chosen && !state.busy) {
-            sendChatMessage(chosen.question);
+          const chosen = visibleItems[idx];
+          if (!chosen || state.busy) return;
+          if (chosen.patch && typeof chosen.patch === 'object') {
+            state.intake = { ...state.intake, ...chosen.patch };
           }
+          let msgToSend = chosen.value || chosen.question || chosen.label;
+          if (chosen.kind === 'amount') {
+            const inlineCredVal = String(helpersEl?.querySelector(`#ff-inline-cred-${mode}`)?.value || '').trim();
+            const knownCred = inlineCredVal || state.intake.creditor || '';
+            if (knownCred) {
+              state.intake.creditor = knownCred;
+              msgToSend = isEs ? `${msgToSend} con ${knownCred}` : `${msgToSend} with ${knownCred}`;
+            }
+          }
+          chipsExpanded = false;
+          sendChatMessage(msgToSend);
         });
+      });
+
+      chipsEl.querySelector('[data-chip-more]')?.addEventListener('click', () => {
+        if (state.busy) return;
+        chipsExpanded = true;
+        renderQuickChips();
       });
     }
 
@@ -1674,6 +1844,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       pushMessage('user', text);
 
       state.busy = true;
+      chipsExpanded = false;
       state.quickReplies = [];
       state.showCreditorHelper = false;
       renderHelpers();

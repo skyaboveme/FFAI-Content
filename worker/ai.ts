@@ -305,26 +305,53 @@ function extractDeterministicFields(
 
   // 3. Dollar amount (strip phone numbers first so we never parse a phone as dollars)
   const strippedPhones = trimmed.replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, ' ');
-  const dollarMatch = strippedPhones.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i);
-  if (dollarMatch) {
-    let val = Number(dollarMatch[1].replace(/,/g, ''));
-    if (dollarMatch[2]) val *= 1000;
-    if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
-      out.debtAmount = Math.round(val * 100) / 100;
-    }
+  const isRangePhrase = /\b(under|less than|below|over|more than|above|between|menos de|m[aá]s de|entre)\b/i.test(
+    strippedPhones
+  );
+  if (isRangePhrase && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+    // Keep exact tier amount already patched by quick-answer chip
   } else {
-    const kMatch = strippedPhones.match(/\b(\d+(?:\.\d{1,2})?)\s*k\b/i);
-    if (kMatch) {
-      const val = Number(kMatch[1]) * 1000;
-      if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
-        out.debtAmount = Math.round(val * 100) / 100;
+    const rangeUnder = strippedPhones.match(
+      /\b(?:under|less than|below|menos de)\s*\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i
+    );
+    const rangeOver = strippedPhones.match(
+      /\b(?:over|more than|above|m[aá]s de)\s*\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i
+    );
+    if (rangeUnder) {
+      let val = Number(rangeUnder[1].replace(/,/g, ''));
+      if (rangeUnder[2]) val *= 1000;
+      if (Number.isFinite(val) && val > 500 && val <= 10_000_000) {
+        out.debtAmount = Math.round(val - 500);
       }
-    } else if (currentStage === 'debtAndCreditor') {
-      const plainNum = strippedPhones.match(/\b(\d{3,7}(?:,\d{3})?(?:\.\d{1,2})?)\b/);
-      if (plainNum) {
-        const val = Number(plainNum[1].replace(/,/g, ''));
-        if (Number.isFinite(val) && val >= 100 && val <= 10_000_000) {
+    } else if (rangeOver) {
+      let val = Number(rangeOver[1].replace(/,/g, ''));
+      if (rangeOver[2]) val *= 1000;
+      if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
+        out.debtAmount = Math.round(val + Math.min(5000, Math.max(1000, val * 0.1)));
+      }
+    } else {
+      const dollarMatch = strippedPhones.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i);
+      if (dollarMatch) {
+        let val = Number(dollarMatch[1].replace(/,/g, ''));
+        if (dollarMatch[2]) val *= 1000;
+        if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
           out.debtAmount = Math.round(val * 100) / 100;
+        }
+      } else {
+        const kMatch = strippedPhones.match(/\b(\d+(?:\.\d{1,2})?)\s*k\b/i);
+        if (kMatch) {
+          const val = Number(kMatch[1]) * 1000;
+          if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
+            out.debtAmount = Math.round(val * 100) / 100;
+          }
+        } else if (currentStage === 'debtAndCreditor') {
+          const plainNum = strippedPhones.match(/\b(\d{3,7}(?:,\d{3})?(?:\.\d{1,2})?)\b/);
+          if (plainNum) {
+            const val = Number(plainNum[1].replace(/,/g, ''));
+            if (Number.isFinite(val) && val >= 100 && val <= 10_000_000) {
+              out.debtAmount = Math.round(val * 100) / 100;
+            }
+          }
         }
       }
     }
@@ -771,7 +798,15 @@ export async function runHybridSignupChat(
         const combinedExtracted: Partial<SignupIntake> = { ...preExtracted, ...aiExtracted };
         if (preExtracted.phone && !combinedExtracted.phone) combinedExtracted.phone = preExtracted.phone;
         if (preExtracted.email && !combinedExtracted.email) combinedExtracted.email = preExtracted.email;
-        if (preExtracted.debtAmount && !combinedExtracted.debtAmount) combinedExtracted.debtAmount = preExtracted.debtAmount;
+        if (
+          /\b(under|less than|below|over|more than|above|between|menos de|m[aá]s de|entre)\b/i.test(message) &&
+          typeof intake.debtAmount === 'number' &&
+          intake.debtAmount > 1
+        ) {
+          combinedExtracted.debtAmount = intake.debtAmount;
+        } else if (preExtracted.debtAmount) {
+          combinedExtracted.debtAmount = preExtracted.debtAmount;
+        }
 
         const merged: SignupIntake = { lawsuitState: 'California', ...intake, ...combinedExtracted };
         const nextStage = getConversationStage(merged);

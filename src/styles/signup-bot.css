@@ -1270,6 +1270,14 @@
   display: none;
 }
 
+.ff-quick-chips-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
 .ff-quick-chip {
   flex: 0 0 auto;
   background: #f1f5f9;
@@ -1282,6 +1290,12 @@
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ff-quick-chip-more {
+  background: #ffffff;
+  border-style: dashed;
+  color: #475569;
 }
 
 .ff-quick-chip:hover:not(:disabled) {
