@@ -1279,16 +1279,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quickReplies = Array.isArray(data.quickReplies) ? data.quickReplies : [];
         state.showCreditorHelper = Boolean(data.showCreditorHelper);
 
-        // Fire non-blocking early partial lead capture as soon as name + phone (and later email) arrive
-        capturePartialLeadIfReady();
-
         // If all info is collected and we haven't generated the quote yet, go straight into
-        // the tailored human sales pitch + exact flat-fee quote card!
+        // the tailored human sales pitch + exact flat-fee quote card (skipping duplicate partial POST).
         if (data.readyForQuote && !state.quote) {
           thinkingEl.remove();
           await generateQuoteAndPitch();
           return;
         }
+
+        // Fire non-blocking early partial lead capture if name + phone arrived before quote is ready
+        capturePartialLeadIfReady();
 
         const replyText =
           data.reply ||
