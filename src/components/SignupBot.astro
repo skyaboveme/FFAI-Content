@@ -139,66 +139,66 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v5';
+  const STORAGE_KEY = 'ffai_signup_bot_v6';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
       {
-        label: "Help, I'm being sued",
-        value: "Help, I'm being sued by a creditor (Summons & Complaint)",
+        label: 'Legal papers were handed to me',
+        value: 'Someone handed me legal papers about a debt',
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: 'Help settling my debt',
-        value: 'I need help settling my debt and dealing with collectors',
+        label: 'Taking money from my bank account',
+        value: 'A collector is taking money from my bank account',
+        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
+      },
+      {
+        label: 'Taking money from my paycheck',
+        value: "They're taking money out of my paycheck",
+        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
+      },
+      {
+        label: 'Help settling a debt',
+        value: 'I need help settling a debt',
         patch: {
           debtCollectorAction: 'Receiving collection phone calls or letters',
           userGoal: 'I need help to Negotiate my debt & settle',
         },
       },
       {
-        label: 'Stop wage garnishment',
-        value: 'I need help stopping a wage garnishment on my paycheck',
-        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
-      },
-      {
-        label: 'Stop bank account levy',
-        value: 'I need help stopping a bank account levy',
-        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
-      },
-      {
-        label: 'Remove property lien',
-        value: 'I need help removing a judgment lien from my property',
+        label: 'Lien on my home or property',
+        value: "There's a lien on my home or property",
         patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
       },
     ],
     es: [
       {
-        label: 'Me están demandando',
-        value: 'Necesito ayuda, me está demandando un acreedor (Summons)',
+        label: 'Me entregaron papeles legales',
+        value: 'Me entregaron papeles legales sobre una deuda',
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: 'Ayuda para negociar mi deuda',
-        value: 'Necesito ayuda para negociar y liquidar mi deuda',
+        label: 'Tomando dinero de mi banco',
+        value: 'Están congelando o tomando dinero de mi cuenta de banco',
+        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
+      },
+      {
+        label: 'Descontando de mi cheque',
+        value: 'Están descontando dinero de mi cheque de pago',
+        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
+      },
+      {
+        label: 'Ayuda para negociar una deuda',
+        value: 'Necesito ayuda para negociar una deuda',
         patch: {
           debtCollectorAction: 'Receiving collection phone calls or letters',
           userGoal: 'I need help to Negotiate my debt & settle',
         },
       },
       {
-        label: 'Detener embargo de salario',
-        value: 'Necesito detener un embargo de salario (Wage Garnishment)',
-        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
-      },
-      {
-        label: 'Detener embargo bancario',
-        value: 'Necesito detener un embargo en mi cuenta bancaria (Bank Levy)',
-        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
-      },
-      {
-        label: 'Quitar gravamen de propiedad',
-        value: 'Necesito quitar un gravamen judicial de mi propiedad',
+        label: 'Gravamen en mi casa o propiedad',
+        value: 'Pusieron un gravamen en mi casa o propiedad',
         patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
       },
     ],
@@ -463,9 +463,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     function updateProgressBar() {
       const isEs = state.lang === 'es';
-      let pct = 18;
+      let pct = 14;
       let stepNum = 1;
-      let badgeText = isEs ? '~45 seg.' : '~45 sec';
+      let badgeText = '';
 
       if (state.accepted) {
         pct = 100;
@@ -476,21 +476,30 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         stepNum = 3;
         badgeText = isEs ? 'Cotización lista' : 'Quote ready';
       } else if (state.stage === 'contactInfo') {
-        pct = 78;
+        pct = 82;
         stepNum = 2;
-        badgeText = isEs ? '~15 seg.' : '~15 sec left';
-      } else if (state.stage === 'caseDetails') {
+      } else if (state.stage === 'paymentPreference') {
+        pct = 70;
+        stepNum = 1;
+      } else if (state.stage === 'debtType') {
         pct = 58;
         stepNum = 1;
-        badgeText = isEs ? '~25 seg.' : '~25 sec left';
-      } else if (state.stage === 'debtAndCreditor') {
-        pct = 38;
+      } else if (state.stage === 'papers' || state.stage === 'caseDetails') {
+        pct = 46;
         stepNum = 1;
-        badgeText = isEs ? '~35 seg.' : '~35 sec left';
+      } else if (state.stage === 'creditor') {
+        pct = 34;
+        stepNum = 1;
+      } else if (state.stage === 'amount' || state.stage === 'debtAndCreditor') {
+        pct = 24;
+        stepNum = 1;
       }
 
       if (progressFillEl) progressFillEl.style.width = `${pct}%`;
-      if (progressLabelEl) progressLabelEl.textContent = badgeText;
+      if (progressLabelEl) {
+        progressLabelEl.textContent = badgeText;
+        progressLabelEl.hidden = !badgeText;
+      }
       progressStepEls.forEach((el) => {
         const n = Number(el.getAttribute('data-pstep'));
         el.classList.toggle('is-active', n === stepNum);
@@ -626,131 +635,36 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
       }
 
-      if (state.stage === 'debtAndCreditor') {
-        const hasAmount =
-          typeof state.intake.debtAmount === 'number' &&
-          Number.isFinite(state.intake.debtAmount) &&
-          state.intake.debtAmount >= 7000;
-
-        if (!hasAmount) {
-          return {
-            label: isEs ? 'Monto que dicen que debe:' : 'Amount claiming you owe:',
-            items: isEs
-              ? [
-                  { label: 'Menos de $8,000', value: 'Menos de $8,000', patch: { debtAmount: 7500 }, kind: 'amount' },
-                  { label: 'Más de $8,000', value: 'Más de $8,000', patch: { debtAmount: 12000 }, kind: 'amount' },
-                  { label: 'Más de $20,000', value: 'Más de $20,000', patch: { debtAmount: 22500 }, kind: 'amount' },
-                  { label: 'Más de $50,000', value: 'Más de $50,000', patch: { debtAmount: 55000 }, kind: 'amount' },
-                ]
-              : [
-                  { label: 'Under $8,000', value: 'Under $8,000', patch: { debtAmount: 7500 }, kind: 'amount' },
-                  { label: 'Over $8,000', value: 'Over $8,000', patch: { debtAmount: 12000 }, kind: 'amount' },
-                  { label: 'Over $20,000', value: 'Over $20,000', patch: { debtAmount: 22500 }, kind: 'amount' },
-                  { label: 'Over $50,000', value: 'Over $50,000', patch: { debtAmount: 55000 }, kind: 'amount' },
-                ],
-            more: isEs
-              ? [
-                  { label: 'Menos de $7,000', value: 'Menos de $7,000', patch: { debtAmount: 5000 }, kind: 'amount' },
-                  { label: '$10,000 - $15,000', value: 'Entre $10,000 y $15,000', patch: { debtAmount: 12500 }, kind: 'amount' },
-                  { label: '$15,000 - $20,000', value: 'Entre $15,000 y $20,000', patch: { debtAmount: 17500 }, kind: 'amount' },
-                  { label: 'Más de $100,000', value: 'Más de $100,000', patch: { debtAmount: 110000 }, kind: 'amount' },
-                ]
-              : [
-                  { label: 'Under $7,000', value: 'Under $7,000', patch: { debtAmount: 5000 }, kind: 'amount' },
-                  { label: '$10,000 - $15,000', value: 'Between $10,000 and $15,000', patch: { debtAmount: 12500 }, kind: 'amount' },
-                  { label: '$15,000 - $20,000', value: 'Between $15,000 and $20,000', patch: { debtAmount: 17500 }, kind: 'amount' },
-                  { label: 'Over $100,000', value: 'Over $100,000', patch: { debtAmount: 110000 }, kind: 'amount' },
-                ],
-          };
-        }
-
-        if (!state.intake.creditor) {
-          return {
-            label: isEs ? 'Acreedor común:' : 'Common creditors:',
-            items: [
-              { label: 'Midland Credit', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
-              { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates (PRA Group)', patch: { creditor: 'Portfolio Recovery Associates (PRA Group)' } },
-              { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
-              { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
-              {
-                label: isEs ? 'No sé el acreedor' : "Don't know creditor",
-                value: isEs ? 'No sé el nombre del acreedor todavía.' : "I don't know the creditor name yet.",
-                patch: { creditor: "Don't know" },
-              },
-            ],
-            more: [
-              { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
-              { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
-              { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
-              { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
-              { label: 'Chase Bank', value: 'Chase Bank', patch: { creditor: 'Chase Bank' } },
-            ],
-          };
-        }
+      if (state.stage === 'amount') {
+        return { label: '', items: [], more: [] };
       }
 
-      if (state.stage === 'caseDetails') {
-        const hasInfo = Boolean(state.intake.additionalInfo && state.intake.additionalInfo.trim().length >= 6);
-        const hasType = Boolean(state.intake.debtType);
-        if (hasInfo && !hasType) {
-          return {
-            label: isEs ? 'Tipo de deuda:' : 'Debt type:',
-            items: isEs
-              ? [
-                  { label: 'Deuda Personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
-                  { label: 'Deuda Comercial (LLC / Corp)', value: 'Es una deuda comercial (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-                ]
-              : [
-                  { label: 'Personal Debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
-                  { label: 'Business Debt (LLC / Corp)', value: 'It is a business debt (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-                ],
-            more: [],
-          };
-        }
-        if (!hasInfo && hasType) {
-          return {
-            label: isEs ? '¿Cuándo ocurrió?' : 'When were you served?',
-            items: isEs
-              ? [
-                  { label: 'Esta semana', value: 'Me notificaron esta semana' },
-                  { label: 'Hace 2 a 3 semanas', value: 'Me notificaron hace 2 a 3 semanas' },
-                  { label: 'Hace más de 30 días', value: 'Me notificaron hace más de 30 días' },
-                  { label: 'Todavía no me notifican', value: 'Todavía no me han notificado formalmente' },
-                ]
-              : [
-                  { label: 'This week', value: 'I was served this week' },
-                  { label: '2 to 3 weeks ago', value: 'I was served 2 to 3 weeks ago' },
-                  { label: 'Over 30 days ago', value: 'I was served over 30 days ago' },
-                  { label: 'Not served yet', value: 'I have not been formally served yet' },
-                ],
-            more: [],
-          };
-        }
+      if (state.stage === 'creditor') {
         return {
-          label: isEs ? 'Respuestas rápidas:' : 'Quick answers:',
-          items: isEs
-            ? [
-                { label: 'Personal, notificado esta semana', value: 'Es deuda personal y me notificaron esta semana', patch: { debtType: 'PERSONAL' } },
-                { label: 'Personal, hace 2-3 semanas', value: 'Es deuda personal y me notificaron hace 2-3 semanas', patch: { debtType: 'PERSONAL' } },
-                { label: 'Personal, más de 30 días', value: 'Es deuda personal y pasaron más de 30 días', patch: { debtType: 'PERSONAL' } },
-                { label: 'Deuda comercial (LLC / Corp)', value: 'Es una deuda comercial (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-              ]
-            : [
-                { label: 'Personal, served this week', value: 'It is a personal debt and I was served this week', patch: { debtType: 'PERSONAL' } },
-                { label: 'Personal, 2-3 weeks ago', value: 'It is a personal debt and I was served 2-3 weeks ago', patch: { debtType: 'PERSONAL' } },
-                { label: 'Personal, over 30 days ago', value: 'It is a personal debt and it has been over 30 days', patch: { debtType: 'PERSONAL' } },
-                { label: 'Business debt (LLC / Corp)', value: 'It is a business debt (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-              ],
-          more: isEs
-            ? [
-                { label: 'Personal, aún sin notificar', value: 'Es deuda personal y aún no me notifican', patch: { debtType: 'PERSONAL' } },
-                { label: 'Ya existe un fallo judicial', value: 'Es deuda personal y ya hay un fallo judicial en mi contra', patch: { debtType: 'PERSONAL' } },
-              ]
-            : [
-                { label: 'Personal, not served yet', value: 'It is a personal debt and I have not been served yet', patch: { debtType: 'PERSONAL' } },
-                { label: 'Judgment already entered', value: 'It is a personal debt and a judgment was already entered', patch: { debtType: 'PERSONAL' } },
-              ],
+          label: isEs ? 'Empresas comunes:' : 'Common companies:',
+          items: [
+            { label: 'Midland Credit', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
+            { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates (PRA Group)', patch: { creditor: 'Portfolio Recovery Associates (PRA Group)' } },
+            { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
+            { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
+            {
+              label: isEs ? 'No estoy seguro' : "I'm not sure",
+              value: isEs ? 'No estoy seguro del nombre todavía.' : "I'm not sure who it is yet.",
+              patch: { creditor: "Don't know" },
+            },
+          ],
+          more: [
+            { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
+            { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
+            { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
+            { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
+            { label: 'Chase Bank', value: 'Chase Bank', patch: { creditor: 'Chase Bank' } },
+          ],
         };
+      }
+
+      if (state.stage === 'papers' || state.stage === 'debtType' || state.stage === 'paymentPreference') {
+        return { label: '', items: [], more: [] };
       }
 
       return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
@@ -819,29 +733,26 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       switch (state.stage) {
         case 'issue':
           return isEs
-            ? 'Cuéntele a Hope cómo podemos ayudarle (demanda, negociación, embargo)...'
-            : 'Tell Hope how we can help (lawsuit, debt settlement, garnishment, levy, lien)...';
-        case 'debtAndCreditor':
-          if (state.intake.debtAmount && !state.intake.creditor) {
-            return isEs
-              ? "Escriba el nombre del acreedor (o 'no sé')..."
-              : "Type the creditor name (or 'don't know')...";
-          }
-          if (state.intake.creditor && !state.intake.debtAmount) {
-            return isEs
-              ? `Escriba cuánto dice ${state.intake.creditor} que debe (ej. $12,500)...`
-              : `Enter the amount ${state.intake.creditor} says you owe (e.g. $12,500)...`;
-          }
+            ? 'Cuéntele a Hope qué está pasando hoy...'
+            : 'Tell Hope what is happening today...';
+        case 'amount':
           return isEs
-            ? 'Escriba monto y acreedor (ej. $12,500 con Midland)...'
-            : 'Enter amount & creditor (e.g. $12,500 to Midland)...';
-        case 'caseDetails':
-          if (state.intake.additionalInfo && !state.intake.debtType) {
-            return isEs ? "Escriba 'Personal' o 'Comercial'..." : "Type 'Personal' or 'Business'...";
-          }
+            ? 'Más o menos cuánto debe (ej. $12,500)...'
+            : 'About how much do you owe? (e.g. $12,500)...';
+        case 'creditor':
           return isEs
-            ? 'Cuándo ocurrió y si es deuda personal o comercial...'
-            : 'When it happened & personal or business (e.g. 10 days ago, personal)...';
+            ? "Escriba el nombre de la empresa (o 'no sé')..."
+            : "Type the company or collector name (or 'not sure')...";
+        case 'papers':
+          return isEs
+            ? 'Responda si le entregaron papeles legales...'
+            : 'Reply yes, no, or when legal papers were handed over...';
+        case 'debtType':
+          return isEs ? "Escriba 'Personal' o 'Negocio'..." : "Type 'Personal' or 'Business'...";
+        case 'paymentPreference':
+          return isEs
+            ? 'Tarifa fija, pagos mensuales o ambas opciones...'
+            : 'Flat fee, monthly payments, or show both...';
         case 'contactInfo':
           return isEs
             ? 'Complete el formulario arriba o hágale una pregunta a Hope...'
@@ -1094,7 +1005,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       const parts = [];
 
-      // Contextual quick-reply pills (issue types, personal vs business)
+      // Contextual single-question quick-reply pills (issue, papers, debtType, paymentPreference)
       if (Array.isArray(state.quickReplies) && state.quickReplies.length > 0) {
         parts.push(`
           <div class="ff-reply-pills">
@@ -1105,64 +1016,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               )
               .join('')}
           </div>
-        `);
-      }
-
-      // Inline Amount Owed + Creditor form whenever Hope asks for amount & creditor
-      if (state.stage === 'debtAndCreditor' || state.showCreditorHelper) {
-        const isEs = state.lang === 'es';
-        const amtId = `ff-inline-amt-${mode}`;
-        const comboId = `ff-inline-cred-${mode}`;
-        const menuId = `ff-inline-cred-menu-${mode}`;
-        const existingAmt =
-          typeof state.intake.debtAmount === 'number' && Number.isFinite(state.intake.debtAmount) && state.intake.debtAmount > 0
-            ? Math.round(state.intake.debtAmount).toLocaleString('en-US')
-            : '';
-        const existingCred = state.intake.creditor || '';
-        const isDontKnow = existingCred.toLowerCase() === "don't know" || existingCred.toLowerCase() === 'no sé';
-        parts.push(`
-          <form class="ff-cred-helper ff-debt-cred-form" data-debt-creditor-form novalidate>
-            <div class="ff-field">
-              <label for="${amtId}">${isEs ? 'Monto que dicen que debe' : 'Amount owed'}</label>
-              <div class="ff-currency-wrap">
-                <span class="ff-currency-prefix" aria-hidden="true">$</span>
-                <input
-                  id="${amtId}"
-                  name="debtAmount"
-                  class="ff-input ff-currency-input"
-                  type="text"
-                  inputmode="decimal"
-                  autocomplete="off"
-                  placeholder="${isEs ? 'ej. 12,500' : 'e.g. 12,500'}"
-                  value="${esc(existingAmt)}"
-                />
-              </div>
-            </div>
-            <div class="ff-field">
-              <div class="ff-cred-label-row">
-                <label for="${comboId}">${isEs ? 'Acreedor / Cobrador' : 'Creditor / Debt Collector'}</label>
-                <button type="button" class="ff-dontknow-pill ${isDontKnow ? 'is-active' : ''}" data-cred-dontknow>
-                  ${isEs ? 'No sé el acreedor' : "Don't know creditor"}
-                </button>
-              </div>
-              <div class="ff-combo-wrap">
-                <input
-                  id="${comboId}"
-                  name="creditor"
-                  class="ff-input"
-                  type="text"
-                  autocomplete="off"
-                  placeholder="${isEs ? 'Buscar acreedor (ej. Midland, Portfolio Recovery...)' : 'Search creditor (e.g. Midland, Portfolio Recovery...)'}"
-                  value="${esc(existingCred)}"
-                />
-                <div id="${menuId}" class="ff-combo-menu" role="listbox" hidden></div>
-              </div>
-            </div>
-            <div class="ff-field-error" data-debt-cred-error hidden></div>
-            <button type="submit" class="ff-btn-primary ff-debt-cred-submit">
-              ${isEs ? 'Continuar →' : 'Continue →'}
-            </button>
-          </form>
         `);
       }
 
@@ -1186,155 +1039,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           sendChatMessage(chosen.value);
         });
       });
-
-      const parseAmountInput = (rawVal) => {
-        const cleaned = String(rawVal || '').trim().replace(/[$,\s]/g, '');
-        if (!cleaned) return null;
-        const kMatch = cleaned.match(/^(\d+(?:\.\d+)?)k$/i);
-        const num = kMatch ? Number(kMatch[1]) * 1000 : Number(cleaned.replace(/[^0-9.]/g, ''));
-        return Number.isFinite(num) && num > 0 ? Math.round(num) : null;
-      };
-
-      const debtCredForm = helpersEl.querySelector('[data-debt-creditor-form]');
-      const amtInput = helpersEl.querySelector(`#ff-inline-amt-${mode}`);
-      const credInput = helpersEl.querySelector(`#ff-inline-cred-${mode}`);
-      const credMenu = helpersEl.querySelector(`#ff-inline-cred-menu-${mode}`);
-      const dkBtn = helpersEl.querySelector('[data-cred-dontknow]');
-      const errBox = helpersEl.querySelector('[data-debt-cred-error]');
-
-      const showFormError = (msg) => {
-        if (!errBox) return;
-        errBox.textContent = msg;
-        errBox.hidden = !msg;
-      };
-
-      const submitDebtCreditor = (overrideCreditor) => {
-        if (state.busy) return;
-        const isEs = state.lang === 'es';
-        const parsedAmt = parseAmountInput(amtInput?.value || '');
-        const rawCred =
-          typeof overrideCreditor === 'string' ? overrideCreditor : String(credInput?.value || '').trim();
-
-        if (!parsedAmt && !rawCred) {
-          showFormError(
-            isEs
-              ? 'Ingrese el monto que dicen que debe y el nombre del acreedor.'
-              : 'Please enter the amount owed and creditor name.'
-          );
-          amtInput?.focus();
-          return;
-        }
-        showFormError('');
-
-        if (parsedAmt) state.intake.debtAmount = parsedAmt;
-        if (rawCred) state.intake.creditor = rawCred;
-
-        const isDk = rawCred.toLowerCase() === "don't know" || rawCred.toLowerCase() === 'no sé';
-        const amtLabel = parsedAmt ? `$${parsedAmt.toLocaleString('en-US')}` : '';
-
-        let msg = '';
-        if (amtLabel && rawCred) {
-          if (isDk) {
-            msg = isEs
-              ? `${amtLabel}, no sé el nombre del acreedor todavía.`
-              : `${amtLabel}, I don't know the creditor name yet.`;
-          } else {
-            msg = isEs ? `${amtLabel} con ${rawCred}` : `${amtLabel} with ${rawCred}`;
-          }
-        } else if (amtLabel) {
-          msg = amtLabel;
-        } else if (isDk) {
-          msg = isEs ? 'No sé el nombre del acreedor todavía.' : "I don't know the creditor name yet.";
-        } else {
-          msg = rawCred;
-        }
-
-        sendChatMessage(msg);
-      };
-
-      debtCredForm?.addEventListener('submit', (ev) => {
-        ev.preventDefault();
-        submitDebtCreditor();
-      });
-
-      dkBtn?.addEventListener('click', () => {
-        if (state.busy) return;
-        const parsedAmt = parseAmountInput(amtInput?.value || '');
-        if (parsedAmt) {
-          submitDebtCreditor("Don't know");
-          return;
-        }
-        if (credInput) {
-          credInput.value = state.lang === 'es' ? 'No sé' : "Don't know";
-        }
-        dkBtn.classList.add('is-active');
-        showFormError('');
-        amtInput?.focus();
-      });
-
-      // Wire autocomplete menu for creditor lookup
-      if (credInput && credMenu) {
-        let currentItems = [];
-        const closeMenu = () => {
-          credMenu.hidden = true;
-        };
-        const openMenu = (qRaw) => {
-          const q = String(qRaw || '').trim();
-          const ql = q.toLowerCase();
-          let matches = [];
-          if (!ql) {
-            matches = creditors.slice(0, 20);
-          } else {
-            const starts = [];
-            const contains = [];
-            for (let i = 0; i < creditors.length; i++) {
-              const nm = creditors[i];
-              const nl = nm.toLowerCase();
-              if (nl.startsWith(ql)) starts.push(nm);
-              else if (nl.includes(ql)) contains.push(nm);
-            }
-            matches = starts.concat(contains).slice(0, 20);
-          }
-          currentItems = matches.slice();
-          if (q.length >= 2 && !matches.some((m) => m.toLowerCase() === ql)) {
-            currentItems.push(q);
-          }
-          if (!currentItems.length) {
-            closeMenu();
-            return;
-          }
-          credMenu.innerHTML = currentItems
-            .map(
-              (nm, i) => `<button type="button" class="ff-combo-item" data-inline-cidx="${i}">${esc(nm)}</button>`
-            )
-            .join('');
-          credMenu.hidden = false;
-          credMenu.querySelectorAll('[data-inline-cidx]').forEach((itemBtn) => {
-            itemBtn.addEventListener('mousedown', (ev) => {
-              ev.preventDefault();
-              const chosenName = currentItems[Number(itemBtn.getAttribute('data-inline-cidx'))];
-              if (!chosenName) return;
-              closeMenu();
-              credInput.value = chosenName;
-              dkBtn?.classList.remove('is-active');
-              showFormError('');
-              const parsedAmt = parseAmountInput(amtInput?.value || '');
-              if (!parsedAmt) {
-                amtInput?.focus();
-              } else {
-                debtCredForm?.querySelector('.ff-debt-cred-submit')?.focus();
-              }
-            });
-          });
-        };
-
-        credInput.addEventListener('focus', () => openMenu(credInput.value));
-        credInput.addEventListener('input', () => {
-          dkBtn?.classList.remove('is-active');
-          openMenu(credInput.value);
-        });
-        credInput.addEventListener('blur', () => setTimeout(closeMenu, 140));
-      }
     }
 
     async function generateQuoteAndPitch() {
@@ -2180,47 +1884,78 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function syncStageFromIntake() {
       const i = state.intake;
       const amt = Number(i.debtAmount || 0);
+      state.showCreditorHelper = false;
       if (amt > 1 && amt < 7000) {
         state.stage = 'underMinimum';
         state.quickReplies = [];
-        state.showCreditorHelper = false;
         return;
       }
       if (!i.debtCollectorAction) {
         state.stage = 'issue';
         state.quickReplies = (INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en).slice();
-        state.showCreditorHelper = false;
         return;
       }
       const hasAmt = amt >= 7000;
-      const hasCred = Boolean(i.creditor && String(i.creditor).trim().length >= 2);
-      if (!hasAmt || !hasCred) {
-        state.stage = 'debtAndCreditor';
+      if (!hasAmt) {
+        state.stage = 'amount';
         state.quickReplies = [];
-        state.showCreditorHelper = true;
         return;
       }
-      const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 6);
-      const hasType = Boolean(i.debtType);
-      if (!hasInfo || !hasType) {
-        state.stage = 'caseDetails';
-        state.showCreditorHelper = false;
-        state.quickReplies = hasType
-          ? []
-          : state.lang === 'es'
+      const hasCred = Boolean(i.creditor && String(i.creditor).trim().length >= 2);
+      if (!hasCred) {
+        state.stage = 'creditor';
+        state.quickReplies = [];
+        return;
+      }
+      const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 4);
+      if (!hasInfo) {
+        state.stage = 'papers';
+        state.quickReplies =
+          state.lang === 'es'
             ? [
-                { label: 'Deuda Personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
-                { label: 'Deuda Comercial (LLC / Corp)', value: 'Es una deuda comercial (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+                { label: 'Sí, hace menos de 30 días', value: 'Sí, entregaron papeles legales hace menos de 30 días', patch: { additionalInfo: 'Legal papers handed over within the last 30 days' } },
+                { label: 'Sí, hace más de 30 días', value: 'Sí, entregaron papeles legales hace más de 30 días', patch: { additionalInfo: 'Legal papers handed over more than 30 days ago' } },
+                { label: 'No me han entregado papeles', value: 'No, no me han entregado papeles legales', patch: { additionalInfo: 'No legal papers handed to me or anyone at home' } },
               ]
             : [
-                { label: 'Personal Debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
-                { label: 'Business Debt (LLC / Corp)', value: 'It is a business debt (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+                { label: 'Yes, within the last 30 days', value: 'Yes, legal papers were handed to me or someone at home within the last 30 days', patch: { additionalInfo: 'Legal papers handed over within the last 30 days' } },
+                { label: 'Yes, over 30 days ago', value: 'Yes, legal papers were handed over more than 30 days ago', patch: { additionalInfo: 'Legal papers handed over more than 30 days ago' } },
+                { label: 'No legal papers handed to me', value: 'No legal papers have been handed to me or anyone I live with', patch: { additionalInfo: 'No legal papers handed to me or anyone at home' } },
+              ];
+        return;
+      }
+      if (!i.debtType) {
+        state.stage = 'debtType';
+        state.quickReplies =
+          state.lang === 'es'
+            ? [
+                { label: 'Deuda personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
+                { label: 'Deuda de negocio (LLC / Corp)', value: 'Es una deuda de negocio', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ]
+            : [
+                { label: 'Personal debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
+                { label: 'Business debt (LLC / Corp)', value: 'It is a business debt', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ];
+        return;
+      }
+      if (!i.paymentPreference) {
+        state.stage = 'paymentPreference';
+        state.quickReplies =
+          state.lang === 'es'
+            ? [
+                { label: 'Puedo pagar una tarifa fija', value: 'Puedo pagar una tarifa fija de contado', patch: { paymentPreference: 'Flat fee upfront' } },
+                { label: 'Prefiero pagos mensuales', value: 'Una opción de pagos mensuales me funciona mejor', patch: { paymentPreference: 'Monthly payment option' } },
+                { label: 'Muéstrame ambas opciones', value: 'Quisiera ver ambas opciones, tarifa fija y mensual', patch: { paymentPreference: 'Show both flat fee and monthly options' } },
+              ]
+            : [
+                { label: 'I can handle a flat fee', value: 'I can handle a one-time flat fee', patch: { paymentPreference: 'Flat fee upfront' } },
+                { label: 'Monthly payment option works better', value: 'A monthly payment option would work better for me', patch: { paymentPreference: 'Monthly payment option' } },
+                { label: 'Show me both options', value: 'Please show me both the flat fee and monthly payment options', patch: { paymentPreference: 'Show both flat fee and monthly options' } },
               ];
         return;
       }
       state.stage = 'contactInfo';
       state.quickReplies = [];
-      state.showCreditorHelper = false;
     }
 
     window.openFullmanSignupBot = (prefill, options) => {
@@ -2283,11 +2018,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.intake = { ...state.intake, ...pre };
         syncStageFromIntake();
         const handoffIntro = qDeadline
-          ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your calculated Answer deadline of ${qDeadline}${qDays ? ` (${qDays} days left)` : ''}. What is the amount they claim you owe and who is the creditor suing you?`
+          ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your calculated deadline of ${qDeadline}${qDays ? ` (${qDays} days left)` : ''}. About how much do you owe?`
           : qAmt > 1 && qCred
-            ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I loaded your $${qAmt.toLocaleString('en-US')} case against ${qCred}. Is this a personal debt or a business debt (LLC/Corp)?`
+            ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I loaded your $${qAmt.toLocaleString('en-US')} case against ${qCred}. Is this a personal debt or a business debt?`
             : qAmt > 1
-              ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your $${qAmt.toLocaleString('en-US')} claim estimate. Who is the creditor or debt collector suing you?`
+              ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your $${qAmt.toLocaleString('en-US')} estimate. Who is suing you or coming after you?`
               : '';
         if (handoffIntro) {
           state.messages = [{ role: 'assistant', content: handoffIntro }];

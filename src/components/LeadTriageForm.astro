@@ -330,8 +330,8 @@
         if (data.claimRange) summaryBits.push(data.claimRange);
 
         var nextPrompt = data.prefill.creditor
-          ? 'Is this debt personal or business, and is the lawsuit in California?'
-          : 'Who is the creditor or collector suing you, and is this a personal or business debt?';
+          ? 'Is this a personal debt or a business debt?'
+          : 'Who is suing you?';
 
         var intro =
           "Hi, I'm Hope, The Fullman Firm's AI intake assistant. I already brought over your quote details" +

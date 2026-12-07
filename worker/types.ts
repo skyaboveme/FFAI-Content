@@ -112,6 +112,7 @@ export interface SignupIntake {
   creditorType?: string;
   debtAmount?: number;
   debtType?: string;
+  paymentPreference?: string;
   additionalInfo?: string;
 }
 

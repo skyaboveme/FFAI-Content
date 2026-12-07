@@ -220,10 +220,15 @@ export function validateCompleteIntake(raw: SignupIntake): {
   const debtAmount = Number(raw.debtAmount);
   const debtType = (raw.debtType ?? '').trim() || 'PERSONAL';
   const rawInfo = (raw.additionalInfo ?? '').trim();
-  const additionalInfo =
+  const payPref = (raw.paymentPreference ?? '').trim();
+  const baseInfo =
     rawInfo.length >= 6
       ? rawInfo
       : `${debtCollectorAction || 'Debt defense inquiry'} with ${creditor} ($${Number.isFinite(debtAmount) ? debtAmount.toLocaleString('en-US') : '0'}).`;
+  const additionalInfo =
+    payPref && !baseInfo.toLowerCase().includes('payment preference')
+      ? `${baseInfo} Payment preference: ${payPref}.`
+      : baseInfo;
 
   if (!debtCollectorAction) errors.debtCollectorAction = 'Please share what the debt collector is doing.';
   if (!firstName) errors.firstName = 'First name is required.';

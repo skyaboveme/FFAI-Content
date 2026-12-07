@@ -14,10 +14,13 @@ export interface QuickReplyChip {
 
 export type ConversationStage =
   | 'issue'
-  | 'debtAndCreditor'
+  | 'amount'
+  | 'creditor'
   | 'underMinimum'
   | 'outsideCalifornia'
-  | 'caseDetails'
+  | 'papers'
+  | 'debtType'
+  | 'paymentPreference'
   | 'contactInfo'
   | 'readyForQuote';
 
@@ -130,10 +133,8 @@ const NON_CA_STATES = [
   'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming',
 ];
 
-// Order requested by user:
-// 1. Case questions (issue -> amount & creditor -> quick case details / personal vs business)
-// 2. Contact info (full name, phone, email)
-// 3. Decision & quote
+// Strictly ONE question at a time in plain, everyday language:
+// 1. issue -> 2. amount -> 3. creditor -> 4. papers -> 5. debtType -> 6. paymentPreference -> 7. contactInfo -> 8. readyForQuote
 export function getConversationStage(intake: SignupIntake, minAmount = 7000): ConversationStage {
   const stateVal = (intake.lawsuitState ?? 'California').trim().toLowerCase();
   if (stateVal && stateVal !== 'california' && stateVal !== 'ca') {
@@ -148,25 +149,34 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     return 'underMinimum';
   }
 
-  // Phase 1: Case questions
   if (!intake.debtCollectorAction) {
     return 'issue';
   }
 
   const hasAmount =
     typeof intake.debtAmount === 'number' && Number.isFinite(intake.debtAmount) && intake.debtAmount >= minAmount;
+  if (!hasAmount) {
+    return 'amount';
+  }
+
   const hasCreditor = Boolean(intake.creditor && intake.creditor.trim().length >= 2);
-  if (!hasAmount || !hasCreditor) {
-    return 'debtAndCreditor';
+  if (!hasCreditor) {
+    return 'creditor';
   }
 
-  const hasDetails = Boolean(intake.additionalInfo && intake.additionalInfo.trim().length >= 6);
-  const hasDebtType = Boolean(intake.debtType);
-  if (!hasDetails || !hasDebtType) {
-    return 'caseDetails';
+  const hasDetails = Boolean(intake.additionalInfo && intake.additionalInfo.trim().length >= 4);
+  if (!hasDetails) {
+    return 'papers';
   }
 
-  // Phase 2: Contact info
+  if (!intake.debtType) {
+    return 'debtType';
+  }
+
+  if (!intake.paymentPreference) {
+    return 'paymentPreference';
+  }
+
   const hasName = Boolean(intake.firstName && intake.lastName);
   const hasPhone = Boolean(intake.phone && isValidPhone(intake.phone));
   const hasEmail = Boolean(intake.email && isValidEmail(intake.email));
@@ -174,7 +184,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     return 'contactInfo';
   }
 
-  // Phase 3: Decision & Quote
   return 'readyForQuote';
 }
 
@@ -183,49 +192,94 @@ export function getNextIncompleteStep(intake: SignupIntake): string {
   return stage === 'readyForQuote' ? 'quote' : stage;
 }
 
-export function getQuickRepliesForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): QuickReplyChip[] {
+export function getQuickRepliesForStage(stage: ConversationStage, _intake: SignupIntake, locale: Locale): QuickReplyChip[] {
   const isEs = locale === 'es';
   if (stage === 'issue') {
     return [
       {
-        label: isEs ? 'Recibí una demanda (Summons)' : 'Served with a Summons & Complaint',
-        value: isEs ? 'Me entregaron una demanda (Summons y Complaint)' : 'I was served with a Summons and Complaint',
+        label: isEs ? 'Me entregaron papeles legales' : 'Legal papers were handed to me',
+        value: isEs ? 'Me entregaron papeles legales sobre una deuda' : 'Someone handed me legal papers about a debt',
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: isEs ? 'Llamadas o cartas de cobro' : 'Collection calls or letters',
-        value: isEs ? 'Estoy recibiendo llamadas o cartas de cobro' : 'I am receiving collection phone calls or letters',
-        patch: { debtCollectorAction: 'Receiving collection phone calls or letters' },
-      },
-      {
-        label: isEs ? 'Embargo de salario' : 'Wage Garnishment',
-        value: isEs ? 'Están embargando mi salario' : 'They are garnishing my paycheck (Wage Garnishment)',
-        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
-      },
-      {
-        label: isEs ? 'Embargo bancario (Bank Levy)' : 'Bank Levy',
-        value: isEs ? 'Congelaron o tomaron dinero de mi cuenta bancaria' : 'They froze or took money from my bank account (Bank Levy)',
+        label: isEs ? 'Tomando dinero de mi banco' : 'Taking money from my bank account',
+        value: isEs ? 'Están congelando o tomando dinero de mi cuenta de banco' : 'A collector is taking money from my bank account',
         patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
       },
       {
-        label: isEs ? 'Gravamen en propiedad' : 'Property Lien',
-        value: isEs ? 'Descubrí un gravamen en mi propiedad' : 'They put a judgment lien on my property',
+        label: isEs ? 'Descontando de mi cheque' : 'Taking money from my paycheck',
+        value: isEs ? 'Están descontando dinero de mi cheque de pago' : "They're taking money out of my paycheck",
+        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
+      },
+      {
+        label: isEs ? 'Ayuda para negociar una deuda' : 'Help settling a debt',
+        value: isEs ? 'Necesito ayuda para negociar una deuda' : 'I need help settling a debt',
+        patch: { debtCollectorAction: 'Receiving collection phone calls or letters' },
+      },
+      {
+        label: isEs ? 'Gravamen en mi casa o propiedad' : 'Lien on my home or property',
+        value: isEs ? 'Pusieron un gravamen en mi casa o propiedad' : "There's a lien on my home or property",
         patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
       },
     ];
   }
 
-  if (stage === 'caseDetails' && !intake.debtType && intake.additionalInfo) {
+  if (stage === 'papers') {
     return [
       {
-        label: isEs ? 'Deuda Personal' : 'Personal Debt',
+        label: isEs ? 'Sí, hace menos de 30 días' : 'Yes, within the last 30 days',
+        value: isEs ? 'Sí, entregaron papeles legales hace menos de 30 días' : 'Yes, legal papers were handed to me or someone at home within the last 30 days',
+        patch: { additionalInfo: 'Legal papers handed over within the last 30 days' },
+      },
+      {
+        label: isEs ? 'Sí, hace más de 30 días' : 'Yes, over 30 days ago',
+        value: isEs ? 'Sí, entregaron papeles legales hace más de 30 días' : 'Yes, legal papers were handed over more than 30 days ago',
+        patch: { additionalInfo: 'Legal papers handed over more than 30 days ago' },
+      },
+      {
+        label: isEs ? 'No me han entregado papeles' : 'No legal papers handed to me',
+        value: isEs ? 'No, no me han entregado papeles legales' : 'No legal papers have been handed to me or anyone I live with',
+        patch: { additionalInfo: 'No legal papers handed to me or anyone at home' },
+      },
+      {
+        label: isEs ? 'No estoy seguro' : "I'm not sure",
+        value: isEs ? 'No estoy seguro si entregaron papeles legales' : "I'm not sure if any legal papers were handed over",
+        patch: { additionalInfo: 'Unsure if legal papers were handed over' },
+      },
+    ];
+  }
+
+  if (stage === 'debtType') {
+    return [
+      {
+        label: isEs ? 'Deuda personal' : 'Personal debt',
         value: isEs ? 'Es una deuda personal' : 'It is a personal debt',
         patch: { debtType: 'PERSONAL' },
       },
       {
-        label: isEs ? 'Deuda Comercial (LLC / Corp)' : 'Business Debt (LLC / Corp)',
-        value: isEs ? 'Es una deuda comercial (LLC o Corp)' : 'It is a business debt (LLC, Corp, or Trust)',
+        label: isEs ? 'Deuda de negocio (LLC / Corp)' : 'Business debt (LLC / Corp)',
+        value: isEs ? 'Es una deuda de negocio' : 'It is a business debt',
         patch: { debtType: 'Business (LLC, Corp, Trust)' },
+      },
+    ];
+  }
+
+  if (stage === 'paymentPreference') {
+    return [
+      {
+        label: isEs ? 'Puedo pagar una tarifa fija' : 'I can handle a flat fee',
+        value: isEs ? 'Puedo pagar una tarifa fija de contado' : 'I can handle a one-time flat fee',
+        patch: { paymentPreference: 'Flat fee upfront' },
+      },
+      {
+        label: isEs ? 'Prefiero pagos mensuales' : 'Monthly payment option works better',
+        value: isEs ? 'Una opción de pagos mensuales me funciona mejor' : 'A monthly payment option would work better for me',
+        patch: { paymentPreference: 'Monthly payment option' },
+      },
+      {
+        label: isEs ? 'Muéstrame ambas opciones' : 'Show me both options',
+        value: isEs ? 'Quisiera ver ambas opciones, tarifa fija y mensual' : 'Please show me both the flat fee and monthly payment options',
+        patch: { paymentPreference: 'Show both flat fee and monthly options' },
       },
     ];
   }
@@ -344,7 +398,7 @@ function extractDeterministicFields(
           if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
             out.debtAmount = Math.round(val * 100) / 100;
           }
-        } else if (currentStage === 'debtAndCreditor') {
+        } else if (currentStage === 'amount') {
           const plainNum = strippedPhones.match(/\b(\d{3,7}(?:,\d{3})?(?:\.\d{1,2})?)\b/);
           if (plainNum) {
             const val = Number(plainNum[1].replace(/,/g, ''));
@@ -365,7 +419,7 @@ function extractDeterministicFields(
       out.debtCollectorAction = 'Taking money from my bank account (Bank Levy)';
     } else if (/\b(lien|abstract of judgment|refinanc|gravamen|propiedad)\b/i.test(lower)) {
       out.debtCollectorAction = 'Put a lien on my property (Abstract of Judgment)';
-    } else if (/\b(summons|complaint|served|sued|lawsuit|court papers|demanda|citaci[oó]n|demandando|demandaron)\b/i.test(lower)) {
+    } else if (/\b(summons|complaint|served|sued|lawsuit|court papers|legal papers|handed me|demanda|citaci[oó]n|demandando|demandaron|papeles legales)\b/i.test(lower)) {
       out.debtCollectorAction = 'Sent me a new lawsuit (Summons)';
     } else if (/\b(collection calls|phone calls|letters|harassing|calling me|settle|settling|settlement|negociar|liquidar|llamadas|cartas de cobro)\b/i.test(lower)) {
       out.debtCollectorAction = 'Receiving collection phone calls or letters';
@@ -384,7 +438,7 @@ function extractDeterministicFields(
 
   // 6. Don't know creditor detection
   if (
-    currentStage === 'debtAndCreditor' &&
+    currentStage === 'creditor' &&
     /\b(don'?t know|dont know|not sure|no idea|forgot|can'?t remember|no s[eé]|no recuerdo)\b/i.test(lower)
   ) {
     out.creditor = "Don't know";
@@ -402,6 +456,14 @@ function extractDeterministicFields(
         return core.length >= 4 && normMsg.includes(` ${core} `);
       });
       if (exact) out.creditor = exact;
+    } else if (
+      currentStage === 'creditor' &&
+      trimmed.length >= 2 &&
+      trimmed.length <= 90 &&
+      !trimmed.includes('?') &&
+      !/^(hi|hello|hey|yes|no|ok|okay)$/i.test(trimmed)
+    ) {
+      out.creditor = trimmed;
     }
   }
 
@@ -414,10 +476,21 @@ function extractDeterministicFields(
     }
   }
 
-  // 9. Capture case details naturally when answering caseDetails stage
-  if (currentStage === 'caseDetails' && !intake.additionalInfo) {
-    if (trimmed.length >= 6 && !/^(personal|business|it is a personal debt|it is a business debt)$/i.test(trimmed)) {
-      out.additionalInfo = trimmed.slice(0, 1500);
+  // 9. Capture plain-language papers answer when on papers stage
+  if (currentStage === 'papers' && !intake.additionalInfo && trimmed.length >= 2 && !trimmed.includes('?')) {
+    out.additionalInfo = trimmed.length < 6 ? `Legal papers: ${trimmed}` : trimmed.slice(0, 1500);
+  }
+
+  // 9b. Capture payment preference (flat fee vs monthly)
+  if (currentStage === 'paymentPreference' && !intake.paymentPreference) {
+    if (/\b(both|either|ambas|ambos|not sure|no s[eé]|show me)\b/i.test(lower)) {
+      out.paymentPreference = 'Show both flat fee and monthly options';
+    } else if (/\b(monthly|month|payment plan|payments|pay later|finance|mensual|meses|cuotas)\b/i.test(lower)) {
+      out.paymentPreference = 'Monthly payment option';
+    } else if (/\b(flat fee|flat|upfront|one-time|one time|full|all at once|contado|tarifa fija)\b/i.test(lower)) {
+      out.paymentPreference = 'Flat fee upfront';
+    } else if (trimmed.length >= 2 && !trimmed.includes('?')) {
+      out.paymentPreference = trimmed.slice(0, 120);
     }
   }
 
@@ -537,8 +610,12 @@ function sanitizeExtracted(raw: Record<string, unknown>, creditors: string[]): P
     }
   }
 
-  if (typeof raw.additionalInfo === 'string' && raw.additionalInfo.trim().length >= 6) {
+  if (typeof raw.additionalInfo === 'string' && raw.additionalInfo.trim().length >= 4) {
     out.additionalInfo = raw.additionalInfo.trim().slice(0, 2000);
+  }
+
+  if (typeof raw.paymentPreference === 'string' && raw.paymentPreference.trim().length >= 2) {
+    out.paymentPreference = raw.paymentPreference.trim().slice(0, 140);
   }
 
   return out;
@@ -583,20 +660,44 @@ function humanizeReply(text: string): string {
     .trim();
 }
 
-function issueFollowUpQuestion(action: string | undefined, locale: Locale): string {
+function creditorQuestionForAction(action: string | undefined, locale: Locale): string {
   const isEs = locale === 'es';
   switch (action) {
-    case 'Sent me a new lawsuit (Summons)':
-      return isEs ? '¿Cuándo le entregaron la citación y demanda?' : 'When were you served with the Summons and Complaint?';
-    case 'Garnishing my paycheck (Wage Garnishment)':
-      return isEs ? '¿Le están descontando alrededor del 20% de su cheque?' : 'Are they taking about 20% of your paycheck right now?';
     case 'Taking money from my bank account (Bank Levy)':
-      return isEs ? '¿Ya congelaron o retiraron dinero de su cuenta?' : 'Has money already been frozen or removed from your account?';
+      return isEs
+        ? '¿Quién está tratando de tomar dinero de su cuenta bancaria?'
+        : 'Who is trying to take money from your bank account?';
+    case 'Garnishing my paycheck (Wage Garnishment)':
+      return isEs
+        ? '¿Quién le está descontando dinero de su cheque de pago?'
+        : 'Who is garnishing your paycheck?';
     case 'Put a lien on my property (Abstract of Judgment)':
-      return isEs ? '¿Descubrió este gravamen al intentar refinanciar o vender?' : 'Did you discover this judgment lien while trying to refinance or sell?';
+      return isEs
+        ? '¿Quién puso el gravamen en su propiedad?'
+        : 'Who put the lien on your property?';
+    case 'Sent me a new lawsuit (Summons)':
+      return isEs ? '¿Quién le está demandando?' : 'Who is suing you?';
     default:
-      return isEs ? '¿Desde cuándo le llaman o escriben, y han amenazado con demandar?' : 'How long have they been calling or writing, and have they threatened to file a lawsuit?';
+      return isEs
+        ? '¿Quién es la empresa o el cobrador que le está cobrando?'
+        : 'Who is the company or collector coming after you?';
   }
+}
+
+function papersQuestionForAction(action: string | undefined, locale: Locale): string {
+  const isEs = locale === 'es';
+  if (
+    action === 'Taking money from my bank account (Bank Levy)' ||
+    action === 'Garnishing my paycheck (Wage Garnishment)' ||
+    action === 'Put a lien on my property (Abstract of Judgment)'
+  ) {
+    return isEs
+      ? 'Antes de que pasara esto, ¿le entregaron en persona algún papel legal a usted o a alguien que vive con usted?'
+      : 'Were any legal papers handed to you or someone you live with before this started?';
+  }
+  return isEs
+    ? '¿Le entregaron en persona algún papel legal a usted o a alguien que vive con usted?'
+    : 'Were any legal papers handed to you or someone you live with?';
 }
 
 function deterministicFallbackReply(locale: Locale, stage: ConversationStage, intake: SignupIntake): string {
@@ -604,64 +705,56 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
   if (isEs) {
     switch (stage) {
       case 'issue':
-        return '¡Hola! Soy Hope de The Fullman Firm. ¿Qué está pasando con el cobrador de deudas hoy?';
-      case 'debtAndCreditor':
-        if (intake.debtAmount && !intake.creditor) {
-          return 'Entendido. ¿Quién es el acreedor o empresa que le está cobrando?';
-        }
-        if (intake.creditor && !intake.debtAmount) {
-          return `Gracias. ¿Cuánto dice ${intake.creditor} que debe?`;
-        }
-        return 'Entiendo, llegó al lugar indicado para revisar sus opciones en California. ¿Cuánto dicen que debe y quién es el acreedor?';
+        return '¡Hola! Soy Hope, la asistente de admisión IA de The Fullman Firm. ¿Cómo podemos ayudarle a protegerse hoy?';
+      case 'amount':
+        return 'Entiendo, llegó al lugar indicado para revisar sus opciones en California. ¿Más o menos cuánto dicen que usted debe?';
+      case 'creditor':
+        return `Gracias. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'underMinimum':
         return 'Gracias por compartirlo. Como el saldo es menor a $7,000, una mejor opción es Collection Defense. No son parte de nuestro despacho, pero ayudan a resolver deudas más pequeñas por muy poco dinero. Puede llamarles directamente al 877-227-2872, Extensión 735.';
       case 'outsideCalifornia':
         return 'Gracias por avisarme. Por ahora solo defendemos casos presentados en California, pero puede llamar al 877-227-2872 si no está seguro dónde se presentó.';
-      case 'caseDetails': {
-        if (!intake.additionalInfo) {
-          return `Perfecto, ese es un monto con el que sí podemos ayudarle. ${issueFollowUpQuestion(intake.debtCollectorAction, 'es')} Además, ¿esta deuda es personal o de un negocio?`;
-        }
-        return 'Solo un detalle más antes de preparar su cotización: ¿esta deuda es personal o comercial (LLC o corporación)?';
-      }
+      case 'papers':
+        return `Perfecto, sí podemos ayudarle con un caso así. ${papersQuestionForAction(intake.debtCollectorAction, 'es')}`;
+      case 'debtType':
+        return 'Gracias por ese dato. ¿Esta deuda es personal o de un negocio?';
+      case 'paymentPreference':
+        return 'Para mostrarle la mejor opción, ¿podría cubrir una tarifa fija de una sola vez o le funcionaría mejor una opción de pagos mensuales?';
       case 'contactInfo': {
         const missing: string[] = [];
         if (!intake.firstName || !intake.lastName) missing.push('su nombre completo');
         if (!intake.phone || !isValidPhone(intake.phone)) missing.push('su número de teléfono');
         if (!intake.email || !isValidEmail(intake.email)) missing.push('su correo electrónico');
-        return `¡Buenas noticias, podemos ayudarle! Para preparar su cotización exacta y enviarle una copia, ¿me comparte ${missing.join(', ')}?`;
+        return `¡Buenas noticias, podemos ayudarle! Para mostrarle su tarifa fija exacta y opciones mensuales, ¿me comparte ${missing.join(', ')}?`;
       }
       case 'readyForQuote':
-        return '¡Gracias! Ya tengo todo listo. Deme un segundo para mostrarle cómo podemos protegerle y su tarifa exacta.';
+        return '¡Gracias! Ya tengo todo listo. Deme un segundo para mostrarle su cotización exacta.';
     }
   }
 
   switch (stage) {
     case 'issue':
-      return "Hi, I'm Hope with The Fullman Firm! What's going on with the debt collector today?";
-    case 'debtAndCreditor':
-      if (intake.debtAmount && !intake.creditor) {
-        return 'Got it. Who is the creditor or debt collector claiming that balance?';
-      }
-      if (intake.creditor && !intake.debtAmount) {
-        return `Thanks. Roughly how much does ${intake.creditor} say you owe?`;
-      }
-      return 'Thanks for letting me know. How much do they say you owe, and who is the creditor?';
+      return "Hi, I'm Hope, The Fullman Firm's AI intake assistant. How can we help protect you today?";
+    case 'amount':
+      return "I'm sorry you're dealing with that, and you're in the right place. About how much do you owe?";
+    case 'creditor':
+      return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'underMinimum':
       return "Thanks for sharing that. Because the balance is under $7,000, this is usually a better fit for a company called Collection Defense. They're not part of our firm, but they help people resolve smaller debts for very little money. You can reach them directly at 877-227-2872, Extension 735.";
     case 'outsideCalifornia':
       return "Thanks for letting me know. We only handle debt cases in California, though feel free to call 877-227-2872 if you're not sure where yours was filed.";
-    case 'caseDetails': {
-      if (!intake.additionalInfo) {
-        return `${issueFollowUpQuestion(intake.debtCollectorAction, 'en')} Also, is this a personal debt or a business debt?`;
-      }
-      return 'One quick thing before I run your quote: is this a personal debt or a business debt (like an LLC or Corp)?';
-    }
+    case 'papers':
+      return `Thanks, we handle cases like this all the time. ${papersQuestionForAction(intake.debtCollectorAction, 'en')}`;
+    case 'debtType':
+      return 'Thank you for letting me know. Is this a personal debt or a business debt?';
+    case 'paymentPreference':
+      return 'One last quick question before I pull up your quote: can you handle a one-time flat fee, or would a monthly payment option work better for you?';
     case 'contactInfo': {
       const missing: string[] = [];
       if (!intake.firstName || !intake.lastName) missing.push('your full name');
       if (!intake.phone || !isValidPhone(intake.phone)) missing.push('best phone number');
       if (!intake.email || !isValidEmail(intake.email)) missing.push('email address');
-      return `Good news, we can definitely help with this! What's ${missing.join(', ')} so I can pull up your exact quote and send you a copy?`;
+      return `Good news, we can definitely help with this! Fill in ${missing.join(', ')} below so I can pull up your exact quote right now.`;
     }
     case 'readyForQuote':
       return 'Awesome, thanks! Let me pull up your options and exact flat-fee quote right now.';
@@ -669,45 +762,37 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
 }
 
 function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
-  const issueQ = issueFollowUpQuestion(intake.debtCollectorAction, locale);
+  const credQ = creditorQuestionForAction(intake.debtCollectorAction, locale);
+  const papersQ = papersQuestionForAction(intake.debtCollectorAction, locale);
   switch (stage) {
     case 'issue':
-      return 'NEXT GOAL: Ask warmly what is going on with the debt collector today (summons/lawsuit, calls/letters, wage garnishment, bank levy, or property lien).';
-    case 'debtAndCreditor': {
-      const needAmt = !intake.debtAmount;
-      const needCred = !intake.creditor;
-      if (needAmt && needCred) {
-        return `NEXT GOAL: Briefly empathize with their situation (${intake.debtCollectorAction}) in a fresh, original way (1 short sentence), then ask how much they say is owed and who the creditor is.`;
-      }
-      if (needAmt) {
-        return `NEXT GOAL: Acknowledge ${intake.creditor} naturally and ask how much they say is owed.`;
-      }
-      return `NEXT GOAL: Acknowledge the $${intake.debtAmount} balance and ask who the creditor or debt collector is (remind them it's totally fine if they don't know).`;
-    }
+      return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly in plain everyday language what is going on today (legal papers handed to them, money taken from bank account, money taken from paycheck, settling a debt, or lien on home).';
+    case 'amount':
+      return `NEXT GOAL (ONE QUESTION ONLY): Briefly empathize with their situation (${intake.debtCollectorAction}) in 1 short warm sentence, then ask ONLY: "About how much do you owe?" Do NOT ask who the creditor is yet.`;
+    case 'creditor':
+      return `NEXT GOAL (ONE QUESTION ONLY): Acknowledge the $${intake.debtAmount} amount briefly, then ask ONLY: "${credQ}" (let them know it is totally fine if they are not sure). Do NOT ask any second question.`;
     case 'underMinimum':
       return 'NEXT GOAL: Balance is under $7,000! Warmly explain that our firm handles California debts of $7,000+, and recommend Collection Defense (not part of our firm, helps resolve smaller balances for very little money) at 877-227-2872, Extension 735.';
     case 'outsideCalifornia':
       return 'NEXT GOAL: Politely let them know we only handle California cases, and invite them to call 877-227-2872 if they are unsure where it was filed.';
-    case 'caseDetails': {
-      const needInfo = !intake.additionalInfo;
-      const needType = !intake.debtType;
-      if (needInfo && needType) {
-        return `NEXT GOAL: Confirm we handle $${intake.debtAmount} California cases like this${isDebtBuyerCreditor(intake.creditor) ? ` (and note ${intake.creditor} is a debt buyer we fight all the time)` : ''}. Ask "${issueQ}" and whether this is a personal or business debt.`;
-      }
-      if (needInfo) {
-        return `NEXT GOAL: Ask "${issueQ}" in a warm, natural way.`;
-      }
-      return 'NEXT GOAL: Ask quickly whether this is a personal debt or a business debt (LLC/Corp) so you can calculate the exact quote.';
-    }
+    case 'papers':
+      return `NEXT GOAL (ONE QUESTION ONLY): Confirm we handle cases like this${isDebtBuyerCreditor(intake.creditor) ? ` (and mention ${intake.creditor} is a debt collector we fight regularly)` : ''}, then ask ONLY this exact plain-language question: "${papersQ}" NEVER say "served with a summons". Do NOT ask personal vs business yet.`;
+    case 'debtType':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Acknowledge their answer briefly, then ask ONLY: "Is this a personal debt or a business debt?" Do NOT ask any second question.';
+    case 'paymentPreference':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Can you handle a one-time flat fee, or would a monthly payment option work better for you?" Do NOT ask for contact info yet.';
     case 'contactInfo': {
       const missing: string[] = [];
       if (!intake.firstName || !intake.lastName) missing.push('full name');
       if (!intake.phone || !isValidPhone(intake.phone)) missing.push('best phone number');
       if (!intake.email || !isValidEmail(intake.email)) missing.push('email address');
-      return `NEXT GOAL: Let them know we have everything on their case and can pull up their exact flat-fee quote right now. Ask naturally for the missing contact info: ${missing.join(', ')}.`;
+      const prefNote = intake.paymentPreference?.toLowerCase().includes('monthly')
+        ? 'Reassure them that LawPay Pay Later offers monthly payment options with zero credit impact to check.'
+        : 'Reassure them we will show their exact flat fee plus monthly Pay Later options.';
+      return `NEXT GOAL: ${prefNote} Invite them to enter ${missing.join(', ')} in the quick box below so we can show their exact quote right away.`;
     }
     case 'readyForQuote':
-      return 'NEXT GOAL: All info is collected! Write ONE short, warm transition line (no questions) because the app will immediately present the tailored strategy breakdown and exact quote card.';
+      return 'NEXT GOAL: All info is collected! Write ONE short, warm transition line (no questions) because the app will immediately display their exact flat-fee quote.';
   }
 }
 
@@ -732,9 +817,11 @@ export async function runHybridSignupChat(
     `Respond in ${locale === 'es' ? 'warm, natural Spanish (usted)' : 'warm, natural everyday English'}. Match the visitor's language if they switch.`,
     ``,
     `## CRITICAL CONVERSATION RULES:`,
+    `- ASK STRICTLY ONE QUESTION PER MESSAGE. NEVER ask two questions in the same reply.`,
+    `- ALWAYS USE PLAIN, EVERYDAY LANGUAGE. NEVER use legal jargon like "served with a summons", "Summons and Complaint", "Abstract of Judgment", or "responsive pleading". Instead say "were any legal papers handed to you or someone you live with?", "taking money from your bank account", "taking money from your paycheck", or "lien on your property".`,
     `- Be 100% original and responsive to what the person JUST said. Read the conversation history carefully and NEVER repeat a phrase, greeting, or reassurance sentence you already used earlier.`,
     `- Do NOT recite stiff boilerplate scripts word-for-word. Sound warm, empathetic, clear, and concise.`,
-    `- Keep every reply short and focused: 1 to 3 natural sentences max, ending with ONE clear question.`,
+    `- Keep every reply short and focused: 1 to 2 natural sentences max, ending with ONE clear plain-language question.`,
     `- NEVER use em-dashes or en-dashes. Use normal commas, periods, and question marks.`,
     `- Be transparent if asked whether you are AI: confirm you are The Fullman Firm's AI intake assistant and that California defense attorneys review every case personally. Never pretend to be a human attorney or paralegal.`,
     ``,
@@ -752,6 +839,7 @@ export async function runHybridSignupChat(
     `- debtAmount: positive number (no $ sign)`,
     `- creditor: creditor/collector name, or "Don't know" if they say they don't know`,
     `- debtType: "PERSONAL" | "Business (LLC, Corp, Trust)"`,
+    `- paymentPreference: "Flat fee upfront" | "Monthly payment option" | "Show both flat fee and monthly options"`,
     `- creditorType: "Credit Card / Debt Buyer / Loan" | "Individual" | "Landlord" | "Others"`,
     `- userGoal: "Negotiate" | "Fight" | "Not sure"`,
     `- lawsuitState: US state name (only if explicitly mentioned)`,
@@ -828,7 +916,7 @@ export async function runHybridSignupChat(
           outsideCalifornia: nextStage === 'outsideCalifornia',
           isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
           quickReplies: getQuickRepliesForStage(nextStage, merged, locale),
-          showCreditorHelper: nextStage === 'debtAndCreditor',
+          showCreditorHelper: false,
           modelUsed: model,
         };
       }
@@ -849,7 +937,7 @@ export async function runHybridSignupChat(
     outsideCalifornia: nextStage === 'outsideCalifornia',
     isDebtBuyer: isDebtBuyerCreditor(fallbackMerged.creditor),
     quickReplies: getQuickRepliesForStage(nextStage, fallbackMerged, locale),
-    showCreditorHelper: nextStage === 'debtAndCreditor',
+    showCreditorHelper: false,
     modelUsed: 'fallback',
   };
 }
