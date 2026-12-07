@@ -304,6 +304,7 @@
   padding: 14px 16px;
   box-shadow: 0 4px 14px rgba(8, 75, 82, 0.06);
   animation: ffCardFadeIn 0.22s ease-out;
+  scroll-margin-top: 104px;
 }
 
 .ff-step-card[hidden] {

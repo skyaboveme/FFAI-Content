@@ -581,6 +581,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
     }
 
+    function scrollCardIntoView(behavior = 'smooth') {
+      requestAnimationFrame(() => {
+        if (scrollEl) {
+          scrollEl.scrollTop = scrollEl.scrollHeight;
+        }
+        if (mode === 'page') {
+          const target = cardEl && !cardEl.hidden ? cardEl : root;
+          if (target) {
+            const rect = target.getBoundingClientRect();
+            const top = Math.max(0, rect.top + window.scrollY - 104);
+            window.scrollTo({ top, behavior });
+          }
+        } else if (cardEl && !cardEl.hidden) {
+          cardEl.scrollIntoView({ behavior, block: 'start' });
+        }
+      });
+    }
+
     function renderMessages() {
       if (!messagesEl) return;
       messagesEl.innerHTML = state.messages
@@ -758,18 +776,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             indicatorEl: indicator,
             onDone: () => {
               render();
-              requestAnimationFrame(() => {
-                cardEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              });
+              scrollCardIntoView('smooth');
             },
           });
         } else {
           indicator.remove();
           if (cardEl) cardEl.hidden = false;
           render();
-          requestAnimationFrame(() => {
-            cardEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
+          scrollCardIntoView('smooth');
         }
       } catch {
         indicator.remove();
@@ -810,7 +824,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.busy = false;
         persist();
         render();
-        scrollBottom();
+        scrollCardIntoView('smooth');
       } catch {
         state.busy = false;
         state.error =
@@ -1631,10 +1645,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 ? `¡Gracias, ${name}! Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Haga clic abajo para abrir una nueva ventana en LawPay con $${totalPayable} prellenado (puede pagar de una vez o elegir Pay Later).`
                 : `Thank you, ${name}! Your agreement is saved under Quote #${q.quoteNumber}. Click below to open a new window to LawPay pre-filled with $${totalPayable} (you can pay upfront or choose a Pay Later plan).`;
             streamAssistantMessage(handoffMsg, {
-              thinkingMs: 360,
+              thinkingMs: 260,
+              hideCard: false,
               onDone: () => {
                 render();
-                scrollBottom();
+                scrollCardIntoView('smooth');
               },
             });
           }
