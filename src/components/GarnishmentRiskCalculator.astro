@@ -84,6 +84,19 @@
       </div>
     </div>
 
+    <!-- Closing Comparison: 10-Year Exposure vs. Flat Defense Fee -->
+    <div class="risk-comparison-bar">
+      <div class="risk-comp-col risk-comp-bad">
+        <span class="risk-comp-label">10-Year Unanswered Judgment Exposure</span>
+        <strong class="risk-comp-val" id="comp-exposure-val">$17,850</strong>
+      </div>
+      <div class="risk-comp-vs">vs.</div>
+      <div class="risk-comp-col risk-comp-good">
+        <span class="risk-comp-label">Fullman Firm Flat Defense Fee</span>
+        <strong class="risk-comp-val" id="comp-fee-val">$1,295 <small>(~$108/mo Pay Later)</small></strong>
+      </div>
+    </div>
+
     <!-- Legal Defense Solution Strip -->
     <div class="risk-solution-strip">
       <div class="solution-text">
@@ -97,10 +110,10 @@
       <div class="solution-actions">
         <a href="tel:877.227.2872" class="btn btn-primary btn-calc-cta">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>Consult Counsel: 877.227.2872</span>
+          <span>Call 877.227.2872</span>
         </a>
         <a href="/signup" id="garnishment-calc-signup-btn" class="btn btn-gold btn-calc-cta">
-          <span>Get Instant Quote with Hope &rarr;</span>
+          <span>Get My Flat-Fee Quote &rarr;</span>
         </a>
       </div>
     </div>
@@ -114,6 +127,19 @@
     const garnishmentEl = document.getElementById('metric-monthly-garnishment');
     const interestEl = document.getElementById('metric-annual-interest');
     const totalEl = document.getElementById('metric-total-exposure');
+    const compExposureEl = document.getElementById('comp-exposure-val');
+    const compFeeEl = document.getElementById('comp-fee-val');
+    const signupBtn = document.getElementById('garnishment-calc-signup-btn') as HTMLAnchorElement | null;
+
+    function getFlatFeeForAmount(amt: number): number | null {
+      if (amt < 7000) return null;
+      if (amt <= 10000) return 1295;
+      if (amt <= 15000) return 1495;
+      if (amt <= 20000) return 1695;
+      if (amt <= 25000) return 1895;
+      if (amt <= 30000) return 2495;
+      return 2995;
+    }
 
     function update() {
       if (!incomeInput || !debtInput) return;
@@ -131,12 +157,24 @@
       if (garnishmentEl) garnishmentEl.textContent = `$${monthlyGarnishment.toLocaleString()}`;
       if (interestEl) interestEl.textContent = `+$${annualInterest.toLocaleString()}`;
       if (totalEl) totalEl.textContent = `$${totalExposure.toLocaleString()}`;
+      if (compExposureEl) compExposureEl.textContent = `$${totalExposure.toLocaleString()}`;
+      if (compFeeEl) {
+        const tierFee = getFlatFeeForAmount(debtAmount);
+        if (tierFee) {
+          const mo = Math.round(tierFee / 12);
+          compFeeEl.innerHTML = `$${tierFee.toLocaleString()} <small>(~$${mo}/mo Pay Later)</small>`;
+        } else {
+          compFeeEl.innerHTML = `Under $7,000 <small>(Collection Defense Ext. 735)</small>`;
+        }
+      }
+      if (signupBtn && debtAmount > 1) {
+        signupBtn.href = `/signup?amount=${Math.round(debtAmount)}`;
+      }
     }
 
     if (incomeInput) incomeInput.addEventListener('input', update);
     if (debtInput) debtInput.addEventListener('input', update);
 
-    const signupBtn = document.getElementById('garnishment-calc-signup-btn');
     if (signupBtn) {
       signupBtn.addEventListener('click', (ev) => {
         if (typeof (window as any).openFullmanSignupBot !== 'function') return;
@@ -152,7 +190,7 @@
             additionalInfo: `Calculated California wage garnishment exposure: ${monthlyGarnish}/mo and ${totalExp} 10-year judgment exposure on a $${debtVal.toLocaleString()} claim.`,
           },
           {
-            introMessage: `Hi, I'm Hope! I brought over your $${debtVal.toLocaleString()} claim estimate (${monthlyGarnish}/mo potential garnishment exposure). Let's get your flat-fee defense quote so we can protect your paycheck.`,
+            introMessage: `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your $${debtVal.toLocaleString()} claim estimate (${totalExp} 10-year judgment exposure). Who is the creditor suing you?`,
           }
         );
       });
@@ -170,6 +208,75 @@
 </script>
 
 <style>
+  .risk-comparison-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+  }
+
+  .risk-comp-col {
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .risk-comp-bad {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+  }
+
+  .risk-comp-good {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+  }
+
+  .risk-comp-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+    margin-bottom: 4px;
+  }
+
+  .risk-comp-bad .risk-comp-val {
+    font-size: 1.35rem;
+    color: #b91c1c;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+  }
+
+  .risk-comp-good .risk-comp-val {
+    font-size: 1.35rem;
+    color: #065f46;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+  }
+
+  .risk-comp-good .risk-comp-val small {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  .risk-comp-vs {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 640px) {
+    .risk-comparison-bar {
+      grid-template-columns: 1fr;
+    }
+  }
   .risk-calculator-card {
     background: #ffffff;
     border: 1px solid var(--border-medium);

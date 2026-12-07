@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
+import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
 ---
 
 <BaseLayout
-  title="Inscripción en Línea y Cotización Instantánea | The Fullman Firm"
-  description="Obtenga una cotización instantánea de tarifa fija para su demanda de deuda en California, revise los servicios incluidos y complete su pago en LawPay."
+  title="Ver Mi Tarifa Fija de Defensa en California | The Fullman Firm"
+  description="Responda 4 preguntas rápidas para ver su tarifa fija exacta de defensa en California (la mayoría de los casos desde $1,295 o ~$108/mes con Pay Later). Abogados revisan cada caso."
   activePath="/es/registro"
   lang="es"
   alternates={[
@@ -13,26 +14,43 @@ import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
     { lang: 'en', href: '/signup' },
   ]}
 >
-  <section style="padding: 32px 20px 64px; background: var(--bg-darkest);">
+  <section style="padding: 24px 20px 44px; background: var(--bg-darkest);">
     <div style="max-width: 1120px; margin: 0 auto;">
-      <div style="max-width: 720px; margin: 0 auto 22px; text-align: center;">
-        <p style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin-bottom: 8px;">
-          Defensa de Demandas de Deudas en California · Cotización Instantánea
+      <div style="max-width: 740px; margin: 0 auto 18px; text-align: center;">
+        <p style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin: 0 0 6px;">
+          Fundado en 2005 · Abogados con Licencia en California
         </p>
-        <h1 style="font-family: var(--font-serif); font-size: clamp(1.75rem, 3.2vw, 2.4rem); color: var(--legal-teal); margin-bottom: 8px;">
-          Inscríbase en Línea en Minutos
+        <h1 style="font-family: var(--font-serif); font-size: clamp(1.7rem, 3.2vw, 2.35rem); color: var(--legal-teal); margin: 0 0 8px;">
+          Vea Su Tarifa Fija de Defensa en 60 Segundos
         </h1>
-        <p style="color: var(--text-body); max-width: 620px; margin: 0 auto; font-size: 0.98rem;">
-          Hable directamente con Hope para conocer sus opciones en California, recibir su tarifa fija exacta y completar su pago seguro en LawPay.
+        <p style="color: var(--text-body); max-width: 660px; margin: 0 auto; font-size: 0.96rem; line-height: 1.55;">
+          La mayoría de los casos en California comienzan en <strong>$1,295 tarifa fija</strong> (o desde <strong>~$108/mes</strong> con LawPay Pay Later), sin afectar su puntaje de crédito.
         </p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 auto 18px;">
+        <div style="background:#fff;border:1px solid #cbd5e1;border-top:3px solid #084b52;border-radius:12px;padding:12px 14px;">
+          <strong style="display:block;font-size:0.88rem;color:#053338;">1. Responda 4 preguntas (~60 seg.)</strong>
+          <span style="font-size:0.78rem;color:#475569;">Confidencial y sin afectar su crédito</span>
+        </div>
+        <div style="background:#fff;border:1px solid #cbd5e1;border-top:3px solid #084b52;border-radius:12px;padding:12px 14px;">
+          <strong style="display:block;font-size:0.88rem;color:#053338;">2. Vea su tarifa fija exacta</strong>
+          <span style="font-size:0.78rem;color:#475569;">Desde $1,295 de contado o Pay Later mensual</span>
+        </div>
+        <div style="background:#fff;border:1px solid #cbd5e1;border-top:3px solid #084b52;border-radius:12px;padding:12px 14px;">
+          <strong style="display:block;font-size:0.88rem;color:#053338;">3. Su abogado presenta la Respuesta</strong>
+          <span style="font-size:0.78rem;color:#475569;">Bloqueamos el fallo por rebeldía en corte</span>
+        </div>
       </div>
 
       <HopeHomeShowcase lang="es" />
 
-      <p style="text-align: center; margin: 16px 0 0; font-size: 0.84rem; color: var(--text-muted);">
+      <p style="text-align: center; margin: 16px 0 0; font-size: 0.86rem; color: var(--text-muted);">
         ¿Prefiere un formulario paso a paso sin chat?{' '}
-        <a href="/es/registro/formulario" style="color: var(--legal-teal); font-weight: 600;">Abrir Formulario Rápido →</a>
+        <a href="/es/registro/formulario" style="color: var(--legal-teal); font-weight: 700;">Abrir Formulario Rápido (Sin Chat) →</a>
       </p>
     </div>
   </section>
+
+  <ReviewsCarousel lang="es" />
 </BaseLayout>

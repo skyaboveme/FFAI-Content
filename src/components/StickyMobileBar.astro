@@ -5,8 +5,8 @@ interface Props {
 }
 const { lang = "en" } = Astro.props;
 const L = lang === "es"
-  ? { call: "LLAMAR", text: "TEXTO", signup: "CONTRATAR" }
-  : { call: "CALL NOW", text: "TEXT US", signup: "SELF-SIGNUP" };
+  ? { call: "LLAMAR", text: "TEXTO", signup: "TARIFA FIJA" }
+  : { call: "CALL NOW", text: "TEXT US", signup: "GET QUOTE" };
 ---
 
 <aside class="sticky-mobile-bar" aria-label="Emergency Action Triggers">

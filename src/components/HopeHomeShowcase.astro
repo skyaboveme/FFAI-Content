@@ -22,11 +22,11 @@ const shortCreditor = creditor
         <span>
           {creditor
             ? isEs
-              ? `Caso con ${shortCreditor} · Cotización en Vivo`
-              : `${shortCreditor} Defense · Instant Quote`
+              ? `Asistente IA · Defensa vs. ${shortCreditor}`
+              : `AI Intake Assistant · ${shortCreditor} Defense`
             : isEs
-              ? 'Evaluación en Vivo · Respuesta Inmediata'
-              : 'Live Case Check · Instant Quote'}
+              ? 'Asistente IA · Abogados Revisan Cada Caso'
+              : 'AI Intake Assistant · Attorneys Review Every Case'}
         </span>
       </div>
 
@@ -56,11 +56,11 @@ const shortCreditor = creditor
         <p class="hope-portrait-sub">
           {creditor
             ? isEs
-              ? `Hope ya tiene seleccionado a ${creditor} para su caso en California. Cuéntele qué están haciendo y cuánto reclaman para ver su cotización fija en 60 segundos.`
-              : `Hope already has ${creditor} selected for your California case. Tell her what they're doing and roughly how much they claim to see your flat-fee quote in about 60 seconds.`
+              ? `Hope (nuestra asistente de admisión IA) ya tiene seleccionado a ${creditor} para su caso en California. Nuestros abogados revisan cada caso personalmente.`
+              : `Hope (our AI intake assistant) already has ${creditor} selected for your California case. Licensed California attorneys review every case personally.`
             : isEs
-              ? 'Cuéntele a Hope qué necesita hoy (demanda, negociación de deuda, embargo de salario, embargo bancario o gravamen) para ver sus opciones en California y su tarifa fija en 60 segundos.'
-              : 'Tell Hope how we can help today (lawsuit defense, debt settlement, wage garnishment, bank levy, or property lien) to see your California options and flat-fee quote in about 60 seconds.'}
+              ? 'Hope es nuestra asistente de admisión IA. Cuéntele qué necesita para ver su tarifa fija en 60 segundos; abogados de California revisan cada caso personalmente.'
+              : 'Hope is our AI intake assistant. Answer 4 quick questions to see your flat-fee quote in ~60 seconds. Licensed California attorneys review every case personally.'}
         </p>
 
         <ul class="hope-trust-points">

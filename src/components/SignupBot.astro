@@ -60,11 +60,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         <div class="ff-bot-subtitle" data-ff-subtitle>
           {creditor
             ? lang === 'es'
-              ? `Acreedor seleccionado: ${creditor}`
-              : `Selected Creditor: ${creditor}`
+              ? `Asistente IA · Acreedor: ${creditor}`
+              : `AI Intake Assistant · Creditor: ${creditor}`
             : lang === 'es'
-              ? 'Admisión de Clientes · En línea ahora'
-              : 'Client Intake Specialist · Online now'}
+              ? 'Asistente de Admisión IA · Abogados revisan cada caso'
+              : 'AI Intake Assistant · Attorneys review every case'}
         </div>
       </div>
     </div>
@@ -274,14 +274,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   const COPY = {
     en: {
       title: 'Hope · The Fullman Firm',
-      subtitle: 'Client Intake Specialist · Online now',
-      launcher: 'Chat with Hope',
+      subtitle: 'AI Intake Assistant · Attorneys review every case',
+      launcher: 'Get My Flat-Fee Quote',
       placeholder: 'Type your reply to Hope...',
       ask: 'Send',
       talk: 'Prefer to call?',
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
-      welcome: "Hi, I'm Hope with The Fullman Firm! How can we help protect you today?",
+      welcome:
+        "Hi, I'm Hope, The Fullman Firm's AI intake assistant. Our California attorneys review every case personally. How can we help protect you today?",
       underMinCallLabel: 'Call Collection Defense: 877-227-2872 (Ext. 735)',
       acceptPrompt:
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
@@ -291,14 +292,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     },
     es: {
       title: 'Hope · The Fullman Firm',
-      subtitle: 'Admisión de Clientes · En línea ahora',
-      launcher: 'Chatea con Hope',
+      subtitle: 'Asistente de Admisión IA · Abogados revisan cada caso',
+      launcher: 'Ver Mi Tarifa Fija',
       placeholder: 'Escriba su respuesta a Hope...',
       ask: 'Enviar',
       talk: '¿Prefiere llamar?',
       resetTip: 'Reiniciar conversación',
       secure: 'Pago seguro con LawPay',
-      welcome: '¡Hola, soy Hope de The Fullman Firm! ¿Cómo podemos ayudarle a protegerse hoy?',
+      welcome:
+        '¡Hola! Soy Hope, la asistente de admisión IA de The Fullman Firm. Nuestros abogados en California revisan cada caso personalmente. ¿Cómo podemos ayudarle a protegerse hoy?',
       underMinCallLabel: 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)',
       acceptPrompt:
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
@@ -424,12 +426,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const isDebtBuyerPage = defaultCreditorType.toLowerCase().includes('debt buyer');
       if (lang === 'es') {
         return isDebtBuyerPage
-          ? `¡Hola, soy Hope de The Fullman Firm! Veo que tiene un asunto con ${defaultCreditor}. Son un comprador de deudas contra el que peleamos en California todos los días. ¿Qué están haciendo ahora (demanda, negociación, embargo de salario, embargo bancario o gravamen)?`
-          : `¡Hola, soy Hope de The Fullman Firm! Veo que está lidiando con ${defaultCreditor}. Defendemos casos contra ellos en California todos los días. ¿Cómo podemos ayudarle a protegerse hoy?`;
+          ? `¡Hola! Soy Hope, la asistente de admisión IA de The Fullman Firm (nuestros abogados revisan cada caso). Veo que tiene un asunto con ${defaultCreditor}, un comprador de deudas contra el que peleamos en California todos los días. ¿Qué están haciendo ahora (demanda, negociación, embargo de salario, embargo bancario o gravamen)?`
+          : `¡Hola! Soy Hope, la asistente de admisión IA de The Fullman Firm (nuestros abogados revisan cada caso). Veo que está lidiando con ${defaultCreditor}. Defendemos casos contra ellos en California todos los días. ¿Cómo podemos ayudarle a protegerse hoy?`;
       }
       return isDebtBuyerPage
-        ? `Hi, I'm Hope with The Fullman Firm! I see you're dealing with ${defaultCreditor}. They're a debt buyer we fight in California all the time. What are they doing right now (lawsuit, settlement, wage garnishment, bank levy, or property lien)?`
-        : `Hi, I'm Hope with The Fullman Firm! I see you're dealing with ${defaultCreditor}. We defend California cases against them every day. How can we help protect you today?`;
+        ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant (our California attorneys review every case). I see you're dealing with ${defaultCreditor}, a debt buyer we fight in California all the time. What are they doing right now (lawsuit, settlement, wage garnishment, bank levy, or property lien)?`
+        : `Hi, I'm Hope, The Fullman Firm's AI intake assistant (our California attorneys review every case). I see you're dealing with ${defaultCreditor}. We defend California cases against them every day. How can we help protect you today?`;
     }
 
     const messagesEl = root.querySelector('[data-ff-messages]');
@@ -2175,6 +2177,52 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       });
     }
 
+    function syncStageFromIntake() {
+      const i = state.intake;
+      const amt = Number(i.debtAmount || 0);
+      if (amt > 1 && amt < 7000) {
+        state.stage = 'underMinimum';
+        state.quickReplies = [];
+        state.showCreditorHelper = false;
+        return;
+      }
+      if (!i.debtCollectorAction) {
+        state.stage = 'issue';
+        state.quickReplies = (INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en).slice();
+        state.showCreditorHelper = false;
+        return;
+      }
+      const hasAmt = amt >= 7000;
+      const hasCred = Boolean(i.creditor && String(i.creditor).trim().length >= 2);
+      if (!hasAmt || !hasCred) {
+        state.stage = 'debtAndCreditor';
+        state.quickReplies = [];
+        state.showCreditorHelper = true;
+        return;
+      }
+      const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 6);
+      const hasType = Boolean(i.debtType);
+      if (!hasInfo || !hasType) {
+        state.stage = 'caseDetails';
+        state.showCreditorHelper = false;
+        state.quickReplies = hasType
+          ? []
+          : state.lang === 'es'
+            ? [
+                { label: 'Deuda Personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
+                { label: 'Deuda Comercial (LLC / Corp)', value: 'Es una deuda comercial (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ]
+            : [
+                { label: 'Personal Debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
+                { label: 'Business Debt (LLC / Corp)', value: 'It is a business debt (LLC / Corp)', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ];
+        return;
+      }
+      state.stage = 'contactInfo';
+      state.quickReplies = [];
+      state.showCreditorHelper = false;
+    }
+
     window.openFullmanSignupBot = (prefill, options) => {
       const opts = options && typeof options === 'object' ? options : {};
       if (opts.lang === 'es' || opts.lang === 'en') {
@@ -2188,11 +2236,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quote = null;
         state.accepted = null;
         state.error = null;
-        if (cleaned.debtCollectorAction && state.stage === 'issue') {
-          state.stage = 'debtAndCreditor';
-          state.quickReplies = [];
-          state.showCreditorHelper = true;
-        }
+        syncStageFromIntake();
         capturePartialLeadIfReady();
       }
       if (opts.introMessage) {
@@ -2205,6 +2249,47 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       render();
       openUi();
     };
+
+    // Hydrate URL query handoff params on dedicated /signup page (e.g., from calculators)
+    if (mode === 'page') {
+      const qp = new URLSearchParams(window.location.search);
+      const qDeadline = (qp.get('deadline') || '').trim();
+      const qDays = (qp.get('days') || '').trim();
+      const qServed = (qp.get('served') || '').trim();
+      const qCred = (qp.get('creditor') || '').trim();
+      const qAmt = Number(qp.get('amount') || 0);
+      const qAction = (qp.get('action') || '').trim();
+      const qCounty = (qp.get('county') || '').trim();
+      const hasQueryHandoff = Boolean(qDeadline || qCred || qAmt > 1 || qAction);
+      if (hasQueryHandoff) {
+        const pre = { lawsuitState: 'California' };
+        if (qAction) pre.debtCollectorAction = qAction;
+        else if (qDeadline || qAmt > 1) pre.debtCollectorAction = 'Sent me a new lawsuit (Summons)';
+        if (qCred) pre.creditor = qCred;
+        if (qAmt > 1) pre.debtAmount = qAmt;
+        const notes = [];
+        if (qDeadline) {
+          notes.push(
+            `Calculated California Answer deadline: ${qDeadline}${qDays ? ` (${qDays} days remaining)` : ''}${qServed ? `, served ${qServed}` : ''}.`
+          );
+        }
+        if (qCounty) notes.push(`County: ${qCounty}.`);
+        if (notes.length) pre.additionalInfo = notes.join(' ');
+        state.intake = { ...state.intake, ...pre };
+        syncStageFromIntake();
+        const handoffIntro = qDeadline
+          ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your calculated Answer deadline of ${qDeadline}${qDays ? ` (${qDays} days left)` : ''}. What is the amount they claim you owe and who is the creditor suing you?`
+          : qAmt > 1 && qCred
+            ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I loaded your $${qAmt.toLocaleString('en-US')} case against ${qCred}. Is this a personal debt or a business debt (LLC/Corp)?`
+            : qAmt > 1
+              ? `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your $${qAmt.toLocaleString('en-US')} claim estimate. Who is the creditor or debt collector suing you?`
+              : '';
+        if (handoffIntro) {
+          state.messages = [{ role: 'assistant', content: handoffIntro }];
+        }
+        persist();
+      }
+    }
 
     document.addEventListener('click', (ev) => {
       const trigger = ev.target?.closest?.('[data-open-signup-bot]');

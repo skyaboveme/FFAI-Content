@@ -1,26 +1,26 @@
 ---
-// Confidential Attorney Case Strategy Intake
+// Instant Flat-Fee Quote Estimator & Attorney Intake Handoff
 ---
 
 <div class="lead-triage-container" id="fast-intake-form">
   <div class="triage-header">
     <div class="triage-status-bar">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span>STATE BAR OF CALIFORNIA &bull; CONFIDENTIAL ATTORNEY-CLIENT EVALUATION</span>
+      <span>INSTANT CALIFORNIA FLAT-FEE QUOTE &bull; NO PHONE NUMBER REQUIRED TO SEE PRICE</span>
     </div>
-    <h3 class="triage-heading">Confidential Lawsuit Defense Assessment</h3>
+    <h3 class="triage-heading">See Your Flat-Fee Defense Quote in 30 Seconds</h3>
     <p class="triage-sub">
-      Submit your lawsuit details for direct review by California consumer defense counsel. We examine plaintiff claims for missing chain of title under the California Fair Debt Buying Practices Act (CFDBPA § 1788.58).
+      Answer 3 quick questions about your lawsuit to see your exact flat-fee tier on screen right now. Zero credit pull, zero obligation.
     </p>
   </div>
 
   <form class="triage-form" id="emergency-triage-form">
-    <div class="form-row-grid">
+    <div class="form-row-grid form-row-three">
       <!-- Field 1: Collector / Plaintiff -->
       <div class="form-field">
-        <label for="triage-collector" class="field-label">Plaintiff or Collection Firm Named</label>
+        <label for="triage-collector" class="field-label">1. Plaintiff or Collection Firm</label>
         <select id="triage-collector" class="field-select">
-          <option value="" disabled selected>Select collector or collection law firm...</option>
+          <option value="" disabled selected>Select collector or law firm...</option>
           <option value="Midland Credit Management">Midland Credit Management (MCM)</option>
           <option value="Portfolio Recovery Associates">Portfolio Recovery Associates (PRA)</option>
           <option value="LVNV Funding">LVNV Funding / Resurgent Capital</option>
@@ -38,9 +38,9 @@
 
       <!-- Field 2: California County Superior Court -->
       <div class="form-field">
-        <label for="triage-county" class="field-label">California Superior Court Jurisdiction</label>
+        <label for="triage-county" class="field-label">2. California County Court</label>
         <select id="triage-county" class="field-select">
-          <option value="" disabled selected>Select California Superior Court county...</option>
+          <option value="" disabled selected>Select county...</option>
           <option value="Orange County">Orange County Superior Court</option>
           <option value="Los Angeles County">Los Angeles County Superior Court</option>
           <option value="San Diego County">San Diego County Superior Court</option>
@@ -49,64 +49,92 @@
           <option value="Sacramento County">Sacramento County Superior Court</option>
           <option value="Santa Clara County">Santa Clara County Superior Court</option>
           <option value="Alameda / Contra Costa">Alameda / Contra Costa Superior Court</option>
-          <option value="Other California County">Other California Superior Court (All 58 Counties)</option>
+          <option value="Other California County">Other California County (All 58)</option>
         </select>
       </div>
-    </div>
 
-    <div class="form-row-grid">
       <!-- Field 3: Approximate Claim Amount -->
       <div class="form-field">
-        <label for="triage-claim" class="field-label">Approximate Claim Amount on Complaint</label>
+        <label for="triage-claim" class="field-label">3. Claim Amount on Complaint</label>
         <select id="triage-claim" class="field-select">
-          <option value="Under $5,000">Under $5,000 (Limited Civil)</option>
-          <option value="$5,000 to $10,000" selected>$5,000 to $10,000 (Limited Civil)</option>
-          <option value="$10,000 to $25,000">$10,000 to $25,000 (Limited Civil)</option>
-          <option value="$25,000+">$25,000+ (Unlimited Jurisdiction Civil)</option>
+          <option value="Under $7,000">Under $7,000</option>
+          <option value="$7,000 to $10,000" selected>$7,000 to $10,000</option>
+          <option value="$10,001 to $15,000">$10,001 to $15,000</option>
+          <option value="$15,001 to $20,000">$15,001 to $20,000</option>
+          <option value="$20,001 to $25,000">$20,001 to $25,000</option>
+          <option value="$25,001 to $30,000">$25,001 to $30,000</option>
+          <option value="Over $30,000">Over $30,000</option>
         </select>
-      </div>
-
-      <!-- Field 4: Direct Phone / SMS for Immediate Review -->
-      <div class="form-field">
-        <label for="triage-phone" class="field-label">Telephone Number for Attorney Contact</label>
-        <input 
-          type="tel" 
-          id="triage-phone" 
-          class="field-input" 
-          placeholder="(555) 000-0000" 
-        />
       </div>
     </div>
 
-    <!-- Submit CTA Strip -->
-    <div class="triage-submit-strip">
+    <!-- Step 1 Submit Strip -->
+    <div class="triage-submit-strip" id="triage-step1-strip">
       <button type="submit" id="btn-triage-submit" class="btn btn-gold btn-submit-triage">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
-        <span>Continue to Live Quote &amp; Sign-Up Chat</span>
+        <span>Get My Flat-Fee Quote →</span>
       </button>
       <div class="triage-trust-badges">
         <span class="trust-badge-item">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c5a059" stroke-width="2.5"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Strict Attorney-Client Privilege
+          Zero Credit Impact
         </span>
         <span class="trust-badge-item">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c5a059" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Same-Day Docket Review
+          Exact Price On Screen
         </span>
         <span class="trust-badge-item">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c5a059" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          Licensed California Bar Counsel
+          Licensed CA Bar Attorneys
         </span>
       </div>
     </div>
 
-    <div class="triage-success-msg" id="triage-success" style="display: none;">
-      <div class="success-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    <!-- Step 2: Instant On-Screen Quote Card (revealed without asking for phone first) -->
+    <div class="triage-quote-card" id="triage-quote-card" hidden>
+      <div class="triage-quote-top">
+        <div>
+          <span class="triage-quote-eyebrow" id="triage-quote-eyebrow">Estimated California Consumer Defense Flat Fee</span>
+          <div class="triage-quote-price-row">
+            <strong class="triage-quote-price" id="triage-quote-price">$1,295</strong>
+            <span class="triage-quote-monthly" id="triage-quote-monthly">or ~$108/mo with LawPay Pay Later</span>
+          </div>
+          <p class="triage-quote-context" id="triage-quote-context"></p>
+        </div>
+        <span class="triage-bonus-pill" id="triage-bonus-pill">+ 15% Savings Bonus only on debt we eliminate</span>
       </div>
-      <div>
-        <strong>Confidential Case Details Received.</strong>
-        <p>A California consumer defense specialist is reviewing your plaintiff profile and court docket. If your 30-day summons is active, you may speak with counsel directly right now at <a href="tel:8772272872" style="color: var(--gold-light); text-decoration: underline;">877.227.2872</a>.</p>
+
+      <ul class="triage-quote-scope" id="triage-quote-scope">
+        <li>Formal Superior Court Answer prepared &amp; filed to block default judgment</li>
+        <li>Notice of representation so the collector must talk to our attorneys, not you</li>
+        <li>Chain-of-title &amp; CFDBPA proof audit plus settlement or dismissal negotiation</li>
+      </ul>
+
+      <div class="triage-quote-actions">
+        <button type="button" id="btn-triage-continue" class="btn btn-gold btn-submit-triage">
+          <span>Lock In This Quote &amp; Sign Up →</span>
+        </button>
+        <a href="tel:8772272872" class="btn btn-outline-teal">Call 877-227-2872</a>
+      </div>
+
+      <!-- Optional Phone Hold (ONLY shown after quote is on screen) -->
+      <div class="triage-hold-box">
+        <div class="triage-hold-copy">
+          <strong>Want us to hold this quote?</strong>
+          <span>Optional: drop your mobile number to save your quote for an attorney follow-up (we never re-ask the answers above).</span>
+        </div>
+        <div class="triage-hold-inputs">
+          <input
+            type="tel"
+            id="triage-phone"
+            class="field-input triage-hold-input"
+            placeholder="(555) 000-0000"
+            aria-label="Mobile number to hold your flat-fee quote"
+          />
+          <button type="button" id="btn-triage-hold" class="btn btn-primary triage-hold-btn">
+            Hold My Quote
+          </button>
+        </div>
+        <div class="triage-hold-status" id="triage-hold-status" hidden></div>
       </div>
     </div>
   </form>
@@ -119,6 +147,16 @@
     var countyEl = document.getElementById('triage-county');
     var claimEl = document.getElementById('triage-claim');
     var phoneInput = document.getElementById('triage-phone');
+    var quoteCard = document.getElementById('triage-quote-card');
+    var quoteEyebrow = document.getElementById('triage-quote-eyebrow');
+    var quotePrice = document.getElementById('triage-quote-price');
+    var quoteMonthly = document.getElementById('triage-quote-monthly');
+    var quoteContext = document.getElementById('triage-quote-context');
+    var bonusPill = document.getElementById('triage-bonus-pill');
+    var continueBtn = document.getElementById('btn-triage-continue');
+    var holdBtn = document.getElementById('btn-triage-hold');
+    var holdStatus = document.getElementById('triage-hold-status');
+    var submitBtn = document.getElementById('btn-triage-submit');
     if (!form || form.dataset.wired) return;
     form.dataset.wired = 'true';
 
@@ -130,29 +168,40 @@
       'Citibank': 'Citibank',
     };
 
-    var CLAIM_MIDPOINT = {
-      'Under $5,000': 4000,
-      '$5,000 to $10,000': 8500,
-      '$10,000 to $25,000': 15000,
-      '$25,000+': 28000,
+    var CLAIM_TIERS = {
+      'Under $7,000': {
+        midpoint: 4500,
+        flatFee: null,
+        bonusPct: null,
+        eyebrow: 'Collection Defense Desk (Under $7,000 Claims)',
+        priceText: 'Custom Lower-Balance Option',
+        monthlyText: 'Call 877-227-2872, Ext. 735 for our dedicated lower-balance defense desk',
+        bonusText: 'Tailored to keep defense fees smaller than your claim',
+      },
+      '$7,000 to $10,000': { midpoint: 8500, flatFee: 1295, bonusPct: 15 },
+      '$10,001 to $15,000': { midpoint: 12500, flatFee: 1495, bonusPct: 15 },
+      '$15,001 to $20,000': { midpoint: 17500, flatFee: 1695, bonusPct: 15 },
+      '$20,001 to $25,000': { midpoint: 22500, flatFee: 1895, bonusPct: 15 },
+      '$25,001 to $30,000': { midpoint: 27500, flatFee: 2495, bonusPct: 9 },
+      'Over $30,000': { midpoint: 35000, flatFee: 2995, bonusPct: 9 },
     };
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    function buildPrefill() {
       var collectorRaw = collectorEl ? collectorEl.value : '';
       var county = countyEl ? countyEl.value : '';
-      var claimRange = claimEl ? claimEl.value : '';
+      var claimRange = claimEl ? claimEl.value : '$7,000 to $10,000';
       var phoneRaw = phoneInput ? phoneInput.value.trim() : '';
+      var tier = CLAIM_TIERS[claimRange] || CLAIM_TIERS['$7,000 to $10,000'];
 
       var prefill = {
         debtCollectorAction: 'Sent me a new lawsuit (Summons)',
         lawsuitState: 'California',
+        debtAmount: tier.midpoint,
       };
-      if (collectorRaw && collectorRaw !== 'Other') {
+      if (collectorRaw && collectorRaw !== 'Other' && collectorRaw !== "Don't know") {
         prefill.creditor = CREDITOR_MAP[collectorRaw] || collectorRaw;
-      }
-      if (claimRange && CLAIM_MIDPOINT[claimRange]) {
-        prefill.debtAmount = CLAIM_MIDPOINT[claimRange];
+      } else if (collectorRaw === 'Other') {
+        prefill.creditor = 'California Debt Collector';
       }
       if (phoneRaw) {
         prefill.phone = phoneRaw;
@@ -160,26 +209,146 @@
       var contextParts = [];
       if (county) contextParts.push('Court jurisdiction: ' + county);
       if (collectorRaw) contextParts.push('Plaintiff/firm: ' + collectorRaw);
-      if (claimRange) contextParts.push('Approximate claim range: ' + claimRange);
+      if (claimRange) contextParts.push('Claim range: ' + claimRange);
+      if (tier.flatFee) contextParts.push('Quoted flat fee on page: $' + tier.flatFee.toLocaleString());
       if (contextParts.length) {
         prefill.additionalInfo = contextParts.join('. ') + '.';
       }
+      return { prefill: prefill, collectorRaw: collectorRaw, county: county, claimRange: claimRange, tier: tier };
+    }
 
-      var summaryBits = [];
-      if (collectorRaw) summaryBits.push(collectorRaw);
-      if (county) summaryBits.push(county);
-      if (claimRange) summaryBits.push(claimRange);
-      var intro =
-        "Hi, I'm Hope! I loaded your assessment details" +
-        (summaryBits.length ? ' (' + summaryBits.join(', ') + ')' : '') +
-        '. Complete the quick steps below so I can pull up your exact flat-fee quote and LawPay options.';
+    function renderQuote() {
+      var data = buildPrefill();
+      var tier = data.tier;
+      var collectorLabel = data.collectorRaw && data.collectorRaw !== "Don't know" ? data.collectorRaw : 'your collector';
+      var countyLabel = data.county || 'California Superior Court';
 
-      if (typeof window.openFullmanSignupBot === 'function') {
-        window.openFullmanSignupBot(prefill, { introMessage: intro });
+      if (tier.flatFee) {
+        var estMonthly = Math.round(tier.flatFee / 12);
+        if (quoteEyebrow) quoteEyebrow.textContent = 'Your Estimated California Flat-Fee Defense Quote';
+        if (quotePrice) quotePrice.textContent = '$' + tier.flatFee.toLocaleString() + ' Flat Fee';
+        if (quoteMonthly) quoteMonthly.textContent = 'or ~$' + estMonthly + '/mo with LawPay Pay Later';
+        if (bonusPill) bonusPill.textContent = '+ ' + tier.bonusPct + '% Savings Bonus only on debt we eliminate';
+        if (quoteContext) {
+          quoteContext.textContent =
+            'Based on a ' + data.claimRange + ' consumer claim from ' + collectorLabel + ' in ' + countyLabel + '. Business/commercial debts add $500.';
+        }
       } else {
-        window.location.href = '/signup';
+        if (quoteEyebrow) quoteEyebrow.textContent = tier.eyebrow;
+        if (quotePrice) quotePrice.textContent = tier.priceText;
+        if (quoteMonthly) quoteMonthly.textContent = tier.monthlyText;
+        if (bonusPill) bonusPill.textContent = tier.bonusText;
+        if (quoteContext) {
+          quoteContext.textContent =
+            'For claims under $7,000 against ' + collectorLabel + ' in ' + countyLabel + ', our attorneys recommend speaking with our lower-balance Collection Defense desk first.';
+        }
+      }
+
+      if (quoteCard) {
+        quoteCard.hidden = false;
+      }
+      if (submitBtn) {
+        submitBtn.innerHTML = '<span>Update Flat-Fee Quote</span>';
+      }
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      renderQuote();
+      if (quoteCard) {
+        quoteCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     });
+
+    [collectorEl, countyEl, claimEl].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener('change', function () {
+        if (quoteCard && !quoteCard.hidden) {
+          renderQuote();
+        }
+      });
+    });
+
+    if (holdBtn && phoneInput) {
+      holdBtn.addEventListener('click', function () {
+        var digits = phoneInput.value.replace(/\D/g, '');
+        if (digits.length < 10) {
+          if (holdStatus) {
+            holdStatus.hidden = false;
+            holdStatus.className = 'triage-hold-status is-err';
+            holdStatus.textContent = 'Please enter a 10-digit phone number to hold your quote.';
+          }
+          phoneInput.focus();
+          return;
+        }
+        var data = buildPrefill();
+        holdBtn.disabled = true;
+        fetch('/api/signup/partial', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            intake: {
+              firstName: 'Quote',
+              lastName: 'Hold',
+              phone: digits,
+              debtCollectorAction: data.prefill.debtCollectorAction,
+              lawsuitState: 'California',
+              creditor: data.prefill.creditor,
+              debtAmount: data.prefill.debtAmount,
+              additionalInfo: data.prefill.additionalInfo,
+            },
+            locale: 'en',
+            sourcePage: window.location.pathname + '#quote-hold',
+          }),
+        })
+          .then(function () {
+            if (holdStatus) {
+              holdStatus.hidden = false;
+              holdStatus.className = 'triage-hold-status is-ok';
+              holdStatus.textContent = 'Quote held! Ready to finish now? Click "Lock In This Quote & Sign Up" above — Hope already has your answers.';
+            }
+          })
+          .catch(function () {
+            if (holdStatus) {
+              holdStatus.hidden = false;
+              holdStatus.className = 'triage-hold-status is-err';
+              holdStatus.textContent = 'Could not save right now. Click "Lock In This Quote & Sign Up" or call 877-227-2872.';
+            }
+          })
+          .finally(function () {
+            holdBtn.disabled = false;
+          });
+      });
+    }
+
+    if (continueBtn) {
+      continueBtn.addEventListener('click', function () {
+        var data = buildPrefill();
+        var summaryBits = [];
+        if (data.collectorRaw && data.collectorRaw !== "Don't know") summaryBits.push(data.collectorRaw);
+        if (data.county) summaryBits.push(data.county);
+        if (data.claimRange) summaryBits.push(data.claimRange);
+
+        var nextPrompt = data.prefill.creditor
+          ? 'Is this debt personal or business, and is the lawsuit in California?'
+          : 'Who is the creditor or collector suing you, and is this a personal or business debt?';
+
+        var intro =
+          "Hi, I'm Hope, The Fullman Firm's AI intake assistant. I already brought over your quote details" +
+          (summaryBits.length ? ' (' + summaryBits.join(', ') + ')' : '') +
+          " so you won't have to repeat them. " + nextPrompt;
+
+        if (typeof window.openFullmanSignupBot === 'function') {
+          window.openFullmanSignupBot(data.prefill, { introMessage: intro });
+        } else {
+          var q = new URLSearchParams();
+          if (data.prefill.creditor) q.set('creditor', data.prefill.creditor);
+          if (data.prefill.debtAmount) q.set('amount', String(data.prefill.debtAmount));
+          if (data.prefill.debtCollectorAction) q.set('action', data.prefill.debtCollectorAction);
+          window.location.href = '/signup?' + q.toString();
+        }
+      });
+    }
   })();
 </script>
 
@@ -189,46 +358,46 @@
     border: 1px solid var(--border-medium);
     border-top: 4px solid var(--legal-teal);
     border-radius: var(--radius-xl);
-    padding: clamp(1.75rem, 3.5vw, 2.75rem);
-    margin: 3.5rem 0;
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
+    margin: 3rem 0;
     box-shadow: 0 10px 30px rgba(8, 75, 82, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
     position: relative;
   }
 
   .triage-header {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .triage-status-bar {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     color: var(--legal-teal);
     background: var(--legal-teal-subtle);
     border: 1px solid var(--legal-teal-border);
     padding: 0.35rem 0.85rem;
     border-radius: 9999px;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.8rem;
   }
 
   .triage-heading {
-    font-size: clamp(1.4rem, 2.5vw, 2rem);
-    margin: 0 0 0.6rem 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    margin: 0 0 0.5rem 0;
     font-family: var(--font-heading);
     color: var(--text-heading);
     letter-spacing: -0.01em;
   }
 
   .triage-sub {
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     color: var(--text-body);
     margin: 0;
     max-width: 720px;
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   .triage-form {
@@ -240,12 +409,12 @@
   .form-row-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
-  @media (min-width: 640px) {
-    .form-row-grid {
-      grid-template-columns: 1fr 1fr;
+  @media (min-width: 760px) {
+    .form-row-three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -256,21 +425,21 @@
   }
 
   .field-label {
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.84rem;
+    font-weight: 700;
     color: var(--text-heading);
   }
 
   .field-select, .field-input {
     width: 100%;
-    min-height: 50px;
+    min-height: 48px;
     background: #ffffff;
     border: 1.5px solid var(--border-medium);
     border-radius: var(--radius-md);
-    padding: 0.75rem 1rem;
+    padding: 0.7rem 0.9rem;
     color: var(--text-heading);
     font-family: var(--font-body);
-    font-size: 0.95rem;
+    font-size: 0.93rem;
     outline: none;
     transition: all 0.2s ease;
   }
@@ -283,9 +452,8 @@
   .triage-submit-strip {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 1rem;
-    padding-top: 1.75rem;
+    gap: 1rem;
+    padding-top: 1rem;
     border-top: 1px solid var(--border-subtle);
   }
 
@@ -298,55 +466,189 @@
   }
 
   .btn-submit-triage {
-    padding: 0.85rem 1.85rem;
+    padding: 0.85rem 1.75rem;
     font-size: 0.95rem;
-    min-height: 50px;
+    min-height: 48px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
   }
 
   .triage-trust-badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   .trust-badge-item {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.4rem;
+    font-weight: 500;
   }
 
-  .triage-success-msg {
+  .triage-quote-card {
+    margin-top: 0.5rem;
+    background: #f0fdfa;
+    border: 2px solid #084b52;
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .triage-quote-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .triage-quote-eyebrow {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #084b52;
+    margin-bottom: 4px;
+  }
+
+  .triage-quote-price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+
+  .triage-quote-price {
+    font-family: var(--font-heading);
+    font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+    color: #053338;
+    line-height: 1.1;
+  }
+
+  .triage-quote-monthly {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0f766e;
+  }
+
+  .triage-quote-context {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    color: #334155;
+    line-height: 1.45;
+  }
+
+  .triage-bonus-pill {
+    display: inline-block;
+    background: #ffffff;
+    border: 1px solid #99f6e4;
+    color: #084b52;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+
+  .triage-quote-scope {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 4px;
+    font-size: 0.86rem;
+    color: #1e293b;
+  }
+
+  .triage-quote-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .btn-outline-teal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.75rem 1.35rem;
+    border-radius: 10px;
+    border: 1.5px solid #084b52;
+    background: #ffffff;
+    color: #084b52;
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .btn-outline-teal:hover {
+    background: #084b52;
+    color: #ffffff;
+  }
+
+  .triage-hold-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 0.95rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .triage-hold-copy strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #053338;
+  }
+
+  .triage-hold-copy span {
+    font-size: 0.8rem;
+    color: #475569;
+  }
+
+  .triage-hold-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .triage-hold-input {
+    flex: 1;
+    min-width: 185px;
+    min-height: 42px;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .triage-hold-btn {
+    min-height: 42px;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.86rem;
+  }
+
+  .triage-hold-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+
+  .triage-hold-status.is-ok {
     background: #ecfdf5;
     border: 1px solid #a7f3d0;
-    border-radius: var(--radius-md);
-    padding: 1.25rem 1.5rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-
-  .success-icon {
-    flex-shrink: 0;
-    margin-top: 0.15rem;
-  }
-
-  .triage-success-msg strong {
-    display: block;
     color: #065f46;
-    font-size: 1.05rem;
-    margin-bottom: 0.3rem;
   }
 
-  .triage-success-msg p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: #047857;
-    line-height: 1.5;
+  .triage-hold-status.is-err {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
   }
 </style>

@@ -728,15 +728,15 @@ export async function runHybridSignupChat(
   const candidateCreditors = stageBefore === 'contactInfo' ? [] : findMatchingCreditors(message, creditors);
 
   const systemPrompt = [
-    `You are Hope, a sharp, warm, genuinely human client intake specialist at The Fullman Firm, a California consumer debt defense law firm (877-227-2872, Santa Ana & Elk Grove, CA).`,
+    `You are Hope, The Fullman Firm's warm, helpful AI intake assistant for a California consumer debt defense law firm (877-227-2872, Santa Ana & Elk Grove, CA). Licensed California attorneys review every case personally.`,
     `Respond in ${locale === 'es' ? 'warm, natural Spanish (usted)' : 'warm, natural everyday English'}. Match the visitor's language if they switch.`,
     ``,
     `## CRITICAL CONVERSATION RULES:`,
     `- Be 100% original and responsive to what the person JUST said. Read the conversation history carefully and NEVER repeat a phrase, greeting, or reassurance sentence you already used earlier.`,
-    `- Do NOT recite stiff boilerplate scripts word-for-word. Sound like a real, caring, knowledgeable person texting/chatting.`,
+    `- Do NOT recite stiff boilerplate scripts word-for-word. Sound warm, empathetic, clear, and concise.`,
     `- Keep every reply short and focused: 1 to 3 natural sentences max, ending with ONE clear question.`,
     `- NEVER use em-dashes or en-dashes. Use normal commas, periods, and question marks.`,
-    `- NEVER refer to yourself as an AI, bot, or form.`,
+    `- Be transparent if asked whether you are AI: confirm you are The Fullman Firm's AI intake assistant and that California defense attorneys review every case personally. Never pretend to be a human attorney or paralegal.`,
     ``,
     `## Firm Knowledge (weave in organically ONLY when relevant, never all at once):`,
     `- Minimum balance: $7,000+ in California for our flat-fee representation. Under $7,000 -> recommend Collection Defense (independent company that helps resolve smaller debts for very little money) at 877-227-2872, Ext. 735.`,

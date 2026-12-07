@@ -103,6 +103,10 @@ const {
 
   <!-- Results Panel -->
   <div class="calc-results-portal" id="calc-results-panel" style="display: none;" aria-live="polite">
+    <div class="deadline-conversion-headline" id="result-conversion-headline">
+      Your Answer is due —. You have 30 days.
+    </div>
+
     <div class="results-visual-container">
       <div class="metric-gauge-card">
         <span class="gauge-caption">Time Remaining</span>
@@ -146,10 +150,33 @@ const {
           <span>Call 877.227.2872</span>
         </a>
         <a href="/signup" id="deadline-calc-signup-btn" class="btn btn-gold">
-          <span>Get Instant Quote with Hope &rarr;</span>
+          <span>Get My Flat-Fee Quote &rarr;</span>
         </a>
       </div>
     </div>
+
+    <!-- Text Me My Deadline Micro-Capture -->
+    <form class="deadline-sms-bar" id="deadline-sms-form">
+      <div class="deadline-sms-copy">
+        <strong>Text me my deadline</strong>
+        <span>Save your exact court date to your phone so it doesn't slip past.</span>
+      </div>
+      <div class="deadline-sms-inputs">
+        <input
+          type="tel"
+          id="deadline-sms-phone"
+          class="deadline-sms-input"
+          placeholder="(714) 555-0199"
+          inputmode="tel"
+          autocomplete="tel"
+          required
+        />
+        <button type="submit" id="deadline-sms-submit" class="btn btn-primary deadline-sms-btn">
+          Text Me My Deadline
+        </button>
+      </div>
+      <div class="deadline-sms-status" id="deadline-sms-status" hidden></div>
+    </form>
   </div>
 </div>
 
@@ -164,6 +191,12 @@ const {
     const badgeEl = document.getElementById('result-badge');
     const adviceEl = document.getElementById('result-action-advice');
     const statuteTagEl = document.getElementById('result-statute-tag');
+    const headlineEl = document.getElementById('result-conversion-headline');
+    const smsForm = document.getElementById('deadline-sms-form') as HTMLFormElement | null;
+    const smsPhoneInput = document.getElementById('deadline-sms-phone') as HTMLInputElement | null;
+    const smsSubmitBtn = document.getElementById('deadline-sms-submit') as HTMLButtonElement | null;
+    const smsStatusEl = document.getElementById('deadline-sms-status');
+    const signupBtn = document.getElementById('deadline-calc-signup-btn') as HTMLAnchorElement | null;
 
     const methodCards = document.querySelectorAll('.method-card');
     methodCards.forEach(card => {
@@ -215,9 +248,24 @@ const {
 
       const options: Intl.DateTimeFormatOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const formattedDate = deadlineDate.toLocaleDateString('en-US', options);
+      const shortDate = deadlineDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
       if (deadlineDateEl) deadlineDateEl.textContent = formattedDate;
       if (statuteTagEl) statuteTagEl.textContent = statute;
+      if (headlineEl) {
+        headlineEl.textContent =
+          diffDays < 0
+            ? `Your deadline passed on ${shortDate} (${Math.abs(diffDays)} days ago). Act now to block or vacate default.`
+            : `Your Answer is due ${shortDate}. You have ${diffDays} ${diffDays === 1 ? 'day' : 'days'}.`;
+      }
+      if (signupBtn) {
+        const params = new URLSearchParams({
+          served: servedDateInput.value,
+          deadline: formattedDate,
+          days: String(diffDays),
+        });
+        signupBtn.href = `/signup?${params.toString()}`;
+      }
 
       if (daysRemainingEl && badgeEl && adviceEl && daysLabelEl) {
         daysRemainingEl.textContent = Math.abs(diffDays).toString();
@@ -261,14 +309,66 @@ const {
       }
     }
 
-    const signupBtn = document.getElementById('deadline-calc-signup-btn');
     let lastDeadlineSummary = '';
 
     if (calcBtn) {
       calcBtn.addEventListener('click', calculate);
     }
 
-    const origCalculate = calculate;
+    if (smsPhoneInput) {
+      smsPhoneInput.addEventListener('input', () => {
+        const d = smsPhoneInput.value.replace(/\D/g, '').replace(/^1(\d{10})$/, '$1').slice(0, 10);
+        if (d.length > 6) smsPhoneInput.value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+        else if (d.length > 3) smsPhoneInput.value = `(${d.slice(0, 3)}) ${d.slice(3)}`;
+        else smsPhoneInput.value = d;
+      });
+    }
+
+    if (smsForm && smsPhoneInput && smsStatusEl) {
+      smsForm.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const digits = smsPhoneInput.value.replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+        if (!/^\d{10}$/.test(digits)) {
+          smsStatusEl.hidden = false;
+          smsStatusEl.className = 'deadline-sms-status is-err';
+          smsStatusEl.textContent = 'Please enter a valid 10-digit mobile number.';
+          return;
+        }
+        const deadlineText = deadlineDateEl ? deadlineDateEl.textContent || '' : '';
+        const daysNum = daysRemainingEl ? daysRemainingEl.textContent || '' : '';
+        const daysUnit = daysLabelEl ? daysLabelEl.textContent || '' : '';
+        if (smsSubmitBtn) smsSubmitBtn.disabled = true;
+        try {
+          await fetch('/api/signup/partial', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              intake: {
+                firstName: 'Deadline',
+                lastName: 'Reminder',
+                phone: digits,
+                debtCollectorAction: 'Sent me a new lawsuit (Summons)',
+                lawsuitState: 'California',
+                additionalInfo: `Requested SMS deadline reminder: Answer due ${deadlineText} (${daysNum} ${daysUnit}).`,
+              },
+              locale: 'en',
+              sourcePage: `${window.location.pathname}#deadline-sms`,
+            }),
+          });
+          const fmt = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+          smsStatusEl.hidden = false;
+          smsStatusEl.className = 'deadline-sms-status is-ok';
+          smsStatusEl.textContent = `Saved! Your ${deadlineText} deadline reminder is logged for ${fmt}. Click "Get My Flat-Fee Quote" above to see your defense price now.`;
+        } catch {
+          smsStatusEl.hidden = false;
+          smsStatusEl.className = 'deadline-sms-status is-err';
+          smsStatusEl.textContent = 'Could not save right now. Call 877-227-2872 or click Get My Flat-Fee Quote above.';
+        } finally {
+          if (smsSubmitBtn) smsSubmitBtn.disabled = false;
+        }
+      });
+    }
+
     if (signupBtn) {
       signupBtn.addEventListener('click', (ev) => {
         if (typeof (window as any).openFullmanSignupBot !== 'function') return;
@@ -288,12 +388,11 @@ const {
             additionalInfo: lastDeadlineSummary,
           },
           {
-            introMessage: `Hi, I'm Hope! I brought over your California summons deadline (${deadlineText}, ${daysNum} ${daysUnit}). Let's get your flat-fee defense quote so we can protect you from default judgment right away.`,
+            introMessage: `Hi, I'm Hope, The Fullman Firm's AI intake assistant. I brought over your calculated Answer deadline (${deadlineText}, ${daysNum} ${daysUnit}). What is the amount they're claiming you owe and who is the creditor suing you?`,
           }
         );
       });
     }
-    void origCalculate;
   }
 
   if (typeof document !== 'undefined') {
@@ -305,6 +404,86 @@ const {
 </script>
 
 <style>
+  .deadline-conversion-headline {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    font-weight: 700;
+    color: #053338;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-left: 4px solid #084b52;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+
+  .deadline-sms-bar {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .deadline-sms-copy strong {
+    display: block;
+    font-size: 0.9rem;
+    color: #053338;
+  }
+
+  .deadline-sms-copy span {
+    font-size: 0.8rem;
+    color: #475569;
+  }
+
+  .deadline-sms-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .deadline-sms-input {
+    flex: 1;
+    min-width: 190px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.92rem;
+    font-family: inherit;
+    color: #1e2430;
+  }
+
+  .deadline-sms-input:focus {
+    outline: none;
+    border-color: #084b52;
+  }
+
+  .deadline-sms-btn {
+    white-space: nowrap;
+  }
+
+  .deadline-sms-status {
+    font-size: 0.82rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .deadline-sms-status.is-ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+  }
+
+  .deadline-sms-status.is-err {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+
   .calculator-engine-wrapper {
     background: var(--bg-surface);
     border: 1px solid var(--slate-border-strong);

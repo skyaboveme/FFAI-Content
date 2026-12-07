@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
+import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
 ---
 
 <BaseLayout
-  title="Online Self-Signup & Instant Quote | The Fullman Firm"
-  description="Get an instant flat-fee quote for your California debt lawsuit defense, review included legal services, sign terms online, and complete payment via LawPay."
+  title="Get Your Flat-Fee California Debt Defense Quote | The Fullman Firm"
+  description="Answer 4 quick questions to see your exact flat-fee California debt defense quote (most cases from $1,295 or ~$108/mo Pay Later). Licensed attorneys review every case."
   activePath="/signup"
   lang="en"
   alternates={[
@@ -13,26 +14,294 @@ import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
     { lang: 'es', href: '/es/registro' },
   ]}
 >
-  <section style="padding: 32px 20px 64px; background: var(--bg-darkest);">
-    <div style="max-width: 1120px; margin: 0 auto;">
-      <div style="max-width: 720px; margin: 0 auto 22px; text-align: center;">
-        <p style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin-bottom: 8px;">
-          California Debt Lawsuit Defense · Instant Online Quote
+  <section class="signup-hero-band">
+    <div class="signup-container">
+      <div class="signup-intro">
+        <p class="signup-kicker">
+          Founded 2005 · California State Bar Licensed Defense Attorneys
         </p>
-        <h1 style="font-family: var(--font-serif); font-size: clamp(1.75rem, 3.2vw, 2.4rem); color: var(--legal-teal); margin-bottom: 8px;">
-          Sign Up Online in Minutes
+        <h1 class="signup-h1">
+          Get Your Flat-Fee Defense Quote in 60 Seconds
         </h1>
-        <p style="color: var(--text-body); max-width: 620px; margin: 0 auto; font-size: 0.98rem;">
-          Chat directly with Hope to see how our California defense attorneys can protect you, get your flat-fee quote, and complete checkout securely via LawPay.
+        <p class="signup-sub">
+          Most California defense cases start at <strong>$1,295 flat fee</strong> (or as low as <strong>~$108/mo</strong> with LawPay Pay Later), plus a Savings Bonus based only on what we actually save you. Zero credit impact to check.
         </p>
+      </div>
+
+      <!-- 3-Step Value & Expectation Strip -->
+      <div class="signup-3step-strip" aria-label="How online sign-up works">
+        <div class="signup-step-pill">
+          <span class="signup-step-num">1</span>
+          <div>
+            <strong>Answer 4 Quick Questions</strong>
+            <span>Takes ~60 seconds · Zero credit check</span>
+          </div>
+        </div>
+        <div class="signup-step-pill">
+          <span class="signup-step-num">2</span>
+          <div>
+            <strong>See Your Exact Flat Fee</strong>
+            <span>Most cases from $1,295 (or Pay Later monthly)</span>
+          </div>
+        </div>
+        <div class="signup-step-pill">
+          <span class="signup-step-num">3</span>
+          <div>
+            <strong>Attorney Files Your Answer</strong>
+            <span>Licensed CA counsel blocks default judgment</span>
+          </div>
+        </div>
       </div>
 
       <HopeHomeShowcase lang="en" />
 
-      <p style="text-align: center; margin: 16px 0 0; font-size: 0.84rem; color: var(--text-muted);">
+      <p class="signup-alt-link">
         Prefer a quick step-by-step form with no chat?{' '}
-        <a href="/signup/form" style="color: var(--legal-teal); font-weight: 600;">Open Fast Quote Form →</a>
+        <a href="/signup/form">Open 60-Second Form (No Chat) →</a>
       </p>
+
+      <!-- What Your Flat Fee Covers & First 24 Hours -->
+      <div class="signup-assurance-grid">
+        <div class="signup-assurance-card">
+          <h2>What Your Flat Fee Includes</h2>
+          <ul>
+            <li><strong>Formal Superior Court Answer (Form PLD-C-010):</strong> Drafted, served, and filed to stop default judgment and 25% wage garnishment.</li>
+            <li><strong>All Collector Communication:</strong> Collectors and opposing counsel deal directly with our attorneys, not you.</li>
+            <li><strong>Evidentiary Challenge &amp; Discovery:</strong> We demand the original contract, chain of title, and account proof under Cal. Civ. Code § 1788.58.</li>
+            <li><strong>Settlement Negotiation:</strong> We buy 6 to 18 months of leverage and fight for the lowest possible dismissal or affordable settlement.</li>
+          </ul>
+          <p class="signup-scope-note">
+            *Our firm handles California balances of $7,000 or more. Balances under $7,000 receive an immediate referral to Collection Defense (877-227-2872, Ext. 735).
+          </p>
+        </div>
+
+        <div class="signup-assurance-card">
+          <h2>Exactly What Happens in Your First 24 Hours</h2>
+          <ol class="signup-24h-list">
+            <li>
+              <strong>Immediate Confirmation:</strong> Your signed retainer and LawPay receipt are logged, and your case file opens in our California legal portal.
+            </li>
+            <li>
+              <strong>Attorney Docket Review (Same or Next Business Day):</strong> A California-licensed attorney reviews your summons, plaintiff, and exact court deadline.
+            </li>
+            <li>
+              <strong>Defense Action Plan:</strong> Our legal team contacts you to confirm your court paperwork and prepares your verified Answer ahead of your deadline.
+            </li>
+          </ol>
+
+          <div class="signup-partners-mini">
+            <div class="signup-partner-chip">
+              <img src="/images/attorney-adam.jpg" alt="Adam C. Fullman" width="44" height="44" loading="lazy" />
+              <div><strong>Adam C. Fullman</strong><span>CA Bar #211910</span></div>
+            </div>
+            <div class="signup-partner-chip">
+              <img src="/images/attorney-sam.jpg" alt="Sam Dehbozorgi" width="44" height="44" loading="lazy" />
+              <div><strong>Sam Dehbozorgi</strong><span>CA Bar #318281</span></div>
+            </div>
+            <div class="signup-partner-chip">
+              <img src="/images/attorney-chris.jpg" alt="Christopher J. Peters" width="44" height="44" loading="lazy" />
+              <div><strong>Christopher J. Peters</strong><span>CA Bar #261262</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
+
+  <ReviewsCarousel lang="en" />
 </BaseLayout>
+
+<style>
+  .signup-hero-band {
+    padding: 24px 20px 44px;
+    background: var(--bg-darkest);
+  }
+
+  .signup-container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  .signup-intro {
+    max-width: 760px;
+    margin: 0 auto 18px;
+    text-align: center;
+  }
+
+  .signup-kicker {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-gold);
+    margin: 0 0 6px;
+  }
+
+  .signup-h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+    color: var(--legal-teal);
+    margin: 0 0 8px;
+    line-height: 1.2;
+  }
+
+  .signup-sub {
+    color: var(--text-body);
+    max-width: 680px;
+    margin: 0 auto;
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  .signup-3step-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 auto 18px;
+  }
+
+  .signup-step-pill {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #084b52;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    box-shadow: 0 4px 14px rgba(8, 75, 82, 0.06);
+  }
+
+  .signup-step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #084b52;
+    color: #facc87;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .signup-step-pill strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #053338;
+    line-height: 1.2;
+  }
+
+  .signup-step-pill span {
+    display: block;
+    font-size: 0.77rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  .signup-alt-link {
+    text-align: center;
+    margin: 14px 0 28px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+
+  .signup-alt-link a {
+    color: var(--legal-teal);
+    font-weight: 700;
+  }
+
+  .signup-assurance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 12px;
+  }
+
+  .signup-assurance-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 8px 24px rgba(8, 75, 82, 0.06);
+  }
+
+  .signup-assurance-card h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: #084b52;
+  }
+
+  .signup-assurance-card ul,
+  .signup-24h-list {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: #334155;
+    line-height: 1.5;
+  }
+
+  .signup-scope-note {
+    margin: 10px 0 0;
+    font-size: 0.78rem;
+    color: #64748b;
+    line-height: 1.45;
+  }
+
+  .signup-partners-mini {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .signup-partner-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 8px;
+  }
+
+  .signup-partner-chip img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    border: 2px solid #d49438;
+    flex-shrink: 0;
+  }
+
+  .signup-partner-chip strong {
+    display: block;
+    font-size: 0.74rem;
+    color: #0f172a;
+    line-height: 1.15;
+  }
+
+  .signup-partner-chip span {
+    display: block;
+    font-size: 0.66rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  @media (max-width: 820px) {
+    .signup-3step-strip,
+    .signup-assurance-grid,
+    .signup-partners-mini {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
