@@ -1459,10 +1459,13 @@ const isEs = lang === 'es';
             });
           });
         };
-        credInput.addEventListener('focus', () => openMenu(credInput.value));
+        credInput.addEventListener('focus', () => {
+          if (credInput.value.trim().length >= 1) openMenu(credInput.value);
+        });
         credInput.addEventListener('input', () => {
           dkBtn?.classList.remove('is-active');
-          openMenu(credInput.value);
+          if (credInput.value.trim().length >= 1) openMenu(credInput.value);
+          else closeMenu();
         });
         credInput.addEventListener('blur', () => setTimeout(closeMenu, 140));
       }
