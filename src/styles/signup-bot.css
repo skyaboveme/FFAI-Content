@@ -375,22 +375,74 @@
 .ff-cred-helper {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 10px 12px;
-  box-shadow: 0 2px 8px rgba(8, 75, 82, 0.05);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(8, 75, 82, 0.06);
 }
 
-.ff-cred-helper-label {
-  font-size: 0.76rem;
-  color: #64748b;
-  margin-bottom: 7px;
-}
-
-.ff-cred-helper-row {
+.ff-debt-cred-form {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ff-debt-cred-form .ff-field {
+  margin-bottom: 0;
+}
+
+.ff-currency-wrap {
+  position: relative;
+  display: flex;
   align-items: center;
+}
+
+.ff-currency-prefix {
+  position: absolute;
+  left: 12px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #475569;
+  pointer-events: none;
+}
+
+.ff-currency-input {
+  padding-left: 26px;
+}
+
+.ff-cred-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ff-cred-label-row label {
+  margin-bottom: 0;
+}
+
+.ff-dontknow-pill {
+  background: #f8fafc;
+  color: #084b52;
+  border: 1px solid rgba(8, 75, 82, 0.3);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ff-dontknow-pill:hover,
+.ff-dontknow-pill.is-active {
+  background: #084b52;
+  color: #ffffff;
+  border-color: #084b52;
+}
+
+.ff-debt-cred-submit {
+  width: 100%;
+  margin-top: 2px;
 }
 
 .ff-referral-card {

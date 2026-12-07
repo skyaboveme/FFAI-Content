@@ -793,7 +793,7 @@ export async function runHybridSignupChat(
           outsideCalifornia: nextStage === 'outsideCalifornia',
           isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
           quickReplies: getQuickRepliesForStage(nextStage, merged, locale),
-          showCreditorHelper: nextStage === 'debtAndCreditor' && !merged.creditor,
+          showCreditorHelper: nextStage === 'debtAndCreditor',
           modelUsed: model,
         };
       }
@@ -814,7 +814,7 @@ export async function runHybridSignupChat(
     outsideCalifornia: nextStage === 'outsideCalifornia',
     isDebtBuyer: isDebtBuyerCreditor(fallbackMerged.creditor),
     quickReplies: getQuickRepliesForStage(nextStage, fallbackMerged, locale),
-    showCreditorHelper: nextStage === 'debtAndCreditor' && !fallbackMerged.creditor,
+    showCreditorHelper: nextStage === 'debtAndCreditor',
     modelUsed: 'fallback',
   };
 }

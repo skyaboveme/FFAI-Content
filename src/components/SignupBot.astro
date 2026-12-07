@@ -868,33 +868,61 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         `);
       }
 
-      // Optional compact creditor lookup helper when Hope asks for amount & creditor
-      if (state.showCreditorHelper) {
+      // Inline Amount Owed + Creditor form whenever Hope asks for amount & creditor
+      if (state.stage === 'debtAndCreditor' || state.showCreditorHelper) {
+        const isEs = state.lang === 'es';
+        const amtId = `ff-inline-amt-${mode}`;
         const comboId = `ff-inline-cred-${mode}`;
         const menuId = `ff-inline-cred-menu-${mode}`;
+        const existingAmt =
+          typeof state.intake.debtAmount === 'number' && Number.isFinite(state.intake.debtAmount) && state.intake.debtAmount > 0
+            ? Math.round(state.intake.debtAmount).toLocaleString('en-US')
+            : '';
+        const existingCred = state.intake.creditor || '';
+        const isDontKnow = existingCred.toLowerCase() === "don't know" || existingCred.toLowerCase() === 'no sé';
         parts.push(`
-          <div class="ff-cred-helper">
-            <div class="ff-cred-helper-label">${
-              state.lang === 'es'
-                ? 'Opcional: busque el nombre del acreedor o simplemente escríbalo abajo'
-                : 'Optional: look up a creditor name or just type your answer below'
-            }</div>
-            <div class="ff-cred-helper-row">
-              <div class="ff-combo-wrap" style="flex:1;">
+          <form class="ff-cred-helper ff-debt-cred-form" data-debt-creditor-form novalidate>
+            <div class="ff-field">
+              <label for="${amtId}">${isEs ? 'Monto que dicen que debe' : 'Amount owed'}</label>
+              <div class="ff-currency-wrap">
+                <span class="ff-currency-prefix" aria-hidden="true">$</span>
+                <input
+                  id="${amtId}"
+                  name="debtAmount"
+                  class="ff-input ff-currency-input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="${isEs ? 'ej. 12,500' : 'e.g. 12,500'}"
+                  value="${esc(existingAmt)}"
+                />
+              </div>
+            </div>
+            <div class="ff-field">
+              <div class="ff-cred-label-row">
+                <label for="${comboId}">${isEs ? 'Acreedor / Cobrador' : 'Creditor / Debt Collector'}</label>
+                <button type="button" class="ff-dontknow-pill ${isDontKnow ? 'is-active' : ''}" data-cred-dontknow>
+                  ${isEs ? 'No sé el acreedor' : "Don't know creditor"}
+                </button>
+              </div>
+              <div class="ff-combo-wrap">
                 <input
                   id="${comboId}"
+                  name="creditor"
                   class="ff-input"
                   type="text"
                   autocomplete="off"
-                  placeholder="${state.lang === 'es' ? 'Buscar acreedor (ej. Midland, Portfolio...)' : 'Search creditor (e.g. Midland, Portfolio Recovery...)'}"
+                  placeholder="${isEs ? 'Buscar acreedor (ej. Midland, Portfolio Recovery...)' : 'Search creditor (e.g. Midland, Portfolio Recovery...)'}"
+                  value="${esc(existingCred)}"
                 />
                 <div id="${menuId}" class="ff-combo-menu" role="listbox" hidden></div>
               </div>
-              <button type="button" class="ff-reply-pill" data-cred-dontknow>
-                ${state.lang === 'es' ? 'No sé el acreedor' : "Don't know creditor"}
-              </button>
             </div>
-          </div>
+            <div class="ff-field-error" data-debt-cred-error hidden></div>
+            <button type="submit" class="ff-btn-primary ff-debt-cred-submit">
+              ${isEs ? 'Continuar →' : 'Continue →'}
+            </button>
+          </form>
         `);
       }
 
@@ -919,18 +947,92 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         });
       });
 
-      const dkBtn = helpersEl.querySelector('[data-cred-dontknow]');
-      dkBtn?.addEventListener('click', () => {
-        if (state.busy) return;
-        state.intake.creditor = "Don't know";
-        sendChatMessage(
-          state.lang === 'es' ? 'No sé el nombre del acreedor todavía.' : "I don't know the creditor name yet."
-        );
-      });
+      const parseAmountInput = (rawVal) => {
+        const cleaned = String(rawVal || '').trim().replace(/[$,\s]/g, '');
+        if (!cleaned) return null;
+        const kMatch = cleaned.match(/^(\d+(?:\.\d+)?)k$/i);
+        const num = kMatch ? Number(kMatch[1]) * 1000 : Number(cleaned.replace(/[^0-9.]/g, ''));
+        return Number.isFinite(num) && num > 0 ? Math.round(num) : null;
+      };
 
-      // Wire autocomplete menu for optional creditor lookup
+      const debtCredForm = helpersEl.querySelector('[data-debt-creditor-form]');
+      const amtInput = helpersEl.querySelector(`#ff-inline-amt-${mode}`);
       const credInput = helpersEl.querySelector(`#ff-inline-cred-${mode}`);
       const credMenu = helpersEl.querySelector(`#ff-inline-cred-menu-${mode}`);
+      const dkBtn = helpersEl.querySelector('[data-cred-dontknow]');
+      const errBox = helpersEl.querySelector('[data-debt-cred-error]');
+
+      const showFormError = (msg) => {
+        if (!errBox) return;
+        errBox.textContent = msg;
+        errBox.hidden = !msg;
+      };
+
+      const submitDebtCreditor = (overrideCreditor) => {
+        if (state.busy) return;
+        const isEs = state.lang === 'es';
+        const parsedAmt = parseAmountInput(amtInput?.value || '');
+        const rawCred =
+          typeof overrideCreditor === 'string' ? overrideCreditor : String(credInput?.value || '').trim();
+
+        if (!parsedAmt && !rawCred) {
+          showFormError(
+            isEs
+              ? 'Ingrese el monto que dicen que debe y el nombre del acreedor.'
+              : 'Please enter the amount owed and creditor name.'
+          );
+          amtInput?.focus();
+          return;
+        }
+        showFormError('');
+
+        if (parsedAmt) state.intake.debtAmount = parsedAmt;
+        if (rawCred) state.intake.creditor = rawCred;
+
+        const isDk = rawCred.toLowerCase() === "don't know" || rawCred.toLowerCase() === 'no sé';
+        const amtLabel = parsedAmt ? `$${parsedAmt.toLocaleString('en-US')}` : '';
+
+        let msg = '';
+        if (amtLabel && rawCred) {
+          if (isDk) {
+            msg = isEs
+              ? `${amtLabel}, no sé el nombre del acreedor todavía.`
+              : `${amtLabel}, I don't know the creditor name yet.`;
+          } else {
+            msg = isEs ? `${amtLabel} con ${rawCred}` : `${amtLabel} with ${rawCred}`;
+          }
+        } else if (amtLabel) {
+          msg = amtLabel;
+        } else if (isDk) {
+          msg = isEs ? 'No sé el nombre del acreedor todavía.' : "I don't know the creditor name yet.";
+        } else {
+          msg = rawCred;
+        }
+
+        sendChatMessage(msg);
+      };
+
+      debtCredForm?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        submitDebtCreditor();
+      });
+
+      dkBtn?.addEventListener('click', () => {
+        if (state.busy) return;
+        const parsedAmt = parseAmountInput(amtInput?.value || '');
+        if (parsedAmt) {
+          submitDebtCreditor("Don't know");
+          return;
+        }
+        if (credInput) {
+          credInput.value = state.lang === 'es' ? 'No sé' : "Don't know";
+        }
+        dkBtn.classList.add('is-active');
+        showFormError('');
+        amtInput?.focus();
+      });
+
+      // Wire autocomplete menu for creditor lookup
       if (credInput && credMenu) {
         let currentItems = [];
         const closeMenu = () => {
@@ -973,23 +1075,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               const chosenName = currentItems[Number(itemBtn.getAttribute('data-inline-cidx'))];
               if (!chosenName) return;
               closeMenu();
-              state.intake.creditor = chosenName;
-              const hasAmt = Number(state.intake.debtAmount) >= 7000;
-              if (hasAmt) {
-                sendChatMessage(chosenName);
+              credInput.value = chosenName;
+              dkBtn?.classList.remove('is-active');
+              showFormError('');
+              const parsedAmt = parseAmountInput(amtInput?.value || '');
+              if (!parsedAmt) {
+                amtInput?.focus();
               } else {
-                credInput.value = chosenName;
-                if (chatInput) {
-                  chatInput.value = `${chosenName}, $`;
-                  chatInput.focus();
-                }
+                debtCredForm?.querySelector('.ff-debt-cred-submit')?.focus();
               }
             });
           });
         };
 
         credInput.addEventListener('focus', () => openMenu(credInput.value));
-        credInput.addEventListener('input', () => openMenu(credInput.value));
+        credInput.addEventListener('input', () => {
+          dkBtn?.classList.remove('is-active');
+          openMenu(credInput.value);
+        });
         credInput.addEventListener('blur', () => setTimeout(closeMenu, 140));
       }
     }
@@ -1732,7 +1835,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         if (cleaned.debtCollectorAction && state.stage === 'issue') {
           state.stage = 'debtAndCreditor';
           state.quickReplies = [];
-          state.showCreditorHelper = !state.intake.creditor;
+          state.showCreditorHelper = true;
         }
         capturePartialLeadIfReady();
       }
