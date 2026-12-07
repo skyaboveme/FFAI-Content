@@ -171,9 +171,10 @@ export function calculateQuote(
   // Rule 3: Instant quote requires Summons + approved creditor (matches existing handleRules)
   const isSummons = action === 'sent me a new lawsuit (summons)';
   if (!isSummons) {
+    const isPreLawsuit = action.includes('collection phone calls') || action.includes('letters');
     return {
       qualified: false,
-      disqualificationReason: 'post_judgment_or_enforcement',
+      disqualificationReason: isPreLawsuit ? 'pre_lawsuit_collections' : 'post_judgment_or_enforcement',
       status: 'manual_review',
       flatFee: 0,
       businessSurcharge: 0,

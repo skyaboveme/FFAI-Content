@@ -44,6 +44,7 @@ export type Locale = 'en' | 'es';
 
 export type DebtCollectorAction =
   | 'Sent me a new lawsuit (Summons)'
+  | 'Receiving collection phone calls or letters'
   | 'Put a lien on my property (Abstract of Judgment)'
   | 'Garnishing my paycheck (Wage Garnishment)'
   | 'Taking money from my bank account (Bank Levy)';
