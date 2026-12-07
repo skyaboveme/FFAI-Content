@@ -1277,16 +1277,32 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return;
         }
 
+        const fullName = `${state.intake.firstName || ''} ${state.intake.lastName || ''}`.trim();
+        const totalDisplay = Number(q.flatFee + q.installmentFee).toLocaleString('en-US');
+        const totalPayable = Number(q.totalFee || (q.flatFee + q.installmentFee + (q.courtFee || 0))).toLocaleString('en-US');
+
         if (state.accepted) {
-          const body = c.acceptedBody.replace('{quote}', q.quoteNumber);
+          const acceptedHeading =
+            state.lang === 'es'
+              ? `Listo para Pagar en LawPay ($${totalPayable})`
+              : `Ready for LawPay Checkout ($${totalPayable})`;
+          const acceptedText =
+            state.lang === 'es'
+              ? `Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Al hacer clic abajo se abrirá una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later).`
+              : `Your agreement is saved under Quote #${q.quoteNumber}. Clicking below will open a new window to secure LawPay checkout pre-filled with $${totalPayable} (pay upfront or choose Pay Later).`;
+          const openBtnLabel =
+            state.lang === 'es'
+              ? `Abrir Ventana de LawPay ($${totalPayable}) →`
+              : `Open LawPay Window ($${totalPayable}) →`;
+
           cardEl.innerHTML = `
             <div class="ff-quote-banner">
-              <h4>${esc(c.acceptedTitle)}</h4>
-              <p>${esc(body)}</p>
+              <h4>${esc(acceptedHeading)}</h4>
+              <p>${esc(acceptedText)}</p>
             </div>
             <div class="ff-options-list">
               <a class="ff-btn-primary" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
-                ${esc(c.openLawPay)}
+                ${esc(openBtnLabel)}
               </a>
               <a class="ff-btn-secondary" style="text-align:center;" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
                 ${esc(c.openSummary)}
@@ -1296,8 +1312,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return;
         }
 
-        const fullName = `${state.intake.firstName || ''} ${state.intake.lastName || ''}`.trim();
-        const totalDisplay = Number(q.flatFee + q.installmentFee).toLocaleString('en-US');
         const services = SERVICES[state.lang] || SERVICES.en;
 
         cardEl.innerHTML = `
@@ -1357,13 +1371,20 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               ${
                 state.busy
                   ? state.lang === 'es'
-                    ? 'Redirigiendo a LawPay...'
-                    : 'Redirecting to LawPay...'
+                    ? 'Guardando acuerdo...'
+                    : 'Saving agreement...'
                   : state.lang === 'es'
-                    ? `ACEPTAR E IR A LAWPAY ($${totalDisplay}) →`
-                    : `ACCEPT & PROCEED TO LAWPAY ($${totalDisplay}) →`
+                    ? `ACEPTAR TÉRMINOS ($${totalPayable}) →`
+                    : `ACCEPT TERMS & CONTINUE ($${totalPayable}) →`
               }
             </button>
+            <div class="ff-pay-note" style="margin-top:8px;">
+              ${
+                state.lang === 'es'
+                  ? `A continuación se abrirá una nueva ventana en LawPay con $${esc(totalPayable)} prellenado.`
+                  : `Next, you will open a new LawPay window pre-filled with $${esc(totalPayable)}.`
+              }
+            </div>
             <div class="ff-pay-note">
               <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
                 ${esc(c.openSummary)}
@@ -1385,9 +1406,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             return;
           }
           await submitAcceptance(name);
-          const payUrl = state.accepted?.lawpayUrl || q.lawpayUrl;
-          if (state.accepted && payUrl) {
-            window.location.href = payUrl;
+          if (state.accepted) {
+            const handoffMsg =
+              state.lang === 'es'
+                ? `¡Gracias, ${name}! Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Haga clic abajo para abrir una nueva ventana en LawPay con $${totalPayable} prellenado (puede pagar de una vez o elegir Pay Later).`
+                : `Thank you, ${name}! Your agreement is saved under Quote #${q.quoteNumber}. Click below to open a new window to LawPay pre-filled with $${totalPayable} (you can pay upfront or choose a Pay Later plan).`;
+            streamAssistantMessage(handoffMsg, {
+              thinkingMs: 360,
+              onDone: () => {
+                render();
+                scrollBottom();
+              },
+            });
           }
         });
       }
