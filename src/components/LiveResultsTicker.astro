@@ -55,11 +55,17 @@ const tickerItems = [...CASE_RESULTS, ...CASE_RESULTS];
   .ticker-content {
     display: flex;
     width: max-content;
-    animation: tickerLoop 45s linear infinite;
+    animation: tickerLoop 110s linear infinite;
   }
 
   .ticker-content:hover {
     animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-content {
+      animation-duration: 220s;
+    }
   }
 
   @keyframes tickerLoop {
