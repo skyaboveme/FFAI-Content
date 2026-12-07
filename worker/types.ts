@@ -44,6 +44,7 @@ export interface Env {
   MYCASE_CLIENT_SECRET?: string;
   MYCASE_REDIRECT_URI?: string;
   ADMIN_TOKEN?: string;
+  LAWPAY_WEBHOOK_SECRET?: string;
   NOTIFY_WEBHOOK_URL?: string;
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
@@ -168,6 +169,10 @@ export interface LeadRecord {
   sms_sent_at?: string | null;
   firm_notified_at?: string | null;
   followup_24h_sent_at?: string | null;
+  lawpay_paid_at?: string | null;
+  lawpay_transaction_id?: string | null;
+  contacted_at?: string | null;
+  admin_notes?: string | null;
   created_at: string;
   updated_at: string;
 }

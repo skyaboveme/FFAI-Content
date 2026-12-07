@@ -378,6 +378,7 @@ export async function runFollowUpSweep(env: Env): Promise<{ checked: number; sen
     `SELECT * FROM signup_leads
      WHERE status = 'qualified'
        AND accepted_at IS NULL
+       AND lawpay_paid_at IS NULL
        AND followup_24h_sent_at IS NULL
        AND total_fee > 0
        AND created_at <= datetime('now', '-20 hours')

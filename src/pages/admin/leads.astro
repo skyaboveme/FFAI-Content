@@ -1,0 +1,1212 @@
+---
+export const prerender = true;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Lead & LawPay Follow-Up Dashboard · The Fullman Firm</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --teal: #084b52;
+        --teal-dark: #053338;
+        --gold: #d49438;
+        --gold-light: #facc87;
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --ink: #0f172a;
+        --muted: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      /* Login Screen */
+      .login-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: linear-gradient(135deg, #053338 0%, #084b52 55%, #0c5f68 100%);
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: 430px;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 32px 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        border-top: 5px solid var(--gold);
+      }
+
+      .login-brand {
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 6px;
+      }
+
+      .login-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.5rem;
+        margin: 0 0 8px;
+        color: var(--ink);
+      }
+
+      .login-sub {
+        margin: 0 0 22px;
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 6px;
+      }
+
+      .text-input {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 0.94rem;
+        font-family: inherit;
+        color: var(--ink);
+      }
+
+      .text-input:focus {
+        outline: none;
+        border-color: var(--teal);
+        box-shadow: 0 0 0 3px rgba(8, 75, 82, 0.14);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 9px;
+        padding: 9px 14px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+        color: #1b1f28;
+        font-weight: 700;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-teal {
+        background: var(--teal);
+        color: #ffffff;
+      }
+
+      .btn-teal:hover {
+        background: var(--teal-dark);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: #334155;
+        border-color: #cbd5e1;
+      }
+
+      .btn-outline:hover {
+        background: #f8fafc;
+        border-color: var(--teal);
+        color: var(--teal);
+      }
+
+      .btn-paid {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+      }
+
+      .btn-paid:hover {
+        background: #047857;
+        color: #ffffff;
+      }
+
+      .btn-paid.is-active {
+        background: #047857;
+        color: #ffffff;
+        border-color: #047857;
+      }
+
+      .btn-danger {
+        background: #ffffff;
+        color: #b91c1c;
+        border-color: #fecaca;
+      }
+
+      .btn-danger:hover {
+        background: #fef2f2;
+      }
+
+      .login-err {
+        margin-top: 12px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 0.84rem;
+      }
+
+      /* Dashboard Shell */
+      .topbar {
+        background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+        color: #ffffff;
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        border-bottom: 3px solid var(--gold);
+      }
+
+      .topbar-left h1 {
+        margin: 0;
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.25rem;
+        letter-spacing: 0.01em;
+      }
+
+      .topbar-sub {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 2px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .topbar-btn {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .topbar-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .wrap {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 22px 20px 60px;
+      }
+
+      /* KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .kpi-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+        font-family: inherit;
+      }
+
+      .kpi-card:hover {
+        border-color: var(--teal);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(8, 75, 82, 0.08);
+      }
+
+      .kpi-card.is-highlight {
+        border-left: 4px solid #dc2626;
+      }
+
+      .kpi-card.is-amber {
+        border-left: 4px solid #d97706;
+      }
+
+      .kpi-card.is-teal {
+        border-left: 4px solid var(--teal);
+      }
+
+      .kpi-card.is-green {
+        border-left: 4px solid #059669;
+      }
+
+      .kpi-label {
+        font-size: 0.76rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .kpi-value {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 4px 0 2px;
+      }
+
+      .kpi-sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      /* Toolbar */
+      .toolbar {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tab-btn {
+        background: #f8fafc;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .tab-btn.is-active {
+        background: var(--teal);
+        color: #ffffff;
+        border-color: var(--teal);
+      }
+
+      .search-box {
+        width: 280px;
+        max-width: 100%;
+        padding: 8px 13px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 999px;
+        font-size: 0.86rem;
+        font-family: inherit;
+      }
+
+      .search-box:focus {
+        outline: none;
+        border-color: var(--teal);
+      }
+
+      /* Status Integrations Strip */
+      .status-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .pill-ind {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-weight: 600;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+
+      .dot.is-on {
+        background: #10b981;
+      }
+
+      /* Lead Cards List */
+      .leads-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .lead-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      }
+
+      .lead-card.is-paid {
+        border-left: 4px solid #059669;
+      }
+
+      .lead-card.is-unpaid-accepted {
+        border-left: 4px solid #d97706;
+      }
+
+      .lead-card.is-dropoff {
+        border-left: 4px solid #dc2626;
+      }
+
+      .lead-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .lead-name-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .lead-name {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.08rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .badge-accepted-unpaid {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+      }
+
+      .badge-qualified {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+
+      .badge-partial {
+        background: #ffe4e6;
+        color: #9f1239;
+        border: 1px solid #fecdd3;
+      }
+
+      .badge-paid {
+        background: #d1fae5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+
+      .badge-review {
+        background: #ede9fe;
+        color: #5b21b6;
+        border: 1px solid #ddd6fe;
+      }
+
+      .badge-under {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+      }
+
+      .badge-contacted {
+        background: #e0f2fe;
+        color: #075985;
+        border: 1px solid #bae6fd;
+      }
+
+      .lead-meta {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .lead-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 16px;
+        padding: 12px 14px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        margin-bottom: 12px;
+      }
+
+      .kv-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .kv-val {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin-top: 2px;
+        word-break: break-word;
+      }
+
+      .kv-val a {
+        color: var(--teal);
+        text-decoration: none;
+      }
+
+      .kv-val a:hover {
+        text-decoration: underline;
+      }
+
+      .lead-note-preview {
+        font-size: 0.83rem;
+        color: #334155;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-bottom: 12px;
+      }
+
+      .lead-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .notes-editor {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .notes-editor textarea {
+        width: 100%;
+        min-height: 72px;
+        padding: 9px 12px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.86rem;
+        resize: vertical;
+      }
+
+      .notes-editor-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 48px 20px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        color: var(--muted);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--teal-dark);
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        z-index: 100;
+      }
+
+      @media (max-width: 900px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .lead-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .kpi-grid,
+        .lead-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="login-view" class="login-shell">
+      <div class="login-card">
+        <div class="login-brand">The Fullman Firm</div>
+        <h1 class="login-title">Lead &amp; LawPay Dashboard</h1>
+        <p class="login-sub">
+          View everyone who filled out Hope's intake form, follow up with anyone who hasn't completed LawPay, and track
+          paid sign-ups.
+        </p>
+        <form id="login-form">
+          <label class="field-label" for="admin-token-input">Admin Access Token</label>
+          <input
+            id="admin-token-input"
+            class="text-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Paste your ADMIN_TOKEN"
+            required
+          />
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;">
+            Unlock Dashboard →
+          </button>
+          <div id="login-error" class="login-err" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-view" hidden>
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>The Fullman Firm · Lead &amp; LawPay Follow-Up</h1>
+          <div class="topbar-sub" id="last-updated">Loading leads...</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="topbar-btn" id="btn-refresh">Refresh</button>
+          <button type="button" class="topbar-btn" id="btn-csv">Export CSV</button>
+          <button type="button" class="topbar-btn" id="btn-logout">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="wrap">
+        <div class="kpi-grid">
+          <button type="button" class="kpi-card is-highlight" data-kpi-filter="unpaid_all">
+            <div class="kpi-label">Didn't Finish LawPay</div>
+            <div class="kpi-value" id="kpi-unpaid">0</div>
+            <div class="kpi-sub">Form submitted, not yet marked paid</div>
+          </button>
+          <button type="button" class="kpi-card is-amber" data-kpi-filter="accepted_unpaid">
+            <div class="kpi-label">Opened LawPay · Unpaid</div>
+            <div class="kpi-value" id="kpi-accepted-unpaid">0</div>
+            <div class="kpi-sub">Agreed to terms, check LawPay receipt</div>
+          </button>
+          <button type="button" class="kpi-card is-teal" data-kpi-filter="dropped">
+            <div class="kpi-label">Dropped Before Agreeing</div>
+            <div class="kpi-value" id="kpi-dropped">0</div>
+            <div class="kpi-sub">Partial info, quoted, or manual review</div>
+          </button>
+          <button type="button" class="kpi-card is-green" data-kpi-filter="paid">
+            <div class="kpi-label">Completed LawPay</div>
+            <div class="kpi-value" id="kpi-paid">0</div>
+            <div class="kpi-sub">Marked paid manually or via webhook</div>
+          </button>
+        </div>
+
+        <div class="status-strip" id="status-strip"></div>
+
+        <div class="toolbar">
+          <div class="tabs" id="filter-tabs">
+            <button type="button" class="tab-btn is-active" data-filter="unpaid_all">Didn't Finish LawPay</button>
+            <button type="button" class="tab-btn" data-filter="accepted_unpaid">Opened LawPay (Unpaid)</button>
+            <button type="button" class="tab-btn" data-filter="dropped">Dropped Off (No Agree)</button>
+            <button type="button" class="tab-btn" data-filter="paid">Paid on LawPay</button>
+            <button type="button" class="tab-btn" data-filter="under_min">Under $7k</button>
+            <button type="button" class="tab-btn" data-filter="all">All Leads</button>
+          </div>
+          <input
+            type="search"
+            id="search-input"
+            class="search-box"
+            placeholder="Search name, phone, email, creditor, quote #..."
+          />
+        </div>
+
+        <div id="leads-list" class="leads-list"></div>
+      </main>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script is:inline>
+      (function () {
+        const TOKEN_KEY = 'ffai_admin_token';
+        const loginView = document.getElementById('login-view');
+        const appView = document.getElementById('app-view');
+        const loginForm = document.getElementById('login-form');
+        const tokenInput = document.getElementById('admin-token-input');
+        const loginError = document.getElementById('login-error');
+        const leadsListEl = document.getElementById('leads-list');
+        const statusStripEl = document.getElementById('status-strip');
+        const searchInput = document.getElementById('search-input');
+        const lastUpdatedEl = document.getElementById('last-updated');
+        const toastEl = document.getElementById('toast');
+
+        let adminToken = '';
+        let allLeads = [];
+        let activeFilter = 'unpaid_all';
+        let searchTerm = '';
+        let openNotesId = null;
+        let toastTimer = null;
+
+        function showToast(msg) {
+          if (!toastEl) return;
+          toastEl.textContent = msg;
+          toastEl.hidden = false;
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastEl.hidden = true;
+          }, 2600);
+        }
+
+        function esc(s) {
+          return String(s ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function fmtPhone(raw) {
+          const d = String(raw || '').replace(/\D/g, '');
+          if (d.length === 10) return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+          return raw || '—';
+        }
+
+        function fmtMoney(n) {
+          const v = Number(n);
+          if (!Number.isFinite(v) || v <= 0) return '—';
+          return `$${Math.round(v).toLocaleString('en-US')}`;
+        }
+
+        function fmtDate(raw) {
+          if (!raw) return '—';
+          const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T') + 'Z';
+          const d = new Date(normalized);
+          if (isNaN(d.getTime())) return raw;
+          return d.toLocaleString('en-US', {
+            timeZone: 'America/Los_Angeles',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          }) + ' PT';
+        }
+
+        function isUnpaidActionable(lead) {
+          if (lead.lawpay_paid_at) return false;
+          return lead.status !== 'under_minimum' && lead.status !== 'outside_california';
+        }
+
+        function isDroppedBeforeAgree(lead) {
+          if (lead.lawpay_paid_at) return false;
+          return lead.status === 'partial' || lead.status === 'qualified' || lead.status === 'manual_review';
+        }
+
+        function isOpenedLawpayUnpaid(lead) {
+          return !lead.lawpay_paid_at && lead.status === 'accepted';
+        }
+
+        function getBadge(lead) {
+          if (lead.lawpay_paid_at) return { cls: 'badge-paid', label: 'Paid on LawPay' };
+          if (lead.status === 'accepted') return { cls: 'badge-accepted-unpaid', label: 'Opened LawPay · Unpaid' };
+          if (lead.status === 'qualified') return { cls: 'badge-qualified', label: "Quoted · Didn't Agree" };
+          if (lead.status === 'partial') return { cls: 'badge-partial', label: 'Partial Drop-Off' };
+          if (lead.status === 'manual_review') return { cls: 'badge-review', label: 'Manual Review' };
+          if (lead.status === 'under_minimum') return { cls: 'badge-under', label: 'Under $7k Referral' };
+          return { cls: 'badge-under', label: lead.status || 'Lead' };
+        }
+
+        function updateKpis() {
+          const unpaidAll = allLeads.filter(isUnpaidActionable).length;
+          const acceptedUnpaid = allLeads.filter(isOpenedLawpayUnpaid).length;
+          const dropped = allLeads.filter(isDroppedBeforeAgree).length;
+          const paid = allLeads.filter((l) => Boolean(l.lawpay_paid_at)).length;
+
+          document.getElementById('kpi-unpaid').textContent = String(unpaidAll);
+          document.getElementById('kpi-accepted-unpaid').textContent = String(acceptedUnpaid);
+          document.getElementById('kpi-dropped').textContent = String(dropped);
+          document.getElementById('kpi-paid').textContent = String(paid);
+        }
+
+        function getFilteredLeads() {
+          const q = searchTerm.trim().toLowerCase();
+          return allLeads.filter((lead) => {
+            if (activeFilter === 'unpaid_all' && !isUnpaidActionable(lead)) return false;
+            if (activeFilter === 'accepted_unpaid' && !isOpenedLawpayUnpaid(lead)) return false;
+            if (activeFilter === 'dropped' && !isDroppedBeforeAgree(lead)) return false;
+            if (activeFilter === 'paid' && !lead.lawpay_paid_at) return false;
+            if (activeFilter === 'under_min' && lead.status !== 'under_minimum') return false;
+
+            if (!q) return true;
+            const hay = [
+              lead.first_name,
+              lead.last_name,
+              lead.phone,
+              lead.email,
+              lead.creditor,
+              lead.quote_number,
+              lead.admin_notes,
+              lead.debt_collector_action,
+            ]
+              .join(' ')
+              .toLowerCase();
+            return hay.includes(q);
+          });
+        }
+
+        function renderLeads() {
+          updateKpis();
+          const list = getFilteredLeads();
+          if (!list.length) {
+            leadsListEl.innerHTML = `<div class="empty-state">No leads match this filter right now.</div>`;
+            return;
+          }
+
+          leadsListEl.innerHTML = list
+            .map((lead) => {
+              const badge = getBadge(lead);
+              const cardCls = lead.lawpay_paid_at
+                ? 'is-paid'
+                : lead.status === 'accepted'
+                  ? 'is-unpaid-accepted'
+                  : isDroppedBeforeAgree(lead)
+                    ? 'is-dropoff'
+                    : '';
+              const fullName = `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || 'Unnamed Lead';
+              const summaryUrl = lead.access_token
+                ? `${window.location.origin}/api/signup/summary/${lead.quote_number}?token=${encodeURIComponent(lead.access_token)}`
+                : '';
+              const feeVal = lead.total_fee || lead.flat_fee;
+              const isNotesOpen = openNotesId === lead.id;
+
+              return `
+                <article class="lead-card ${cardCls}" data-lead-id="${esc(lead.id)}">
+                  <div class="lead-top">
+                    <div>
+                      <div class="lead-name-row">
+                        <span class="lead-name">${esc(fullName)}</span>
+                        <span class="badge ${badge.cls}">${esc(badge.label)}</span>
+                        ${
+                          lead.contacted_at
+                            ? `<span class="badge badge-contacted">Contacted ${esc(fmtDate(lead.contacted_at))}</span>`
+                            : ''
+                        }
+                      </div>
+                      <div class="lead-meta">
+                        Quote #${esc(lead.quote_number || '—')} · Submitted ${esc(fmtDate(lead.created_at))}
+                        ${lead.accepted_at ? ` · Agreed ${esc(fmtDate(lead.accepted_at))}` : ''}
+                        ${lead.lawpay_paid_at ? ` · Paid ${esc(fmtDate(lead.lawpay_paid_at))}` : ''}
+                        ${lead.source_page ? ` · From ${esc(lead.source_page)}` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lead-grid">
+                    <div>
+                      <div class="kv-label">Phone</div>
+                      <div class="kv-val">
+                        ${lead.phone ? `<a href="tel:+1${esc(lead.phone)}">${esc(fmtPhone(lead.phone))}</a>` : '—'}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Email</div>
+                      <div class="kv-val">
+                        ${lead.email ? `<a href="mailto:${esc(lead.email)}">${esc(lead.email)}</a>` : '—'}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Creditor</div>
+                      <div class="kv-val">${esc(lead.creditor || '—')}</div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Debt / Flat Fee</div>
+                      <div class="kv-val">
+                        ${esc(fmtMoney(lead.debt_amount))} · <strong>${esc(fmtMoney(feeVal))}</strong>
+                        ${lead.savings_bonus_pct ? ` (+${esc(lead.savings_bonus_pct)}%)` : ''}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Issue</div>
+                      <div class="kv-val">${esc(lead.debt_collector_action || '—')}</div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Debt Type</div>
+                      <div class="kv-val">${esc(lead.debt_type || '—')}</div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Details</div>
+                      <div class="kv-val">${esc(lead.additional_info || '—')}</div>
+                    </div>
+                    <div>
+                      <div class="kv-label">Follow-Up / Sync</div>
+                      <div class="kv-val">
+                        ${lead.followup_24h_sent_at ? '24h sent' : 'No 24h yet'} · MyCase: ${esc(lead.mycase_sync_status || 'none')}
+                      </div>
+                    </div>
+                  </div>
+
+                  ${
+                    lead.admin_notes && !isNotesOpen
+                      ? `<div class="lead-note-preview"><strong>Staff Note:</strong> ${esc(lead.admin_notes)}</div>`
+                      : ''
+                  }
+
+                  <div class="lead-actions">
+                    <button
+                      type="button"
+                      class="btn btn-paid ${lead.lawpay_paid_at ? 'is-active' : ''}"
+                      data-action="toggle-paid"
+                    >
+                      ${lead.lawpay_paid_at ? '✓ Paid on LawPay (Undo)' : 'Mark Paid on LawPay'}
+                    </button>
+                    <button type="button" class="btn btn-outline" data-action="toggle-contacted">
+                      ${lead.contacted_at ? '✓ Contacted (Undo)' : 'Mark Contacted'}
+                    </button>
+                    ${
+                      summaryUrl
+                        ? `<button type="button" class="btn btn-outline" data-action="copy-quote" data-url="${esc(summaryUrl)}">Copy Quote Link</button>`
+                        : ''
+                    }
+                    ${
+                      lead.lawpay_url
+                        ? `<a class="btn btn-outline" href="${esc(lead.lawpay_url)}" target="_blank" rel="noopener">Open LawPay Link ↗</a>`
+                        : ''
+                    }
+                    <button type="button" class="btn btn-outline" data-action="toggle-notes">
+                      ${lead.admin_notes ? 'Edit Note' : 'Add Note'}
+                    </button>
+                    <button type="button" class="btn btn-danger" data-action="delete-lead">Delete</button>
+                  </div>
+
+                  ${
+                    isNotesOpen
+                      ? `
+                        <div class="notes-editor">
+                          <textarea data-notes-input placeholder="Add follow-up notes, call outcome, or LawPay receipt reference...">${esc(lead.admin_notes || '')}</textarea>
+                          <div class="notes-editor-row">
+                            <button type="button" class="btn btn-teal" data-action="save-notes">Save Note</button>
+                            <button type="button" class="btn btn-outline" data-action="cancel-notes">Cancel</button>
+                          </div>
+                        </div>
+                      `
+                      : ''
+                  }
+                </article>
+              `;
+            })
+            .join('');
+        }
+
+        async function updateLead(leadId, patch) {
+          const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${adminToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(patch),
+          });
+          if (!res.ok) {
+            showToast('Could not update lead.');
+            return;
+          }
+          const data = await res.json();
+          if (data.lead) {
+            allLeads = allLeads.map((l) => (l.id === leadId ? data.lead : l));
+            renderLeads();
+          }
+        }
+
+        async function deleteLead(leadId) {
+          const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${adminToken}` },
+          });
+          if (!res.ok) {
+            showToast('Could not delete lead.');
+            return;
+          }
+          allLeads = allLeads.filter((l) => l.id !== leadId);
+          renderLeads();
+          showToast('Lead removed.');
+        }
+
+        async function fetchLeads(tokenToUse) {
+          const res = await fetch('/api/admin/leads', {
+            headers: { Authorization: `Bearer ${tokenToUse}` },
+          });
+          if (!res.ok) return null;
+          return res.json();
+        }
+
+        function renderStatusStrip(meta) {
+          const items = [
+            { label: 'LawPay Auto-Webhook', on: Boolean(meta.lawpayWebhookConfigured) },
+            { label: 'Email Alerts', on: Boolean(meta.emailConfigured) },
+            { label: 'SMS Alerts', on: Boolean(meta.smsConfigured) },
+            { label: 'MyCase Sync', on: Boolean(meta.mycaseConfigured) },
+          ];
+          statusStripEl.innerHTML = items
+            .map(
+              (it) =>
+                `<span class="pill-ind"><span class="dot ${it.on ? 'is-on' : ''}"></span>${esc(it.label)}: ${it.on ? 'Active' : 'Not set'}</span>`
+            )
+            .join('');
+        }
+
+        async function loadDashboard(tokenToUse) {
+          const data = await fetchLeads(tokenToUse);
+          if (!data || !Array.isArray(data.leads)) return false;
+          adminToken = tokenToUse;
+          try {
+            sessionStorage.setItem(TOKEN_KEY, tokenToUse);
+          } catch {}
+          allLeads = data.leads;
+          renderStatusStrip(data);
+          loginView.hidden = true;
+          appView.hidden = false;
+          lastUpdatedEl.textContent = `${allLeads.length} total leads · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+          renderLeads();
+          return true;
+        }
+
+        function setFilter(nextFilter) {
+          activeFilter = nextFilter;
+          document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-filter') === nextFilter);
+          });
+          renderLeads();
+        }
+
+        function exportCsv() {
+          const list = getFilteredLeads();
+          const cols = [
+            'quote_number',
+            'status',
+            'lawpay_paid_at',
+            'contacted_at',
+            'first_name',
+            'last_name',
+            'phone',
+            'email',
+            'creditor',
+            'debt_amount',
+            'total_fee',
+            'debt_type',
+            'debt_collector_action',
+            'accepted_at',
+            'admin_notes',
+            'created_at',
+          ];
+          const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          const lines = [cols.join(',')].concat(list.map((row) => cols.map((c) => csvCell(row[c])).join(',')));
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `fullman-leads-${activeFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+
+        // Event wiring
+        loginForm?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          loginError.hidden = true;
+          const val = String(tokenInput.value || '').trim();
+          if (!val) return;
+          const ok = await loadDashboard(val);
+          if (!ok) {
+            loginError.textContent = 'Invalid admin token. Please try again.';
+            loginError.hidden = false;
+          }
+        });
+
+        document.getElementById('btn-refresh')?.addEventListener('click', async () => {
+          await loadDashboard(adminToken);
+          showToast('Leads refreshed.');
+        });
+
+        document.getElementById('btn-csv')?.addEventListener('click', exportCsv);
+
+        document.getElementById('btn-logout')?.addEventListener('click', () => {
+          adminToken = '';
+          allLeads = [];
+          try {
+            sessionStorage.removeItem(TOKEN_KEY);
+          } catch {}
+          appView.hidden = true;
+          loginView.hidden = false;
+          tokenInput.value = '';
+        });
+
+        document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setFilter(btn.getAttribute('data-filter') || 'unpaid_all'));
+        });
+
+        document.querySelectorAll('[data-kpi-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => setFilter(btn.getAttribute('data-kpi-filter') || 'unpaid_all'));
+        });
+
+        searchInput?.addEventListener('input', () => {
+          searchTerm = searchInput.value || '';
+          renderLeads();
+        });
+
+        leadsListEl?.addEventListener('click', async (ev) => {
+          const btn = ev.target?.closest?.('[data-action]');
+          if (!btn) return;
+          const card = btn.closest('[data-lead-id]');
+          const leadId = card?.getAttribute('data-lead-id');
+          if (!leadId) return;
+          const lead = allLeads.find((l) => l.id === leadId);
+          if (!lead) return;
+
+          const action = btn.getAttribute('data-action');
+          if (action === 'toggle-paid') {
+            const nextPaid = !lead.lawpay_paid_at;
+            await updateLead(leadId, { lawpayPaid: nextPaid });
+            showToast(nextPaid ? 'Marked paid on LawPay.' : 'Moved back to unpaid.');
+          } else if (action === 'toggle-contacted') {
+            const nextContacted = !lead.contacted_at;
+            await updateLead(leadId, { contacted: nextContacted });
+            showToast(nextContacted ? 'Marked contacted.' : 'Unmarked contacted.');
+          } else if (action === 'copy-quote') {
+            const u = btn.getAttribute('data-url') || '';
+            try {
+              await navigator.clipboard.writeText(u);
+              showToast('Quote summary link copied.');
+            } catch {
+              showToast('Copy failed.');
+            }
+          } else if (action === 'toggle-notes') {
+            openNotesId = openNotesId === leadId ? null : leadId;
+            renderLeads();
+          } else if (action === 'cancel-notes') {
+            openNotesId = null;
+            renderLeads();
+          } else if (action === 'save-notes') {
+            const ta = card.querySelector('[data-notes-input]');
+            const notes = String(ta?.value || '');
+            openNotesId = null;
+            await updateLead(leadId, { adminNotes: notes });
+            showToast('Note saved.');
+          } else if (action === 'delete-lead') {
+            if (window.confirm(`Delete lead for ${lead.first_name || ''} ${lead.last_name || ''} (#${lead.quote_number})?`)) {
+              await deleteLead(leadId);
+            }
+          }
+        });
+
+        // Auto-unlock from URL ?token= (stripped immediately) or sessionStorage
+        (async () => {
+          const params = new URLSearchParams(window.location.search);
+          const urlToken = (params.get('token') || '').trim();
+          if (urlToken) {
+            try {
+              window.history.replaceState({}, document.title, window.location.pathname);
+            } catch {}
+            const ok = await loadDashboard(urlToken);
+            if (ok) return;
+          }
+          let saved = '';
+          try {
+            saved = sessionStorage.getItem(TOKEN_KEY) || '';
+          } catch {}
+          if (saved) {
+            await loadDashboard(saved);
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>

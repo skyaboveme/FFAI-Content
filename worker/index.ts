@@ -67,7 +67,8 @@ export default {
     if (
       !pathname.startsWith('/api/signup/') &&
       !pathname.startsWith('/api/mycase/') &&
-      !pathname.startsWith('/api/admin/')
+      !pathname.startsWith('/api/admin/') &&
+      !pathname.startsWith('/api/webhooks/')
     ) {
       return env.ASSETS.fetch(request);
     }
@@ -629,15 +630,196 @@ export default {
         return jsonResponse({ error: 'Unauthorized.' }, 401);
       }
       const rows = await env.DB.prepare(
-        `SELECT quote_number, locale, status, last_step, disqualification_reason, first_name, last_name, email, phone,
-                creditor, debt_amount, debt_type, total_fee, savings_bonus_pct, accepted_name, accepted_at,
-                email_sent_at, sms_sent_at, followup_24h_sent_at,
-                mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at
+        `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
+                debt_collector_action, first_name, last_name, email, phone,
+                creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
+                source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
+                contacted_at, admin_notes, email_sent_at, sms_sent_at, followup_24h_sent_at,
+                mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
          FROM signup_leads
          ORDER BY created_at DESC
-         LIMIT 50`
+         LIMIT 250`
       ).all();
-      return jsonResponse({ leads: rows.results });
+      return jsonResponse({
+        leads: rows.results,
+        lawpayWebhookConfigured: Boolean(env.LAWPAY_WEBHOOK_SECRET),
+        emailConfigured: Boolean(env.RESEND_API_KEY),
+        smsConfigured: Boolean(
+          (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
+            (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER)
+        ),
+        mycaseConfigured: isMyCaseConfigured(env),
+      });
+    }
+
+    const adminLeadMatch = pathname.match(/^\/api\/admin\/leads\/([a-zA-Z0-9-]+)$/);
+    if (adminLeadMatch && request.method === 'POST') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const leadId = adminLeadMatch[1];
+      const body = await parseJsonBody<{
+        lawpayPaid?: boolean;
+        lawpayTransactionId?: string;
+        contacted?: boolean;
+        adminNotes?: string;
+      }>(request);
+      if (!body || typeof body !== 'object') {
+        return jsonResponse({ error: 'Invalid payload.' }, 400);
+      }
+
+      const existing = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?').bind(leadId).first<LeadRecord>();
+      if (!existing) {
+        return jsonResponse({ error: 'Lead not found.' }, 404);
+      }
+
+      const nowIso = new Date().toISOString();
+      const nextPaidAt =
+        typeof body.lawpayPaid === 'boolean' ? (body.lawpayPaid ? existing.lawpay_paid_at || nowIso : null) : existing.lawpay_paid_at ?? null;
+      const nextTxId =
+        typeof body.lawpayTransactionId === 'string'
+          ? body.lawpayTransactionId.trim().slice(0, 120) || null
+          : body.lawpayPaid === false
+            ? null
+            : existing.lawpay_transaction_id ?? null;
+      const nextContactedAt =
+        typeof body.contacted === 'boolean'
+          ? body.contacted
+            ? existing.contacted_at || nowIso
+            : null
+          : existing.contacted_at ?? null;
+      const nextNotes =
+        typeof body.adminNotes === 'string' ? body.adminNotes.trim().slice(0, 1000) || null : existing.admin_notes ?? null;
+
+      await env.DB.prepare(
+        `UPDATE signup_leads
+         SET lawpay_paid_at = ?,
+             lawpay_transaction_id = ?,
+             contacted_at = ?,
+             admin_notes = ?,
+             updated_at = datetime('now')
+         WHERE id = ?`
+      )
+        .bind(nextPaidAt, nextTxId, nextContactedAt, nextNotes, leadId)
+        .run();
+
+      const updated = await env.DB.prepare(
+        `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
+                debt_collector_action, first_name, last_name, email, phone,
+                creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
+                source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
+                contacted_at, admin_notes, email_sent_at, sms_sent_at, followup_24h_sent_at,
+                mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
+         FROM signup_leads
+         WHERE id = ?`
+      )
+        .bind(leadId)
+        .first();
+
+      return jsonResponse({ ok: true, lead: updated });
+    }
+
+    if (adminLeadMatch && request.method === 'DELETE') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const leadId = adminLeadMatch[1];
+      await env.DB.prepare('DELETE FROM signup_leads WHERE id = ?').bind(leadId).run();
+      return jsonResponse({ ok: true, deletedId: leadId });
+    }
+
+    // 7. POST /api/webhooks/lawpay — optional LawPay payment confirmation webhook
+    if (pathname === '/api/webhooks/lawpay' && request.method === 'POST') {
+      if (!env.LAWPAY_WEBHOOK_SECRET) {
+        return jsonResponse(
+          { error: 'LAWPAY_WEBHOOK_SECRET is not configured on this Worker yet.' },
+          503
+        );
+      }
+      const authHeader = request.headers.get('authorization') ?? '';
+      const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+      const headerSecret = request.headers.get('x-lawpay-secret') ?? '';
+      const querySecret = url.searchParams.get('secret') ?? '';
+      const supplied = headerSecret || bearer || querySecret;
+      if (!supplied || !(await timingSafeEqualStr(supplied, env.LAWPAY_WEBHOOK_SECRET))) {
+        return jsonResponse({ error: 'Unauthorized webhook secret.' }, 401);
+      }
+
+      const payload = await parseJsonBody<Record<string, unknown>>(request, 128 * 1024);
+      if (!payload) {
+        return jsonResponse({ error: 'Invalid JSON payload.' }, 400);
+      }
+
+      const dataObj = (payload.data && typeof payload.data === 'object' ? payload.data : payload) as Record<
+        string,
+        unknown
+      >;
+      const eventType = String(payload.type || payload.event || dataObj.status || '').toLowerCase();
+      const isFailure = /fail|declin|void|refund|cancel|error/.test(eventType);
+      if (isFailure) {
+        return jsonResponse({ ok: true, ignored: true, reason: 'non_payment_event' });
+      }
+
+      const referenceRaw = String(
+        dataObj.reference ||
+          dataObj.invoice_number ||
+          dataObj.memo ||
+          payload.reference ||
+          ''
+      );
+      const quoteMatch = referenceRaw.match(/\b(\d{6,12})\b/);
+      const txId = String(dataObj.id || dataObj.transaction_id || payload.id || '').trim().slice(0, 120) || null;
+      const emailRaw = String(
+        dataObj.email ||
+          (dataObj.method && typeof dataObj.method === 'object'
+            ? (dataObj.method as Record<string, unknown>).email
+            : '') ||
+          payload.email ||
+          ''
+      )
+        .trim()
+        .toLowerCase();
+
+      let matchedLead: LeadRecord | null = null;
+      if (quoteMatch) {
+        matchedLead = await env.DB.prepare('SELECT * FROM signup_leads WHERE quote_number = ?')
+          .bind(quoteMatch[1])
+          .first<LeadRecord>();
+      }
+      if (!matchedLead && emailRaw) {
+        matchedLead = await env.DB.prepare(
+          `SELECT * FROM signup_leads
+           WHERE lower(email) = ? AND lawpay_paid_at IS NULL
+           ORDER BY created_at DESC LIMIT 1`
+        )
+          .bind(emailRaw)
+          .first<LeadRecord>();
+      }
+
+      if (!matchedLead) {
+        console.log(JSON.stringify({ event: 'lawpay_webhook_unmatched', referenceRaw, emailRaw, txId }));
+        return jsonResponse({ ok: true, matched: false });
+      }
+
+      const nowIso = new Date().toISOString();
+      await env.DB.prepare(
+        `UPDATE signup_leads
+         SET lawpay_paid_at = COALESCE(lawpay_paid_at, ?),
+             lawpay_transaction_id = COALESCE(?, lawpay_transaction_id),
+             updated_at = datetime('now')
+         WHERE id = ?`
+      )
+        .bind(nowIso, txId, matchedLead.id)
+        .run();
+
+      console.log(
+        JSON.stringify({
+          event: 'lawpay_webhook_matched',
+          quoteNumber: matchedLead.quote_number,
+          txId,
+        })
+      );
+      return jsonResponse({ ok: true, matched: true, quoteNumber: matchedLead.quote_number });
     }
 
     return jsonResponse({ error: 'Not found' }, 404);
