@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SignupFormWizard from '../../../components/SignupFormWizard.astro';
+import ReviewsCarousel from '../../../components/ReviewsCarousel.astro';
+---
+
+<BaseLayout
+  title="Formulario de Cotización e Inscripción en Línea | The Fullman Firm"
+  description="Complete nuestro formulario rápido de 60 segundos para defensa de deudas en California, vea su tarifa fija exacta, opciones mensuales de Pay Later e inscríbase en línea con LawPay."
+  activePath="/es/registro/formulario"
+  lang="es"
+  hideSignupDrawer={true}
+  alternates={[
+    { lang: 'en', href: '/signup/form' },
+    { lang: 'es', href: '/es/registro/formulario' },
+  ]}
+>
+  <section style="padding: 28px 20px 44px; background: var(--bg-darkest);">
+    <div style="max-width: 960px; margin: 0 auto;">
+      <div style="max-width: 680px; margin: 0 auto 20px; text-align: center;">
+        <p style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin-bottom: 6px;">
+          Fundado en 2005 · Abogados con Licencia en California
+        </p>
+        <h1 style="font-family: var(--font-serif); font-size: clamp(1.7rem, 3.2vw, 2.35rem); color: var(--legal-teal); margin: 0 0 8px;">
+          Cotización e Inscripción Rápida en Línea
+        </h1>
+        <p style="color: var(--text-body); max-width: 600px; margin: 0 auto; font-size: 0.95rem; line-height: 1.55;">
+          Responda unas breves preguntas para ver cómo protegemos su salario, cuenta bancaria y hogar, con su tarifa fija exacta y opciones mensuales de Pay Later.
+        </p>
+      </div>
+
+      <SignupFormWizard lang="es" />
+
+      <p style="text-align: center; margin: 16px 0 0; font-size: 0.84rem; color: var(--text-muted);">
+        ¿Prefiere conversar en vivo con Hope?{' '}
+        <a href="/es/registro" style="color: var(--legal-teal); font-weight: 600;">Chatear con Hope →</a>
+      </p>
+    </div>
+  </section>
+
+  <ReviewsCarousel lang="es" />
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SignupFormWizard from '../../components/SignupFormWizard.astro';
+import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
+---
+
+<BaseLayout
+  title="Instant Quote & Online Sign-Up Form | The Fullman Firm"
+  description="Complete our 60-second step-by-step California debt defense intake form to see your exact flat-fee quote, Pay Later monthly options, and sign up online via LawPay."
+  activePath="/signup/form"
+  lang="en"
+  hideSignupDrawer={true}
+  alternates={[
+    { lang: 'en', href: '/signup/form' },
+    { lang: 'es', href: '/es/registro/formulario' },
+  ]}
+>
+  <section style="padding: 28px 20px 44px; background: var(--bg-darkest);">
+    <div style="max-width: 960px; margin: 0 auto;">
+      <div style="max-width: 680px; margin: 0 auto 20px; text-align: center;">
+        <p style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin-bottom: 6px;">
+          Founded 2005 · California State Bar Licensed Defense Attorneys
+        </p>
+        <h1 style="font-family: var(--font-serif); font-size: clamp(1.7rem, 3.2vw, 2.35rem); color: var(--legal-teal); margin: 0 0 8px;">
+          Fast Online Defense Quote &amp; Sign-Up
+        </h1>
+        <p style="color: var(--text-body); max-width: 600px; margin: 0 auto; font-size: 0.95rem; line-height: 1.55;">
+          Answer a few quick questions to see how we can protect your paycheck, bank account, and home, with your exact flat-fee quote and Pay Later monthly options.
+        </p>
+      </div>
+
+      <SignupFormWizard lang="en" />
+
+      <p style="text-align: center; margin: 16px 0 0; font-size: 0.84rem; color: var(--text-muted);">
+        Prefer a live guided conversation instead?{' '}
+        <a href="/signup" style="color: var(--legal-teal); font-weight: 600;">Chat with Hope →</a>
+      </p>
+    </div>
+  </section>
+
+  <ReviewsCarousel lang="en" />
+</BaseLayout>
