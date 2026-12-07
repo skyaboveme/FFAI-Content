@@ -804,10 +804,11 @@ export async function runHybridSignupChat(
     intake: SignupIntake;
     locale: Locale;
     creditors: string[];
+    fromStage?: ConversationStage;
   }
 ): Promise<ChatAiResult> {
-  const { message, history, intake, locale, creditors } = params;
-  const stageBefore = getConversationStage(intake);
+  const { message, history, intake, locale, creditors, fromStage } = params;
+  const stageBefore = fromStage || getConversationStage(intake);
   const preExtracted = extractDeterministicFields(message, intake, stageBefore, creditors);
   const preMerged: SignupIntake = { lawsuitState: 'California', ...intake, ...preExtracted };
   const candidateCreditors = stageBefore === 'contactInfo' ? [] : findMatchingCreditors(message, creditors);
@@ -883,6 +884,23 @@ export async function runHybridSignupChat(
       const parsed = parseJsonFromAiOutput(raw);
       if (parsed && typeof parsed.reply === 'string' && parsed.reply.trim()) {
         const aiExtracted = sanitizeExtracted(parsed.extracted ?? {}, creditors);
+        // Guard against the LLM jumping ahead and filling future stages from a short single-step answer
+        if (
+          stageBefore !== 'papers' &&
+          aiExtracted.additionalInfo &&
+          !/\b(paper|papers|handed|served|day|days|week|weeks|month|months|year|years|yesterday|today|ago|never|no one|live with|papeles|entregaron|d[ií]as|semanas|meses)\b/i.test(
+            message
+          )
+        ) {
+          delete aiExtracted.additionalInfo;
+        }
+        if (
+          stageBefore !== 'paymentPreference' &&
+          aiExtracted.paymentPreference &&
+          !/\b(flat|monthly|month|pay later|payment|upfront|both|mensual|tarifa fija|contado|ambas)\b/i.test(message)
+        ) {
+          delete aiExtracted.paymentPreference;
+        }
         const combinedExtracted: Partial<SignupIntake> = { ...preExtracted, ...aiExtracted };
         if (preExtracted.phone && !combinedExtracted.phone) combinedExtracted.phone = preExtracted.phone;
         if (preExtracted.email && !combinedExtracted.email) combinedExtracted.email = preExtracted.email;

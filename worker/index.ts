@@ -20,7 +20,7 @@ import {
   isMyCaseConfigured,
   syncLeadToMyCase,
 } from './mycase';
-import { isDebtBuyerCreditor, runHybridSignupChat, type ChatTurn } from './ai';
+import { isDebtBuyerCreditor, runHybridSignupChat, type ChatTurn, type ConversationStage } from './ai';
 import { renderQuoteSummaryHtml } from './summaryHtml';
 import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
 
@@ -91,6 +91,7 @@ export default {
         history?: ChatTurn[];
         intake?: SignupIntake;
         locale?: Locale;
+        fromStage?: ConversationStage;
       }>(request);
 
       if (!body || typeof body.message !== 'string' || !body.message.trim()) {
@@ -105,6 +106,7 @@ export default {
         intake: body.intake && typeof body.intake === 'object' ? body.intake : {},
         locale,
         creditors: config.creditors,
+        fromStage: body.fromStage,
       });
 
       console.log(

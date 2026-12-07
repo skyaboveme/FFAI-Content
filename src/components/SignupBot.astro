@@ -1198,7 +1198,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const isEs = state.lang === 'es';
         const qualCred =
           state.intake.creditor && state.intake.creditor !== "Don't know"
-            ? state.intake.creditor
+            ? state.intake.creditor.replace(/\.$/, '')
             : isEs
               ? 'este cobrador'
               : 'this creditor';
@@ -1754,6 +1754,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             history: state.messages.slice(-10),
             intake: state.intake,
             locale: state.lang,
+            fromStage: state.stage,
           }),
         });
         const data = await res.json();
