@@ -804,6 +804,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       state.quickReplies = [];
       state.showCreditorHelper = false;
       renderHelpers();
+      if (cardEl) cardEl.hidden = true;
       updateChrome();
 
       const indicator = createTypingIndicator();
@@ -943,6 +944,85 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             }</a>
           </div>
         `;
+        return;
+      }
+
+      if (state.stage === 'contactInfo' && !state.quote) {
+        if (state.busy) {
+          cardEl.hidden = true;
+          return;
+        }
+        cardEl.hidden = false;
+        cardEl.innerHTML = `
+          <form data-contact-form>
+            <div class="ff-field-grid">
+              <div class="ff-field">
+                <label>${state.lang === 'es' ? 'Nombre' : 'First Name'} *</label>
+                <input class="ff-input" name="firstName" autocomplete="given-name" required value="${esc(state.intake.firstName || '')}" />
+              </div>
+              <div class="ff-field">
+                <label>${state.lang === 'es' ? 'Apellido' : 'Last Name'} *</label>
+                <input class="ff-input" name="lastName" autocomplete="family-name" required value="${esc(state.intake.lastName || '')}" />
+              </div>
+              <div class="ff-field">
+                <label>${state.lang === 'es' ? 'Mejor Teléfono (10 dígitos)' : 'Best Phone Number'} *</label>
+                <input class="ff-input" name="phone" type="tel" autocomplete="tel" required placeholder="(714) 555-0199" value="${esc(state.intake.phone || '')}" />
+              </div>
+              <div class="ff-field">
+                <label>${state.lang === 'es' ? 'Correo Electrónico' : 'Email Address'} *</label>
+                <input class="ff-input" name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(state.intake.email || '')}" />
+              </div>
+            </div>
+            ${errHtml}
+            <div class="ff-step-actions" style="margin-top:12px;">
+              <button type="submit" class="ff-btn-primary" style="width:100%;">
+                ${state.lang === 'es' ? 'Ver Mi Cotización Instantánea →' : 'See My Instant Quote →'}
+              </button>
+            </div>
+          </form>
+        `;
+
+        cardEl.querySelector('[data-contact-form]')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const firstName = String(fd.get('firstName') || '').trim();
+          const lastName = String(fd.get('lastName') || '').trim();
+          const phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+          const email = String(fd.get('email') || '').trim();
+
+          if (!firstName || !lastName) {
+            state.error =
+              state.lang === 'es' ? 'Ingrese su nombre y apellido.' : 'Please enter your first and last name.';
+            renderCard();
+            return;
+          }
+          if (!/^\d{10}$/.test(phoneDigits)) {
+            state.error =
+              state.lang === 'es'
+                ? 'Ingrese un número telefónico válido de 10 dígitos.'
+                : 'Please enter a valid 10-digit phone number.';
+            renderCard();
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            state.error =
+              state.lang === 'es' ? 'Ingrese un correo electrónico válido.' : 'Please enter a valid email address.';
+            renderCard();
+            return;
+          }
+
+          state.intake.firstName = firstName;
+          state.intake.lastName = lastName;
+          state.intake.phone = phoneDigits;
+          state.intake.email = email;
+          state.stage = 'readyForQuote';
+          state.error = null;
+          persist();
+
+          const formattedPhone = `(${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}`;
+          pushMessage('user', `${firstName} ${lastName}, ${formattedPhone}, ${email}`);
+          await generateQuoteAndPitch();
+        });
         return;
       }
 
@@ -1304,9 +1384,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.busy = false;
         persist();
         render();
-        scrollBottom();
-        if (!state.quote && mode === 'page') {
-          chatInput?.focus({ preventScroll: true });
+        if (state.stage === 'contactInfo') {
+          scrollCardIntoView('smooth');
+        } else {
+          scrollBottom();
+          if (!state.quote && mode === 'page') {
+            chatInput?.focus({ preventScroll: true });
+          }
         }
       } catch {
         thinkingEl.remove();
