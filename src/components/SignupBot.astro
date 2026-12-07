@@ -107,7 +107,64 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v3';
+  const STORAGE_KEY = 'ffai_signup_bot_v4';
+
+  const INITIAL_ISSUE_REPLIES = {
+    en: [
+      {
+        label: 'Served with a Summons & Complaint',
+        value: 'I was served with a Summons and Complaint',
+        patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
+      },
+      {
+        label: 'Collection calls or letters',
+        value: 'I am receiving collection phone calls or letters',
+        patch: { debtCollectorAction: 'Receiving collection phone calls or letters' },
+      },
+      {
+        label: 'Wage Garnishment',
+        value: 'They are garnishing my paycheck (Wage Garnishment)',
+        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
+      },
+      {
+        label: 'Bank Levy',
+        value: 'They froze or took money from my bank account (Bank Levy)',
+        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
+      },
+      {
+        label: 'Property Lien',
+        value: 'They put a judgment lien on my property',
+        patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
+      },
+    ],
+    es: [
+      {
+        label: 'Recibí una demanda (Summons)',
+        value: 'Me entregaron una demanda (Summons y Complaint)',
+        patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
+      },
+      {
+        label: 'Llamadas o cartas de cobro',
+        value: 'Estoy recibiendo llamadas o cartas de cobro',
+        patch: { debtCollectorAction: 'Receiving collection phone calls or letters' },
+      },
+      {
+        label: 'Embargo de salario',
+        value: 'Están embargando mi salario',
+        patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
+      },
+      {
+        label: 'Embargo bancario (Bank Levy)',
+        value: 'Congelaron o tomaron dinero de mi cuenta bancaria',
+        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
+      },
+      {
+        label: 'Gravamen en propiedad',
+        value: 'Descubrí un gravamen en mi propiedad',
+        patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
+      },
+    ],
+  };
 
   const ATTORNEYS = [
     { initials: 'AF', name: 'Adam C. Fullman', bar: 'CA Bar #211910' },
@@ -165,7 +222,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       talk: 'Prefer to call?',
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
-      welcome: "Thank you for contacting The Fullman Firm! I'm Hope. May I have your full name, please?",
+      welcome: "Hi, I'm Hope with The Fullman Firm! What's going on with the debt collector today?",
       underMinCallLabel: 'Call Collection Defense: 877-227-2872 (Ext. 735)',
       acceptPrompt:
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
@@ -182,7 +239,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       talk: '¿Prefiere llamar?',
       resetTip: 'Reiniciar conversación',
       secure: 'Pago seguro con LawPay',
-      welcome: '¡Gracias por comunicarse con The Fullman Firm! Soy Hope. ¿Me puede dar su nombre completo, por favor?',
+      welcome: '¡Hola, soy Hope de The Fullman Firm! ¿Qué está pasando con el cobrador de deudas hoy?',
       underMinCallLabel: 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)',
       acceptPrompt:
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
@@ -213,58 +270,70 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       action.includes('Wage Garnishment') ||
       action.includes('Bank Levy') ||
       action.includes('Abstract of Judgment');
+    const isCallsOrLetters = action.includes('collection phone calls or letters');
     const isDebtBuyer = Boolean(quote.isDebtBuyer);
+    const firstName = intake.firstName ? `, ${intake.firstName}` : '';
     const creditorName =
       intake.creditor && intake.creditor !== "Don't know"
         ? intake.creditor
         : isEs
           ? 'esta empresa'
-          : 'this company';
+          : 'this creditor';
     const totalPayable = Number(quote.totalFee || quote.flatFee || 0).toLocaleString('en-US');
     const bonusPct = Number(quote.savingsBonusPct || 15);
 
     if (isEs) {
+      const feeMsgEs = `Aquí tiene cómo funciona nuestro precio: una tarifa fija de $${totalPayable} (sin cargos por hora ni sorpresas, con pago único o Pay Later en LawPay), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos una suma importante, nosotros tampoco ganamos.`;
       if (isExistingJudgment) {
         return [
-          'La buena noticia es que podemos ayudarle. En la mayoría de los casos, cuando ya existe una sentencia en su contra, se trata de un fallo por rebeldía (default judgment). Eso significa que el acreedor lo demandó y, al no responder a tiempo, el tribunal falló automáticamente a su favor sin escuchar su versión.',
-          'Pero incluso si ya hay una sentencia, eso no significa que el acreedor haya seguido las reglas. La ley de California exige procedimientos estrictos para notificar demandas y obtener sentencias, y nuestros abogados son expertos en encontrar dónde se incumplieron esas reglas para impugnar la sentencia o negociar un acuerdo mucho mejor.',
-          `En resumen, nuestro trabajo es proteger su salario, su cuenta bancaria y su hogar, y ahorrarle la mayor cantidad de dinero posible. Cobramos una tarifa fija de $${totalPayable} (sin cargos por hora ni sorpresas, y LawPay ofrece pago único o Pay Later), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos dinero importante, nosotros tampoco ganamos. Nosotros sí peleamos su caso.`,
+          `Buenas noticias${firstName}, podemos ayudarle. Cuando ya existe una sentencia, casi siempre es un fallo por rebeldía donde nadie respondió a tiempo. La ley de California exige reglas muy estrictas para notificar demandas y obtener sentencias, y nuestros abogados buscan dónde incumplieron esas reglas para impugnarla o negociar un acuerdo mucho mejor.`,
+          feeMsgEs,
         ];
       }
       if (isDebtBuyer) {
         return [
-          `La buena noticia es que podemos ayudarle. Para ser claros, usted está siendo demandado por un comprador de deudas. Eso significa que ${creditorName} no es el prestamista original. Compraron un paquete de cuentas vencidas por centavos de dólar y ahora lo demandan buscando ganancia.`,
-          'Como compran estas cuentas tan baratas, su documentación suele estar incompleta o ser poco confiable, y esas debilidades son exactamente lo que atacamos. Llevamos más de una década peleando contra compradores de deudas con un plan comprobado, logrando acuerdos por una fracción de lo reclamado, a veces menos de un tercio, y en muchos casos logrando que desestimen la demanda por completo.',
-          `Así funciona nuestro precio: cobramos una tarifa fija de $${totalPayable} (sin cobros por hora ni facturas sorpresa, con opción de pago único o Pay Later en LawPay), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos una suma importante, nosotros tampoco ganamos.`,
+          `Buenas noticias${firstName}, podemos ayudarle. ${creditorName} es un comprador de deudas, no el prestamista original. Compraron cuentas vencidas por centavos de dólar y suelen tener papeles incompletos. Llevamos más de una década atacando esas fallas, logrando acuerdos por una fracción de lo reclamado o incluso que desestimen el caso.`,
+          feeMsgEs,
+        ];
+      }
+      if (isCallsOrLetters) {
+        return [
+          `Buenas noticias${firstName}, actuó en el mejor momento. Al intervenir ahora antes de una sentencia, podemos asumir la comunicación con ${creditorName}, proteger su salario y cuenta bancaria, y negociar la mayor reducción posible.`,
+          feeMsgEs,
         ];
       }
       return [
-        'La buena noticia es que podemos ayudarle. Si acaba de recibir una citación y demanda y no hace nada, el acreedor obtendrá una sentencia en su contra, lo que le permite embargar su salario, retirar dinero de su banco o poner un gravamen en su propiedad.',
-        'Pero si actúa rápido, podemos intervenir para protegerle, defender la demanda y usar ese tiempo para negociar el mejor acuerdo posible. Muchas veces logramos ganarle hasta un año mientras protegemos su salario y cuenta bancaria para negociar lo menos posible.',
-        `Así funciona nuestro precio: cobramos una tarifa fija de $${totalPayable} (sin cargos por hora ni sorpresas, con pago único o Pay Later en LawPay), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos dinero importante, nosotros tampoco ganamos. Nosotros sí peleamos.`,
+        `Buenas noticias${firstName}, podemos ayudarle. Responder a tiempo detiene un fallo por rebeldía que permite embargar su salario o cuenta bancaria, nos da hasta un año de ventaja y nos permite negociar con ${creditorName} el menor acuerdo posible.`,
+        feeMsgEs,
       ];
     }
 
+    const feeMsgEn = `Here's how our pricing works: one flat fee of $${totalPayable} (no hourly charges or surprise bills, and LawPay offers upfront payment or flexible Pay Later plans), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you real money, we don't win either. We actually fight.`;
+
     if (isExistingJudgment) {
       return [
-        "The good news is, we can help. In most cases, if there's already a judgment against you, it's what's called a default judgment. That means the creditor sued you, and because no one responded in time, the court automatically ruled in their favor without ever hearing your side of the story.",
-        "Even when a judgment has already been entered, that doesn't mean the creditor followed the rules. California law requires strict procedures for serving lawsuits and obtaining judgments, and our attorneys are some of the best at finding where those rules were broken. If something was done improperly, we challenge the judgment and use that as leverage to make it go away or negotiate a much better settlement.",
-        `Bottom line, our job is to protect your paycheck, your bank account, and your home, and save you as much money as we can. Here's how our pricing works: we charge one flat fee of $${totalPayable} (so there are no hourly charges or surprise bills, and LawPay offers upfront payment or flexible Pay Later options), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you a significant amount of money, we don't win either. We actually fight.`,
+        `Good news${firstName}, we can protect you. Most judgments like this are default judgments entered when nobody responded in time. California enforces strict rules for serving lawsuits and getting judgments, and our attorneys look for where ${creditorName} broke those rules so we can challenge the judgment or use that leverage for a far better settlement.`,
+        feeMsgEn,
       ];
     }
 
     if (isDebtBuyer) {
       return [
-        `The good news is, we can help. Just to be clear, you're being sued by a debt buyer. That means ${creditorName} is not the original lender. They didn't loan you the money. They bought a bundle of old, charged-off accounts for pennies on the dollar, and now they're suing you to try to make a profit.`,
-        "Because they buy these accounts so cheaply, their documentation is usually incomplete, incorrect, or unreliable. Those weaknesses are exactly what we attack. We've built a proven playbook over more than a decade of dealing specifically with debt buyers. As soon as we step in, we apply pressure fast, which is why we often settle these cases for a fraction of what's claimed, sometimes less than one-third, and in many cases get the lawsuit dismissed entirely.",
-        `Here's how our pricing works: we charge one flat fee of $${totalPayable} (so there are no hourly charges or surprise bills, and you can pay upfront or choose Pay Later on LawPay), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you a significant amount of money, we don't win either. The difference with our firm is simple: we actually fight.`,
+        `Good news${firstName}, we can protect you. ${creditorName} is a debt buyer, not the original lender. They bought old charged-off accounts for pennies on the dollar, and their paperwork is often incomplete or unreliable. Over more than a decade fighting debt buyers, we've built a playbook that attacks those exact gaps, often settling for a fraction of what's claimed (sometimes under one-third) or getting the case dismissed.`,
+        feeMsgEn,
+      ];
+    }
+
+    if (isCallsOrLetters) {
+      return [
+        `Good news${firstName}, you reached out at the smartest possible time. Stepping in before a judgment lets our attorneys take over communication with ${creditorName}, protect your paycheck and bank account, and negotiate from a position of strength to save you as much as possible.`,
+        feeMsgEn,
       ];
     }
 
     return [
-      "The good news is, we can help. If you've been served with a Summons and Complaint and do nothing, the creditor will get a judgment against you. That judgment lets them garnish your paycheck, take money from your bank account, or put a lien on your home.",
-      "When you act quickly, we step in to protect you, defend the case, and use that time to negotiate the best possible deal. A lot of the time we're able to buy you up to a year while protecting your paycheck and bank account so we can settle for as little as we can.",
-      `Bottom line, our job is to protect your paycheck, your bank account, and your home, and save you as much money as we can. Here's how our pricing works: we charge one flat fee of $${totalPayable} (so there are no hourly charges or surprise bills, and LawPay offers upfront or flexible Pay Later options), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you a significant amount of money, we don't win either. We actually fight.`,
+      `Good news${firstName}, we can protect you. Responding on time stops ${creditorName} from getting a default judgment to garnish your paycheck, freeze your bank account, or lien your home. We defend the lawsuit, often buy you up to a year of leverage, and negotiate to settle for as little as possible.`,
+      feeMsgEn,
     ];
   }
 
@@ -305,10 +374,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function defaultState(lang) {
       return {
         lang,
-        stage: 'name',
+        stage: 'issue',
         intake: { lawsuitState: 'California' },
         messages: [{ role: 'assistant', content: COPY[lang].welcome }],
-        quickReplies: [],
+        quickReplies: (INITIAL_ISSUE_REPLIES[lang] || INITIAL_ISSUE_REPLIES.en).slice(),
         showCreditorHelper: false,
         leadId: null,
         leadAccessToken: null,
@@ -1268,6 +1337,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       state.lang = state.lang === 'es' ? 'en' : 'es';
       if (state.messages.length === 1 && state.messages[0].content === COPY[prevLang].welcome) {
         state.messages[0].content = COPY[state.lang].welcome;
+        state.quickReplies = (INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en).slice();
       }
       persist();
       render();

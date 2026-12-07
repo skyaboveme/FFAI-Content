@@ -13,15 +13,12 @@ export interface QuickReplyChip {
 }
 
 export type ConversationStage =
-  | 'name'
-  | 'phoneAndIssue'
-  | 'phoneOnly'
-  | 'issueOnly'
+  | 'issue'
   | 'debtAndCreditor'
   | 'underMinimum'
   | 'outsideCalifornia'
-  | 'issueDetailsAndEmail'
-  | 'debtTypeOnly'
+  | 'caseDetails'
+  | 'contactInfo'
   | 'readyForQuote';
 
 export interface ChatAiResult {
@@ -64,34 +61,20 @@ const DEBT_BUYER_KEYWORDS = [
   'galaxy international',
   'oliphant',
   'persolve',
-  'achievable',
   'accelerated inventory',
-  'blue ridge',
-  'crown asset',
-  'd&a services',
-  'd & a services',
   'first portfolio',
-  'foster & garbus',
   'granite state',
-  'hollister',
-  'interstate credit',
   'investment retrievers',
-  'knoxville',
-  'lendingclub',
-  'lloyd & mcdaniel',
   'mcm',
   'midland funding',
-  'mtb',
   'national credit adjusters',
   'northstar',
-  'oliphant financial',
   'pinnacle credit',
   'pra group',
   'pyod',
   'razor capital',
   'security credit',
   'spring oaks',
-  'surf consultants',
   'troy capital',
   'western funding',
 ];
@@ -147,39 +130,51 @@ const NON_CA_STATES = [
   'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming',
 ];
 
+// Order requested by user:
+// 1. Case questions (issue -> amount & creditor -> quick case details / personal vs business)
+// 2. Contact info (full name, phone, email)
+// 3. Decision & quote
 export function getConversationStage(intake: SignupIntake, minAmount = 7000): ConversationStage {
   const stateVal = (intake.lawsuitState ?? 'California').trim().toLowerCase();
   if (stateVal && stateVal !== 'california' && stateVal !== 'ca') {
     return 'outsideCalifornia';
   }
-  if (typeof intake.debtAmount === 'number' && Number.isFinite(intake.debtAmount) && intake.debtAmount > 1 && intake.debtAmount < minAmount) {
+  if (
+    typeof intake.debtAmount === 'number' &&
+    Number.isFinite(intake.debtAmount) &&
+    intake.debtAmount > 1 &&
+    intake.debtAmount < minAmount
+  ) {
     return 'underMinimum';
   }
-  if (!intake.firstName || !intake.lastName) {
-    return 'name';
-  }
-  const hasPhone = Boolean(intake.phone && isValidPhone(intake.phone));
-  const hasIssue = Boolean(intake.debtCollectorAction);
-  if (!hasPhone && !hasIssue) return 'phoneAndIssue';
-  if (!hasPhone) return 'phoneOnly';
-  if (!hasIssue) return 'issueOnly';
 
-  const hasAmount = typeof intake.debtAmount === 'number' && Number.isFinite(intake.debtAmount) && intake.debtAmount >= minAmount;
+  // Phase 1: Case questions
+  if (!intake.debtCollectorAction) {
+    return 'issue';
+  }
+
+  const hasAmount =
+    typeof intake.debtAmount === 'number' && Number.isFinite(intake.debtAmount) && intake.debtAmount >= minAmount;
   const hasCreditor = Boolean(intake.creditor && intake.creditor.trim().length >= 2);
   if (!hasAmount || !hasCreditor) {
     return 'debtAndCreditor';
   }
 
-  const hasEmail = Boolean(intake.email && isValidEmail(intake.email));
   const hasDetails = Boolean(intake.additionalInfo && intake.additionalInfo.trim().length >= 6);
-  if (!hasEmail || !hasDetails) {
-    return 'issueDetailsAndEmail';
+  const hasDebtType = Boolean(intake.debtType);
+  if (!hasDetails || !hasDebtType) {
+    return 'caseDetails';
   }
 
-  if (!intake.debtType) {
-    return 'debtTypeOnly';
+  // Phase 2: Contact info
+  const hasName = Boolean(intake.firstName && intake.lastName);
+  const hasPhone = Boolean(intake.phone && isValidPhone(intake.phone));
+  const hasEmail = Boolean(intake.email && isValidEmail(intake.email));
+  if (!hasName || !hasPhone || !hasEmail) {
+    return 'contactInfo';
   }
 
+  // Phase 3: Decision & Quote
   return 'readyForQuote';
 }
 
@@ -188,9 +183,9 @@ export function getNextIncompleteStep(intake: SignupIntake): string {
   return stage === 'readyForQuote' ? 'quote' : stage;
 }
 
-export function getQuickRepliesForStage(stage: ConversationStage, locale: Locale): QuickReplyChip[] {
+export function getQuickRepliesForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): QuickReplyChip[] {
   const isEs = locale === 'es';
-  if (stage === 'phoneAndIssue' || stage === 'issueOnly') {
+  if (stage === 'issue') {
     return [
       {
         label: isEs ? 'Recibí una demanda (Summons)' : 'Served with a Summons & Complaint',
@@ -220,7 +215,7 @@ export function getQuickRepliesForStage(stage: ConversationStage, locale: Locale
     ];
   }
 
-  if (stage === 'debtTypeOnly') {
+  if (stage === 'caseDetails' && !intake.debtType && intake.additionalInfo) {
     return [
       {
         label: isEs ? 'Deuda Personal' : 'Personal Debt',
@@ -308,7 +303,7 @@ function extractDeterministicFields(
     }
   }
 
-  // 3. Dollar amount (avoid matching phone numbers!)
+  // 3. Dollar amount (strip phone numbers first so we never parse a phone as dollars)
   const strippedPhones = trimmed.replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, ' ');
   const dollarMatch = strippedPhones.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i);
   if (dollarMatch) {
@@ -365,11 +360,8 @@ function extractDeterministicFields(
     out.creditor = "Don't know";
   }
 
-  // 7. Strong approved creditor match (skip during plain name reply unless case context is mentioned)
-  const looksLikePlainName =
-    currentStage === 'name' &&
-    !/\b(sued|served|summons|lawsuit|owe|debt|creditor|collector|garnish|levy|lien|calls|letters)\b|\$/i.test(lower);
-  if (!out.creditor && !intake.creditor && !looksLikePlainName) {
+  // 7. Strong approved creditor match (skip during contactInfo so names never false-match)
+  if (!out.creditor && !intake.creditor && currentStage !== 'contactInfo') {
     const matched = findMatchingCreditors(trimmed, creditors);
     if (matched.length === 1) {
       out.creditor = matched[0];
@@ -383,7 +375,7 @@ function extractDeterministicFields(
     }
   }
 
-  // 8. Non-California state detection (only if explicitly stated as the lawsuit state)
+  // 8. Non-California state detection (only if explicitly stated)
   for (const st of NON_CA_STATES) {
     const re = new RegExp(`\\b(in|from|filed in|live in)\\s+${st}\\b`, 'i');
     if (re.test(lower)) {
@@ -392,26 +384,27 @@ function extractDeterministicFields(
     }
   }
 
-  // 9. Simple full name extraction when on 'name' stage (e.g., "John Smith" or "My name is Maria Garcia")
-  if (currentStage === 'name' && !intake.firstName) {
-    const cleanedName = trimmed
-      .replace(/^(hi|hello|hey|hola)[,!.\s]*/i, '')
-      .replace(/^(my name is|i am|i'm|im|this is|it's|its|me llamo|soy)\s+/i, '')
-      .split(/[,.;!?]|\b(and|my|phone|email|number|sued|served|they|i was|i have|me)\b/i)[0]
-      .trim();
-    const parts = cleanedName.split(/\s+/).filter((p) => /^[a-zA-ZÀ-ÿ'-]{2,30}$/.test(p));
-    if (parts.length >= 2 && parts.length <= 4) {
-      out.firstName = parts[0];
-      out.lastName = parts.slice(1).join(' ');
+  // 9. Capture case details naturally when answering caseDetails stage
+  if (currentStage === 'caseDetails' && !intake.additionalInfo) {
+    if (trimmed.length >= 6 && !/^(personal|business|it is a personal debt|it is a business debt)$/i.test(trimmed)) {
+      out.additionalInfo = trimmed.slice(0, 1500);
     }
   }
 
-  // 10. Capture issue details naturally when user is answering issueDetailsAndEmail
-  if (currentStage === 'issueDetailsAndEmail' && !intake.additionalInfo) {
-    const withoutEmail = trimmed.replace(/\b[^\s@]+@[^\s@]+\.[^\s@]{2,}\b/g, '').trim();
-    const cleanedNote = withoutEmail.replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, '').trim();
-    if (cleanedNote.length >= 6) {
-      out.additionalInfo = cleanedNote.slice(0, 1500);
+  // 10. Full name extraction when on contactInfo stage
+  if (currentStage === 'contactInfo' && (!intake.firstName || !intake.lastName)) {
+    const withoutEmailPhone = trimmed
+      .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]{2,}\b/g, ' ')
+      .replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, ' ')
+      .replace(/^(hi|hello|hey|hola|sure|yes|ok|okay)[,!.\s]*/i, '')
+      .replace(/^(my name is|i am|i'm|im|this is|name:?|me llamo|soy)\s+/i, '')
+      .replace(/\b(phone|email|number|cell|call me at|reach me at|my|is|and)\b/gi, ',')
+      .split(/[,.;!?]/)[0]
+      .trim();
+    const parts = withoutEmailPhone.split(/\s+/).filter((p) => /^[a-zA-ZÀ-ÿ'-]{2,30}$/.test(p));
+    if (parts.length >= 2 && parts.length <= 4) {
+      out.firstName = parts[0];
+      out.lastName = parts.slice(1).join(' ');
     }
   }
 
@@ -483,24 +476,20 @@ function sanitizeExtracted(raw: Record<string, unknown>, creditors: string[]): P
     if (cl === "don't know" || cl === 'dont know' || cl === 'unknown') {
       out.creditor = "Don't know";
     } else {
-      const exact = creditors.find((c) => c.toLowerCase() === cl);
+      const exact = creditors.find((c) => c.toLowerCase() === cl || stripCorpSuffix(c) === stripCorpSuffix(candidate));
       out.creditor = exact ?? candidate;
     }
   }
 
-  const ctypeMap: Record<string, string> = {
-    'individual (not landlord)': 'Individual (not landlord)',
-    'landlord': 'Landlord',
-    'credit card company / debt buyer / payday loan / "signature" loan':
-      'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan',
-    'credit card company / debt buyer / payday loan / “signature” loan':
-      'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan',
-    'others': 'Others',
-    'other': 'Others',
-  };
   if (typeof raw.creditorType === 'string') {
-    const mapped = ctypeMap[raw.creditorType.trim().toLowerCase()];
-    if (mapped) out.creditorType = mapped;
+    const ct = raw.creditorType.trim().toLowerCase();
+    if (ct.includes('landlord')) out.creditorType = 'Landlord';
+    else if (ct.includes('individual')) out.creditorType = 'Individual (not landlord)';
+    else if (ct.includes('credit') || ct.includes('buyer') || ct.includes('loan') || ct.includes('bank')) {
+      out.creditorType = 'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan';
+    } else if (ct.includes('other')) {
+      out.creditorType = 'Others';
+    }
   }
 
   if (typeof raw.debtAmount === 'number' && Number.isFinite(raw.debtAmount) && raw.debtAmount > 1) {
@@ -512,7 +501,7 @@ function sanitizeExtracted(raw: Record<string, unknown>, creditors: string[]): P
 
   if (typeof raw.debtType === 'string') {
     const dt = raw.debtType.trim().toLowerCase();
-    if (dt === 'personal') out.debtType = 'PERSONAL';
+    if (dt === 'personal' || dt.includes('personal')) out.debtType = 'PERSONAL';
     else if (dt.includes('business') || dt.includes('llc') || dt.includes('corp') || dt.includes('trust')) {
       out.debtType = 'Business (LLC, Corp, Trust)';
     }
@@ -568,109 +557,127 @@ function issueFollowUpQuestion(action: string | undefined, locale: Locale): stri
   const isEs = locale === 'es';
   switch (action) {
     case 'Sent me a new lawsuit (Summons)':
-      return isEs ? '¿Cuándo recibió la citación y demanda (Summons)?' : 'When were you served with the Summons and Complaint?';
+      return isEs ? '¿Cuándo le entregaron la citación y demanda?' : 'When were you served with the Summons and Complaint?';
     case 'Garnishing my paycheck (Wage Garnishment)':
-      return isEs ? '¿Le están descontando alrededor del 20% de su cheque ahora?' : 'Are they taking about 20% of your paycheck right now?';
+      return isEs ? '¿Le están descontando alrededor del 20% de su cheque?' : 'Are they taking about 20% of your paycheck right now?';
     case 'Taking money from my bank account (Bank Levy)':
-      return isEs ? '¿Ya congelaron o retiraron dinero de su cuenta bancaria?' : 'Has money already been frozen or removed from your bank account?';
+      return isEs ? '¿Ya congelaron o retiraron dinero de su cuenta?' : 'Has money already been frozen or removed from your account?';
     case 'Put a lien on my property (Abstract of Judgment)':
-      return isEs ? '¿Descubrió este gravamen al intentar refinanciar o vender su propiedad?' : 'Are you trying to refinance or sell and just discovered a judgment lien?';
+      return isEs ? '¿Descubrió este gravamen al intentar refinanciar o vender?' : 'Did you discover this judgment lien while trying to refinance or sell?';
     default:
-      return isEs ? '¿Desde cuándo le están llamando o enviando cartas, y han amenazado con demandarle?' : 'How long have they been calling or sending letters, and have they mentioned filing a lawsuit?';
+      return isEs ? '¿Desde cuándo le llaman o escriben, y han amenazado con demandar?' : 'How long have they been calling or writing, and have they threatened to file a lawsuit?';
   }
 }
 
 function deterministicFallbackReply(locale: Locale, stage: ConversationStage, intake: SignupIntake): string {
-  const name = intake.firstName ? `, ${intake.firstName}` : '';
-  if (locale === 'es') {
+  const isEs = locale === 'es';
+  if (isEs) {
     switch (stage) {
-      case 'name':
-        return '¡Gracias por comunicarse con The Fullman Firm! Soy Hope. ¿Me puede dar su nombre completo, por favor?';
-      case 'phoneAndIssue':
-        return `Mucho gusto${name}. ¿Cuál es el mejor número de teléfono para comunicarnos con usted, y cómo podemos ayudarle hoy?`;
-      case 'phoneOnly':
-        return `Entiendo perfectamente${name}, y la buena noticia es que llegó al lugar correcto. ¿Cuál es el mejor número de teléfono de 10 dígitos para comunicarnos con usted?`;
-      case 'issueOnly':
-        return `¡Gracias${name}! ¿Cómo podemos ayudarle hoy? Puede elegir una opción abajo o escribirme qué está pasando.`;
+      case 'issue':
+        return '¡Hola! Soy Hope de The Fullman Firm. ¿Qué está pasando con el cobrador de deudas hoy?';
       case 'debtAndCreditor':
-        return `Okay, la buena noticia es que llegó al lugar correcto. Somos un despacho de abogados en California que ayuda a personas exactamente con estos casos. Le haré unas preguntas rápidas para saber de inmediato si podemos ayudarle. ¿Cuánto dicen que debe y quién es el acreedor?`;
+        if (intake.debtAmount && !intake.creditor) {
+          return 'Entendido. ¿Quién es el acreedor o empresa que le está cobrando?';
+        }
+        if (intake.creditor && !intake.debtAmount) {
+          return `Gracias. ¿Cuánto dice ${intake.creditor} que debe?`;
+        }
+        return 'Entiendo, llegó al lugar indicado para revisar sus opciones en California. ¿Cuánto dicen que debe y quién es el acreedor?';
       case 'underMinimum':
-        return `Gracias por compartir eso${name}. Como el saldo es menor a $7,000, esto puede ser una mejor opción con una empresa llamada Collection Defense. No son parte de nuestro despacho, pero ayudan a resolver deudas más pequeñas por muy poco dinero. Puede llamar directamente a su equipo al 877-227-2872, Extensión 735.`;
+        return 'Gracias por compartirlo. Como el saldo es menor a $7,000, una mejor opción es Collection Defense. No son parte de nuestro despacho, pero ayudan a resolver deudas más pequeñas por muy poco dinero. Puede llamarles directamente al 877-227-2872, Extensión 735.';
       case 'outsideCalifornia':
-        return `Gracias por avisarme${name}. Actualmente solo defendemos demandas de deudas presentadas en California, pero puede llamarnos al 877-227-2872 si no está seguro de dónde se presentó el caso.`;
-      case 'issueDetailsAndEmail': {
-        const q = issueFollowUpQuestion(intake.debtCollectorAction, 'es');
-        if (!intake.email && !intake.additionalInfo) {
-          return `Perfecto${name}. ${q} Y, ¿cuál es su mejor correo electrónico para enviarle su cotización y enlace del acuerdo?`;
+        return 'Gracias por avisarme. Por ahora solo defendemos casos presentados en California, pero puede llamar al 877-227-2872 si no está seguro dónde se presentó.';
+      case 'caseDetails': {
+        if (!intake.additionalInfo) {
+          return `Perfecto, ese es un monto con el que sí podemos ayudarle. ${issueFollowUpQuestion(intake.debtCollectorAction, 'es')} Además, ¿esta deuda es personal o de un negocio?`;
         }
-        if (!intake.email) {
-          return `Gracias por compartir eso${name}. ¿Cuál es su mejor correo electrónico para enviarle su cotización y enlace del acuerdo?`;
-        }
-        return `Gracias${name}. ${q}`;
+        return 'Solo un detalle más antes de preparar su cotización: ¿esta deuda es personal o comercial (LLC o corporación)?';
       }
-      case 'debtTypeOnly':
-        return `Última pregunta rápida${name}: ¿esta deuda es personal o comercial (como una LLC o corporación)?`;
+      case 'contactInfo': {
+        const missing: string[] = [];
+        if (!intake.firstName || !intake.lastName) missing.push('su nombre completo');
+        if (!intake.phone || !isValidPhone(intake.phone)) missing.push('su número de teléfono');
+        if (!intake.email || !isValidEmail(intake.email)) missing.push('su correo electrónico');
+        return `¡Buenas noticias, podemos ayudarle! Para preparar su cotización exacta y enviarle una copia, ¿me comparte ${missing.join(', ')}?`;
+      }
       case 'readyForQuote':
-        return `¡Perfecto${name}! Ya tengo todo lo que necesito. Deme un segundo mientras preparo su cotización exacta.`;
+        return '¡Gracias! Ya tengo todo listo. Deme un segundo para mostrarle cómo podemos protegerle y su tarifa exacta.';
     }
   }
 
   switch (stage) {
-    case 'name':
-      return "Thank you for contacting The Fullman Firm! I'm Hope. May I have your full name, please?";
-    case 'phoneAndIssue':
-      return `Nice to meet you${name}! What's the best phone number to reach you, and how may I help you today?`;
-    case 'phoneOnly':
-      return `Got it${name}, and the good news is you've come to the right place. What's the best 10-digit phone number to reach you?`;
-    case 'issueOnly':
-      return `Thanks${name}! How may I help you today? You can tap an option below or just tell me what's going on.`;
+    case 'issue':
+      return "Hi, I'm Hope with The Fullman Firm! What's going on with the debt collector today?";
     case 'debtAndCreditor':
-      return `Okay, the good news is that you've come to the right place. We're a California law firm that helps people with exactly these kinds of issues. I'll ask you a few quick questions so I can figure out right away if we can help. How much do they say you owe, and who is the creditor?`;
+      if (intake.debtAmount && !intake.creditor) {
+        return 'Got it. Who is the creditor or debt collector claiming that balance?';
+      }
+      if (intake.creditor && !intake.debtAmount) {
+        return `Thanks. Roughly how much does ${intake.creditor} say you owe?`;
+      }
+      return 'Thanks for letting me know. How much do they say you owe, and who is the creditor?';
     case 'underMinimum':
-      return `Thanks for sharing that${name}. Because the balance is under $7,000, this may be a better fit for a company called Collection Defense. They're not part of our firm, but they help people resolve smaller debts for very little money. You can reach their team directly at 877-227-2872, Extension 735.`;
+      return "Thanks for sharing that. Because the balance is under $7,000, this is usually a better fit for a company called Collection Defense. They're not part of our firm, but they help people resolve smaller debts for very little money. You can reach them directly at 877-227-2872, Extension 735.";
     case 'outsideCalifornia':
-      return `Thanks for letting me know${name}. Right now we only defend debt cases filed in California, though you're welcome to call 877-227-2872 if you're not sure where it was filed.`;
-    case 'issueDetailsAndEmail': {
-      const q = issueFollowUpQuestion(intake.debtCollectorAction, 'en');
-      if (!intake.email && !intake.additionalInfo) {
-        return `Okay, perfect${name}. ${q} Also, what's the best email address for you so I can send your quote and agreement link?`;
+      return "Thanks for letting me know. We only handle debt cases in California, though feel free to call 877-227-2872 if you're not sure where yours was filed.";
+    case 'caseDetails': {
+      if (!intake.additionalInfo) {
+        return `${issueFollowUpQuestion(intake.debtCollectorAction, 'en')} Also, is this a personal debt or a business debt?`;
       }
-      if (!intake.email) {
-        return `Thanks for sharing that${name}. What's the best email address for you so I can send your quote and agreement link?`;
-      }
-      return `Got it${name}. ${q}`;
+      return 'One quick thing before I run your quote: is this a personal debt or a business debt (like an LLC or Corp)?';
     }
-    case 'debtTypeOnly':
-      return `One quick last question${name}: is this a personal debt, or a business debt (like an LLC or Corp)?`;
+    case 'contactInfo': {
+      const missing: string[] = [];
+      if (!intake.firstName || !intake.lastName) missing.push('your full name');
+      if (!intake.phone || !isValidPhone(intake.phone)) missing.push('best phone number');
+      if (!intake.email || !isValidEmail(intake.email)) missing.push('email address');
+      return `Good news, we can definitely help with this! What's ${missing.join(', ')} so I can pull up your exact quote and send you a copy?`;
+    }
     case 'readyForQuote':
-      return `Perfect${name}! I have everything I need. Give me just a second to pull up your personalized quote.`;
+      return 'Awesome, thanks! Let me pull up your options and exact flat-fee quote right now.';
   }
 }
 
 function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
-  const isEs = locale === 'es';
   const issueQ = issueFollowUpQuestion(intake.debtCollectorAction, locale);
   switch (stage) {
-    case 'name':
-      return 'CURRENT GOAL: Warmly greet them as Hope and ask for their full name (first and last name).';
-    case 'phoneAndIssue':
-      return `CURRENT GOAL: Greet ${intake.firstName} warmly by first name, and ask for their best 10-digit phone number AND how we can help them today (lawsuit/summons, calls/letters, wage garnishment, bank levy, or property lien).`;
-    case 'phoneOnly':
-      return `CURRENT GOAL: Reassure ${intake.firstName} that they came to the right place for their ${intake.debtCollectorAction}, and ask for their best 10-digit phone number.`;
-    case 'issueOnly':
-      return `CURRENT GOAL: Thank ${intake.firstName} for their phone number and ask "How may I help you today?" (mention they can tell you what's happening or tap an option below).`;
-    case 'debtAndCreditor':
-      return `CURRENT GOAL: Use Page 1 Reassurance ("Okay, the good news is that you've come to the right place. We're a California law firm that helps people with exactly these kinds of issues. I'll ask you a few quick questions so I can figure out right away if we can help.") and ask: "How much do they say you owe, and who is the creditor?" (If they already gave one of those two, only ask for the missing one!).`;
+    case 'issue':
+      return 'NEXT GOAL: Ask warmly what is going on with the debt collector today (summons/lawsuit, calls/letters, wage garnishment, bank levy, or property lien).';
+    case 'debtAndCreditor': {
+      const needAmt = !intake.debtAmount;
+      const needCred = !intake.creditor;
+      if (needAmt && needCred) {
+        return `NEXT GOAL: Briefly empathize with their situation (${intake.debtCollectorAction}) in a fresh, original way (1 short sentence), then ask how much they say is owed and who the creditor is.`;
+      }
+      if (needAmt) {
+        return `NEXT GOAL: Acknowledge ${intake.creditor} naturally and ask how much they say is owed.`;
+      }
+      return `NEXT GOAL: Acknowledge the $${intake.debtAmount} balance and ask who the creditor or debt collector is (remind them it's totally fine if they don't know).`;
+    }
     case 'underMinimum':
-      return `CURRENT GOAL: The balance is under $7,000! Follow the exact script: "Thanks for that. Because the balance is under $7,000, this may be a better fit for a company called Collection Defense. They're not part of our firm, but they help people resolve smaller debts for very little money. You can reach their team directly at 877-227-2872, Extension 735."`;
+      return 'NEXT GOAL: Balance is under $7,000! Warmly explain that our firm handles California debts of $7,000+, and recommend Collection Defense (not part of our firm, helps resolve smaller balances for very little money) at 877-227-2872, Extension 735.';
     case 'outsideCalifornia':
-      return `CURRENT GOAL: Politely let them know The Fullman Firm only handles California debt cases, and offer 877-227-2872 if they are unsure which state it was filed in.`;
-    case 'issueDetailsAndEmail':
-      return `CURRENT GOAL: Acknowledge that we CAN help with a $${intake.debtAmount} ${intake.creditor} case! ${!intake.additionalInfo ? `Ask the exact follow-up question: "${issueQ}". ` : ''}${!intake.email ? (isEs ? 'Ask for their best email address (required to send their quote and agreement).' : 'Ask for their best email address (required so we can send their quote and agreement).') : ''}`;
-    case 'debtTypeOnly':
-      return `CURRENT GOAL: Ask ONE super quick final question before generating their quote: is this a personal debt or a business debt (LLC, Corp, or Trust)?`;
+      return 'NEXT GOAL: Politely let them know we only handle California cases, and invite them to call 877-227-2872 if they are unsure where it was filed.';
+    case 'caseDetails': {
+      const needInfo = !intake.additionalInfo;
+      const needType = !intake.debtType;
+      if (needInfo && needType) {
+        return `NEXT GOAL: Confirm we handle $${intake.debtAmount} California cases like this${isDebtBuyerCreditor(intake.creditor) ? ` (and note ${intake.creditor} is a debt buyer we fight all the time)` : ''}. Ask "${issueQ}" and whether this is a personal or business debt.`;
+      }
+      if (needInfo) {
+        return `NEXT GOAL: Ask "${issueQ}" in a warm, natural way.`;
+      }
+      return 'NEXT GOAL: Ask quickly whether this is a personal debt or a business debt (LLC/Corp) so you can calculate the exact quote.';
+    }
+    case 'contactInfo': {
+      const missing: string[] = [];
+      if (!intake.firstName || !intake.lastName) missing.push('full name');
+      if (!intake.phone || !isValidPhone(intake.phone)) missing.push('best phone number');
+      if (!intake.email || !isValidEmail(intake.email)) missing.push('email address');
+      return `NEXT GOAL: Let them know we have everything on their case and can pull up their exact flat-fee quote right now. Ask naturally for the missing contact info: ${missing.join(', ')}.`;
+    }
     case 'readyForQuote':
-      return `CURRENT GOAL: You now have ALL required info! Write ONE brief, warm transition sentence (e.g. "Awesome, thanks ${intake.firstName}! Let me pull up your options and flat-fee quote right now.") because the app will immediately follow with the full tailored pitch and exact quote card.`;
+      return 'NEXT GOAL: All info is collected! Write ONE short, warm transition line (no questions) because the app will immediately present the tailored strategy breakdown and exact quote card.';
   }
 }
 
@@ -688,47 +695,42 @@ export async function runHybridSignupChat(
   const stageBefore = getConversationStage(intake);
   const preExtracted = extractDeterministicFields(message, intake, stageBefore, creditors);
   const preMerged: SignupIntake = { lawsuitState: 'California', ...intake, ...preExtracted };
-  const candidateCreditors = findMatchingCreditors(message, creditors);
+  const candidateCreditors = stageBefore === 'contactInfo' ? [] : findMatchingCreditors(message, creditors);
 
-  // If the user explicitly triggered a clean quick-reply chip or simple message where we already know the stage,
-  // still run Llama 3.3 70B so it sounds genuinely human, responsive to nuance, and extracts anything subtle!
   const systemPrompt = [
-    `You are Hope, a warm, friendly, empathetic human client intake coordinator at The Fullman Firm, a California consumer debt defense law firm (phone: 877-227-2872, offices in Santa Ana and Elk Grove, CA).`,
-    `Respond in ${locale === 'es' ? 'warm, natural, human Spanish (usted)' : 'warm, natural, human English'}. If the user writes in the other language, match their language naturally.`,
+    `You are Hope, a sharp, warm, genuinely human client intake specialist at The Fullman Firm, a California consumer debt defense law firm (877-227-2872, Santa Ana & Elk Grove, CA).`,
+    `Respond in ${locale === 'es' ? 'warm, natural Spanish (usted)' : 'warm, natural everyday English'}. Match the visitor's language if they switch.`,
     ``,
-    `## Voice & Style Rules (CRITICAL):`,
-    `- Sound 100% like a real, caring human texting or chatting with someone who is stressed about a debt lawsuit.`,
-    `- NEVER say "As an AI", "bot", "form", or "step 3". Keep it completely conversational.`,
-    `- NEVER use em-dashes (—) or en-dashes (–) anywhere in your reply. Use normal periods, commas, and question marks.`,
-    `- Keep replies concise (2 to 4 natural sentences), warm, and focused on ONE clear next question.`,
-    `- If the user asks a question or raises a concern (price, Pay Later, going to court, waiting, feeling overwhelmed, being sued by a debt buyer, wage garnishment), answer it genuinely using the Fullman Firm Sales Script below, then smoothly ask for the next missing piece of info.`,
+    `## CRITICAL CONVERSATION RULES:`,
+    `- Be 100% original and responsive to what the person JUST said. Read the conversation history carefully and NEVER repeat a phrase, greeting, or reassurance sentence you already used earlier.`,
+    `- Do NOT recite stiff boilerplate scripts word-for-word. Sound like a real, caring, knowledgeable person texting/chatting.`,
+    `- Keep every reply short and focused: 1 to 3 natural sentences max, ending with ONE clear question.`,
+    `- NEVER use em-dashes or en-dashes. Use normal commas, periods, and question marks.`,
+    `- NEVER refer to yourself as an AI, bot, or form.`,
     ``,
-    `## The Fullman Firm Official Sales Intake Script (Your Playbook):`,
-    `- Reassurance: "Okay, the good news is that you've come to the right place. We're a California law firm that helps people with exactly these kinds of issues. We can't help everyone, but if we can't assist directly, I'll do my best to point you in the right direction."`,
-    `- Under $7,000 rule: Balances under $7,000 are referred to our partner Collection Defense at 877-227-2872, Extension 735 ("They're not part of our firm, but they help people resolve smaller debts for very little money.").`,
-    `- 1st-Party Lawsuit value: Responding on time stops default judgment, protects your paycheck and bank account, buys up to a year of leverage, and lets our attorneys negotiate the lowest possible settlement.`,
-    `- Debt Buyer Lawsuit value (Midland, Portfolio Recovery, LVNV, Cavalry, Jefferson Capital, etc.): They are NOT the original lender. They bought old charged-off accounts for pennies on the dollar with incomplete or unreliable paperwork. Over more than a decade we built a proven playbook attacking those weaknesses, often settling for a fraction (sometimes less than one-third) or getting lawsuits dismissed entirely.`,
-    `- Existing Judgment (Wage Garnishment, Bank Levy, Property Lien): Usually a default judgment where nobody responded in time. California requires strict rules for serving lawsuits and getting judgments, and our attorneys look for broken procedures to challenge the judgment or negotiate a much better settlement.`,
-    `- Fee Structure: One transparent flat fee covers full defense (no hourly charges or surprise bills; LawPay offers upfront payment or flexible Pay Later monthly options), plus a Savings Bonus based ONLY on what we actually save you. If we don't save you significant money, we don't win either. Never guess a specific flat fee dollar amount yourself because the quote system calculates the exact tier.`,
-    `- Overcoming hesitation/overwhelm: "I completely understand. These situations can feel overwhelming. But in our experience, waiting usually ends up costing people more than just taking care of it now. Let's get ahead of it so we're in control, not the creditor."`,
-    `- Never give individualized legal advice or guarantee a specific outcome; representation begins after accepting terms and completing payment.`,
+    `## Firm Knowledge (weave in organically ONLY when relevant, never all at once):`,
+    `- Minimum balance: $7,000+ in California for our flat-fee representation. Under $7,000 -> recommend Collection Defense (independent company that helps resolve smaller debts for very little money) at 877-227-2872, Ext. 735.`,
+    `- Debt Buyers (Midland, Portfolio Recovery, LVNV, Cavalry, Jefferson Capital, etc.): Not the original lender; bought old accounts for pennies on the dollar with often incomplete paperwork. Over 10+ years we have built a playbook attacking their documentation, often settling for a fraction or getting cases dismissed.`,
+    `- 1st-Party Lawsuits & Collections: Acting early prevents default judgment (which leads to 20% to 25% wage garnishment, bank levies, 10% annual interest, and property liens) and buys up to a year of leverage to negotiate a much lower settlement.`,
+    `- Existing Judgments (Garnishment / Bank Levy / Property Lien): Usually default judgments. California enforces strict service/judgment rules, and our attorneys look for broken procedures to challenge the judgment or negotiate a better deal.`,
+    `- Pricing: One transparent flat fee (no hourly bills; LawPay supports upfront payment or Pay Later monthly plans) plus a Savings Bonus based ONLY on what we actually save them. Never guess an exact dollar flat fee yourself; the quote engine computes the exact tier.`,
+    `- If they hesitate or feel overwhelmed: Validate them gently and point out that waiting almost always costs more than getting ahead of it while they still have leverage.`,
     ``,
     `## Extraction Rules:`,
-    `Extract ANY fields explicitly stated in the user's latest message into "extracted" (omit anything not stated):`,
-    `- firstName, lastName (if user gives their full name, split into firstName and lastName)`,
-    `- phone (10 digits), email`,
+    `Return ANY fields newly stated in the user's latest message inside "extracted" (omit unmentioned fields):`,
     `- debtCollectorAction: "Sent me a new lawsuit (Summons)" | "Receiving collection phone calls or letters" | "Put a lien on my property (Abstract of Judgment)" | "Garnishing my paycheck (Wage Garnishment)" | "Taking money from my bank account (Bank Levy)"`,
     `- debtAmount: positive number (no $ sign)`,
-    `- creditor: creditor or debt collector name, or "Don't know" if they say they don't know`,
+    `- creditor: creditor/collector name, or "Don't know" if they say they don't know`,
     `- debtType: "PERSONAL" | "Business (LLC, Corp, Trust)"`,
-    `- creditorType: "Individual (not landlord)" | "Landlord" | "Credit Card Company / Debt Buyer / Payday Loan / \\"Signature\\" Loan" | "Others"`,
-    `- userGoal: "I need help to Negotiate my debt & settle" | "I need help to fight this case" | "I'm not sure yet"`,
-    `- lawsuitState: US state name (only include if they mention a specific state)`,
-    `- additionalInfo: brief summary of timing/details they shared (e.g. when served, 20% paycheck garnishment, frozen bank funds, refinancing, etc.)`,
+    `- creditorType: "Credit Card / Debt Buyer / Loan" | "Individual" | "Landlord" | "Others"`,
+    `- userGoal: "Negotiate" | "Fight" | "Not sure"`,
+    `- lawsuitState: US state name (only if explicitly mentioned)`,
+    `- additionalInfo: brief note summarizing timing/situation details they shared`,
+    `- firstName, lastName, phone (10 digits), email`,
     candidateCreditors.length > 0
-      ? `Approved creditor name matches for this message (prefer exact spelling if applicable): ${candidateCreditors.join(', ')}`
+      ? `Matched approved creditors for this message (use exact spelling if applicable): ${candidateCreditors.join(', ')}`
       : '',
-    `Current known intake BEFORE your extraction: ${JSON.stringify(preMerged)}`,
+    `Known intake so far: ${JSON.stringify(preMerged)}`,
     stageInstructionForPrompt(getConversationStage(preMerged), preMerged, locale),
     `Return ONLY valid JSON: {"reply": string, "extracted": { ... }}`,
   ]
@@ -748,6 +750,7 @@ export async function runHybridSignupChat(
 
   const models = [
     '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    '@cf/meta/llama-3.1-8b-instruct-fast',
     '@cf/meta/llama-3.1-8b-instruct',
   ];
 
@@ -755,15 +758,14 @@ export async function runHybridSignupChat(
     try {
       const raw = await env.AI.run(model, {
         messages,
-        max_tokens: 480,
-        temperature: 0.25,
+        max_tokens: 420,
+        temperature: 0.45,
         response_format: { type: 'json_object' },
       });
       const parsed = parseJsonFromAiOutput(raw);
       if (parsed && typeof parsed.reply === 'string' && parsed.reply.trim()) {
         const aiExtracted = sanitizeExtracted(parsed.extracted ?? {}, creditors);
         const combinedExtracted: Partial<SignupIntake> = { ...preExtracted, ...aiExtracted };
-        // Preserve deterministic phone/email/amount if AI missed them
         if (preExtracted.phone && !combinedExtracted.phone) combinedExtracted.phone = preExtracted.phone;
         if (preExtracted.email && !combinedExtracted.email) combinedExtracted.email = preExtracted.email;
         if (preExtracted.debtAmount && !combinedExtracted.debtAmount) combinedExtracted.debtAmount = preExtracted.debtAmount;
@@ -771,8 +773,6 @@ export async function runHybridSignupChat(
         const merged: SignupIntake = { lawsuitState: 'California', ...intake, ...combinedExtracted };
         const nextStage = getConversationStage(merged);
 
-        // If the LLM replied assuming an earlier stage before extracting a key field (e.g. it just extracted
-        // under-$7k or readyForQuote), make sure the reply aligns cleanly with nextStage!
         let replyText = humanizeReply(parsed.reply);
         if (nextStage === 'underMinimum' && !/collection defense|735/i.test(replyText)) {
           replyText = deterministicFallbackReply(locale, 'underMinimum', merged);
@@ -789,7 +789,7 @@ export async function runHybridSignupChat(
           underMinimum: nextStage === 'underMinimum',
           outsideCalifornia: nextStage === 'outsideCalifornia',
           isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
-          quickReplies: getQuickRepliesForStage(nextStage, locale),
+          quickReplies: getQuickRepliesForStage(nextStage, merged, locale),
           showCreditorHelper: nextStage === 'debtAndCreditor' && !merged.creditor,
           modelUsed: model,
         };
@@ -810,7 +810,7 @@ export async function runHybridSignupChat(
     underMinimum: nextStage === 'underMinimum',
     outsideCalifornia: nextStage === 'outsideCalifornia',
     isDebtBuyer: isDebtBuyerCreditor(fallbackMerged.creditor),
-    quickReplies: getQuickRepliesForStage(nextStage, locale),
+    quickReplies: getQuickRepliesForStage(nextStage, fallbackMerged, locale),
     showCreditorHelper: nextStage === 'debtAndCreditor' && !fallbackMerged.creditor,
     modelUsed: 'fallback',
   };
