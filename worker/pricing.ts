@@ -212,26 +212,25 @@ export function validateCompleteIntake(raw: SignupIntake): {
   const lastName = (raw.lastName ?? '').trim();
   const phone = normalizePhone(raw.phone ?? '');
   const email = (raw.email ?? '').trim();
-  const userGoal = (raw.userGoal ?? '').trim();
-  const lawsuitState = (raw.lawsuitState ?? '').trim();
-  const creditor = (raw.creditor ?? '').trim();
-  const creditorType = (raw.creditorType ?? '').trim();
+  const userGoal = (raw.userGoal ?? '').trim() || "I'm not sure yet";
+  const lawsuitState = (raw.lawsuitState ?? '').trim() || 'California';
+  const creditor = (raw.creditor ?? '').trim() || "Don't know";
+  const creditorType =
+    (raw.creditorType ?? '').trim() || 'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan';
   const debtAmount = Number(raw.debtAmount);
-  const debtType = (raw.debtType ?? '').trim();
-  const additionalInfo = (raw.additionalInfo ?? '').trim();
+  const debtType = (raw.debtType ?? '').trim() || 'PERSONAL';
+  const rawInfo = (raw.additionalInfo ?? '').trim();
+  const additionalInfo =
+    rawInfo.length >= 6
+      ? rawInfo
+      : `${debtCollectorAction || 'Debt defense inquiry'} with ${creditor} ($${Number.isFinite(debtAmount) ? debtAmount.toLocaleString('en-US') : '0'}).`;
 
-  if (!debtCollectorAction) errors.debtCollectorAction = 'Please select what the debt collector is doing.';
+  if (!debtCollectorAction) errors.debtCollectorAction = 'Please share what the debt collector is doing.';
   if (!firstName) errors.firstName = 'First name is required.';
   if (!lastName) errors.lastName = 'Last name is required.';
   if (!isValidPhone(phone)) errors.phone = 'Please enter a valid 10-digit U.S. phone number.';
   if (!isValidEmail(email)) errors.email = 'Please enter a valid email address.';
-  if (!userGoal) errors.userGoal = 'Please select your goal.';
-  if (!lawsuitState) errors.lawsuitState = 'Please select the state where the lawsuit was filed.';
-  if (!creditor) errors.creditor = 'Please enter or select the creditor / plaintiff.';
-  if (!creditorType) errors.creditorType = 'Please select the creditor type.';
   if (!Number.isFinite(debtAmount) || debtAmount <= 1) errors.debtAmount = 'Please enter a valid debt amount.';
-  if (!debtType) errors.debtType = 'Please select Personal or Business debt.';
-  if (additionalInfo.length < 10) errors.additionalInfo = 'Please share a brief summary (at least 10 characters).';
 
   if (Object.keys(errors).length > 0) {
     return { ok: false, errors };

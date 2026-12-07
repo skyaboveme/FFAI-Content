@@ -20,7 +20,7 @@ import {
   isMyCaseConfigured,
   syncLeadToMyCase,
 } from './mycase';
-import { runHybridSignupChat, type ChatTurn } from './ai';
+import { isDebtBuyerCreditor, runHybridSignupChat, type ChatTurn } from './ai';
 import { renderQuoteSummaryHtml } from './summaryHtml';
 import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
 
@@ -136,11 +136,17 @@ export default {
       const firstName = (body.intake.firstName ?? '').trim().slice(0, 80);
       const lastName = (body.intake.lastName ?? '').trim().slice(0, 80);
       const rawPhone = (body.intake.phone ?? '').trim();
-      const email = (body.intake.email ?? '').trim().slice(0, 160);
+      const rawEmail = (body.intake.email ?? '').trim().slice(0, 160);
+      const email = rawEmail && isValidEmail(rawEmail) ? rawEmail : '';
       const action = (body.intake.debtCollectorAction ?? '').trim().slice(0, 140);
+      const creditor = (body.intake.creditor ?? '').trim().slice(0, 140);
+      const debtAmount =
+        typeof body.intake.debtAmount === 'number' && Number.isFinite(body.intake.debtAmount) && body.intake.debtAmount > 0
+          ? body.intake.debtAmount
+          : 0;
 
-      if (!firstName || !lastName || !isValidPhone(rawPhone) || !isValidEmail(email)) {
-        return jsonResponse({ error: 'Valid name, 10-digit phone, and email are required.' }, 422);
+      if (!firstName || !lastName || !isValidPhone(rawPhone)) {
+        return jsonResponse({ error: 'Valid name and 10-digit phone are required.' }, 422);
       }
 
       const phone = normalizePhone(rawPhone);
@@ -164,17 +170,34 @@ export default {
         await env.DB.prepare(
           `UPDATE signup_leads
            SET locale = ?,
-               debt_collector_action = ?,
+               debt_collector_action = CASE WHEN ? != '' THEN ? ELSE debt_collector_action END,
                first_name = ?,
                last_name = ?,
                phone = ?,
-               email = ?,
+               email = CASE WHEN ? != '' THEN ? ELSE email END,
+               creditor = CASE WHEN ? != '' THEN ? ELSE creditor END,
+               debt_amount = CASE WHEN ? > 0 THEN ? ELSE debt_amount END,
                source_page = COALESCE(?, source_page),
-               last_step = 'userInfo',
+               last_step = 'partial_chat',
                updated_at = datetime('now')
            WHERE id = ?`
         )
-          .bind(locale, action, firstName, lastName, phone, email, sourcePage, existing.id)
+          .bind(
+            locale,
+            action,
+            action,
+            firstName,
+            lastName,
+            phone,
+            email,
+            email,
+            creditor,
+            creditor,
+            debtAmount,
+            debtAmount,
+            sourcePage,
+            existing.id
+          )
           .run();
 
         const updated = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
@@ -402,6 +425,7 @@ export default {
         leadId: id,
         quoteNumber,
         accessToken,
+        isDebtBuyer: isDebtBuyerCreditor(intake.creditor),
         summaryUrl: `/api/signup/summary/${quoteNumber}?token=${accessToken}`,
         ...quote,
       });

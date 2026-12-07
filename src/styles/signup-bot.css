@@ -107,6 +107,7 @@
 }
 
 .ff-bot-avatar {
+  position: relative;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -120,6 +121,17 @@
   justify-content: center;
   flex-shrink: 0;
   border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.ff-avatar-online {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #053338;
 }
 
 .ff-bot-title {
@@ -208,12 +220,38 @@
   gap: 10px;
 }
 
+.ff-msg-row-assistant {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 92%;
+}
+
+.ff-msg-mini-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #facc87 0%, #d49438 100%);
+  color: #053338;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ff-mini-hidden {
+  visibility: hidden;
+}
+
 .ff-msg {
-  max-width: 88%;
+  max-width: 100%;
   padding: 11px 14px;
-  border-radius: 14px;
-  font-size: 0.92rem;
-  line-height: 1.5;
+  border-radius: 16px;
+  font-size: 0.94rem;
+  line-height: 1.55;
   word-wrap: break-word;
 }
 
@@ -228,9 +266,89 @@
 
 .ff-msg-user {
   align-self: flex-end;
+  max-width: 82%;
   background: #084b52;
   color: #ffffff;
   border-bottom-right-radius: 4px;
+}
+
+/* Inline conversational quick-reply pills & optional creditor lookup */
+.ff-inline-helpers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 34px;
+  animation: ffCardFadeIn 0.2s ease-out;
+}
+
+.ff-inline-helpers[hidden] {
+  display: none;
+}
+
+.ff-reply-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ff-reply-pill {
+  background: #ffffff;
+  color: #084b52;
+  border: 1.5px solid rgba(8, 75, 82, 0.35);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ff-reply-pill:hover {
+  background: #084b52;
+  color: #ffffff;
+  border-color: #084b52;
+  transform: translateY(-1px);
+}
+
+.ff-cred-helper {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 8px rgba(8, 75, 82, 0.05);
+}
+
+.ff-cred-helper-label {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin-bottom: 7px;
+}
+
+.ff-cred-helper-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ff-referral-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ff-referral-title {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #084b52;
+}
+
+.ff-referral-sub {
+  font-size: 0.88rem;
+  color: #475569;
+  margin: 0 0 4px;
+  line-height: 1.5;
 }
 
 .ff-msg-thinking {

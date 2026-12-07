@@ -39,13 +39,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 >
   <header class="ff-bot-header">
     <div class="ff-bot-brand">
-      <div class="ff-bot-avatar" aria-hidden="true">H</div>
+      <div class="ff-bot-avatar" aria-hidden="true">
+        H
+        <span class="ff-avatar-online"></span>
+      </div>
       <div>
         <div class="ff-bot-title" data-ff-title>Hope · The Fullman Firm</div>
         <div class="ff-bot-subtitle" data-ff-subtitle>
           {lang === 'es'
-            ? 'Admisión de Clientes · Cotización y Registro'
-            : 'Client Intake · Instant Quote & Sign-Up'}
+            ? 'Admisión de Clientes · En línea ahora'
+            : 'Client Intake Specialist · Online now'}
         </div>
       </div>
     </div>
@@ -53,7 +56,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       <button type="button" class="ff-bot-lang-btn" data-ff-lang-toggle>
         {lang === 'es' ? 'EN' : 'ES'}
       </button>
-      <button type="button" class="ff-bot-icon-btn" data-ff-reset title={lang === 'es' ? 'Reiniciar' : 'Start over'}>
+      <button type="button" class="ff-bot-icon-btn" data-ff-reset title={lang === 'es' ? 'Reiniciar conversación' : 'Start over'}>
         ↺
       </button>
       {mode === 'drawer' && (
@@ -64,16 +67,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     </div>
   </header>
 
-  <div class="ff-bot-progress-wrap">
-    <div class="ff-bot-progress-track">
-      <div class="ff-bot-progress-fill" data-ff-progress-fill></div>
-    </div>
-    <span class="ff-bot-progress-label" data-ff-progress-label>1 / 6</span>
-  </div>
-
   <div class="ff-bot-body" data-ff-scroll>
     <div class="ff-bot-messages" data-ff-messages></div>
-    <div class="ff-step-card" data-ff-card></div>
+    <div class="ff-inline-helpers" data-ff-helpers hidden></div>
+    <div class="ff-step-card" data-ff-card hidden></div>
   </div>
 
   <div class="ff-quick-chips" data-ff-chips aria-label={lang === 'es' ? 'Preguntas frecuentes' : 'Common questions'}></div>
@@ -85,8 +82,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       name="chatMessage"
       data-ff-chat-input
       placeholder={lang === 'es'
-        ? 'Escríbale a Hope cualquier pregunta...'
-        : 'Ask Hope any question...'}
+        ? 'Escriba su respuesta a Hope...'
+        : 'Type your reply to Hope...'}
       autocomplete="off"
     />
     <button type="submit" class="ff-bot-send" data-ff-chat-send>
@@ -110,104 +107,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v2';
-  const STEP_KEYS = [
-    'debtCollectorAction',
-    'userInfo',
-    'caseBasics',
-    'caseProfile',
-    'additionalInfo',
-    'quote',
-  ];
-
-  const US_STATES = [
-    'California', 'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'Colorado', 'Connecticut', 'Delaware',
-    'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky',
-    'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi',
-    'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico',
-    'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania',
-    'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont',
-    'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'
-  ];
-
-  const ACTIONS = [
-    {
-      value: 'Sent me a new lawsuit (Summons)',
-      en: 'Sent me a new lawsuit (Summons & Complaint)',
-      es: 'Me enviaron una nueva demanda (Citación / Summons)',
-    },
-    {
-      value: 'Receiving collection phone calls or letters',
-      en: 'Receiving collection phone calls or letters',
-      es: 'Estoy recibiendo llamadas o cartas de cobro',
-    },
-    {
-      value: 'Garnishing my paycheck (Wage Garnishment)',
-      en: 'Garnishing my paycheck (Wage Garnishment)',
-      es: 'Están embargando mi salario (Wage Garnishment)',
-    },
-    {
-      value: 'Taking money from my bank account (Bank Levy)',
-      en: 'Taking money from my bank account (Bank Levy)',
-      es: 'Están tomando dinero de mi cuenta bancaria (Bank Levy)',
-    },
-    {
-      value: 'Put a lien on my property (Abstract of Judgment)',
-      en: 'Put a lien on my property (Abstract of Judgment)',
-      es: 'Pusieron un gravamen en mi propiedad (Abstract of Judgment)',
-    },
-  ];
-
-  const GOALS = [
-    {
-      value: 'I need help to Negotiate my debt & settle',
-      en: 'Negotiate & settle',
-      es: 'Negociar y llegar a un acuerdo',
-    },
-    {
-      value: 'I need help to fight this case',
-      en: 'Fight this case',
-      es: 'Pelear este caso',
-    },
-    {
-      value: "I'm not sure yet",
-      en: 'Not sure yet',
-      es: 'Todavía no sé',
-    },
-  ];
-
-  const CREDITOR_TYPES = [
-    {
-      value: 'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan',
-      en: 'Credit Card / Debt Buyer / Loan',
-      es: 'Tarjeta / Comprador de deuda / Préstamo',
-    },
-    {
-      value: 'Individual (not landlord)',
-      en: 'Individual',
-      es: 'Persona particular',
-    },
-    {
-      value: 'Landlord',
-      en: 'Landlord',
-      es: 'Propietario (Landlord)',
-    },
-    {
-      value: 'Others',
-      en: 'Other',
-      es: 'Otro',
-    },
-  ];
-
-  const DEBT_TYPES = [
-    { value: 'PERSONAL', en: 'Personal Debt', es: 'Deuda Personal' },
-    { value: 'Business (LLC, Corp, Trust)', en: 'Business (LLC, Corp, Trust)', es: 'Comercial (LLC, Corp, Fideicomiso)' },
-  ];
+  const STORAGE_KEY = 'ffai_signup_bot_v3';
 
   const ATTORNEYS = [
-    { initials: 'AF', name: 'Adam C. Fullman', bar: 'CA Bar #211910', roleEn: 'Founding Partner', roleEs: 'Socio Fundador' },
-    { initials: 'CP', name: 'Christopher J. Peters', bar: 'CA Bar #261262', roleEn: 'Managing Partner', roleEs: 'Socio Director' },
-    { initials: 'SD', name: 'Sam Dehbozorgi', bar: 'CA Bar #318281', roleEn: 'Partner', roleEs: 'Socio' },
+    { initials: 'AF', name: 'Adam C. Fullman', bar: 'CA Bar #211910' },
+    { initials: 'CP', name: 'Christopher J. Peters', bar: 'CA Bar #261262' },
+    { initials: 'SD', name: 'Sam Dehbozorgi', bar: 'CA Bar #318281' },
   ];
 
   const QUICK_QUESTIONS = {
@@ -250,155 +155,39 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     ],
   };
 
-  const ACTION_REASSURANCE = {
-    en: {
-      'Sent me a new lawsuit (Summons)':
-        "The good news is you're in the right place! Responding on time stops a default judgment and protects your paycheck and bank account. I just have a few quick questions to get your quote. What's your full name, best callback number, and email?",
-      'Receiving collection phone calls or letters':
-        "The good news is you reached out at the right time! Acting before a lawsuit is filed puts you in a much stronger position. What's your full name, best callback number, and email so we can see how we can help?",
-      'Garnishing my paycheck (Wage Garnishment)':
-        "You're in the right place. We handle California wage garnishments every day, and most take about 20% of your paycheck. What's your full name, best callback number, and email so our attorneys can look at stopping or reducing it?",
-      'Taking money from my bank account (Bank Levy)':
-        "You're in the right place, and acting fast matters with a bank levy. What's your full name, best callback number, and email so our team can review emergency options right away?",
-      'Put a lien on my property (Abstract of Judgment)':
-        "The good news is you're in the right place. Many homeowners only find a judgment lien when refinancing or selling. What's your full name, best callback number, and email so we can look at clearing it?",
-    },
-    es: {
-      'Sent me a new lawsuit (Summons)':
-        '¡La buena noticia es que llegó al lugar correcto! Responder a tiempo detiene un fallo por rebeldía y protege su salario y cuenta bancaria. Solo le haré unas preguntas rápidas para su cotización. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
-      'Receiving collection phone calls or letters':
-        '¡Qué bueno que se comunicó a tiempo! Actuar antes de una demanda le da mucha más ventaja. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
-      'Garnishing my paycheck (Wage Garnishment)':
-        'Está en el lugar correcto. Atendemos embargos de salario en California todos los días, y usualmente toman cerca del 20% del cheque. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
-      'Taking money from my bank account (Bank Levy)':
-        'Está en el lugar correcto y actuar rápido es clave en un embargo bancario. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico para revisar opciones urgentes?',
-      'Put a lien on my property (Abstract of Judgment)':
-        '¡Buenas noticias, llegó al lugar correcto! Muchos propietarios descubren un gravamen al refinanciar o vender. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
-    },
-  };
-
-  const STORY_BUBBLES = {
-    en: {
-      'Sent me a new lawsuit (Summons)': {
-        bubble: 'Last quick question! When were you served with the Summons and Complaint? Share the date if you remember and anything else our attorneys should know.',
-        placeholder: 'e.g. Served about 10 days ago in Orange County. Want to protect my paycheck and settle for less...',
-      },
-      'Receiving collection phone calls or letters': {
-        bubble: 'Last quick question! How long have they been calling or sending letters, and have they threatened to file a lawsuit?',
-        placeholder: 'e.g. Calls and letters for about 2 months threatening legal action...',
-      },
-      'Garnishing my paycheck (Wage Garnishment)': {
-        bubble: 'Last quick question! Are they taking about 20% of your paycheck right now? Let me know when it started and any details we should know.',
-        placeholder: 'e.g. Yes, taking about 20% starting last paycheck. I did not know there was a judgment...',
-      },
-      'Taking money from my bank account (Bank Levy)': {
-        bubble: 'Last quick question! Has money already been frozen or removed from your bank account? Share when it happened and any urgent dates.',
-        placeholder: 'e.g. Bank froze funds yesterday and said they will release them in 10 days...',
-      },
-      'Put a lien on my property (Abstract of Judgment)': {
-        bubble: 'Last quick question! Did you discover this judgment lien while trying to refinance or sell? Share your timeline and any details.',
-        placeholder: 'e.g. In escrow to refinance or sell and title found an old judgment lien...',
-      },
-    },
-    es: {
-      'Sent me a new lawsuit (Summons)': {
-        bubble: '¡Última pregunta rápida! ¿Cuándo recibió la citación y demanda (Summons & Complaint)? Comparta la fecha aproximada y cualquier detalle importante.',
-        placeholder: 'Ej. Me entregaron los documentos hace unos 10 días en el condado de Orange...',
-      },
-      'Receiving collection phone calls or letters': {
-        bubble: '¡Última pregunta rápida! ¿Desde cuándo le están llamando o enviando cartas, y han amenazado con demandarle?',
-        placeholder: 'Ej. Llevo 2 meses recibiendo cartas y llamadas amenazando con demandarme...',
-      },
-      'Garnishing my paycheck (Wage Garnishment)': {
-        bubble: '¡Última pregunta rápida! ¿Le están descontando cerca del 20% de su cheque actualmente? Cuénteme cuándo empezó y cualquier detalle importante.',
-        placeholder: 'Ej. Sí, empezaron a descontar cerca del 20% en mi último cheque...',
-      },
-      'Taking money from my bank account (Bank Levy)': {
-        bubble: '¡Última pregunta rápida! ¿Ya congelaron o retiraron dinero de su cuenta bancaria? Comparta cuándo pasó y cualquier fecha urgente.',
-        placeholder: 'Ej. El banco congeló fondos ayer y dicen que los enviarán en 10 días...',
-      },
-      'Put a lien on my property (Abstract of Judgment)': {
-        bubble: '¡Última pregunta rápida! ¿Descubrió este gravamen al intentar refinanciar o vender su propiedad? Comparta su fecha de cierre y detalles.',
-        placeholder: 'Ej. Estamos en proceso de refinanciar o vender y apareció un gravamen antiguo...',
-      },
-    },
-  };
-
   const COPY = {
     en: {
       title: 'Hope · The Fullman Firm',
-      subtitle: 'Client Intake · Instant Quote & Sign-Up',
+      subtitle: 'Client Intake Specialist · Online now',
       launcher: 'Chat with Hope',
-      placeholder: 'Ask Hope any question...',
+      placeholder: 'Type your reply to Hope...',
       ask: 'Send',
       talk: 'Prefer to call?',
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
-      welcome: "Hi, I'm Hope with The Fullman Firm! How may I help you today?",
-      back: '← Back',
-      next: 'Continue →',
-      calcBtn: 'See My Instant Quote →',
-      crunching: 'Give me just a second while I put your quote together...',
-      caOnlyError: 'We only defend debt lawsuits filed in California. Call 877-227-2872 if you are unsure where it was filed.',
-      underMinTitle: 'We Have a Dedicated Option for Balances Under $7,000',
-      underMinBody:
-        'Thank you for sharing your details (Reference #{quote})! Our full-representation flat-fee defense program covers California debt cases of $7,000 or more. For balances under $7,000, our trusted partner Collection Defense specializes in smaller claims. Give them a call at 877-227-2872, Extension 735 and they will take great care of you.',
+      welcome: "Thank you for contacting The Fullman Firm! I'm Hope. May I have your full name, please?",
       underMinCallLabel: 'Call Collection Defense: 877-227-2872 (Ext. 735)',
-      manualTitle: 'Good News, Our Attorneys Are Reviewing Your Case',
-      manualBody:
-        'Thank you! I saved your case details and sent them to our California defense team for priority review (Reference #{quote}). Because your situation calls for a custom attorney review, someone from our team will reach out shortly, or you can call 877-227-2872 right now.',
-      quoteBannerTitle: 'Good news! We can help protect you.',
-      quoteBannerBody:
-        'One transparent flat fee covers your full California defense. We protect you from default judgment, deal with the court and opposing counsel, buy you 6 to 18 months of leverage, and negotiate to save you as much as possible. Plus, our Savings Bonus is only a percentage of what we actually save you!',
-      almostDone:
-        'On the next page (LawPay), you can pay the flat fee upfront or choose one of our flexible Pay Later options.',
       acceptPrompt:
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
       acceptPrefix: 'I,',
       acceptSuffix: ', AGREE TO ABOVE TERMS.',
-      finishPay: 'FINISH & PROCEED TO LAWPAY PAYMENT →',
-      acceptedTitle: 'Terms Recorded, Ready for LawPay Checkout',
-      acceptedBody:
-        'Your digital acceptance has been logged under Quote #{quote} and sent to our intake team. Click below to finish payment on LawPay (upfront or flexible Pay Later), or open and print your Terms Summary PDF.',
-      openLawPay: 'Complete Payment on LawPay →',
       openSummary: 'View / Print Quote & Terms PDF',
     },
     es: {
       title: 'Hope · The Fullman Firm',
-      subtitle: 'Admisión de Clientes · Cotización y Registro',
+      subtitle: 'Admisión de Clientes · En línea ahora',
       launcher: 'Chatea con Hope',
-      placeholder: 'Escríbale a Hope cualquier pregunta...',
+      placeholder: 'Escriba su respuesta a Hope...',
       ask: 'Enviar',
       talk: '¿Prefiere llamar?',
-      resetTip: 'Reiniciar',
+      resetTip: 'Reiniciar conversación',
       secure: 'Pago seguro con LawPay',
-      welcome: '¡Hola, soy Hope de The Fullman Firm! ¿Cómo podemos ayudarle hoy?',
-      back: '← Atrás',
-      next: 'Continuar →',
-      calcBtn: 'Ver Mi Cotización Instantánea →',
-      crunching: 'Deme un segundo mientras preparo su cotización...',
-      caOnlyError: 'Solo defendemos demandas de deudas presentadas en California. Llame al 877-227-2872 si tiene dudas.',
-      underMinTitle: 'Tenemos una Opción Especial para Deudas Menores a $7,000',
-      underMinBody:
-        '¡Gracias por compartir sus datos (Referencia #{quote})! Nuestro programa de tarifa fija cubre casos en California de $7,000 o más. Para saldos menores a $7,000, nuestro aliado Collection Defense se especializa en esos casos. Llame al 877-227-2872, Extensión 735 y con gusto le atenderán.',
+      welcome: '¡Gracias por comunicarse con The Fullman Firm! Soy Hope. ¿Me puede dar su nombre completo, por favor?',
       underMinCallLabel: 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)',
-      manualTitle: 'Buenas Noticias, Nuestros Abogados Revisarán Su Caso',
-      manualBody:
-        '¡Gracias! Guardé los detalles de su caso y los envié a nuestro equipo legal en California para revisión prioritaria (Referencia #{quote}). Un abogado se comunicará pronto, o puede llamar al 877-227-2872 ahora mismo.',
-      quoteBannerTitle: '¡Buenas noticias! Podemos protegerle.',
-      quoteBannerBody:
-        'Una tarifa fija transparente cubre toda su defensa en California. Le protegemos contra un fallo por rebeldía, atendemos al tribunal y al abogado contrario, ganamos de 6 a 18 meses y negociamos el mayor ahorro posible. Además, el Bono por Ahorro es solo un porcentaje de lo que logremos ahorrarle.',
-      almostDone:
-        'En la siguiente página segura de LawPay podrá pagar la tarifa fija por adelantado o elegir una opción flexible de Pago Diferido (Pay Later).',
       acceptPrompt:
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
       acceptPrefix: 'YO,',
       acceptSuffix: ', ACEPTO LOS TÉRMINOS ANTERIORES.',
-      finishPay: 'FINALIZAR E IR AL PAGO EN LAWPAY →',
-      acceptedTitle: 'Términos Registrados, Listo para Pagar en LawPay',
-      acceptedBody:
-        'Su aceptación digital fue registrada bajo la Cotización #{quote} y enviada a nuestro equipo. Haga clic abajo para completar su pago en LawPay o imprimir y guardar el resumen en PDF.',
-      openLawPay: 'Completar Pago en LawPay →',
       openSummary: 'Ver / Imprimir Resumen y Términos (PDF)',
     },
   };
@@ -415,6 +204,68 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
+  }
+
+  function buildSalesPitchMessages(intake, quote, lang) {
+    const isEs = lang === 'es';
+    const action = intake.debtCollectorAction || '';
+    const isExistingJudgment =
+      action.includes('Wage Garnishment') ||
+      action.includes('Bank Levy') ||
+      action.includes('Abstract of Judgment');
+    const isDebtBuyer = Boolean(quote.isDebtBuyer);
+    const creditorName =
+      intake.creditor && intake.creditor !== "Don't know"
+        ? intake.creditor
+        : isEs
+          ? 'esta empresa'
+          : 'this company';
+    const totalPayable = Number(quote.totalFee || quote.flatFee || 0).toLocaleString('en-US');
+    const bonusPct = Number(quote.savingsBonusPct || 15);
+
+    if (isEs) {
+      if (isExistingJudgment) {
+        return [
+          'La buena noticia es que podemos ayudarle. En la mayoría de los casos, cuando ya existe una sentencia en su contra, se trata de un fallo por rebeldía (default judgment). Eso significa que el acreedor lo demandó y, al no responder a tiempo, el tribunal falló automáticamente a su favor sin escuchar su versión.',
+          'Pero incluso si ya hay una sentencia, eso no significa que el acreedor haya seguido las reglas. La ley de California exige procedimientos estrictos para notificar demandas y obtener sentencias, y nuestros abogados son expertos en encontrar dónde se incumplieron esas reglas para impugnar la sentencia o negociar un acuerdo mucho mejor.',
+          `En resumen, nuestro trabajo es proteger su salario, su cuenta bancaria y su hogar, y ahorrarle la mayor cantidad de dinero posible. Cobramos una tarifa fija de $${totalPayable} (sin cargos por hora ni sorpresas, y LawPay ofrece pago único o Pay Later), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos dinero importante, nosotros tampoco ganamos. Nosotros sí peleamos su caso.`,
+        ];
+      }
+      if (isDebtBuyer) {
+        return [
+          `La buena noticia es que podemos ayudarle. Para ser claros, usted está siendo demandado por un comprador de deudas. Eso significa que ${creditorName} no es el prestamista original. Compraron un paquete de cuentas vencidas por centavos de dólar y ahora lo demandan buscando ganancia.`,
+          'Como compran estas cuentas tan baratas, su documentación suele estar incompleta o ser poco confiable, y esas debilidades son exactamente lo que atacamos. Llevamos más de una década peleando contra compradores de deudas con un plan comprobado, logrando acuerdos por una fracción de lo reclamado, a veces menos de un tercio, y en muchos casos logrando que desestimen la demanda por completo.',
+          `Así funciona nuestro precio: cobramos una tarifa fija de $${totalPayable} (sin cobros por hora ni facturas sorpresa, con opción de pago único o Pay Later en LawPay), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos una suma importante, nosotros tampoco ganamos.`,
+        ];
+      }
+      return [
+        'La buena noticia es que podemos ayudarle. Si acaba de recibir una citación y demanda y no hace nada, el acreedor obtendrá una sentencia en su contra, lo que le permite embargar su salario, retirar dinero de su banco o poner un gravamen en su propiedad.',
+        'Pero si actúa rápido, podemos intervenir para protegerle, defender la demanda y usar ese tiempo para negociar el mejor acuerdo posible. Muchas veces logramos ganarle hasta un año mientras protegemos su salario y cuenta bancaria para negociar lo menos posible.',
+        `Así funciona nuestro precio: cobramos una tarifa fija de $${totalPayable} (sin cargos por hora ni sorpresas, con pago único o Pay Later en LawPay), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos dinero importante, nosotros tampoco ganamos. Nosotros sí peleamos.`,
+      ];
+    }
+
+    if (isExistingJudgment) {
+      return [
+        "The good news is, we can help. In most cases, if there's already a judgment against you, it's what's called a default judgment. That means the creditor sued you, and because no one responded in time, the court automatically ruled in their favor without ever hearing your side of the story.",
+        "Even when a judgment has already been entered, that doesn't mean the creditor followed the rules. California law requires strict procedures for serving lawsuits and obtaining judgments, and our attorneys are some of the best at finding where those rules were broken. If something was done improperly, we challenge the judgment and use that as leverage to make it go away or negotiate a much better settlement.",
+        `Bottom line, our job is to protect your paycheck, your bank account, and your home, and save you as much money as we can. Here's how our pricing works: we charge one flat fee of $${totalPayable} (so there are no hourly charges or surprise bills, and LawPay offers upfront payment or flexible Pay Later options), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you a significant amount of money, we don't win either. We actually fight.`,
+      ];
+    }
+
+    if (isDebtBuyer) {
+      return [
+        `The good news is, we can help. Just to be clear, you're being sued by a debt buyer. That means ${creditorName} is not the original lender. They didn't loan you the money. They bought a bundle of old, charged-off accounts for pennies on the dollar, and now they're suing you to try to make a profit.`,
+        "Because they buy these accounts so cheaply, their documentation is usually incomplete, incorrect, or unreliable. Those weaknesses are exactly what we attack. We've built a proven playbook over more than a decade of dealing specifically with debt buyers. As soon as we step in, we apply pressure fast, which is why we often settle these cases for a fraction of what's claimed, sometimes less than one-third, and in many cases get the lawsuit dismissed entirely.",
+        `Here's how our pricing works: we charge one flat fee of $${totalPayable} (so there are no hourly charges or surprise bills, and you can pay upfront or choose Pay Later on LawPay), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you a significant amount of money, we don't win either. The difference with our firm is simple: we actually fight.`,
+      ];
+    }
+
+    return [
+      "The good news is, we can help. If you've been served with a Summons and Complaint and do nothing, the creditor will get a judgment against you. That judgment lets them garnish your paycheck, take money from your bank account, or put a lien on your home.",
+      "When you act quickly, we step in to protect you, defend the case, and use that time to negotiate the best possible deal. A lot of the time we're able to buy you up to a year while protecting your paycheck and bank account so we can settle for as little as we can.",
+      `Bottom line, our job is to protect your paycheck, your bank account, and your home, and save you as much money as we can. Here's how our pricing works: we charge one flat fee of $${totalPayable} (so there are no hourly charges or surprise bills, and LawPay offers upfront or flexible Pay Later options), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you a significant amount of money, we don't win either. We actually fight.`,
+    ];
   }
 
   let configCache = null;
@@ -436,10 +287,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const initialLang = root.getAttribute('data-lang') === 'es' ? 'es' : 'en';
 
     const messagesEl = root.querySelector('[data-ff-messages]');
+    const helpersEl = root.querySelector('[data-ff-helpers]');
     const cardEl = root.querySelector('[data-ff-card]');
     const scrollEl = root.querySelector('[data-ff-scroll]');
-    const progressFill = root.querySelector('[data-ff-progress-fill]');
-    const progressLabel = root.querySelector('[data-ff-progress-label]');
     const chatForm = root.querySelector('[data-ff-chat-form]');
     const chatInput = root.querySelector('[data-ff-chat-input]');
     const chatSend = root.querySelector('[data-ff-chat-send]');
@@ -455,9 +305,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function defaultState(lang) {
       return {
         lang,
-        step: 'debtCollectorAction',
+        stage: 'name',
         intake: { lawsuitState: 'California' },
         messages: [{ role: 'assistant', content: COPY[lang].welcome }],
+        quickReplies: [],
+        showCreditorHelper: false,
         leadId: null,
         leadAccessToken: null,
         quote: null,
@@ -472,7 +324,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.intake && STEP_KEYS.includes(parsed.step)) {
+        if (parsed && parsed.intake && Array.isArray(parsed.messages)) {
           state = {
             ...defaultState(initialLang),
             ...parsed,
@@ -485,7 +337,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     } catch {}
 
     let creditors = [];
-    let minAmount = 7000;
+    let typingSeq = 0;
 
     function persist() {
       try {
@@ -493,9 +345,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           STORAGE_KEY,
           JSON.stringify({
             lang: state.lang,
-            step: state.step,
+            stage: state.stage,
             intake: state.intake,
-            messages: state.messages.slice(-20),
+            messages: state.messages.slice(-30),
+            quickReplies: state.quickReplies,
+            showCreditorHelper: state.showCreditorHelper,
             leadId: state.leadId,
             leadAccessToken: state.leadAccessToken,
             quote: state.quote,
@@ -505,14 +359,46 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       } catch {}
     }
 
-    async function capturePartialLead() {
-      if (!state.intake.firstName || !state.intake.lastName || !state.intake.phone || !state.intake.email) return;
+    function t() {
+      return COPY[state.lang] || COPY.en;
+    }
+
+    function scrollBottom() {
+      if (scrollEl) {
+        requestAnimationFrame(() => {
+          scrollEl.scrollTop = scrollEl.scrollHeight;
+        });
+      }
+    }
+
+    function scrollCardIntoView(behavior = 'smooth') {
+      requestAnimationFrame(() => {
+        if (scrollEl) {
+          scrollEl.scrollTop = scrollEl.scrollHeight;
+        }
+        if (mode === 'page') {
+          const target = cardEl && !cardEl.hidden ? cardEl : root;
+          if (target) {
+            const rect = target.getBoundingClientRect();
+            const top = Math.max(0, rect.top + window.scrollY - 104);
+            window.scrollTo({ top, behavior });
+          }
+        } else if (cardEl && !cardEl.hidden) {
+          cardEl.scrollIntoView({ behavior, block: 'start' });
+        }
+      });
+    }
+
+    async function capturePartialLeadIfReady() {
+      const i = state.intake;
+      const phoneDigits = String(i.phone || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+      if (!i.firstName || !i.lastName || !/^\d{10}$/.test(phoneDigits)) return;
       try {
         const res = await fetch('/api/signup/partial', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            intake: state.intake,
+            intake: { ...i, phone: phoneDigits },
             locale: state.lang,
             sourcePage: window.location.pathname,
             leadId: state.leadId || undefined,
@@ -543,14 +429,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const idx = Number(btn.getAttribute('data-chip-idx'));
           const chosen = list[idx];
           if (chosen && !state.busy) {
-            sendChatQuestion(chosen.question);
+            sendChatMessage(chosen.question);
           }
         });
       });
-    }
-
-    function t() {
-      return COPY[state.lang] || COPY.en;
     }
 
     function updateChrome() {
@@ -561,51 +443,32 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (secureEl) secureEl.textContent = c.secure;
       if (resetBtn) resetBtn.setAttribute('title', c.resetTip);
       if (chatInput) chatInput.placeholder = c.placeholder;
-      if (chatSend) chatSend.textContent = c.ask;
+      if (chatSend) {
+        chatSend.textContent = c.ask;
+        chatSend.disabled = state.busy;
+      }
       if (langToggle) langToggle.textContent = state.lang === 'es' ? 'EN' : 'ES';
       const launcherLabel = document.querySelector('[data-ff-launcher-label]');
       if (launcherLabel) launcherLabel.textContent = c.launcher;
-
-      const idx = Math.max(0, STEP_KEYS.indexOf(state.step));
-      const pct = Math.round(((idx + 1) / STEP_KEYS.length) * 100);
-      if (progressFill) progressFill.style.width = `${pct}%`;
-      if (progressLabel) progressLabel.textContent = `${idx + 1} / ${STEP_KEYS.length}`;
       renderQuickChips();
-    }
-
-    function scrollBottom() {
-      if (scrollEl) {
-        requestAnimationFrame(() => {
-          scrollEl.scrollTop = scrollEl.scrollHeight;
-        });
-      }
-    }
-
-    function scrollCardIntoView(behavior = 'smooth') {
-      requestAnimationFrame(() => {
-        if (scrollEl) {
-          scrollEl.scrollTop = scrollEl.scrollHeight;
-        }
-        if (mode === 'page') {
-          const target = cardEl && !cardEl.hidden ? cardEl : root;
-          if (target) {
-            const rect = target.getBoundingClientRect();
-            const top = Math.max(0, rect.top + window.scrollY - 104);
-            window.scrollTo({ top, behavior });
-          }
-        } else if (cardEl && !cardEl.hidden) {
-          cardEl.scrollIntoView({ behavior, block: 'start' });
-        }
-      });
     }
 
     function renderMessages() {
       if (!messagesEl) return;
       messagesEl.innerHTML = state.messages
-        .map(
-          (m) =>
-            `<div class="ff-msg ${m.role === 'user' ? 'ff-msg-user' : 'ff-msg-assistant'}">${esc(m.content)}</div>`
-        )
+        .map((m, idx) => {
+          if (m.role === 'user') {
+            return `<div class="ff-msg ff-msg-user">${esc(m.content)}</div>`;
+          }
+          const prev = state.messages[idx - 1];
+          const showAvatar = !prev || prev.role !== 'assistant';
+          return `
+            <div class="ff-msg-row-assistant">
+              <div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">H</div>
+              <div class="ff-msg ff-msg-assistant">${esc(m.content)}</div>
+            </div>
+          `;
+        })
         .join('');
     }
 
@@ -619,117 +482,261 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       scrollBottom();
     }
 
-    let typingSeq = 0;
-
     function createTypingIndicator() {
-      const el = document.createElement('div');
-      el.className = 'ff-msg ff-msg-assistant ff-typing-bubble';
-      el.setAttribute('aria-live', 'polite');
+      const row = document.createElement('div');
+      row.className = 'ff-msg-row-assistant';
       const label = state.lang === 'es' ? 'Hope está escribiendo' : 'Hope is typing';
-      el.innerHTML = `<span class="ff-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span><span>${esc(label)}</span>`;
-      return el;
+      row.innerHTML = `
+        <div class="ff-msg-mini-avatar" aria-hidden="true">H</div>
+        <div class="ff-msg ff-msg-assistant ff-typing-bubble" aria-live="polite">
+          <span class="ff-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>${esc(label)}</span>
+        </div>
+      `;
+      return row;
     }
 
     function streamAssistantMessage(text, opts) {
-      const options = opts && typeof opts === 'object' ? opts : {};
-      const thinkingMs = typeof options.thinkingMs === 'number' ? options.thinkingMs : 520;
-      const hideCard = options.hideCard !== false;
-      const existingIndicator = options.indicatorEl || null;
-      const onDone = typeof options.onDone === 'function' ? options.onDone : null;
-      const seq = ++typingSeq;
+      return new Promise((resolve) => {
+        const options = opts && typeof opts === 'object' ? opts : {};
+        const thinkingMs = typeof options.thinkingMs === 'number' ? options.thinkingMs : 460;
+        const existingIndicator = options.indicatorEl || null;
+        const seq = ++typingSeq;
 
-      if (!text) {
-        if (existingIndicator) existingIndicator.remove();
-        if (cardEl) cardEl.hidden = false;
-        if (onDone) onDone();
+        if (!text) {
+          existingIndicator?.remove();
+          resolve(false);
+          return;
+        }
+
+        let indicator = existingIndicator;
+        if (!indicator && thinkingMs > 0) {
+          indicator = createTypingIndicator();
+          messagesEl?.appendChild(indicator);
+          scrollBottom();
+        }
+
+        const startTyping = () => {
+          if (seq !== typingSeq) {
+            indicator?.remove();
+            resolve(false);
+            return;
+          }
+          indicator?.remove();
+
+          const row = document.createElement('div');
+          row.className = 'ff-msg-row-assistant';
+          const prev = state.messages[state.messages.length - 1];
+          const showAvatar = !prev || prev.role !== 'assistant';
+          row.innerHTML = `<div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">H</div>`;
+
+          const bubble = document.createElement('div');
+          bubble.className = 'ff-msg ff-msg-assistant';
+          const textSpan = document.createElement('span');
+          const cursor = document.createElement('span');
+          cursor.className = 'ff-typing-cursor';
+          cursor.setAttribute('aria-hidden', 'true');
+          bubble.appendChild(textSpan);
+          bubble.appendChild(cursor);
+          row.appendChild(bubble);
+          messagesEl?.appendChild(row);
+          scrollBottom();
+
+          const words = text.split(/(\s+)/);
+          const totalDuration = Math.min(1150, Math.max(320, text.length * 9));
+          const stepMs = Math.max(14, Math.floor(totalDuration / Math.max(1, words.length)));
+          let idx = 0;
+
+          const tick = () => {
+            if (seq !== typingSeq) {
+              row.remove();
+              resolve(false);
+              return;
+            }
+            idx += 1;
+            textSpan.textContent = words.slice(0, idx).join('');
+            scrollBottom();
+            if (idx < words.length) {
+              setTimeout(tick, stepMs);
+            } else {
+              cursor.remove();
+              const last = state.messages[state.messages.length - 1];
+              if (!last || last.role !== 'assistant' || last.content !== text) {
+                state.messages.push({ role: 'assistant', content: text });
+              }
+              persist();
+              resolve(true);
+            }
+          };
+          tick();
+        };
+
+        if (thinkingMs > 0) {
+          setTimeout(startTyping, thinkingMs);
+        } else {
+          startTyping();
+        }
+      });
+    }
+
+    function renderHelpers() {
+      if (!helpersEl) return;
+      if (state.busy || state.quote || state.stage === 'underMinimum' || state.stage === 'outsideCalifornia') {
+        helpersEl.hidden = true;
+        helpersEl.innerHTML = '';
         return;
       }
 
-      if (hideCard && cardEl) cardEl.hidden = true;
+      const parts = [];
 
-      let indicator = existingIndicator;
-      if (!indicator && thinkingMs > 0) {
-        indicator = createTypingIndicator();
-        messagesEl?.appendChild(indicator);
-        scrollBottom();
+      // Contextual quick-reply pills (issue types, personal vs business)
+      if (Array.isArray(state.quickReplies) && state.quickReplies.length > 0) {
+        parts.push(`
+          <div class="ff-reply-pills">
+            ${state.quickReplies
+              .map(
+                (qr, i) =>
+                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}">${esc(qr.label)}</button>`
+              )
+              .join('')}
+          </div>
+        `);
       }
 
-      const startTyping = () => {
-        if (seq !== typingSeq) {
-          indicator?.remove();
-          return;
-        }
-        indicator?.remove();
+      // Optional compact creditor lookup helper when Hope asks for amount & creditor
+      if (state.showCreditorHelper) {
+        const comboId = `ff-inline-cred-${mode}`;
+        const menuId = `ff-inline-cred-menu-${mode}`;
+        parts.push(`
+          <div class="ff-cred-helper">
+            <div class="ff-cred-helper-label">${
+              state.lang === 'es'
+                ? 'Opcional: busque el nombre del acreedor o simplemente escríbalo abajo'
+                : 'Optional: look up a creditor name or just type your answer below'
+            }</div>
+            <div class="ff-cred-helper-row">
+              <div class="ff-combo-wrap" style="flex:1;">
+                <input
+                  id="${comboId}"
+                  class="ff-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="${state.lang === 'es' ? 'Buscar acreedor (ej. Midland, Portfolio...)' : 'Search creditor (e.g. Midland, Portfolio Recovery...)'}"
+                />
+                <div id="${menuId}" class="ff-combo-menu" role="listbox" hidden></div>
+              </div>
+              <button type="button" class="ff-reply-pill" data-cred-dontknow>
+                ${state.lang === 'es' ? 'No sé el acreedor' : "Don't know creditor"}
+              </button>
+            </div>
+          </div>
+        `);
+      }
 
-        const bubble = document.createElement('div');
-        bubble.className = 'ff-msg ff-msg-assistant';
-        const textSpan = document.createElement('span');
-        const cursor = document.createElement('span');
-        cursor.className = 'ff-typing-cursor';
-        cursor.setAttribute('aria-hidden', 'true');
-        bubble.appendChild(textSpan);
-        bubble.appendChild(cursor);
-        messagesEl?.appendChild(bubble);
-        scrollBottom();
+      if (!parts.length) {
+        helpersEl.hidden = true;
+        helpersEl.innerHTML = '';
+        return;
+      }
 
-        const words = text.split(/(\s+)/);
-        const totalDuration = Math.min(950, Math.max(280, text.length * 10));
-        const stepMs = Math.max(14, Math.floor(totalDuration / Math.max(1, words.length)));
-        let idx = 0;
+      helpersEl.innerHTML = parts.join('');
+      helpersEl.hidden = false;
 
-        const tick = () => {
-          if (seq !== typingSeq) {
-            bubble.remove();
+      helpersEl.querySelectorAll('[data-qr-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-qr-idx'));
+          const chosen = state.quickReplies[idx];
+          if (!chosen || state.busy) return;
+          if (chosen.patch && typeof chosen.patch === 'object') {
+            state.intake = { ...state.intake, ...chosen.patch };
+          }
+          sendChatMessage(chosen.value);
+        });
+      });
+
+      const dkBtn = helpersEl.querySelector('[data-cred-dontknow]');
+      dkBtn?.addEventListener('click', () => {
+        if (state.busy) return;
+        state.intake.creditor = "Don't know";
+        sendChatMessage(
+          state.lang === 'es' ? 'No sé el nombre del acreedor todavía.' : "I don't know the creditor name yet."
+        );
+      });
+
+      // Wire autocomplete menu for optional creditor lookup
+      const credInput = helpersEl.querySelector(`#ff-inline-cred-${mode}`);
+      const credMenu = helpersEl.querySelector(`#ff-inline-cred-menu-${mode}`);
+      if (credInput && credMenu) {
+        let currentItems = [];
+        const closeMenu = () => {
+          credMenu.hidden = true;
+        };
+        const openMenu = (qRaw) => {
+          const q = String(qRaw || '').trim();
+          const ql = q.toLowerCase();
+          let matches = [];
+          if (!ql) {
+            matches = creditors.slice(0, 20);
+          } else {
+            const starts = [];
+            const contains = [];
+            for (let i = 0; i < creditors.length; i++) {
+              const nm = creditors[i];
+              const nl = nm.toLowerCase();
+              if (nl.startsWith(ql)) starts.push(nm);
+              else if (nl.includes(ql)) contains.push(nm);
+            }
+            matches = starts.concat(contains).slice(0, 20);
+          }
+          currentItems = matches.slice();
+          if (q.length >= 2 && !matches.some((m) => m.toLowerCase() === ql)) {
+            currentItems.push(q);
+          }
+          if (!currentItems.length) {
+            closeMenu();
             return;
           }
-          idx += 1;
-          textSpan.textContent = words.slice(0, idx).join('');
-          scrollBottom();
-          if (idx < words.length) {
-            setTimeout(tick, stepMs);
-          } else {
-            cursor.remove();
-            const last = state.messages[state.messages.length - 1];
-            if (!last || last.role !== 'assistant' || last.content !== text) {
-              state.messages.push({ role: 'assistant', content: text });
-            }
-            persist();
-            if (cardEl) cardEl.hidden = false;
-            if (onDone) onDone();
-          }
+          credMenu.innerHTML = currentItems
+            .map(
+              (nm, i) => `<button type="button" class="ff-combo-item" data-inline-cidx="${i}">${esc(nm)}</button>`
+            )
+            .join('');
+          credMenu.hidden = false;
+          credMenu.querySelectorAll('[data-inline-cidx]').forEach((itemBtn) => {
+            itemBtn.addEventListener('mousedown', (ev) => {
+              ev.preventDefault();
+              const chosenName = currentItems[Number(itemBtn.getAttribute('data-inline-cidx'))];
+              if (!chosenName) return;
+              closeMenu();
+              state.intake.creditor = chosenName;
+              const hasAmt = Number(state.intake.debtAmount) >= 7000;
+              if (hasAmt) {
+                sendChatMessage(chosenName);
+              } else {
+                credInput.value = chosenName;
+                if (chatInput) {
+                  chatInput.value = `${chosenName}, $`;
+                  chatInput.focus();
+                }
+              }
+            });
+          });
         };
-        tick();
-      };
 
-      if (thinkingMs > 0) {
-        setTimeout(startTyping, thinkingMs);
-      } else {
-        startTyping();
+        credInput.addEventListener('focus', () => openMenu(credInput.value));
+        credInput.addEventListener('input', () => openMenu(credInput.value));
+        credInput.addEventListener('blur', () => setTimeout(closeMenu, 140));
       }
     }
 
-    function goBack() {
-      typingSeq++;
-      if (cardEl) cardEl.hidden = false;
-      const idx = STEP_KEYS.indexOf(state.step);
-      if (idx > 0) {
-        state.step = STEP_KEYS[idx - 1];
-        state.error = null;
-        if (state.step !== 'quote') {
-          state.quote = null;
-          state.accepted = null;
-        }
-        persist();
-        render();
-      }
-    }
-
-    async function submitQuote() {
-      state.step = 'quote';
+    async function generateQuoteAndPitch() {
       state.busy = true;
       state.error = null;
+      state.quickReplies = [];
+      state.showCreditorHelper = false;
+      renderHelpers();
       updateChrome();
-      if (cardEl) cardEl.hidden = true;
+
       const indicator = createTypingIndicator();
       messagesEl?.appendChild(indicator);
       scrollBottom();
@@ -749,52 +756,41 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const data = await res.json();
         if (!res.ok) {
           indicator.remove();
-          if (cardEl) cardEl.hidden = false;
           state.busy = false;
-          state.error =
-            data.fieldErrors
-              ? Object.values(data.fieldErrors)[0]
-              : data.error || 'Unable to generate quote. Please check your entries.';
-          state.step = 'additionalInfo';
-          render();
+          updateChrome();
           return;
         }
+
         if (data.leadId) state.leadId = data.leadId;
         if (data.accessToken) state.leadAccessToken = data.accessToken;
         state.quote = data;
-        state.busy = false;
         persist();
 
         if (data.qualified) {
-          const name = state.intake.firstName ? `, ${state.intake.firstName}` : '';
-          const msg =
-            state.lang === 'es'
-              ? `¡Buenas noticias${name}, podemos protegerle! Aquí tiene su precio y cotización:`
-              : `Good news${name}, we can protect you! Here is your price and quote:`;
-          streamAssistantMessage(msg, {
-            thinkingMs: 0,
-            indicatorEl: indicator,
-            onDone: () => {
-              render();
-              scrollCardIntoView('smooth');
-            },
-          });
+          const pitchBubbles = buildSalesPitchMessages(state.intake, data, state.lang);
+          for (let i = 0; i < pitchBubbles.length; i++) {
+            const ok = await streamAssistantMessage(pitchBubbles[i], {
+              thinkingMs: i === 0 ? 0 : 520,
+              indicatorEl: i === 0 ? indicator : null,
+            });
+            if (!ok) {
+              state.busy = false;
+              updateChrome();
+              return;
+            }
+          }
         } else {
           indicator.remove();
-          if (cardEl) cardEl.hidden = false;
-          render();
-          scrollCardIntoView('smooth');
         }
+
+        state.busy = false;
+        persist();
+        render();
+        scrollCardIntoView('smooth');
       } catch {
         indicator.remove();
-        if (cardEl) cardEl.hidden = false;
         state.busy = false;
-        state.error =
-          state.lang === 'es'
-            ? 'Error de conexión. Intente nuevamente o llame al 877-227-2872.'
-            : 'Connection error. Please try again or call 877-227-2872.';
-        state.step = 'additionalInfo';
-        render();
+        updateChrome();
       }
     }
 
@@ -802,7 +798,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (!state.quote) return;
       state.busy = true;
       state.error = null;
-      render();
+      renderCard();
       try {
         const res = await fetch('/api/signup/accept', {
           method: 'POST',
@@ -817,7 +813,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         if (!res.ok) {
           state.busy = false;
           state.error = data.error || 'Could not record acceptance.';
-          render();
+          renderCard();
           return;
         }
         state.accepted = data;
@@ -831,847 +827,366 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           state.lang === 'es'
             ? 'Error al guardar su aceptación. Intente nuevamente.'
             : 'Could not save acceptance. Please try again.';
-        render();
+        renderCard();
       }
     }
 
     function renderCard() {
       if (!cardEl) return;
       const c = t();
-      const s = state.step;
       const errHtml = state.error ? `<div class="ff-field-error">${esc(state.error)}</div>` : '';
 
-      // STEP 1: Legal issue quick-reply buttons (no duplicate heading!)
-      if (s === 'debtCollectorAction') {
+      // Under $7,000 immediate Collection Defense handoff card
+      if (state.stage === 'underMinimum' && (!state.quote || !state.quote.qualified)) {
+        cardEl.hidden = false;
         cardEl.innerHTML = `
-          <div class="ff-options-list">
-            ${ACTIONS.map(
-              (a) => `<button type="button" class="ff-option-btn" data-select-action="${esc(a.value)}" data-selected="${state.intake.debtCollectorAction === a.value}">
-                <span>${esc(a[state.lang])}</span><span>→</span>
-              </button>`
-            ).join('')}
-          </div>
-          ${errHtml}
-        `;
-        cardEl.querySelectorAll('[data-select-action]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const val = btn.getAttribute('data-select-action');
-            const label = btn.querySelector('span')?.textContent || val;
-            state.intake.debtCollectorAction = val;
-            state.error = null;
-            state.step = 'userInfo';
-            pushMessage('user', label);
-            updateChrome();
-            const reassurance = (ACTION_REASSURANCE[state.lang] || ACTION_REASSURANCE.en)[val];
-            streamAssistantMessage(reassurance, {
-              thinkingMs: 480,
-              onDone: () => render(),
-            });
-          });
-        });
-        return;
-      }
-
-      // STEP 2: Name, best callback phone, email (no duplicate heading!)
-      if (s === 'userInfo') {
-        cardEl.innerHTML = `
-          <form data-step-form>
-            <div class="ff-field-grid">
-              <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Nombre' : 'First Name'} *</label>
-                <input class="ff-input" name="firstName" required value="${esc(state.intake.firstName || '')}" />
-              </div>
-              <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Apellido' : 'Last Name'} *</label>
-                <input class="ff-input" name="lastName" required value="${esc(state.intake.lastName || '')}" />
-              </div>
-              <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Mejor Teléfono (10 dígitos)' : 'Best Callback Phone'} *</label>
-                <input class="ff-input" name="phone" type="tel" required placeholder="(714) 555-0199" value="${esc(state.intake.phone || '')}" />
-              </div>
-              <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Correo Electrónico' : 'Email'} *</label>
-                <input class="ff-input" name="email" type="email" required placeholder="you@example.com" value="${esc(state.intake.email || '')}" />
-              </div>
-            </div>
-            ${errHtml}
-            <div class="ff-step-actions">
-              <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-              <button type="submit" class="ff-btn-primary">${esc(c.next)}</button>
-            </div>
-          </form>
-        `;
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelector('[data-step-form]')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const firstName = String(fd.get('firstName') || '').trim();
-          const lastName = String(fd.get('lastName') || '').trim();
-          const phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
-          const email = String(fd.get('email') || '').trim();
-          if (!firstName || !lastName) {
-            state.error = state.lang === 'es' ? 'Ingrese su nombre y apellido.' : 'Please enter your first and last name.';
-            render();
-            return;
-          }
-          if (!/^\d{10}$/.test(phoneDigits)) {
-            state.error = state.lang === 'es' ? 'Ingrese un número telefónico válido de 10 dígitos.' : 'Please enter a valid 10-digit phone number.';
-            render();
-            return;
-          }
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            state.error = state.lang === 'es' ? 'Ingrese un correo electrónico válido.' : 'Please enter a valid email address.';
-            render();
-            return;
-          }
-          state.intake.firstName = firstName;
-          state.intake.lastName = lastName;
-          state.intake.phone = phoneDigits;
-          state.intake.email = email;
-          state.error = null;
-          state.step = 'caseBasics';
-          pushMessage('user', `${firstName} ${lastName}, ${email}`);
-          capturePartialLead();
-          updateChrome();
-          streamAssistantMessage(
-            state.lang === 'es'
-              ? `¡Gracias, ${firstName}! ¿Cuánto dicen que debe ahora, y quién es el acreedor o cobrador de deudas?`
-              : `Thanks, ${firstName}! How much do they say you owe, and who is the creditor or debt collector?`,
-            { thinkingMs: 460, onDone: () => render() }
-          );
-        });
-        return;
-      }
-
-      // STEP 3: Debt Amount + Creditor (custom autocomplete + Don't know) + State
-      if (s === 'caseBasics') {
-        const isDontKnow = state.intake.creditor === "Don't know";
-        const initialCreditorVal = isDontKnow ? '' : (state.intake.creditor || '');
-        const comboInputId = `ff-creditor-input-${mode}`;
-        const comboMenuId = `ff-creditor-menu-${mode}`;
-        const dontKnowId = `ff-creditor-dontknow-${mode}`;
-
-        cardEl.innerHTML = `
-          <form data-step-form novalidate>
-            <div class="ff-field-grid">
-              <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Monto reclamado (USD)' : 'Amount They Say You Owe ($)'} *</label>
-                <input
-                  class="ff-input"
-                  name="debtAmount"
-                  type="number"
-                  step="0.01"
-                  min="2"
-                  required
-                  placeholder="12500"
-                  value="${esc(state.intake.debtAmount || '')}"
-                />
-              </div>
-              <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Estado de la demanda' : 'State Filed In'} *</label>
-                <select class="ff-select" name="lawsuitState" required>
-                  ${US_STATES.map(
-                    (st) => `<option value="${esc(st)}" ${(state.intake.lawsuitState || 'California') === st ? 'selected' : ''}>${esc(st)}</option>`
-                  ).join('')}
-                </select>
-              </div>
-              <div class="ff-field ff-field-full">
-                <label for="${comboInputId}">${state.lang === 'es' ? 'Acreedor / Demandante (empiece a escribir)' : 'Creditor / Plaintiff (start typing)'} *</label>
-                <div class="ff-combo-wrap">
-                  <input
-                    id="${comboInputId}"
-                    class="ff-input"
-                    name="creditor"
-                    type="text"
-                    autocomplete="off"
-                    role="combobox"
-                    aria-expanded="false"
-                    aria-controls="${comboMenuId}"
-                    aria-autocomplete="list"
-                    placeholder="${state.lang === 'es' ? 'Ej. Midland Credit Management, Portfolio Recovery...' : 'e.g. Midland Credit Management, Portfolio Recovery...'}"
-                    value="${esc(initialCreditorVal)}"
-                    ${isDontKnow ? 'disabled' : ''}
-                  />
-                  <div id="${comboMenuId}" class="ff-combo-menu" role="listbox" hidden></div>
-                </div>
-                <label class="ff-dontknow-row" for="${dontKnowId}">
-                  <input type="checkbox" id="${dontKnowId}" name="creditorDontKnow" ${isDontKnow ? 'checked' : ''} />
-                  <span>${state.lang === 'es' ? 'No sé el nombre del acreedor todavía' : "I don't know the creditor name yet"}</span>
-                </label>
-              </div>
-            </div>
-            ${errHtml}
-            <div class="ff-step-actions">
-              <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-              <button type="submit" class="ff-btn-primary">${esc(c.next)}</button>
-            </div>
-          </form>
-        `;
-
-        const credInput = cardEl.querySelector(`#${comboInputId}`);
-        const credMenu = cardEl.querySelector(`#${comboMenuId}`);
-        const dontKnowCb = cardEl.querySelector(`#${dontKnowId}`);
-        let activeIdx = -1;
-        let currentItems = [];
-
-        function highlightMatch(text, query) {
-          if (!query) return esc(text);
-          const idx = text.toLowerCase().indexOf(query.toLowerCase());
-          if (idx === -1) return esc(text);
-          return (
-            esc(text.slice(0, idx)) +
-            '<mark>' +
-            esc(text.slice(idx, idx + query.length)) +
-            '</mark>' +
-            esc(text.slice(idx + query.length))
-          );
-        }
-
-        function closeMenu() {
-          if (!credMenu) return;
-          credMenu.hidden = true;
-          credInput?.setAttribute('aria-expanded', 'false');
-          activeIdx = -1;
-        }
-
-        function renderMenu(queryRaw) {
-          if (!credMenu || !credInput || dontKnowCb?.checked) {
-            closeMenu();
-            return;
-          }
-          const q = String(queryRaw || '').trim();
-          const ql = q.toLowerCase();
-          let matches = [];
-          if (!ql) {
-            matches = creditors.slice(0, 25);
-          } else {
-            const starts = [];
-            const contains = [];
-            for (let i = 0; i < creditors.length; i++) {
-              const name = creditors[i];
-              const nl = name.toLowerCase();
-              if (nl.startsWith(ql)) starts.push(name);
-              else if (nl.includes(ql)) contains.push(name);
-            }
-            matches = starts.concat(contains).slice(0, 25);
-          }
-
-          const hasExact = ql && creditors.some((cr) => cr.toLowerCase() === ql);
-          currentItems = matches.map((name) => ({ value: name, custom: false }));
-          if (q.length >= 2 && !hasExact) {
-            currentItems.push({ value: q, custom: true });
-          }
-
-          if (!currentItems.length) {
-            closeMenu();
-            return;
-          }
-
-          activeIdx = -1;
-          credMenu.innerHTML = currentItems
-            .map((item, i) => {
-              if (item.custom) {
-                const label = state.lang === 'es' ? `Usar "${esc(item.value)}"` : `Use "${esc(item.value)}"`;
-                return `<button type="button" class="ff-combo-item ff-combo-custom" role="option" data-combo-idx="${i}">${label}</button>`;
-              }
-              return `<button type="button" class="ff-combo-item" role="option" data-combo-idx="${i}">${highlightMatch(item.value, q)}</button>`;
-            })
-            .join('');
-
-          credMenu.hidden = false;
-          credInput.setAttribute('aria-expanded', 'true');
-
-          credMenu.querySelectorAll('[data-combo-idx]').forEach((btn) => {
-            btn.addEventListener('mousedown', (ev) => {
-              ev.preventDefault();
-              const idx = Number(btn.getAttribute('data-combo-idx'));
-              const chosen = currentItems[idx];
-              if (chosen && credInput) {
-                credInput.value = chosen.value;
-                state.intake.creditor = chosen.value;
-                closeMenu();
-              }
-            });
-          });
-        }
-
-        function setActive(newIdx) {
-          if (!credMenu || !currentItems.length) return;
-          activeIdx = ((newIdx % currentItems.length) + currentItems.length) % currentItems.length;
-          credMenu.querySelectorAll('[data-combo-idx]').forEach((el, i) => {
-            el.setAttribute('data-active', i === activeIdx ? 'true' : 'false');
-            if (i === activeIdx) el.scrollIntoView({ block: 'nearest' });
-          });
-        }
-
-        credInput?.addEventListener('focus', () => renderMenu(credInput.value));
-        credInput?.addEventListener('input', () => {
-          state.intake.creditor = credInput.value;
-          renderMenu(credInput.value);
-        });
-        credInput?.addEventListener('blur', () => setTimeout(closeMenu, 120));
-        credInput?.addEventListener('keydown', (ev) => {
-          if (credMenu?.hidden) {
-            if (ev.key === 'ArrowDown') {
-              ev.preventDefault();
-              renderMenu(credInput.value);
-            }
-            return;
-          }
-          if (ev.key === 'ArrowDown') {
-            ev.preventDefault();
-            setActive(activeIdx + 1);
-          } else if (ev.key === 'ArrowUp') {
-            ev.preventDefault();
-            setActive(activeIdx - 1);
-          } else if (ev.key === 'Enter' && activeIdx >= 0 && currentItems[activeIdx]) {
-            ev.preventDefault();
-            credInput.value = currentItems[activeIdx].value;
-            state.intake.creditor = currentItems[activeIdx].value;
-            closeMenu();
-          } else if (ev.key === 'Escape') {
-            ev.preventDefault();
-            closeMenu();
-          }
-        });
-
-        dontKnowCb?.addEventListener('change', () => {
-          if (!credInput) return;
-          if (dontKnowCb.checked) {
-            credInput.value = '';
-            credInput.disabled = true;
-            state.intake.creditor = "Don't know";
-            state.error = null;
-            closeMenu();
-          } else {
-            credInput.disabled = false;
-            state.intake.creditor = '';
-            credInput.focus();
-          }
-        });
-
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelector('[data-step-form]')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const amt = Number(String(fd.get('debtAmount') || '').replace(/[$,\s]/g, ''));
-          const lawsuitState = String(fd.get('lawsuitState') || '').trim();
-          const checkedDontKnow = Boolean(dontKnowCb?.checked);
-          const creditor = checkedDontKnow ? "Don't know" : String(credInput?.value || '').trim();
-
-          if (!Number.isFinite(amt) || amt <= 1) {
-            state.error = state.lang === 'es' ? 'Ingrese un monto numérico válido.' : 'Please enter a valid dollar amount.';
-            render();
-            return;
-          }
-          if (lawsuitState !== 'California') {
-            state.error = c.caOnlyError;
-            render();
-            return;
-          }
-          if (!checkedDontKnow && creditor.length < 2) {
-            state.error =
+          <div class="ff-referral-card">
+            <div class="ff-referral-title">${
               state.lang === 'es'
-                ? 'Escriba o seleccione el acreedor, o marque "No sé todavía".'
-                : 'Please type or select the creditor, or check "I don\'t know yet".';
-            render();
-            return;
-          }
-
-          state.intake.debtAmount = amt;
-          state.intake.lawsuitState = lawsuitState;
-          state.intake.creditor = creditor;
-          state.error = null;
-          state.step = 'caseProfile';
-
-          const displayCreditor = checkedDontKnow && state.lang === 'es' ? 'No sé todavía' : creditor;
-          pushMessage('user', `$${amt.toLocaleString('en-US')}, ${displayCreditor} (${lawsuitState})`);
-          updateChrome();
-
-          const replyMsg =
-            amt < minAmount
-              ? state.lang === 'es'
-                ? 'Gracias por compartir el monto. Para balances menores a $7,000 trabajamos con nuestro aliado Collection Defense (877-227-2872, Ext. 735). Solo tres selecciones rápidas abajo para registrar su caso y darle el acceso directo.'
-                : 'Thanks for sharing that! For balances under $7,000 we connect clients with our partner Collection Defense (877-227-2872, Ext. 735). Just three quick taps below so I can log your details and get you connected.'
-              : state.lang === 'es'
-                ? 'Perfecto! Defendemos reclamos de este monto en California todos los días con una tarifa fija clara más un Bono por Ahorro basado solo en lo que logremos ahorrarle. Solo tres selecciones rápidas abajo:'
-                : 'Got it! We defend California claims of this size every day with one clear flat fee plus a Savings Bonus based only on what we actually save you. Just three quick taps below:';
-          streamAssistantMessage(replyMsg, {
-            thinkingMs: 500,
-            onDone: () => render(),
-          });
-        });
-        return;
-      }
-
-      // STEP 4: 3 quick 1-tap pill groups on one compact card
-      if (s === 'caseProfile') {
-        cardEl.innerHTML = `
-          <div class="ff-pill-group">
-            <span class="ff-pill-label">${state.lang === 'es' ? '1. Tipo de deuda' : '1. Personal or business debt?'}</span>
-            <div class="ff-pill-row">
-              ${DEBT_TYPES.map(
-                (dt) => `<button type="button" class="ff-pill-btn" data-pill-debt="${esc(dt.value)}" data-selected="${state.intake.debtType === dt.value}">${esc(dt[state.lang])}</button>`
-              ).join('')}
-            </div>
-          </div>
-          <div class="ff-pill-group">
-            <span class="ff-pill-label">${state.lang === 'es' ? '2. Tipo de acreedor' : '2. Type of creditor'}</span>
-            <div class="ff-pill-row">
-              ${CREDITOR_TYPES.map(
-                (ct) => `<button type="button" class="ff-pill-btn" data-pill-ctype="${esc(ct.value)}" data-selected="${state.intake.creditorType === ct.value}">${esc(ct[state.lang])}</button>`
-              ).join('')}
-            </div>
-          </div>
-          <div class="ff-pill-group">
-            <span class="ff-pill-label">${state.lang === 'es' ? '3. Su objetivo principal' : '3. What is your main goal?'}</span>
-            <div class="ff-pill-row">
-              ${GOALS.map(
-                (g) => `<button type="button" class="ff-pill-btn" data-pill-goal="${esc(g.value)}" data-selected="${state.intake.userGoal === g.value}">${esc(g[state.lang])}</button>`
-              ).join('')}
-            </div>
-          </div>
-          ${errHtml}
-          <div class="ff-step-actions">
-            <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-            <button type="button" class="ff-btn-primary" data-profile-next>${esc(c.next)}</button>
-          </div>
-        `;
-
-        cardEl.querySelectorAll('[data-pill-debt]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.intake.debtType = btn.getAttribute('data-pill-debt');
-            state.error = null;
-            persist();
-            renderCard();
-          });
-        });
-        cardEl.querySelectorAll('[data-pill-ctype]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.intake.creditorType = btn.getAttribute('data-pill-ctype');
-            state.error = null;
-            persist();
-            renderCard();
-          });
-        });
-        cardEl.querySelectorAll('[data-pill-goal]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.intake.userGoal = btn.getAttribute('data-pill-goal');
-            state.error = null;
-            persist();
-            renderCard();
-          });
-        });
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelector('[data-profile-next]')?.addEventListener('click', () => {
-          if (!state.intake.debtType || !state.intake.creditorType || !state.intake.userGoal) {
-            state.error =
+                ? 'Opción Recomendada para Saldos Menores a $7,000'
+                : 'Recommended Option for Balances Under $7,000'
+            }</div>
+            <p class="ff-referral-sub">${
               state.lang === 'es'
-                ? 'Seleccione una opción en cada fila arriba para continuar.'
-                : 'Please pick one option in each row above to continue.';
-            renderCard();
-            return;
-          }
-          const debtLbl = (DEBT_TYPES.find((d) => d.value === state.intake.debtType) || {})[state.lang] || state.intake.debtType;
-          const goalLbl = (GOALS.find((g) => g.value === state.intake.userGoal) || {})[state.lang] || state.intake.userGoal;
-          state.error = null;
-          state.step = 'additionalInfo';
-          pushMessage('user', `${debtLbl}, ${goalLbl}`);
-          updateChrome();
-
-          const storyObj = (STORY_BUBBLES[state.lang] || STORY_BUBBLES.en)[state.intake.debtCollectorAction];
-          const storyMsg = storyObj
-            ? storyObj.bubble
-            : state.lang === 'es'
-              ? '¡Última pregunta rápida! Cuénteme brevemente su versión de los hechos y cuándo ocurrió.'
-              : 'Last quick question! Share a brief note on what happened and when so our attorneys have the full picture.';
-          streamAssistantMessage(storyMsg, {
-            thinkingMs: 480,
-            onDone: () => render(),
-          });
-        });
-        return;
-      }
-
-      // STEP 5: Issue-specific details (no duplicate heading!)
-      if (s === 'additionalInfo') {
-        const storyObj = (STORY_BUBBLES[state.lang] || STORY_BUBBLES.en)[state.intake.debtCollectorAction];
-        const placeholder =
-          storyObj?.placeholder ||
-          (state.lang === 'es'
-            ? 'Fecha aproximada y cualquier detalle importante sobre su caso...'
-            : 'Approximate date and any important details about your case...');
-
-        cardEl.innerHTML = `
-          <form data-step-form>
-            <div class="ff-field">
-              <textarea class="ff-textarea" name="additionalInfo" required minlength="10" placeholder="${esc(placeholder)}">${esc(state.intake.additionalInfo || '')}</textarea>
-            </div>
-            ${errHtml}
-            <div class="ff-step-actions">
-              <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-              <button type="submit" class="ff-btn-primary">${esc(c.calcBtn)}</button>
-            </div>
-          </form>
-        `;
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelector('[data-step-form]')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const story = String(fd.get('additionalInfo') || '').trim();
-          if (story.length < 10) {
-            state.error =
-              state.lang === 'es'
-                ? 'Comparta al menos una breve descripción (10+ caracteres).'
-                : 'Please share a brief note (at least 10 characters).';
-            render();
-            return;
-          }
-          state.intake.additionalInfo = story;
-          state.error = null;
-          pushMessage('user', story.length > 140 ? `${story.slice(0, 140)}…` : story);
-          submitQuote();
-        });
-        return;
-      }
-
-      // STEP 6: Quote, Terms Acceptance & LawPay Checkout
-      if (s === 'quote') {
-        if (state.busy && !state.quote) {
-          cardEl.innerHTML = `<div class="ff-step-heading">${esc(c.crunching)}</div>`;
-          return;
-        }
-        const q = state.quote;
-        if (!q) {
-          submitQuote();
-          return;
-        }
-
-        if (!q.qualified) {
-          const isUnder = q.status === 'under_minimum';
-          const title = isUnder ? c.underMinTitle : c.manualTitle;
-          const body = (isUnder ? c.underMinBody : c.manualBody).replace('{quote}', q.quoteNumber);
-          const callHref = isUnder ? 'tel:+18772272872,735' : 'tel:+18772272872';
-          const callLabel = isUnder
-            ? c.underMinCallLabel
-            : state.lang === 'es'
-              ? 'Llamar al 877-227-2872'
-              : 'Call 877-227-2872';
-          cardEl.innerHTML = `
-            <div class="ff-step-heading">${esc(title)}</div>
-            <div class="ff-step-sub">${esc(body)}</div>
-            <div class="ff-step-actions">
-              <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-              <a class="ff-btn-primary" href="${callHref}">${esc(callLabel)}</a>
-            </div>
-          `;
-          cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-          return;
-        }
-
-        const fullName = `${state.intake.firstName || ''} ${state.intake.lastName || ''}`.trim();
-        const totalDisplay = Number(q.flatFee + q.installmentFee).toLocaleString('en-US');
-        const totalPayable = Number(q.totalFee || (q.flatFee + q.installmentFee + (q.courtFee || 0))).toLocaleString('en-US');
-
-        if (state.accepted) {
-          const acceptedHeading =
-            state.lang === 'es'
-              ? `Listo para Pagar en LawPay ($${totalPayable})`
-              : `Ready for LawPay Checkout ($${totalPayable})`;
-          const acceptedText =
-            state.lang === 'es'
-              ? `Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Al hacer clic abajo se abrirá una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later).`
-              : `Your agreement is saved under Quote #${q.quoteNumber}. Clicking below will open a new window to secure LawPay checkout pre-filled with $${totalPayable} (pay upfront or choose Pay Later).`;
-          const openBtnLabel =
-            state.lang === 'es'
-              ? `Abrir Ventana de LawPay ($${totalPayable}) →`
-              : `Open LawPay Window ($${totalPayable}) →`;
-
-          cardEl.innerHTML = `
-            <div class="ff-quote-banner">
-              <h4>${esc(acceptedHeading)}</h4>
-              <p>${esc(acceptedText)}</p>
-            </div>
-            <div class="ff-options-list">
-              <a class="ff-btn-primary" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
-                ${esc(openBtnLabel)}
-              </a>
-              <a class="ff-btn-secondary" style="text-align:center;" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
-                ${esc(c.openSummary)}
-              </a>
-            </div>
-          `;
-          return;
-        }
-
-        const services = SERVICES[state.lang] || SERVICES.en;
-        const debtNum = Number(state.intake.debtAmount || 0);
-        const annualInterest = Math.round(debtNum * 0.1).toLocaleString('en-US');
-        const debtFormatted = debtNum.toLocaleString('en-US');
-        const trustStripHtml = `
-          <div class="ff-trust-strip">
-            <div class="ff-trust-heading">
-              <span>${
-                state.lang === 'es'
-                  ? 'Abogados con Licencia en California'
-                  : 'California State Bar Licensed Defense Counsel'
-              }</span>
-            </div>
-            <div class="ff-trust-grid">
-              ${ATTORNEYS.map(
-                (att) => `
-                  <div class="ff-attorney-chip">
-                    <div class="ff-attorney-badge" aria-hidden="true">${esc(att.initials)}</div>
-                    <div class="ff-attorney-meta">
-                      <div class="ff-attorney-name">${esc(att.name)}</div>
-                      <div class="ff-attorney-bar">${esc(att.bar)}</div>
-                    </div>
-                  </div>
-                `
-              ).join('')}
-            </div>
+                ? 'Collection Defense ayuda a resolver deudas menores a $7,000 por muy poco dinero. Llámeles directamente abajo.'
+                : 'Collection Defense specializes in helping resolve balances under $7,000 for very little money. Tap below to connect with their team directly.'
+            }</p>
+            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872,735">${esc(c.underMinCallLabel)}</a>
           </div>
         `;
+        return;
+      }
+
+      if (state.stage === 'outsideCalifornia' && (!state.quote || !state.quote.qualified)) {
+        cardEl.hidden = false;
+        cardEl.innerHTML = `
+          <div class="ff-referral-card">
+            <div class="ff-referral-title">${
+              state.lang === 'es' ? 'Solo Casos en California' : 'California Cases Only'
+            }</div>
+            <p class="ff-referral-sub">${
+              state.lang === 'es'
+                ? 'Actualmente solo defendemos demandas de deudas en California. Si tiene dudas, llámenos al 877-227-2872.'
+                : 'We currently only defend debt lawsuits in California. If you are not sure where yours was filed, call us at 877-227-2872.'
+            }</p>
+            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">${
+              state.lang === 'es' ? 'Llamar al 877-227-2872' : 'Call 877-227-2872'
+            }</a>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.quote || !state.quote.qualified) {
+        cardEl.hidden = true;
+        cardEl.innerHTML = '';
+        return;
+      }
+
+      const q = state.quote;
+      cardEl.hidden = false;
+      const fullName = `${state.intake.firstName || ''} ${state.intake.lastName || ''}`.trim();
+      const totalDisplay = Number(q.flatFee + q.installmentFee).toLocaleString('en-US');
+      const totalPayable = Number(q.totalFee || (q.flatFee + q.installmentFee + (q.courtFee || 0))).toLocaleString('en-US');
+
+      if (state.accepted) {
+        const acceptedHeading =
+          state.lang === 'es'
+            ? `Listo para Pagar en LawPay ($${totalPayable})`
+            : `Ready for LawPay Checkout ($${totalPayable})`;
+        const acceptedText =
+          state.lang === 'es'
+            ? `Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Al hacer clic abajo se abrirá una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later).`
+            : `Your agreement is saved under Quote #${q.quoteNumber}. Clicking below will open a new window to secure LawPay checkout pre-filled with $${totalPayable} (pay upfront or choose Pay Later).`;
+        const openBtnLabel =
+          state.lang === 'es'
+            ? `Abrir Ventana de LawPay ($${totalPayable}) →`
+            : `Open LawPay Window ($${totalPayable}) →`;
 
         cardEl.innerHTML = `
           <div class="ff-quote-banner">
-            <h4>${state.lang === 'es' ? 'Buenas noticias, podemos protegerle.' : 'Good news, we can protect you.'}</h4>
-            <p>${
-              state.lang === 'es'
-                ? 'Una tarifa fija clara cubre toda su defensa en California. Pague de una sola vez o use Pay Later en LawPay.'
-                : 'One clear flat fee covers your full California defense. Pay upfront or use flexible Pay Later options on LawPay.'
-            }</p>
+            <h4>${esc(acceptedHeading)}</h4>
+            <p>${esc(acceptedText)}</p>
           </div>
-          <div class="ff-fee-cards">
-            <div class="ff-fee-card">
-              <div class="ff-fee-label">${state.lang === 'es' ? 'Tarifa Fija' : 'Flat Fee'}</div>
-              <div class="ff-fee-value">$${esc(totalDisplay)}</div>
-              <div class="ff-fee-note">${
-                q.courtFee > 0
-                  ? `+ $${Number(q.courtFee).toLocaleString('en-US')} court fees`
-                  : state.lang === 'es'
-                    ? 'Pago único o Pay Later'
-                    : 'Pay upfront or Pay Later'
-              }</div>
-            </div>
-            <div class="ff-fee-card">
-              <div class="ff-fee-label">${state.lang === 'es' ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
-              <div class="ff-fee-value">${esc(q.savingsBonusPct)}%</div>
-              <div class="ff-fee-note">${state.lang === 'es' ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
-            </div>
+          <div class="ff-options-list">
+            <a class="ff-btn-primary" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
+              ${esc(openBtnLabel)}
+            </a>
+            <a class="ff-btn-secondary" style="text-align:center;" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
+              ${esc(c.openSummary)}
+            </a>
           </div>
-          <p class="ff-step-sub" style="font-size:0.78rem;margin-bottom:10px;">
-            * ${
-              state.lang === 'es'
-                ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el monto final del acuerdo.'
-                : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and the settlement amount.'
-            }
-          </p>
-          <div class="ff-risk-anchor">
-            <div class="ff-risk-col ff-risk-col-danger">
-              <div class="ff-risk-title">${state.lang === 'es' ? 'Sin Defensa' : 'Without Defense'}</div>
-              <ul>
-                <li>${
-                  state.lang === 'es'
-                    ? `$${esc(debtFormatted)} reclamados + $${esc(annualInterest)}/año de interés legal (10%)`
-                    : `$${esc(debtFormatted)} claimed + $${esc(annualInterest)}/yr statutory interest (10%)`
-                }</li>
-                <li>${
-                  state.lang === 'es'
-                    ? 'Hasta 25% de embargo de salario o cuenta congelada'
-                    : 'Up to 25% wage garnishment or frozen bank account'
-                }</li>
-              </ul>
-            </div>
-            <div class="ff-risk-col ff-risk-col-safe">
-              <div class="ff-risk-title">${state.lang === 'es' ? 'Con Fullman Firm' : 'With Fullman Firm'}</div>
-              <ul>
-                <li>${
-                  state.lang === 'es'
-                    ? `Tarifa fija de $${esc(totalPayable)} (pago único o Pay Later)`
-                    : `One $${esc(totalPayable)} flat fee (upfront or Pay Later)`
-                }</li>
-                <li>${
-                  state.lang === 'es'
-                    ? `Abogados en corte + ${esc(q.savingsBonusPct)}% solo sobre ahorros`
-                    : `Attorneys handle court + ${esc(q.savingsBonusPct)}% bonus only on savings`
-                }</li>
-              </ul>
-            </div>
-          </div>
-          <div class="ff-quote-meta">
-            <div><strong>${state.lang === 'es' ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
-            <div><strong>${state.lang === 'es' ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
-            <div><strong>${state.lang === 'es' ? 'Cliente:' : 'Client:'}</strong> ${esc(fullName)}</div>
-            <div><strong>${state.lang === 'es' ? 'Acreedor:' : 'Plaintiff:'}</strong> ${esc(state.intake.creditor)}</div>
-            <div><strong>${state.lang === 'es' ? 'Deuda:' : 'Debt:'}</strong> $${esc(debtFormatted)}</div>
-            <div><strong>${state.lang === 'es' ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
-          </div>
-          ${trustStripHtml}
-          <ul class="ff-services-list">
-            ${services.map((item) => `<li>${esc(item)}</li>`).join('')}
-          </ul>
-          <form class="ff-accept-box" data-accept-form>
-            <p>${esc(c.acceptPrompt)}</p>
-            <label class="ff-accept-inline">
-              <span>${esc(c.acceptPrefix)}</span>
-              <input class="ff-input" name="acceptedName" required placeholder="${esc(fullName || 'Your Full Name')}" value="${esc(fullName)}" />
-              <span>${esc(c.acceptSuffix)}</span>
-            </label>
-            ${errHtml}
-            <button type="submit" class="ff-btn-primary" style="width:100%;" ${state.busy ? 'disabled' : ''}>
-              ${
-                state.busy
-                  ? state.lang === 'es'
-                    ? 'Guardando acuerdo...'
-                    : 'Saving agreement...'
-                  : state.lang === 'es'
-                    ? `ACEPTAR TÉRMINOS ($${totalPayable}) →`
-                    : `ACCEPT TERMS & CONTINUE ($${totalPayable}) →`
-              }
-            </button>
-            <div class="ff-pay-note" style="margin-top:8px;">
-              ${
-                state.lang === 'es'
-                  ? `A continuación se abrirá una nueva ventana en LawPay con $${esc(totalPayable)} prellenado.`
-                  : `Next, you will open a new LawPay window pre-filled with $${esc(totalPayable)}.`
-              }
-            </div>
-            <div class="ff-quote-share-row">
-              <button type="button" class="ff-share-btn" data-send-quote>
-                ${state.lang === 'es' ? 'Enviarme Esta Cotización' : 'Email / Text Me This Quote'}
-              </button>
-              <button type="button" class="ff-share-btn" data-copy-quote>
-                ${state.lang === 'es' ? 'Copiar Enlace de Cotización' : 'Copy Quote Link'}
-              </button>
-              <div class="ff-share-feedback" data-share-feedback hidden></div>
-            </div>
-            <div class="ff-pay-note">
-              <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
-                ${esc(c.openSummary)}
-              </a>
-            </div>
-          </form>
         `;
+        return;
+      }
 
-        const shareFeedback = cardEl.querySelector('[data-share-feedback]');
-        const sendQuoteBtn = cardEl.querySelector('[data-send-quote]');
-        const copyQuoteBtn = cardEl.querySelector('[data-copy-quote]');
+      const services = SERVICES[state.lang] || SERVICES.en;
+      const debtNum = Number(state.intake.debtAmount || 0);
+      const annualInterest = Math.round(debtNum * 0.1).toLocaleString('en-US');
+      const debtFormatted = debtNum.toLocaleString('en-US');
 
-        copyQuoteBtn?.addEventListener('click', async () => {
-          const fullSummaryUrl = `${window.location.origin}${q.summaryUrl}`;
-          try {
-            await navigator.clipboard.writeText(fullSummaryUrl);
-          } catch {}
-          if (copyQuoteBtn) {
-            const orig = copyQuoteBtn.textContent;
-            copyQuoteBtn.textContent = state.lang === 'es' ? '¡Enlace copiado! ✓' : 'Quote Link Copied ✓';
-            setTimeout(() => {
-              copyQuoteBtn.textContent = orig;
-            }, 2400);
+      const trustStripHtml = `
+        <div class="ff-trust-strip">
+          <div class="ff-trust-heading">
+            <span>${
+              state.lang === 'es'
+                ? 'Abogados con Licencia en California'
+                : 'California State Bar Licensed Defense Counsel'
+            }</span>
+          </div>
+          <div class="ff-trust-grid">
+            ${ATTORNEYS.map(
+              (att) => `
+                <div class="ff-attorney-chip">
+                  <div class="ff-attorney-badge" aria-hidden="true">${esc(att.initials)}</div>
+                  <div class="ff-attorney-meta">
+                    <div class="ff-attorney-name">${esc(att.name)}</div>
+                    <div class="ff-attorney-bar">${esc(att.bar)}</div>
+                  </div>
+                </div>
+              `
+            ).join('')}
+          </div>
+        </div>
+      `;
+
+      cardEl.innerHTML = `
+        <div class="ff-quote-banner">
+          <h4>${state.lang === 'es' ? 'Buenas noticias, podemos protegerle.' : 'Good news, we can protect you.'}</h4>
+          <p>${
+            state.lang === 'es'
+              ? 'Una tarifa fija clara cubre toda su defensa en California. Pague de una sola vez o use Pay Later en LawPay.'
+              : 'One clear flat fee covers your full California defense. Pay upfront or use flexible Pay Later options on LawPay.'
+          }</p>
+        </div>
+        <div class="ff-fee-cards">
+          <div class="ff-fee-card">
+            <div class="ff-fee-label">${state.lang === 'es' ? 'Tarifa Fija' : 'Flat Fee'}</div>
+            <div class="ff-fee-value">$${esc(totalDisplay)}</div>
+            <div class="ff-fee-note">${
+              q.courtFee > 0
+                ? `+ $${Number(q.courtFee).toLocaleString('en-US')} court fees`
+                : state.lang === 'es'
+                  ? 'Pago único o Pay Later'
+                  : 'Pay upfront or Pay Later'
+            }</div>
+          </div>
+          <div class="ff-fee-card">
+            <div class="ff-fee-label">${state.lang === 'es' ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
+            <div class="ff-fee-value">${esc(q.savingsBonusPct)}%</div>
+            <div class="ff-fee-note">${state.lang === 'es' ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
+          </div>
+        </div>
+        <p class="ff-step-sub" style="font-size:0.78rem;margin-bottom:10px;">
+          * ${
+            state.lang === 'es'
+              ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el monto final del acuerdo.'
+              : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and the settlement amount.'
           }
-        });
-
-        sendQuoteBtn?.addEventListener('click', async () => {
-          if (!sendQuoteBtn) return;
-          sendQuoteBtn.disabled = true;
-          try {
-            const res = await fetch('/api/signup/send-quote', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                quoteNumber: q.quoteNumber,
-                accessToken: q.accessToken,
-              }),
-            });
-            const data = await res.json();
-            if (shareFeedback) {
-              shareFeedback.hidden = false;
-              if (data.emailSent && data.smsSent) {
-                shareFeedback.textContent =
-                  state.lang === 'es'
-                    ? `Enviamos su cotización por correo (${state.intake.email}) y mensaje de texto.`
-                    : `Sent your quote to ${state.intake.email} and via text message!`;
-              } else if (data.emailSent) {
-                shareFeedback.textContent =
-                  state.lang === 'es'
-                    ? `Enviamos su cotización a ${state.intake.email}.`
-                    : `Sent your quote to ${state.intake.email}!`;
-              } else if (data.smsSent) {
-                shareFeedback.textContent =
-                  state.lang === 'es'
-                    ? 'Enviamos su cotización por mensaje de texto.'
-                    : 'Sent your quote via text message!';
-              } else {
-                const fullSummaryUrl = data.summaryUrl || `${window.location.origin}${q.summaryUrl}`;
-                try {
-                  await navigator.clipboard.writeText(fullSummaryUrl);
-                } catch {}
-                shareFeedback.textContent =
-                  state.lang === 'es'
-                    ? 'Copiamos el enlace de su cotización. También puede abrir el PDF abajo o llamar al 877-227-2872.'
-                    : 'Copied your direct quote link! You can also open the printable PDF below or call 877-227-2872.';
-              }
+        </p>
+        <div class="ff-risk-anchor">
+          <div class="ff-risk-col ff-risk-col-danger">
+            <div class="ff-risk-title">${state.lang === 'es' ? 'Sin Defensa' : 'Without Defense'}</div>
+            <ul>
+              <li>${
+                state.lang === 'es'
+                  ? `$${esc(debtFormatted)} reclamados + $${esc(annualInterest)}/año de interés legal (10%)`
+                  : `$${esc(debtFormatted)} claimed + $${esc(annualInterest)}/yr statutory interest (10%)`
+              }</li>
+              <li>${
+                state.lang === 'es'
+                  ? 'Hasta 25% de embargo de salario o cuenta congelada'
+                  : 'Up to 25% wage garnishment or frozen bank account'
+              }</li>
+            </ul>
+          </div>
+          <div class="ff-risk-col ff-risk-col-safe">
+            <div class="ff-risk-title">${state.lang === 'es' ? 'Con Fullman Firm' : 'With Fullman Firm'}</div>
+            <ul>
+              <li>${
+                state.lang === 'es'
+                  ? `Tarifa fija de $${esc(totalPayable)} (pago único o Pay Later)`
+                  : `One $${esc(totalPayable)} flat fee (upfront or Pay Later)`
+              }</li>
+              <li>${
+                state.lang === 'es'
+                  ? `Abogados en corte + ${esc(q.savingsBonusPct)}% solo sobre ahorros`
+                  : `Attorneys handle court + ${esc(q.savingsBonusPct)}% bonus only on savings`
+              }</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ff-quote-meta">
+          <div><strong>${state.lang === 'es' ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
+          <div><strong>${state.lang === 'es' ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
+          <div><strong>${state.lang === 'es' ? 'Cliente:' : 'Client:'}</strong> ${esc(fullName)}</div>
+          <div><strong>${state.lang === 'es' ? 'Acreedor:' : 'Plaintiff:'}</strong> ${esc(state.intake.creditor || "Don't know")}</div>
+          <div><strong>${state.lang === 'es' ? 'Deuda:' : 'Debt:'}</strong> $${esc(debtFormatted)}</div>
+          <div><strong>${state.lang === 'es' ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
+        </div>
+        ${trustStripHtml}
+        <ul class="ff-services-list">
+          ${services.map((item) => `<li>${esc(item)}</li>`).join('')}
+        </ul>
+        <form class="ff-accept-box" data-accept-form>
+          <p>${esc(c.acceptPrompt)}</p>
+          <label class="ff-accept-inline">
+            <span>${esc(c.acceptPrefix)}</span>
+            <input class="ff-input" name="acceptedName" required placeholder="${esc(fullName || 'Your Full Name')}" value="${esc(fullName)}" />
+            <span>${esc(c.acceptSuffix)}</span>
+          </label>
+          ${errHtml}
+          <button type="submit" class="ff-btn-primary" style="width:100%;" ${state.busy ? 'disabled' : ''}>
+            ${
+              state.busy
+                ? state.lang === 'es'
+                  ? 'Guardando acuerdo...'
+                  : 'Saving agreement...'
+                : state.lang === 'es'
+                  ? `ACEPTAR TÉRMINOS ($${totalPayable}) →`
+                  : `ACCEPT TERMS & CONTINUE ($${totalPayable}) →`
             }
-          } catch {
-            if (shareFeedback) {
-              shareFeedback.hidden = false;
+          </button>
+          <div class="ff-pay-note" style="margin-top:8px;">
+            ${
+              state.lang === 'es'
+                ? `A continuación se abrirá una nueva ventana en LawPay con $${esc(totalPayable)} prellenado.`
+                : `Next, you will open a new LawPay window pre-filled with $${esc(totalPayable)}.`
+            }
+          </div>
+          <div class="ff-quote-share-row">
+            <button type="button" class="ff-share-btn" data-send-quote>
+              ${state.lang === 'es' ? 'Enviarme Esta Cotización' : 'Email / Text Me This Quote'}
+            </button>
+            <button type="button" class="ff-share-btn" data-copy-quote>
+              ${state.lang === 'es' ? 'Copiar Enlace de Cotización' : 'Copy Quote Link'}
+            </button>
+            <div class="ff-share-feedback" data-share-feedback hidden></div>
+          </div>
+          <div class="ff-pay-note">
+            <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
+              ${esc(c.openSummary)}
+            </a>
+          </div>
+        </form>
+      `;
+
+      const shareFeedback = cardEl.querySelector('[data-share-feedback]');
+      const sendQuoteBtn = cardEl.querySelector('[data-send-quote]');
+      const copyQuoteBtn = cardEl.querySelector('[data-copy-quote]');
+
+      copyQuoteBtn?.addEventListener('click', async () => {
+        const fullSummaryUrl = `${window.location.origin}${q.summaryUrl}`;
+        try {
+          await navigator.clipboard.writeText(fullSummaryUrl);
+        } catch {}
+        if (copyQuoteBtn) {
+          const orig = copyQuoteBtn.textContent;
+          copyQuoteBtn.textContent = state.lang === 'es' ? '¡Enlace copiado! ✓' : 'Quote Link Copied ✓';
+          setTimeout(() => {
+            copyQuoteBtn.textContent = orig;
+          }, 2400);
+        }
+      });
+
+      sendQuoteBtn?.addEventListener('click', async () => {
+        if (!sendQuoteBtn) return;
+        sendQuoteBtn.disabled = true;
+        try {
+          const res = await fetch('/api/signup/send-quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              quoteNumber: q.quoteNumber,
+              accessToken: q.accessToken,
+            }),
+          });
+          const data = await res.json();
+          if (shareFeedback) {
+            shareFeedback.hidden = false;
+            if (data.emailSent && data.smsSent) {
               shareFeedback.textContent =
                 state.lang === 'es'
-                  ? 'Puede abrir y guardar su PDF abajo o llamarnos al 877-227-2872.'
-                  : 'You can open and save your PDF below or call us at 877-227-2872.';
+                  ? `Enviamos su cotización por correo (${state.intake.email}) y mensaje de texto.`
+                  : `Sent your quote to ${state.intake.email} and via text message!`;
+            } else if (data.emailSent) {
+              shareFeedback.textContent =
+                state.lang === 'es'
+                  ? `Enviamos su cotización a ${state.intake.email}.`
+                  : `Sent your quote to ${state.intake.email}!`;
+            } else if (data.smsSent) {
+              shareFeedback.textContent =
+                state.lang === 'es'
+                  ? 'Enviamos su cotización por mensaje de texto.'
+                  : 'Sent your quote via text message!';
+            } else {
+              const fullSummaryUrl = data.summaryUrl || `${window.location.origin}${q.summaryUrl}`;
+              try {
+                await navigator.clipboard.writeText(fullSummaryUrl);
+              } catch {}
+              shareFeedback.textContent =
+                state.lang === 'es'
+                  ? 'Copiamos el enlace de su cotización. También puede abrir el PDF abajo o llamar al 877-227-2872.'
+                  : 'Copied your direct quote link! You can also open the printable PDF below or call 877-227-2872.';
             }
-          } finally {
-            sendQuoteBtn.disabled = false;
           }
-        });
+        } catch {
+          if (shareFeedback) {
+            shareFeedback.hidden = false;
+            shareFeedback.textContent =
+              state.lang === 'es'
+                ? 'Puede abrir y guardar su PDF abajo o llamarnos al 877-227-2872.'
+                : 'You can open and save your PDF below or call us at 877-227-2872.';
+          }
+        } finally {
+          sendQuoteBtn.disabled = false;
+        }
+      });
 
-        cardEl.querySelector('[data-accept-form]')?.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const name = String(fd.get('acceptedName') || '').trim();
-          if (name.length < 2) {
-            state.error =
-              state.lang === 'es'
-                ? 'Ingrese su nombre completo para aceptar los términos.'
-                : 'Please enter your full name to agree to the terms.';
-            render();
-            return;
-          }
-          await submitAcceptance(name);
-          if (state.accepted) {
-            const handoffMsg =
-              state.lang === 'es'
-                ? `¡Gracias, ${name}! Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Haga clic abajo para abrir una nueva ventana en LawPay con $${totalPayable} prellenado (puede pagar de una vez o elegir Pay Later).`
-                : `Thank you, ${name}! Your agreement is saved under Quote #${q.quoteNumber}. Click below to open a new window to LawPay pre-filled with $${totalPayable} (you can pay upfront or choose a Pay Later plan).`;
-            streamAssistantMessage(handoffMsg, {
-              thinkingMs: 260,
-              hideCard: false,
-              onDone: () => {
-                render();
-                scrollCardIntoView('smooth');
-              },
-            });
-          }
-        });
-      }
+      cardEl.querySelector('[data-accept-form]')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const name = String(fd.get('acceptedName') || '').trim();
+        if (name.length < 2) {
+          state.error =
+            state.lang === 'es'
+              ? 'Ingrese su nombre completo para aceptar los términos.'
+              : 'Please enter your full name to agree to the terms.';
+          renderCard();
+          return;
+        }
+        await submitAcceptance(name);
+        if (state.accepted) {
+          const firstName = state.intake.firstName || name.split(' ')[0];
+          const handoffMsg =
+            state.lang === 'es'
+              ? `Está en buenas manos, ${firstName}. Me siento muy confiada con su caso y me da mucho gusto darle la bienvenida a The Fullman Firm. Haga clic abajo para abrir una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later).`
+              : `You're in good hands, ${firstName}! I feel confident about your case and I'm excited to welcome you to The Fullman Firm. Click below to open a new window to secure LawPay checkout pre-filled with $${totalPayable} (upfront or Pay Later).`;
+          await streamAssistantMessage(handoffMsg, { thinkingMs: 260 });
+          render();
+          scrollCardIntoView('smooth');
+        }
+      });
     }
 
     function render() {
       updateChrome();
       renderMessages();
+      renderHelpers();
       renderCard();
     }
 
-    // Hybrid AI chat submit (shared by composer input & 1-tap objection chips)
-    async function sendChatQuestion(rawText) {
+    async function sendChatMessage(rawText) {
       const text = String(rawText || '').trim();
       if (!text || state.busy) return;
       pushMessage('user', text);
 
       state.busy = true;
-      if (chatSend) chatSend.disabled = true;
-      renderQuickChips();
+      state.quickReplies = [];
+      state.showCreditorHelper = false;
+      renderHelpers();
+      updateChrome();
+
       const thinkingEl = createTypingIndicator();
       messagesEl?.appendChild(thinkingEl);
       scrollBottom();
@@ -1682,7 +1197,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: text,
-            history: state.messages.slice(-8),
+            history: state.messages.slice(-10),
             intake: state.intake,
             locale: state.lang,
           }),
@@ -1691,33 +1206,48 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         if (data.extracted && typeof data.extracted === 'object') {
           state.intake = { ...state.intake, ...data.extracted };
         }
-        if (data.nextStep && STEP_KEYS.includes(data.nextStep) && !state.quote) {
-          state.step = data.nextStep;
+        if (data.stage) state.stage = data.stage;
+        state.quickReplies = Array.isArray(data.quickReplies) ? data.quickReplies : [];
+        state.showCreditorHelper = Boolean(data.showCreditorHelper);
+
+        // Fire non-blocking early partial lead capture as soon as name + phone (and later email) arrive
+        capturePartialLeadIfReady();
+
+        // If all info is collected and we haven't generated the quote yet, go straight into
+        // the tailored human sales pitch + exact flat-fee quote card!
+        if (data.readyForQuote && !state.quote) {
+          thinkingEl.remove();
+          await generateQuoteAndPitch();
+          return;
         }
+
         const replyText =
-          data.reply || (state.lang === 'es' ? '¿Cómo puedo ayudarle con el siguiente paso?' : 'How can I help with the next step?');
-        streamAssistantMessage(replyText, {
+          data.reply ||
+          (state.lang === 'es'
+            ? 'Cuénteme un poco más para poder ayudarle.'
+            : 'Tell me a little more so I can help right away.');
+
+        await streamAssistantMessage(replyText, {
           thinkingMs: 0,
-          hideCard: false,
           indicatorEl: thinkingEl,
-          onDone: () => {
-            state.busy = false;
-            if (chatSend) chatSend.disabled = false;
-            persist();
-            render();
-            scrollBottom();
-          },
         });
+
+        state.busy = false;
+        persist();
+        render();
+        scrollBottom();
+        if (!state.quote && mode === 'page') {
+          chatInput?.focus();
+        }
       } catch {
         thinkingEl.remove();
         pushMessage(
           'assistant',
           state.lang === 'es'
-            ? 'Puede continuar abajo o llamarnos directamente al 877-227-2872.'
-            : 'You can continue right below, or call our team directly at 877-227-2872.'
+            ? 'Hubo un pequeño problema de conexión. Puede intentar de nuevo o llamarnos directamente al 877-227-2872.'
+            : 'Sorry, we hit a quick connection hiccup. Try sending that again or call us directly at 877-227-2872.'
         );
         state.busy = false;
-        if (chatSend) chatSend.disabled = false;
         persist();
         render();
         scrollBottom();
@@ -1729,12 +1259,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const text = String(chatInput?.value || '').trim();
       if (!text || state.busy) return;
       chatInput.value = '';
-      sendChatQuestion(text);
+      sendChatMessage(text);
     });
 
     langToggle?.addEventListener('click', () => {
       typingSeq++;
-      if (cardEl) cardEl.hidden = false;
       const prevLang = state.lang;
       state.lang = state.lang === 'es' ? 'en' : 'es';
       if (state.messages.length === 1 && state.messages[0].content === COPY[prevLang].welcome) {
@@ -1746,10 +1275,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     resetBtn?.addEventListener('click', () => {
       typingSeq++;
-      if (cardEl) cardEl.hidden = false;
       state = defaultState(state.lang);
-      try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {}
       render();
+      chatInput?.focus();
     });
 
     if (mode === 'drawer') {
@@ -1758,7 +1289,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const setOpen = (open) => {
         root.setAttribute('data-open', open ? 'true' : 'false');
         backdrop?.setAttribute('data-open', open ? 'true' : 'false');
-        if (open) scrollBottom();
+        if (open) {
+          scrollBottom();
+          setTimeout(() => chatInput?.focus(), 220);
+        }
       };
       launcher?.addEventListener('click', () => setOpen(true));
       closeBtn?.addEventListener('click', () => setOpen(false));
@@ -1778,33 +1312,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         return String(rawName).trim();
       }
 
-      function computeNextMissingStep(intakeObj) {
-        if (!intakeObj.debtCollectorAction) return 'debtCollectorAction';
-        const phoneDigits = String(intakeObj.phone || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
-        if (
-          !intakeObj.firstName ||
-          !intakeObj.lastName ||
-          !/^\d{10}$/.test(phoneDigits) ||
-          !intakeObj.email ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(intakeObj.email)
-        ) {
-          return 'userInfo';
-        }
-        if (
-          !intakeObj.debtAmount ||
-          Number(intakeObj.debtAmount) <= 1 ||
-          !intakeObj.creditor ||
-          !intakeObj.lawsuitState
-        ) {
-          return 'caseBasics';
-        }
-        if (!intakeObj.debtType || !intakeObj.creditorType || !intakeObj.userGoal) {
-          return 'caseProfile';
-        }
-        if (!intakeObj.additionalInfo || String(intakeObj.additionalInfo).trim().length < 10) return 'additionalInfo';
-        return 'quote';
-      }
-
       window.openFullmanSignupBot = (prefill, options) => {
         const opts = options && typeof options === 'object' ? options : {};
         if (opts.lang === 'es' || opts.lang === 'en') {
@@ -1818,12 +1325,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           state.quote = null;
           state.accepted = null;
           state.error = null;
-          if (opts.autoAdvance !== false) {
-            state.step = computeNextMissingStep(state.intake);
-          }
-          if (cleaned.firstName && cleaned.lastName && cleaned.phone && cleaned.email) {
-            capturePartialLead();
-          }
+          capturePartialLeadIfReady();
         }
         if (opts.introMessage) {
           const last = state.messages[state.messages.length - 1];
@@ -1852,13 +1354,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     loadConfig().then((cfg) => {
       creditors = Array.isArray(cfg.creditors) ? cfg.creditors : [];
-      minAmount = Number(cfg.minAmount) || 7000;
-      if (!cardEl?.contains(document.activeElement)) {
-        render();
-      }
     });
 
     render();
+    if (mode === 'page') {
+      setTimeout(() => chatInput?.focus(), 120);
+    }
   }
 
   document.querySelectorAll('[data-ff-bot]').forEach(initBotRoot);
