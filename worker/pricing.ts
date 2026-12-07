@@ -131,8 +131,6 @@ export function calculateQuote(
   const quoteExpiresAt = computeExpiryDateIso(7);
   const amount = Number(intake.debtAmount);
   const state = intake.lawsuitState.trim().toLowerCase();
-  const action = intake.debtCollectorAction.trim().toLowerCase();
-  const approvedCreditor = matchApprovedCreditor(intake.creditor, config.creditors);
 
   // Rule 1: California only
   if (state !== 'california' && state !== 'ca') {
@@ -151,7 +149,7 @@ export function calculateQuote(
     };
   }
 
-  // Rule 2: Minimum debt threshold ($7,000)
+  // Rule 2: Minimum debt threshold ($7,000 -> Collection Defense Ext. 735 referral)
   if (!Number.isFinite(amount) || amount < config.minAmount) {
     return {
       qualified: false,
@@ -168,43 +166,9 @@ export function calculateQuote(
     };
   }
 
-  // Rule 3: Instant quote requires Summons + approved creditor (matches existing handleRules)
-  const isSummons = action === 'sent me a new lawsuit (summons)';
-  if (!isSummons) {
-    const isPreLawsuit = action.includes('collection phone calls') || action.includes('letters');
-    return {
-      qualified: false,
-      disqualificationReason: isPreLawsuit ? 'pre_lawsuit_collections' : 'post_judgment_or_enforcement',
-      status: 'manual_review',
-      flatFee: 0,
-      businessSurcharge: 0,
-      installmentFee: 0,
-      courtFee: 0,
-      totalFee: 0,
-      savingsBonusPct: 0,
-      quoteExpiresAt,
-      lawpayUrl: null,
-    };
-  }
-
-  if (!approvedCreditor) {
-    const isUnknown = /^(don'?t know|unknown|not sure|no s[eé])/i.test(intake.creditor.trim());
-    return {
-      qualified: false,
-      disqualificationReason: isUnknown ? 'creditor_unknown' : 'creditor_manual_review',
-      status: 'manual_review',
-      flatFee: 0,
-      businessSurcharge: 0,
-      installmentFee: 0,
-      courtFee: 0,
-      totalFee: 0,
-      savingsBonusPct: 0,
-      quoteExpiresAt,
-      lawpayUrl: null,
-    };
-  }
-
-  // Match AFS tier (falls back to highest tier above max, exact match to tffssbackend)
+  // Rule 3: All California cases >= $7,000 (Summons, Calls/Letters, Wage Garnishment,
+  // Bank Levy, Property Lien, any creditor or "Don't know") receive an instant tiered
+  // flat-fee quote + LawPay checkout link.
   const tier =
     config.afsTiers.find((t) => amount >= t.from && amount <= t.to) ??
     config.afsTiers[config.afsTiers.length - 1];
