@@ -1237,7 +1237,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         render();
         scrollBottom();
         if (!state.quote && mode === 'page') {
-          chatInput?.focus();
+          chatInput?.focus({ preventScroll: true });
         }
       } catch {
         thinkingEl.remove();
@@ -1280,7 +1280,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         sessionStorage.removeItem(STORAGE_KEY);
       } catch {}
       render();
-      chatInput?.focus();
+      chatInput?.focus({ preventScroll: true });
     });
 
     if (mode === 'drawer') {
@@ -1358,7 +1358,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     render();
     if (mode === 'page') {
-      setTimeout(() => chatInput?.focus(), 120);
+      setTimeout(() => chatInput?.focus({ preventScroll: true }), 120);
     }
   }
 

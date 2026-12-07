@@ -238,18 +238,49 @@ export function getQuickRepliesForStage(stage: ConversationStage, locale: Locale
   return [];
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function stripCorpSuffix(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[.,]/g, ' ')
+    .replace(/\b(inc|llc|llp|lp|corp|corporation|co|company|na|n a|ltd|plc|fsb|pc|apc)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function findMatchingCreditors(message: string, creditors: string[]): string[] {
   const lower = message.toLowerCase();
-  const matches: string[] = [];
+  const normalizedMsg = ` ${lower.replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const exactMatches: string[] = [];
+  const partialMatches: string[] = [];
+
   for (const c of creditors) {
-    const cl = c.toLowerCase();
-    const firstWord = cl.split(/[\s,/]+/)[0];
-    if (lower.includes(cl) || (firstWord && firstWord.length >= 4 && lower.includes(firstWord))) {
-      matches.push(c);
-      if (matches.length >= 15) break;
+    const core = stripCorpSuffix(c);
+    if (!core || core.length < 4) continue;
+    if (normalizedMsg.includes(` ${core} `)) {
+      exactMatches.push(c);
+      continue;
+    }
+    const words = core.split(' ').filter((w) => w.length >= 4);
+    if (words.length >= 2) {
+      const twoWordPrefix = `${words[0]} ${words[1]}`;
+      if (normalizedMsg.includes(` ${twoWordPrefix} `)) {
+        partialMatches.push(c);
+        continue;
+      }
+    }
+    if (words.length === 1 && words[0].length >= 5) {
+      const re = new RegExp(`\\b${escapeRegExp(words[0])}\\b`, 'i');
+      if (re.test(lower)) {
+        partialMatches.push(c);
+      }
     }
   }
-  return matches;
+
+  return exactMatches.concat(partialMatches).slice(0, 15);
 }
 
 function extractDeterministicFields(
@@ -334,13 +365,20 @@ function extractDeterministicFields(
     out.creditor = "Don't know";
   }
 
-  // 7. Strong approved creditor match
-  if (!out.creditor && !intake.creditor) {
+  // 7. Strong approved creditor match (skip during plain name reply unless case context is mentioned)
+  const looksLikePlainName =
+    currentStage === 'name' &&
+    !/\b(sued|served|summons|lawsuit|owe|debt|creditor|collector|garnish|levy|lien|calls|letters)\b|\$/i.test(lower);
+  if (!out.creditor && !intake.creditor && !looksLikePlainName) {
     const matched = findMatchingCreditors(trimmed, creditors);
     if (matched.length === 1) {
       out.creditor = matched[0];
     } else if (matched.length > 1) {
-      const exact = matched.find((c) => lower.includes(c.toLowerCase()));
+      const normMsg = ` ${lower.replace(/[^a-z0-9]+/g, ' ').trim()} `;
+      const exact = matched.find((c) => {
+        const core = stripCorpSuffix(c);
+        return core.length >= 4 && normMsg.includes(` ${core} `);
+      });
       if (exact) out.creditor = exact;
     }
   }
