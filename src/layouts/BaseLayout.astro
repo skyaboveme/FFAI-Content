@@ -28,6 +28,8 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD nodes appended to the @graph (DefinedTermSet, Place, etc.). */
   extraSchema?: any[];
+  /** Hide the floating Hope drawer on pages that already embed Hope inline. */
+  hideSignupDrawer?: boolean;
 }
 
 const {
@@ -41,7 +43,8 @@ const {
   lang = "en",
   alternates = [],
   noindex = false,
-  extraSchema = []
+  extraSchema = [],
+  hideSignupDrawer = false
 } = Astro.props;
 
 const absolute = (href: string) => (href.startsWith("http") ? href : `${SITE.url}${href}`);
@@ -307,7 +310,7 @@ const jsonLdString = JSON.stringify({
 
     <Footer lang={lang} />
     <StickyMobileBar lang={lang} />
-    {activePath !== '/signup' && activePath !== '/es/registro' && activePath !== '/' && activePath !== '/es' && (
+    {!hideSignupDrawer && activePath !== '/signup' && activePath !== '/es/registro' && activePath !== '/' && activePath !== '/es' && (
       <SignupBot mode="drawer" lang={lang} />
     )}
   </body>

@@ -4,6 +4,7 @@ import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import DeadlineCalculator from '../../components/DeadlineCalculator.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
 
 import { COLLECTORS, type CollectorProfile } from '../../data/collectors';
 import { CASE_RESULTS } from '../../data/results';
@@ -42,8 +43,9 @@ const collectorFacts = [
     { name: collector.name, url: `/collectors/${collector.slug}` }
   ]}
   activePath={`/collectors/${collector.slug}`}
+  hideSignupDrawer={true}
 >
-  <div class="container article-layout">
+  <div class="container article-layout wide">
     <div class="article-header">
       <div class="header-pills">
         <span class="badge badge-emergency">{collector.type} Profile</span>
@@ -53,6 +55,9 @@ const collectorFacts = [
       <h1 class="page-h1">
         Sued by {collector.name} in California: How to Fight &amp; Win
       </h1>
+
+      <!-- Embedded Hope Chat pre-selected with this collector -->
+      <HopeHomeShowcase lang="en" creditor={collector.name} creditorType={collector.type} />
 
       <!-- Answer First Box: tailored specifically to this collector -->
       <DirectAnswer

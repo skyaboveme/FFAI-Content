@@ -5,6 +5,7 @@ import KeyFactsBox from '../../../../components/KeyFactsBox.astro';
 import AttorneyReviewStamp from '../../../../components/AttorneyReviewStamp.astro';
 import CtaStrip from '../../../../components/CtaStrip.astro';
 import FaqList from '../../../../components/FaqList.astro';
+import HopeHomeShowcase from '../../../../components/HopeHomeShowcase.astro';
 import { civilCourthouse, type County, type CountyCity } from '../../../../data/counties';
 import type { CollectorProfile } from '../../../../data/collectors';
 import { SITE } from '../../../../data/site';
@@ -55,14 +56,16 @@ const facts = [
   activePath="/california"
   faqSchema={faqs}
   noindex={noindex}
+  hideSignupDrawer={true}
 >
-  <div class="container article-layout">
+  <div class="container article-layout wide">
     <div class="article-header">
       <div class="header-pills">
         <span class="badge badge-emergency">{collector.type}</span>
         <span class="badge">{city.name}, {county.name}</span>
       </div>
       <h1 class="page-h1">Sued by {name} in {city.name}, California</h1>
+      <HopeHomeShowcase lang="en" creditor={collector.name} creditorType={collector.type} />
       <DirectAnswer
         answer={`If ${name} sued you in ${city.name}, you have 30 calendar days from personal service to file an Answer (Form PLD-C-010). The case is generally heard at ${filing.name}, ${filing.address}. ${collector.type === 'Debt Buyer' ? 'As a debt buyer, the plaintiff must plead and prove specific facts about the debt and its chain of ownership (Civ. Code § 1788.58).' : 'As an original creditor, the plaintiff must still prove the balance, the agreement and the fees and interest charged.'}`}
         statuteCitation="Cal. Civ. Proc. Code § 412.20"

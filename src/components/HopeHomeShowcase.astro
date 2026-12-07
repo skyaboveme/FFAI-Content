@@ -3,10 +3,15 @@ import SignupBot from './SignupBot.astro';
 
 interface Props {
   lang?: 'en' | 'es';
+  creditor?: string;
+  creditorType?: string;
 }
 
-const { lang = 'en' } = Astro.props;
+const { lang = 'en', creditor, creditorType } = Astro.props;
 const isEs = lang === 'es';
+const shortCreditor = creditor
+  ? creditor.replace(/,?\s*(LLC|Inc\.?|Corp\.?|N\.A\.?|P\.C\.?|L\.L\.P\.?|LLP|LP)\b/gi, '').trim()
+  : '';
 ---
 
 <section id="meet-hope-section" class="hope-showcase" aria-label={isEs ? 'Hable con Hope ahora' : 'Chat with Hope now'}>
@@ -14,7 +19,15 @@ const isEs = lang === 'es';
     <aside class="hope-portrait-panel">
       <div class="hope-live-pill">
         <span class="hope-live-dot" aria-hidden="true"></span>
-        <span>{isEs ? 'Evaluación en Vivo · Respuesta Inmediata' : 'Live Case Check · Instant Quote'}</span>
+        <span>
+          {creditor
+            ? isEs
+              ? `Caso con ${shortCreditor} · Cotización en Vivo`
+              : `${shortCreditor} Defense · Instant Quote`
+            : isEs
+              ? 'Evaluación en Vivo · Respuesta Inmediata'
+              : 'Live Case Check · Instant Quote'}
+        </span>
       </div>
 
       <div class="hope-sketch-frame">
@@ -32,12 +45,22 @@ const isEs = lang === 'es';
 
       <div class="hope-portrait-copy">
         <h2 class="hope-portrait-heading">
-          {isEs ? 'Hable con Hope ahora' : 'Talk to Hope Right Now'}
+          {creditor
+            ? isEs
+              ? `¿Problemas con ${shortCreditor}? Hable con Hope`
+              : `Dealing with ${shortCreditor}? Talk to Hope`
+            : isEs
+              ? 'Hable con Hope ahora'
+              : 'Talk to Hope Right Now'}
         </h2>
         <p class="hope-portrait-sub">
-          {isEs
-            ? 'Cuéntele a Hope qué necesita hoy (demanda, negociación de deuda, embargo de salario, embargo bancario o gravamen) para ver sus opciones en California y su tarifa fija en 60 segundos.'
-            : 'Tell Hope how we can help today (lawsuit defense, debt settlement, wage garnishment, bank levy, or property lien) to see your California options and flat-fee quote in about 60 seconds.'}
+          {creditor
+            ? isEs
+              ? `Hope ya tiene seleccionado a ${creditor} para su caso en California. Cuéntele qué están haciendo y cuánto reclaman para ver su cotización fija en 60 segundos.`
+              : `Hope already has ${creditor} selected for your California case. Tell her what they're doing and roughly how much they claim to see your flat-fee quote in about 60 seconds.`
+            : isEs
+              ? 'Cuéntele a Hope qué necesita hoy (demanda, negociación de deuda, embargo de salario, embargo bancario o gravamen) para ver sus opciones en California y su tarifa fija en 60 segundos.'
+              : 'Tell Hope how we can help today (lawsuit defense, debt settlement, wage garnishment, bank levy, or property lien) to see your California options and flat-fee quote in about 60 seconds.'}
         </p>
 
         <ul class="hope-trust-points">
@@ -54,7 +77,7 @@ const isEs = lang === 'es';
     </aside>
 
     <div class="hope-chat-column">
-      <SignupBot mode="page" lang={lang} />
+      <SignupBot mode="page" lang={lang} creditor={creditor} creditorType={creditorType} />
     </div>
   </div>
 </section>

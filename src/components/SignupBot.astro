@@ -4,9 +4,11 @@ import '../styles/signup-bot.css';
 interface Props {
   mode?: 'drawer' | 'page';
   lang?: 'en' | 'es';
+  creditor?: string;
+  creditorType?: string;
 }
 
-const { mode = 'drawer', lang = 'en' } = Astro.props;
+const { mode = 'drawer', lang = 'en', creditor, creditorType } = Astro.props;
 const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bot';
 ---
 
@@ -42,6 +44,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   data-ff-bot
   data-mode={mode}
   data-lang={lang}
+  data-default-creditor={creditor || ''}
+  data-default-creditor-type={creditorType || ''}
   data-open={mode === 'page' ? 'true' : 'false'}
   aria-label={lang === 'es' ? 'Chat con Hope de The Fullman Firm' : 'Chat with Hope at The Fullman Firm'}
 >
@@ -54,9 +58,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       <div>
         <div class="ff-bot-title" data-ff-title>Hope · The Fullman Firm</div>
         <div class="ff-bot-subtitle" data-ff-subtitle>
-          {lang === 'es'
-            ? 'Admisión de Clientes · En línea ahora'
-            : 'Client Intake Specialist · Online now'}
+          {creditor
+            ? lang === 'es'
+              ? `Acreedor seleccionado: ${creditor}`
+              : `Selected Creditor: ${creditor}`
+            : lang === 'es'
+              ? 'Admisión de Clientes · En línea ahora'
+              : 'Client Intake Specialist · Online now'}
         </div>
       </div>
     </div>
@@ -368,6 +376,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   function initBotRoot(root) {
     const mode = root.getAttribute('data-mode') || 'drawer';
     const initialLang = root.getAttribute('data-lang') === 'es' ? 'es' : 'en';
+    const defaultCreditor = (root.getAttribute('data-default-creditor') || '').trim();
+    const defaultCreditorType = (root.getAttribute('data-default-creditor-type') || '').trim();
+    const instanceStorageKey = defaultCreditor
+      ? `${STORAGE_KEY}:${defaultCreditor.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
+      : STORAGE_KEY;
+
+    function buildWelcomeForLang(lang) {
+      if (!defaultCreditor) return COPY[lang].welcome;
+      const isDebtBuyerPage = defaultCreditorType.toLowerCase().includes('debt buyer');
+      if (lang === 'es') {
+        return isDebtBuyerPage
+          ? `¡Hola, soy Hope de The Fullman Firm! Veo que tiene un asunto con ${defaultCreditor}. Son un comprador de deudas contra el que peleamos en California todos los días. ¿Qué están haciendo ahora (demanda, negociación, embargo de salario, embargo bancario o gravamen)?`
+          : `¡Hola, soy Hope de The Fullman Firm! Veo que está lidiando con ${defaultCreditor}. Defendemos casos contra ellos en California todos los días. ¿Cómo podemos ayudarle a protegerse hoy?`;
+      }
+      return isDebtBuyerPage
+        ? `Hi, I'm Hope with The Fullman Firm! I see you're dealing with ${defaultCreditor}. They're a debt buyer we fight in California all the time. What are they doing right now (lawsuit, settlement, wage garnishment, bank levy, or property lien)?`
+        : `Hi, I'm Hope with The Fullman Firm! I see you're dealing with ${defaultCreditor}. We defend California cases against them every day. How can we help protect you today?`;
+    }
 
     const messagesEl = root.querySelector('[data-ff-messages]');
     const helpersEl = root.querySelector('[data-ff-helpers]');
@@ -386,11 +412,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const secureEl = root.querySelector('[data-ff-footer-secure]');
 
     function defaultState(lang) {
+      const initialIntake = { lawsuitState: 'California' };
+      if (defaultCreditor) initialIntake.creditor = defaultCreditor;
       return {
         lang,
         stage: 'issue',
-        intake: { lawsuitState: 'California' },
-        messages: [{ role: 'assistant', content: COPY[lang].welcome }],
+        intake: initialIntake,
+        messages: [{ role: 'assistant', content: buildWelcomeForLang(lang) }],
         quickReplies: (INITIAL_ISSUE_REPLIES[lang] || INITIAL_ISSUE_REPLIES.en).slice(),
         showCreditorHelper: false,
         leadId: null,
@@ -404,13 +432,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     let state = defaultState(initialLang);
     try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
+      const saved = sessionStorage.getItem(instanceStorageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.intake && Array.isArray(parsed.messages)) {
           state = {
             ...defaultState(initialLang),
             ...parsed,
+            intake: defaultCreditor
+              ? { creditor: defaultCreditor, ...parsed.intake }
+              : parsed.intake,
             lang: initialLang,
             busy: false,
             error: null,
@@ -425,7 +456,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function persist() {
       try {
         sessionStorage.setItem(
-          STORAGE_KEY,
+          instanceStorageKey,
           JSON.stringify({
             lang: state.lang,
             stage: state.stage,
@@ -538,8 +569,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           }
           if (state.intake.creditor && !state.intake.debtAmount) {
             return isEs
-              ? 'Escriba cuánto dicen que debe (ej. $12,500)...'
-              : 'Enter the amount they say you owe (e.g. $12,500)...';
+              ? `Escriba cuánto dice ${state.intake.creditor} que debe (ej. $12,500)...`
+              : `Enter the amount ${state.intake.creditor} says you owe (e.g. $12,500)...`;
           }
           return isEs
             ? 'Escriba monto y acreedor (ej. $12,500 con Midland)...'
@@ -563,7 +594,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function updateChrome() {
       const c = t();
       if (titleEl) titleEl.textContent = c.title;
-      if (subtitleEl) subtitleEl.textContent = c.subtitle;
+      if (subtitleEl) {
+        subtitleEl.textContent = defaultCreditor
+          ? state.lang === 'es'
+            ? `Acreedor seleccionado: ${state.intake.creditor || defaultCreditor}`
+            : `Selected Creditor: ${state.intake.creditor || defaultCreditor}`
+          : c.subtitle;
+      }
       if (talkEl) talkEl.textContent = c.talk;
       if (secureEl) secureEl.textContent = c.secure;
       if (resetBtn) resetBtn.setAttribute('title', c.resetTip);
@@ -1510,8 +1547,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       typingSeq++;
       const prevLang = state.lang;
       state.lang = state.lang === 'es' ? 'en' : 'es';
-      if (state.messages.length === 1 && state.messages[0].content === COPY[prevLang].welcome) {
-        state.messages[0].content = COPY[state.lang].welcome;
+      if (state.messages.length === 1 && state.messages[0].content === buildWelcomeForLang(prevLang)) {
+        state.messages[0].content = buildWelcomeForLang(state.lang);
         state.quickReplies = (INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en).slice();
       }
       persist();
@@ -1522,7 +1559,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       typingSeq++;
       state = defaultState(state.lang);
       try {
-        sessionStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(instanceStorageKey);
       } catch {}
       render();
       chatInput?.focus({ preventScroll: true });
@@ -1624,6 +1661,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     loadConfig().then((cfg) => {
       creditors = Array.isArray(cfg.creditors) ? cfg.creditors : [];
+      if (defaultCreditor && state.intake.creditor === defaultCreditor) {
+        const resolved = resolveCreditorName(defaultCreditor);
+        if (resolved) {
+          state.intake.creditor = resolved;
+          updateChrome();
+        }
+      }
     });
 
     render();
