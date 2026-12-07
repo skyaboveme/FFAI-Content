@@ -741,13 +741,8 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
         return 'Gracias por ese dato. ¿Esta deuda es personal o de un negocio?';
       case 'paymentPreference':
         return 'Para mostrarle la mejor opción, ¿podría cubrir una tarifa fija de una sola vez o le funcionaría mejor una opción de pagos mensuales?';
-      case 'contactInfo': {
-        const missing: string[] = [];
-        if (!intake.firstName || !intake.lastName) missing.push('su nombre completo');
-        if (!intake.phone || !isValidPhone(intake.phone)) missing.push('su número de teléfono');
-        if (!intake.email || !isValidEmail(intake.email)) missing.push('su correo electrónico');
-        return `¡Buenas noticias, podemos ayudarle! Para mostrarle su tarifa fija exacta y opciones mensuales, ¿me comparte ${missing.join(', ')}?`;
-      }
+      case 'contactInfo':
+        return '¡Perfecto, gracias! Deme un segundo mientras reviso sus opciones de defensa en California y todo lo que incluye su representación.';
       case 'readyForQuote':
         return '¡Gracias! Ya tengo todo listo. Deme un segundo para mostrarle su cotización exacta.';
     }
@@ -770,13 +765,8 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
       return 'Thank you for letting me know. Is this a personal debt or a business debt?';
     case 'paymentPreference':
       return 'One last quick question before I pull up your quote: can you handle a one-time flat fee, or would a monthly payment option work better for you?';
-    case 'contactInfo': {
-      const missing: string[] = [];
-      if (!intake.firstName || !intake.lastName) missing.push('your full name');
-      if (!intake.phone || !isValidPhone(intake.phone)) missing.push('best phone number');
-      if (!intake.email || !isValidEmail(intake.email)) missing.push('email address');
-      return `Good news, we can definitely help with this! Fill in ${missing.join(', ')} below so I can pull up your exact quote right now.`;
-    }
+    case 'contactInfo':
+      return 'Got it, thanks! Give me just a second while I review your California defense eligibility and put together everything included for your case.';
     case 'readyForQuote':
       return 'Awesome, thanks! Let me pull up your options and exact flat-fee quote right now.';
   }
@@ -803,14 +793,10 @@ function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntak
     case 'paymentPreference':
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Can you handle a one-time flat fee, or would a monthly payment option work better for you?" Do NOT ask for contact info yet.';
     case 'contactInfo': {
-      const missing: string[] = [];
-      if (!intake.firstName || !intake.lastName) missing.push('full name');
-      if (!intake.phone || !isValidPhone(intake.phone)) missing.push('best phone number');
-      if (!intake.email || !isValidEmail(intake.email)) missing.push('email address');
       const prefNote = intake.paymentPreference?.toLowerCase().includes('monthly')
-        ? 'Reassure them that LawPay Pay Later offers monthly payment options with zero credit impact to check.'
-        : 'Reassure them we will show their exact flat fee plus monthly Pay Later options.';
-      return `NEXT GOAL: ${prefNote} Invite them to enter ${missing.join(', ')} in the quick box below so we can show their exact quote right away.`;
+        ? 'Briefly reassure them that LawPay Pay Later offers monthly payment options with zero credit impact to check.'
+        : 'Briefly reassure them we can show both their flat fee and monthly Pay Later options.';
+      return `NEXT GOAL: ${prefNote} Write ONE short, warm transition sentence saying you are reviewing their California defense eligibility and what is included right now (do NOT ask for their name/email/phone in this message — the app will play a short review animation and display the qualification card and contact form right below).`;
     }
     case 'readyForQuote':
       return 'NEXT GOAL: All info is collected! Write ONE short, warm transition line (no questions) because the app will immediately display their exact flat-fee quote.';

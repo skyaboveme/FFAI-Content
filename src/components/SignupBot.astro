@@ -248,26 +248,26 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
   const SERVICES = {
     en: [
-      'Negotiate the best result available to save you as much money as we can.',
-      'Protect you from Default Judgment by responding to the Court.',
-      'Advice and counseling by an Attorney via telephone or email/message.',
-      'Direct communication with opposing counsel.',
-      'Demand evidence from the debt collector (Documents, Interrogatories, Admissions as needed).',
-      'Prepare your responses to Discovery demands from the debt collector.',
-      'Handle case management and court appearances with the judge.',
-      'Preparation for Trial if necessary (every case is different).',
-      'We have got this handled! Just respond when our team reaches out to you.',
+      'Negotiate the best result available to save you as much money as we can',
+      'Protect Client from Default judgment by Responding to the Court',
+      'Advice and counseling by Attorney via telephone or email/message',
+      'Communication with opposing counsel',
+      'Demand information from the debt collector (Demand for Production of Documents, Form and Special Interrogatories, Request for Admissions, as needed)',
+      "Prepare Client’s responses to Discovery demands which the debt collector might send to Client",
+      'Deal with the judge for you (case management)',
+      'Preparation for Trial if necessary (every case is different)',
+      'We have got this handled! You can sit back and relax – but please respond when we reach out to you 🙂',
     ],
     es: [
-      'Negociar el mejor resultado disponible para ahorrarle la mayor cantidad de dinero posible.',
-      'Protegerle contra un fallo por rebeldía (Default Judgment) respondiendo ante el Tribunal.',
-      'Asesoría de un Abogado por teléfono o correo electrónico/mensaje.',
-      'Comunicación directa con el abogado de la parte contraria.',
-      'Exigir pruebas al cobrador de deudas (documentos, interrogatorios y admisiones).',
-      'Preparar sus respuestas a las solicitudes de descubrimiento del cobrador.',
-      'Gestionar el caso ante el juez (administración del caso).',
-      'Preparación para juicio si fuera necesario (cada caso es diferente).',
-      'Nosotros nos encargamos de todo. Solo le pedimos responder cuando le contactemos.',
+      'Negociar el mejor resultado disponible para ahorrarle la mayor cantidad de dinero posible',
+      'Proteger al Cliente contra un fallo por rebeldía (Default Judgment) respondiendo ante el Tribunal',
+      'Asesoría y orientación de un Abogado por teléfono o correo electrónico/mensaje',
+      'Comunicación con el abogado de la parte contraria',
+      'Exigir información al cobrador de deudas (Demanda de Producción de Documentos, Interrogatorios Formales y Especiales, Solicitud de Admisiones, según sea necesario)',
+      'Preparar las respuestas del Cliente a las solicitudes de descubrimiento que el cobrador envíe al Cliente',
+      'Tratar con el juez por usted (administración del caso)',
+      'Preparación para juicio si es necesario (cada caso es diferente)',
+      '¡Nosotros nos encargamos de todo! Puede sentarse y relajarse – solo responda cuando nos comuniquemos con usted 🙂',
     ],
   };
 
@@ -524,6 +524,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         leadAccessToken: null,
         quote: null,
         accepted: null,
+        scalesIntermission: false,
+        scalesShown: false,
         error: null,
         busy: false,
       };
@@ -568,6 +570,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             leadAccessToken: state.leadAccessToken,
             quote: state.quote,
             accepted: state.accepted,
+            scalesShown: state.scalesShown,
           })
         );
       } catch {}
@@ -1191,6 +1194,65 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
 
       if (state.stage === 'contactInfo' && !state.quote) {
+        if (state.scalesIntermission) {
+          const isEs = state.lang === 'es';
+          cardEl.hidden = false;
+          cardEl.innerHTML = `
+            <div class="ff-bot-scales-stage" role="status" aria-live="polite">
+              <div class="ff-bot-scales-emblem" aria-hidden="true">
+                <div class="ff-bot-scales-glow"></div>
+                <svg class="ff-bot-scales-svg" viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="64" y="156" width="72" height="10" rx="5" fill="#084b52" />
+                  <rect x="76" y="147" width="48" height="9" rx="4" fill="#c5a059" />
+                  <rect x="95" y="38" width="10" height="110" rx="5" fill="#084b52" />
+                  <circle cx="100" cy="30" r="8" fill="#c5a059" />
+                  <circle cx="100" cy="30" r="3.5" fill="#fef3c7" />
+                  <g class="ff-bot-scales-beam">
+                    <line x1="40" y1="44" x2="160" y2="44" stroke="#084b52" stroke-width="6" stroke-linecap="round" />
+                    <circle cx="100" cy="44" r="6" fill="#c5a059" />
+                    <circle cx="42" cy="44" r="4.5" fill="#c5a059" />
+                    <circle cx="158" cy="44" r="4.5" fill="#c5a059" />
+                    <g class="ff-bot-scales-pan-l">
+                      <line x1="42" y1="47" x2="22" y2="96" stroke="#64748b" stroke-width="2" />
+                      <line x1="42" y1="47" x2="62" y2="96" stroke="#64748b" stroke-width="2" />
+                      <line x1="42" y1="47" x2="42" y2="96" stroke="#94a3b8" stroke-width="1.5" />
+                      <path d="M16 96 C16 112, 68 112, 68 96 Z" fill="#c5a059" stroke="#084b52" stroke-width="2.2" />
+                    </g>
+                    <g class="ff-bot-scales-pan-r">
+                      <line x1="158" y1="47" x2="138" y2="96" stroke="#64748b" stroke-width="2" />
+                      <line x1="158" y1="47" x2="178" y2="96" stroke="#64748b" stroke-width="2" />
+                      <line x1="158" y1="47" x2="158" y2="96" stroke="#94a3b8" stroke-width="1.5" />
+                      <path d="M132 96 C132 112, 184 112, 184 96 Z" fill="#c5a059" stroke="#084b52" stroke-width="2.2" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+              <h4 class="ff-bot-scales-title">${
+                isEs ? 'Evaluando Su Caso en California...' : 'Evaluating Your California Defense Case...'
+              }</h4>
+              <p class="ff-bot-scales-sub">${
+                isEs
+                  ? 'Verificando sus protecciones legales y preparando su tarifa fija y opciones mensuales.'
+                  : 'Checking your legal protections and preparing your exact flat-fee and monthly options.'
+              }</p>
+              <ul class="ff-bot-scales-checklist">
+                <li class="is-active" data-bot-scale-step="1">
+                  <span class="ff-bot-scales-dot">1</span>
+                  <span>${isEs ? 'Revisando defensas legales en California' : 'Reviewing California defense eligibility'}</span>
+                </li>
+                <li data-bot-scale-step="2">
+                  <span class="ff-bot-scales-dot">2</span>
+                  <span>${isEs ? 'Confirmando las 9 protecciones incluidas' : 'Matching your 9 included attorney protections'}</span>
+                </li>
+                <li data-bot-scale-step="3">
+                  <span class="ff-bot-scales-dot">3</span>
+                  <span>${isEs ? 'Preparando su cotización y opciones mensuales' : 'Preparing your flat-fee & Pay Later options'}</span>
+                </li>
+              </ul>
+            </div>
+          `;
+          return;
+        }
         if (state.busy) {
           cardEl.hidden = true;
           return;
@@ -1206,16 +1268,30 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           typeof state.intake.debtAmount === 'number' && state.intake.debtAmount >= 7000
             ? `$${Math.round(state.intake.debtAmount).toLocaleString('en-US')}`
             : '';
+        const includedItems = SERVICES[state.lang] || SERVICES.en;
 
         cardEl.hidden = false;
         cardEl.innerHTML = `
           <div class="ff-qual-banner">
-            <div class="ff-qual-badge">${isEs ? '✓ Precalificado para Defensa en California' : '✓ Good News: You Qualify for California Defense'}</div>
+            <div class="ff-qual-badge">${isEs ? '✓ ¡Buenas Noticias! Usted Califica para Defensa en California' : '✓ Good News: You Qualify for California Defense'}</div>
             <p class="ff-qual-sub">${
               isEs
                 ? `Podemos ayudarle con su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos para ver su tarifa fija y su estimado mensual con Pay Later:`
                 : `We can help defend your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & Pay Later monthly options:`
             }</p>
+          </div>
+          <div class="ff-bot-included-box">
+            <div class="ff-bot-included-title">${
+              isEs ? 'Qué incluye su defensa legal:' : "What's included in your defense:"
+            }</div>
+            <ul class="ff-bot-included-list">
+              ${includedItems
+                .map(
+                  (item) =>
+                    `<li><span class="ff-bot-included-check" aria-hidden="true">✓</span><span>${esc(item)}</span></li>`
+                )
+                .join('')}
+            </ul>
           </div>
           <form data-contact-form>
             <div class="ff-field-grid">
@@ -1786,6 +1862,42 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           thinkingMs: 0,
           indicatorEl: thinkingEl,
         });
+
+        if (state.stage === 'contactInfo' && !state.quote && !state.scalesShown) {
+          state.scalesIntermission = true;
+          render();
+          scrollCardIntoView('smooth');
+
+          const s1 = cardEl?.querySelector('[data-bot-scale-step="1"]');
+          const s2 = cardEl?.querySelector('[data-bot-scale-step="2"]');
+          const s3 = cardEl?.querySelector('[data-bot-scale-step="3"]');
+
+          await new Promise((resolve) => {
+            setTimeout(() => {
+              s1?.classList.remove('is-active');
+              s1?.classList.add('is-done');
+              const d1 = s1?.querySelector('.ff-bot-scales-dot');
+              if (d1) d1.textContent = '✓';
+              s2?.classList.add('is-active');
+            }, 850);
+            setTimeout(() => {
+              s2?.classList.remove('is-active');
+              s2?.classList.add('is-done');
+              const d2 = s2?.querySelector('.ff-bot-scales-dot');
+              if (d2) d2.textContent = '✓';
+              s3?.classList.add('is-active');
+            }, 1650);
+            setTimeout(resolve, 2400);
+          });
+
+          state.scalesIntermission = false;
+          state.scalesShown = true;
+          state.busy = false;
+          persist();
+          render();
+          scrollCardIntoView('smooth');
+          return;
+        }
 
         state.busy = false;
         persist();

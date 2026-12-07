@@ -1657,3 +1657,199 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Hope Scales of Justice Intermission */
+.ff-bot-scales-stage {
+  padding: 20px 12px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ff-bot-scales-emblem {
+  position: relative;
+  width: 150px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ff-bot-scales-glow {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 135, 0.34) 0%, rgba(8, 75, 82, 0.06) 62%, transparent 75%);
+  animation: ffBotScalesPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes ffBotScalesPulse {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.ff-bot-scales-svg {
+  position: relative;
+  z-index: 2;
+  width: 138px;
+  height: 124px;
+  overflow: visible;
+}
+
+.ff-bot-scales-beam {
+  transform-origin: 100px 44px;
+  animation: ffBotScalesBeam 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ff-bot-scales-pan-l {
+  transform-origin: 42px 44px;
+  animation: ffBotScalesPanCounter 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ff-bot-scales-pan-r {
+  transform-origin: 158px 44px;
+  animation: ffBotScalesPanCounter 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes ffBotScalesBeam {
+  0%   { transform: rotate(0deg); }
+  22%  { transform: rotate(-11deg); }
+  52%  { transform: rotate(9deg); }
+  76%  { transform: rotate(-3.5deg); }
+  92%  { transform: rotate(1deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes ffBotScalesPanCounter {
+  0%   { transform: rotate(0deg); }
+  22%  { transform: rotate(11deg); }
+  52%  { transform: rotate(-9deg); }
+  76%  { transform: rotate(3.5deg); }
+  92%  { transform: rotate(-1deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.ff-bot-scales-title {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #053338;
+}
+
+.ff-bot-scales-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #475569;
+  max-width: 390px;
+}
+
+.ff-bot-scales-checklist {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+}
+
+.ff-bot-scales-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: #64748b;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  transition: all 0.25s ease;
+}
+
+.ff-bot-scales-checklist li.is-active {
+  color: #053338;
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.ff-bot-scales-checklist li.is-done {
+  color: #065f46;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.ff-bot-scales-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ff-bot-scales-checklist li.is-active .ff-bot-scales-dot {
+  background: #084b52;
+}
+
+.ff-bot-scales-checklist li.is-done .ff-bot-scales-dot {
+  background: #059669;
+}
+
+/* Included Services Checklist inside Hope Qualification Card */
+.ff-bot-included-box {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #084b52;
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin: 12px 0 14px;
+}
+
+.ff-bot-included-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #053338;
+  margin-bottom: 8px;
+}
+
+.ff-bot-included-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ff-bot-included-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: #1e293b;
+}
+
+.ff-bot-included-check {
+  color: #084b52;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
