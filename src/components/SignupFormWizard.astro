@@ -1861,7 +1861,48 @@ const isEs = lang === 'es';
             }
           </p>
 
-          <form class="ff-accept-box" data-wiz-accept-form>
+          <div class="ff-next-steps-box">
+            <div class="ff-next-steps-title">${
+              isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'
+            }</div>
+            <ol class="ff-next-steps-list">
+              <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
+              <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
+              <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
+            </ol>
+          </div>
+
+          <div class="ff-trust-strip">
+            <div class="ff-trust-heading">
+              <span>${
+                isEs
+                  ? 'Sus Abogados de Defensa en California · Más de 558 Reseñas de 5 Estrellas'
+                  : 'Your California State Bar Defense Team · 558+ Verified 5-Star Reviews'
+              }</span>
+            </div>
+            <div class="ff-attorneys-grid-3">
+              ${ATTORNEYS.map(
+                (att) => `
+                  <div class="ff-attorney-tile">
+                    <img class="ff-attorney-photo-sm" src="${esc(att.photo)}" alt="${esc(att.name)}" width="46" height="46" loading="lazy" />
+                    <div class="ff-attorney-tile-name">${esc(att.name)}</div>
+                    <div class="ff-attorney-tile-role">${esc(att.bar)}</div>
+                    <div class="ff-attorney-stars-sm" aria-label="5 out of 5 stars">★★★★★</div>
+                  </div>
+                `
+              ).join('')}
+            </div>
+            <div class="ff-mini-review" style="margin-top:8px;">
+              <span class="ff-mini-review-stars" aria-label="5 stars">★★★★★</span>
+              <span>${
+                isEs
+                  ? '"Sam y Chris hicieron un trabajo excelente en mi caso, me dieron paz mental y un precio justo." · Reseña verificada en Google y Yelp'
+                  : '"Sam and Chris did an awesome job on my case, brought me peace of mind, and saved me a bundle." · Verified Google & Yelp Review'
+              }</span>
+            </div>
+          </div>
+
+          <form class="ff-accept-box" style="margin-top:14px;" data-wiz-accept-form>
             <p>${
               isEs
                 ? 'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.'
@@ -1904,47 +1945,6 @@ const isEs = lang === 'es';
               <div class="ff-share-feedback" data-wiz-share-feedback hidden></div>
             </div>
           </form>
-
-          <div class="ff-next-steps-box">
-            <div class="ff-next-steps-title">${
-              isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'
-            }</div>
-            <ol class="ff-next-steps-list">
-              <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
-              <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
-              <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
-            </ol>
-          </div>
-
-          <div class="ff-trust-strip">
-            <div class="ff-trust-heading">
-              <span>${
-                isEs
-                  ? 'Sus Abogados de Defensa en California · Más de 558 Reseñas de 5 Estrellas'
-                  : 'Your California State Bar Defense Team · 558+ Verified 5-Star Reviews'
-              }</span>
-            </div>
-            <div class="ff-attorneys-grid-3">
-              ${ATTORNEYS.map(
-                (att) => `
-                  <div class="ff-attorney-tile">
-                    <img class="ff-attorney-photo-sm" src="${esc(att.photo)}" alt="${esc(att.name)}" width="46" height="46" loading="lazy" />
-                    <div class="ff-attorney-tile-name">${esc(att.name)}</div>
-                    <div class="ff-attorney-tile-role">${esc(att.bar)}</div>
-                    <div class="ff-attorney-stars-sm" aria-label="5 out of 5 stars">★★★★★</div>
-                  </div>
-                `
-              ).join('')}
-            </div>
-            <div class="ff-mini-review" style="margin-top:8px;">
-              <span class="ff-mini-review-stars" aria-label="5 stars">★★★★★</span>
-              <span>${
-                isEs
-                  ? '"Sam y Chris hicieron un trabajo excelente en mi caso, me dieron paz mental y un precio justo." · Reseña verificada en Google y Yelp'
-                  : '"Sam and Chris did an awesome job on my case, brought me peace of mind, and saved me a bundle." · Verified Google & Yelp Review'
-              }</span>
-            </div>
-          </div>
 
           <details class="ff-scope-details">
             <summary>${
