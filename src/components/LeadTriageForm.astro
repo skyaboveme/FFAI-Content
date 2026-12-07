@@ -170,9 +170,9 @@
       if (county) summaryBits.push(county);
       if (claimRange) summaryBits.push(claimRange);
       var intro =
-        'I loaded your assessment details' +
-        (summaryBits.length ? ' (' + summaryBits.join(' · ') + ')' : '') +
-        '. Complete the remaining quick details below to see your exact flat-fee quote and LawPay checkout options.';
+        "Hi, I'm Hope! I loaded your assessment details" +
+        (summaryBits.length ? ' (' + summaryBits.join(', ') + ')' : '') +
+        '. Complete the quick steps below so I can pull up your exact flat-fee quote and LawPay options.';
 
       if (typeof window.openFullmanSignupBot === 'function') {
         window.openFullmanSignupBot(prefill, { introMessage: intro });

@@ -21,7 +21,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     >
       <span class="ff-bot-launcher-dot" aria-hidden="true"></span>
       <span data-ff-launcher-label>
-        {lang === 'es' ? 'Cotización e Inscripción' : 'Instant Quote & Sign Up'}
+        {lang === 'es' ? 'Chatea con Hope' : 'Chat with Hope'}
       </span>
     </button>
     <div class="ff-bot-backdrop" id="ff-bot-backdrop" data-open="false"></div>
@@ -35,19 +35,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   data-mode={mode}
   data-lang={lang}
   data-open={mode === 'page' ? 'true' : 'false'}
-  aria-label={lang === 'es' ? 'Asistente de Inscripción de The Fullman Firm' : 'The Fullman Firm Signup Assistant'}
+  aria-label={lang === 'es' ? 'Chat con Hope de The Fullman Firm' : 'Chat with Hope at The Fullman Firm'}
 >
   <header class="ff-bot-header">
     <div class="ff-bot-brand">
-      <div class="ff-bot-avatar" aria-hidden="true">FF</div>
+      <div class="ff-bot-avatar" aria-hidden="true">H</div>
       <div>
         <div class="ff-bot-title" data-ff-title>
-          {lang === 'es' ? 'Inscripción en Línea — Fullman Firm' : 'Fullman Firm Online Sign-Up'}
+          {lang === 'es' ? 'Hope · The Fullman Firm' : 'Hope · The Fullman Firm'}
         </div>
         <div class="ff-bot-subtitle" data-ff-subtitle>
           {lang === 'es'
-            ? 'Asistente IA · Cotización instantánea · LawPay'
-            : 'AI Assistant · Instant Quote · LawPay Checkout'}
+            ? 'Admisión de Clientes · Cotización y Registro'
+            : 'Client Intake · Instant Quote & Sign-Up'}
         </div>
       </div>
     </div>
@@ -152,23 +152,23 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   const ACTION_REASSURANCE = {
     en: {
       'Sent me a new lawsuit (Summons)':
-        "The good news is you're in the right place! Responding on time stops a default judgment, protects your paycheck and bank account, and gives our attorneys 6–18 months of leverage to fight or settle for far less. I'll ask a few quick questions so we can figure out right away how we can help—may I get your full name, best phone number, and email?",
+        "The good news is you're in the right place! Responding on time stops a default judgment, protects your paycheck and bank account, and gives our attorneys 6 to 18 months of leverage to fight or settle for far less. I'll ask a few quick questions so we can figure out right away how we can help. May I get your full name, best phone number, and email?",
       'Receiving collection phone calls or letters':
         "The good news is you reached out at the right time! Acting before a collector files suit puts you in a much stronger position. Let's grab your name, best callback number, and email so we can see right away how we can help.",
       'Garnishing my paycheck (Wage Garnishment)':
-        "You're in the right place—we deal with California wage garnishments every day (most take ~20% of your paycheck). Let's get your name, best callback number, and email so our attorneys can review how to stop or reduce it right away.",
+        "You're in the right place. We deal with California wage garnishments every day, and most take around 20% of your paycheck. Let's get your name, best callback number, and email so our attorneys can look at how to stop or reduce it right away.",
       'Taking money from my bank account (Bank Levy)':
         "You're in the right place, and acting fast matters with a bank levy. Let's grab your name, best callback number, and email right away so our team can review emergency options if funds were frozen or removed.",
       'Put a lien on my property (Abstract of Judgment)':
-        "The good news is you're in the right place—many homeowners only discover a judgment lien when refinancing or selling. Share your name, best phone number, and email so we can look at clearing it for you.",
+        "The good news is you're in the right place. Many homeowners only discover a judgment lien when refinancing or selling. Share your name, best phone number, and email so we can look at clearing it for you.",
     },
     es: {
       'Sent me a new lawsuit (Summons)':
-        '¡La buena noticia es que llegó al lugar correcto! Responder a tiempo detiene un fallo por rebeldía, protege su salario y cuenta bancaria, y nos da de 6 a 18 meses para pelear o negociar un ahorro mucho mayor. Le haré unas preguntas rápidas: ¿me da su nombre completo, mejor teléfono y correo electrónico?',
+        '¡La buena noticia es que llegó al lugar correcto! Responder a tiempo detiene un fallo por rebeldía, protege su salario y cuenta bancaria, y nos da de 6 a 18 meses para pelear o negociar un ahorro mucho mayor. Le haré unas preguntas rápidas. ¿Me puede compartir su nombre completo, mejor teléfono y correo electrónico?',
       'Receiving collection phone calls or letters':
         '¡Qué bueno que se comunicó a tiempo! Actuar antes de una demanda le da mucha más ventaja. Comparta su nombre, mejor teléfono y correo para ver de inmediato cómo ayudarle.',
       'Garnishing my paycheck (Wage Garnishment)':
-        'Está en el lugar correcto—atendemos embargos de salario en California todos los días (usualmente toman cerca del 20% del cheque). Déjenos su nombre, teléfono y correo para revisar cómo detenerlo o reducirlo.',
+        'Está en el lugar correcto. Atendemos embargos de salario en California todos los días, y usualmente toman cerca del 20% del cheque. Déjenos su nombre, teléfono y correo para revisar cómo detenerlo o reducirlo.',
       'Taking money from my bank account (Bank Levy)':
         'Está en el lugar correcto y actuar rápido es clave en un embargo bancario. Comparta su nombre, teléfono y correo para revisar opciones urgentes si ya congelaron o retiraron fondos.',
       'Put a lien on my property (Abstract of Judgment)':
@@ -180,18 +180,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     en: {
       'Sent me a new lawsuit (Summons)': {
         heading: 'When were you served with the Summons & Complaint?',
-        sub: 'Share the date you received the court papers (if you remember) and anything else our attorneys should know—then we will generate your instant flat-fee quote!',
+        sub: 'Share the date you received the court papers (if you remember) and anything else our attorneys should know, and I will pull up your instant flat-fee quote right away!',
         placeholder: 'e.g. Served about 10 days ago in Orange County. Looking to protect my paycheck and settle for less...',
       },
       'Receiving collection phone calls or letters': {
-        heading: 'Tell us about the collection calls or letters.',
-        sub: 'Let us know how long they have been contacting you and whether they have threatened a lawsuit.',
+        heading: 'Tell me about the collection calls or letters.',
+        sub: 'Let me know how long they have been contacting you and whether they have threatened a lawsuit.',
         placeholder: 'e.g. Receiving calls and letters for the past 2 months threatening legal action...',
       },
       'Garnishing my paycheck (Wage Garnishment)': {
         heading: 'Are they taking about 20% of your paycheck right now?',
-        sub: 'Share when the wage garnishment started, your employer/pay schedule, and any details we should know.',
-        placeholder: 'e.g. Yes, taking ~20% starting last paycheck; I never knew there was a judgment...',
+        sub: 'Share when the wage garnishment started, your employer or pay schedule, and any details we should know.',
+        placeholder: 'e.g. Yes, taking about 20% starting last paycheck. I never knew there was a judgment...',
       },
       'Taking money from my bank account (Bank Levy)': {
         heading: 'Has money already been frozen or removed from your bank account?',
@@ -201,7 +201,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       'Put a lien on my property (Abstract of Judgment)': {
         heading: 'Are you refinancing or selling and discovered a judgment lien?',
         sub: 'Share your escrow or closing timeline and any details about the judgment so our team can help.',
-        placeholder: 'e.g. Currently in escrow to refinance/sell and title found an old judgment lien...',
+        placeholder: 'e.g. Currently in escrow to refinance or sell and title found an old judgment lien...',
       },
     },
     es: {
@@ -211,14 +211,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         placeholder: 'Ej. Me entregaron los documentos hace 10 días en el condado de Orange...',
       },
       'Receiving collection phone calls or letters': {
-        heading: 'Cuéntenos sobre las llamadas o cartas de cobro.',
+        heading: 'Cuénteme sobre las llamadas o cartas de cobro.',
         sub: 'Indique desde cuándo le contactan y si han amenazado con presentar una demanda.',
         placeholder: 'Ej. Llevo 2 meses recibiendo cartas y llamadas amenazando con demandarme...',
       },
       'Garnishing my paycheck (Wage Garnishment)': {
         heading: '¿Le están descontando cerca del 20% de su cheque actualmente?',
         sub: 'Comparta cuándo comenzó el embargo de salario y cualquier detalle importante.',
-        placeholder: 'Ej. Sí, empezaron a descontar ~20% en mi último pago...',
+        placeholder: 'Ej. Sí, empezaron a descontar cerca del 20% en mi último pago...',
       },
       'Taking money from my bank account (Bank Levy)': {
         heading: '¿Ya congelaron o retiraron dinero de su cuenta bancaria?',
@@ -228,7 +228,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       'Put a lien on my property (Abstract of Judgment)': {
         heading: '¿Descubrió el gravamen al intentar refinanciar o vender su propiedad?',
         sub: 'Comparta su fecha de cierre o detalles del gravamen para que nuestro equipo revise su caso.',
-        placeholder: 'Ej. Estamos en proceso de refinanciar/vender y apareció un gravamen antiguo...',
+        placeholder: 'Ej. Estamos en proceso de refinanciar o vender y apareció un gravamen antiguo...',
       },
     },
   };
@@ -289,7 +289,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       'Prepare your responses to Discovery demands from the debt collector.',
       'Handle case management and court appearances with the judge.',
       'Preparation for Trial if necessary (every case is different).',
-      'We have got this handled—just respond when our team reaches out to you.',
+      'We have got this handled! Just respond when our team reaches out to you.',
     ],
     es: [
       'Negociar el mejor resultado disponible para ahorrarle la mayor cantidad de dinero posible.',
@@ -300,46 +300,46 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       'Preparar sus respuestas a las solicitudes de descubrimiento del cobrador.',
       'Gestionar el caso ante el juez (administración del caso).',
       'Preparación para juicio si fuera necesario (cada caso es diferente).',
-      'Nosotros nos encargamos de todo—solo le pedimos responder cuando le contactemos.',
+      'Nosotros nos encargamos de todo. Solo le pedimos responder cuando le contactemos.',
     ],
   };
 
   const COPY = {
     en: {
-      title: 'Fullman Firm Online Sign-Up',
-      subtitle: 'AI Assistant · Instant Quote · LawPay Checkout',
-      launcher: 'Instant Quote & Sign Up',
-      placeholder: 'Ask a question or tell us about your lawsuit...',
-      ask: 'Ask',
-      talk: 'Prefer to talk?',
+      title: 'Hope · The Fullman Firm',
+      subtitle: 'Client Intake · Instant Quote & Sign-Up',
+      launcher: 'Chat with Hope',
+      placeholder: 'Ask Hope a question or tell me about your case...',
+      ask: 'Send',
+      talk: 'Prefer to call?',
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
       welcome:
-        "Hi there—welcome to The Fullman Firm! How may I help you today? The good news is you've come to the right place. I'll ask you a few quick questions so we can figure out right away how we can protect you—and feel free to ask me any question along the way!",
+        "Hi! I'm Hope with The Fullman Firm. How may I help you today? The good news is you're in the right place. I'll ask you a few quick questions so we can figure out right away how our attorneys can protect you, and feel free to ask me anything along the way.",
       steps: {
         debtCollectorAction: {
           heading: 'How may I help you today?',
-          sub: 'Tell us what the debt collector is doing right now, or type any question below.',
+          sub: 'Let me know what the debt collector is doing right now, or type any question below.',
         },
         userInfo: {
           heading: "The good news is you're in the right place! May I have your full name?",
-          sub: "Please share your best callback phone number and email (we'll send your personalized quote and agreement link right there).",
+          sub: "Please share your best callback phone number and email so I can send your personalized quote and agreement link.",
         },
         userGoal: {
           heading: 'What is your goal?',
-          sub: 'Tell us what outcome matters most to you.',
+          sub: 'Tell me what outcome matters most to you.',
         },
         lawsuitDetails: {
           heading: "Great! Let's get to work on that.",
-          sub: 'Select the state where the lawsuit was filed (California) and the creditor/plaintiff suing you.',
+          sub: 'Select the state where the lawsuit was filed (California) and the creditor or plaintiff suing you.',
         },
         creditorType: {
-          heading: 'Tell me more about the type of creditor / plaintiff.',
+          heading: 'Tell me a little more about the creditor or plaintiff.',
           sub: 'Choose the option that best matches who is suing you.',
         },
         debtAmount: {
-          heading: 'How much does the debt collector claim you owe now?',
-          sub: 'Enter the dollar amount listed on your summons or demand.',
+          heading: 'How much do they say you owe right now?',
+          sub: 'Enter the dollar amount listed on your summons or letter.',
         },
         debtType: {
           heading: 'Is this a personal debt or a business debt?',
@@ -353,18 +353,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       back: '← Back',
       next: 'Continue →',
       calcBtn: 'Get My Instant Quote →',
-      crunching: 'One sec while we crunch your numbers...',
+      crunching: 'Give me just a second while I put your quote together...',
       caOnlyError: 'We only defend debt lawsuits filed in California. Call 877-227-2872 if you are unsure where it was filed.',
       underMinTitle: 'We Have a Dedicated Option for Balances Under $7,000',
       underMinBody:
-        'Thank you for sharing your details (Reference #{quote})! Our full-representation flat-fee defense program covers California debt cases of $7,000 or more. For balances under $7,000, our trusted referral partner Collection Defense specializes in smaller claims—call 877-227-2872, Extension 735 right now and they will take great care of you.',
+        'Thank you for sharing your details (Reference #{quote})! Our full-representation flat-fee defense program covers California debt cases of $7,000 or more. For balances under $7,000, our trusted partner Collection Defense specializes in smaller claims. Give them a call at 877-227-2872, Extension 735 and they will take great care of you.',
       underMinCallLabel: 'Call Collection Defense: 877-227-2872 (Ext. 735)',
-      manualTitle: 'Good News—Our Attorneys Are Reviewing Your Case',
+      manualTitle: 'Good News, Our Attorneys Are Reviewing Your Case',
       manualBody:
-        'Thank you—we saved your case details and routed them to our California defense team for priority review (Reference #{quote}). Because your situation calls for custom attorney strategy, our team will reach out shortly—or call 877-227-2872 now for immediate help.',
+        'Thank you! I saved your case details and sent them to our California defense team for priority review (Reference #{quote}). Because your situation calls for a custom attorney review, someone from our team will reach out shortly, or you can call 877-227-2872 right now.',
       quoteBannerTitle: 'Good news! We can help protect you.',
       quoteBannerBody:
-        'One transparent flat fee covers your full California defense—protecting you from default judgment, handling the court and opposing counsel, buying you 6 to 18 months of leverage, and negotiating to save you as much as possible. Plus, our Savings Bonus is ONLY a percentage of what we actually save you!',
+        'One transparent flat fee covers your full California defense. We protect you from default judgment, deal with the court and opposing counsel, buy you 6 to 18 months of leverage, and negotiate to save you as much as possible. Plus, our Savings Bonus is only a percentage of what we actually save you!',
       almostDone:
         'On the next page (LawPay), you can complete your signup by choosing to pay the flat fee upfront or using one of our flexible Pay Later options.',
       acceptPrompt:
@@ -372,35 +372,35 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       acceptPrefix: 'I,',
       acceptSuffix: ', AGREE TO ABOVE TERMS.',
       finishPay: 'FINISH & PROCEED TO LAWPAY PAYMENT →',
-      acceptedTitle: 'Terms Recorded — Ready for LawPay Checkout',
+      acceptedTitle: 'Terms Recorded, Ready for LawPay Checkout',
       acceptedBody:
-        'Your digital acceptance has been logged under Quote #{quote} and synced to our intake team. Click below to complete payment on LawPay (upfront or flexible Pay Later), or open/print your Terms Summary PDF.',
+        'Your digital acceptance has been logged under Quote #{quote} and sent to our intake team. Click below to finish payment on LawPay (upfront or flexible Pay Later), or open and print your Terms Summary PDF.',
       openLawPay: 'Complete Payment on LawPay →',
       openSummary: 'View / Print Quote & Terms PDF',
     },
     es: {
-      title: 'Inscripción en Línea — Fullman Firm',
-      subtitle: 'Asistente IA · Cotización instantánea · LawPay',
-      launcher: 'Cotización e Inscripción',
-      placeholder: 'Haga una pregunta o cuéntenos su caso...',
+      title: 'Hope · The Fullman Firm',
+      subtitle: 'Admisión de Clientes · Cotización y Registro',
+      launcher: 'Chatea con Hope',
+      placeholder: 'Escríbale a Hope o cuénteme su caso...',
       ask: 'Enviar',
       talk: '¿Prefiere llamar?',
       resetTip: 'Reiniciar',
       secure: 'Pago seguro con LawPay',
       welcome:
-        '¡Hola! Bienvenido a The Fullman Firm. ¿Cómo podemos ayudarle hoy? La buena noticia es que llegó al lugar correcto. Le haré unas preguntas rápidas para ver de inmediato cómo podemos protegerle—y puede hacerme cualquier pregunta en el camino.',
+        '¡Hola! Soy Hope de The Fullman Firm. ¿Cómo podemos ayudarle hoy? La buena noticia es que llegó al lugar correcto. Le haré unas preguntas rápidas para ver de inmediato cómo nuestros abogados pueden protegerle, y puede preguntarme cualquier cosa en el camino.',
       steps: {
         debtCollectorAction: {
           heading: '¿Cómo podemos ayudarle hoy?',
-          sub: 'Cuéntenos qué está haciendo el cobrador de deudas ahora o escriba una pregunta abajo.',
+          sub: 'Cuénteme qué está haciendo el cobrador de deudas ahora o escriba cualquier pregunta abajo.',
         },
         userInfo: {
           heading: '¡La buena noticia es que llegó al lugar correcto! ¿Cuál es su nombre completo?',
-          sub: 'Comparta su mejor teléfono de contacto y correo electrónico (necesario para enviarle su cotización y acuerdo).',
+          sub: 'Comparta su mejor teléfono de contacto y correo electrónico para enviarle su cotización y enlace de acuerdo.',
         },
         userGoal: {
           heading: '¿Cuál es su objetivo?',
-          sub: 'Cuéntenos qué resultado busca en este caso.',
+          sub: 'Cuénteme qué resultado busca en este caso.',
         },
         lawsuitDetails: {
           heading: '¡Perfecto! Pongámonos a trabajar en eso.',
@@ -411,7 +411,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           sub: 'Elija la opción que mejor describe quién lo está demandando.',
         },
         debtAmount: {
-          heading: '¿Cuánto afirma el cobrador de deudas que usted debe ahora?',
+          heading: '¿Cuánto dicen que debe ahora?',
           sub: 'Ingrese el monto en dólares indicado en la demanda o aviso.',
         },
         debtType: {
@@ -426,18 +426,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       back: '← Atrás',
       next: 'Continuar →',
       calcBtn: 'Obtener Mi Cotización Instantánea →',
-      crunching: 'Un momento mientras calculamos su cotización...',
+      crunching: 'Deme un segundo mientras preparo su cotización...',
       caOnlyError: 'Solo defendemos demandas de deudas presentadas en California. Llame al 877-227-2872 si tiene dudas.',
       underMinTitle: 'Tenemos una Opción Especial para Deudas Menores a $7,000',
       underMinBody:
-        '¡Gracias por compartir sus datos (Referencia #{quote})! Nuestro programa de tarifa fija cubre casos en California de $7,000 o más. Para saldos menores a $7,000, nuestro aliado Collection Defense se especializa en esos casos—llame al 877-227-2872, Extensión 735 y con gusto le atenderán.',
+        '¡Gracias por compartir sus datos (Referencia #{quote})! Nuestro programa de tarifa fija cubre casos en California de $7,000 o más. Para saldos menores a $7,000, nuestro aliado Collection Defense se especializa en esos casos. Llame al 877-227-2872, Extensión 735 y con gusto le atenderán.',
       underMinCallLabel: 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)',
-      manualTitle: 'Buenas Noticias—Nuestros Abogados Revisarán Su Caso',
+      manualTitle: 'Buenas Noticias, Nuestros Abogados Revisarán Su Caso',
       manualBody:
-        'Gracias—guardamos los detalles de su caso y los enviamos a nuestro equipo legal en California para revisión prioritaria (Referencia #{quote}). Un abogado se comunicará pronto—o llame al 877-227-2872 ahora mismo.',
+        '¡Gracias! Guardé los detalles de su caso y los envié a nuestro equipo legal en California para revisión prioritaria (Referencia #{quote}). Un abogado se comunicará pronto, o puede llamar al 877-227-2872 ahora mismo.',
       quoteBannerTitle: '¡Buenas noticias! Podemos protegerle.',
       quoteBannerBody:
-        'Una tarifa fija transparente cubre toda su defensa en California—protegiéndole contra un fallo por rebeldía, atendiendo al tribunal y al abogado contrario, ganando de 6 a 18 meses y negociando el mayor ahorro posible. ¡Además, el Bono por Ahorro es SOLO un porcentaje de lo que logremos ahorrarle!',
+        'Una tarifa fija transparente cubre toda su defensa en California. Le protegemos contra un fallo por rebeldía, atendemos al tribunal y al abogado contrario, ganamos de 6 a 18 meses y negociamos el mayor ahorro posible. Además, el Bono por Ahorro es solo un porcentaje de lo que logremos ahorrarle.',
       almostDone:
         'En la siguiente página segura de LawPay podrá completar su inscripción pagando la tarifa fija por adelantado o usando una opción flexible de Pago Diferido (Pay Later).',
       acceptPrompt:
@@ -445,9 +445,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       acceptPrefix: 'YO,',
       acceptSuffix: ', ACEPTO LOS TÉRMINOS ANTERIORES.',
       finishPay: 'FINALIZAR E IR AL PAGO EN LAWPAY →',
-      acceptedTitle: 'Términos Registrados — Listo para Pagar en LawPay',
+      acceptedTitle: 'Términos Registrados, Listo para Pagar en LawPay',
       acceptedBody:
-        'Su aceptación digital fue registrada bajo la Cotización #{quote} y sincronizada con nuestro equipo. Haga clic abajo para completar su pago en LawPay o imprimir/guardar el resumen en PDF.',
+        'Su aceptación digital fue registrada bajo la Cotización #{quote} y enviada a nuestro equipo. Haga clic abajo para completar su pago en LawPay o imprimir y guardar el resumen en PDF.',
       openLawPay: 'Completar Pago en LawPay →',
       openSummary: 'Ver / Imprimir Resumen y Términos (PDF)',
     },
@@ -658,8 +658,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           pushMessage(
             'assistant',
             state.lang === 'es'
-              ? `¡Excelentes noticias, ${name}su cotización personalizada está lista! Su tarifa fija es ${feeFmt} más un Bono por Ahorro del ${data.savingsBonusPct}% solo sobre lo que logremos ahorrarle. Puede pagar de una sola vez o elegir un plan Pay Later en LawPay—firme abajo para ir al pago seguro.`
-              : `Great news, ${name}your personalized quote is ready! Your flat fee is ${feeFmt} plus a ${data.savingsBonusPct}% Savings Bonus based only on what we actually save you. You can pay upfront or choose a flexible Pay Later option on LawPay—just type your name below to agree and proceed!`
+              ? `¡Excelentes noticias, ${name}su cotización personalizada está lista! Su tarifa fija es ${feeFmt} más un Bono por Ahorro del ${data.savingsBonusPct}% solo sobre lo que logremos ahorrarle. Puede pagar de una sola vez o elegir un plan Pay Later en LawPay. Solo firme abajo para ir al pago seguro.`
+              : `Great news, ${name}your personalized quote is ready! Your flat fee is ${feeFmt} plus a ${data.savingsBonusPct}% Savings Bonus based only on what we actually save you. You can pay upfront or choose a flexible Pay Later option on LawPay. Just type your name below to agree and head to checkout!`
           );
         }
         persist();
@@ -1158,15 +1158,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             pushMessage(
               'assistant',
               state.lang === 'es'
-                ? 'Gracias por compartir el monto. Para balances menores a $7,000 referimos a nuestro aliado Collection Defense (877-227-2872, Ext. 735)—termine estos dos últimos pasos rápidos para registrar su caso y darle el acceso directo.'
-                : 'Thanks for sharing that! For balances under $7,000 we connect clients with our partner Collection Defense (877-227-2872, Ext. 735)—finish these last two quick steps so we can log your details and connect you right away.'
+                ? 'Gracias por compartir el monto. Para balances menores a $7,000 trabajamos con nuestro aliado Collection Defense (877-227-2872, Ext. 735). Termine estos dos últimos pasos rápidos para registrar su caso y darle el acceso directo.'
+                : 'Thanks for sharing that! For balances under $7,000 we connect clients with our partner Collection Defense (877-227-2872, Ext. 735). Finish these last two quick steps so I can log your details and get you connected right away.'
             );
           } else {
             pushMessage(
               'assistant',
               state.lang === 'es'
-                ? 'Perfecto—defendemos reclamos de este monto en California todos los días con una tarifa fija clara más un Bono por Ahorro basado únicamente en lo que logremos ahorrarle.'
-                : 'Got it—we defend California claims of this size every day with one clear flat fee plus a Savings Bonus based only on what we actually save you.'
+                ? 'Perfecto. Defendemos reclamos de este monto en California todos los días con una tarifa fija clara más un Bono por Ahorro basado únicamente en lo que logremos ahorrarle.'
+                : 'Got it! We defend California claims of this size every day with one clear flat fee plus a Savings Bonus based only on what we actually save you.'
             );
           }
           render();
@@ -1400,7 +1400,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (chatSend) chatSend.disabled = true;
       const thinkingEl = document.createElement('div');
       thinkingEl.className = 'ff-msg ff-msg-assistant ff-msg-thinking';
-      thinkingEl.textContent = state.lang === 'es' ? 'Pensando...' : 'Thinking...';
+      thinkingEl.textContent = state.lang === 'es' ? 'Hope está escribiendo...' : 'Hope is typing...';
       messagesEl?.appendChild(thinkingEl);
       scrollBottom();
 

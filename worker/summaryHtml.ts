@@ -19,7 +19,7 @@ const INCLUDED_SERVICES_EN = [
   "Prepare Client's responses to Discovery demands which the debt collector might send to Client.",
   'Deal with the judge for you (case management).',
   'Preparation for Trial if necessary (every case is different).',
-  'We have got this handled! You can sit back and relax – but please respond when we reach out to you.',
+  'We have got this handled! You can sit back and relax, and please respond when we reach out to you.',
 ];
 
 const INCLUDED_SERVICES_ES = [
@@ -57,7 +57,7 @@ export function renderQuoteSummaryHtml(lead: LeadRecord): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Fullman Firm — ${isEs ? 'Cotización' : 'Quote'} #${escapeHtml(lead.quote_number)}</title>
+  <title>The Fullman Firm | ${isEs ? 'Cotización' : 'Quote'} #${escapeHtml(lead.quote_number)}</title>
   <style>
     body { font-family: Georgia, "Times New Roman", serif; background: #f8fafc; color: #1e2430; margin: 0; padding: 24px; }
     .sheet { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 36px 40px; box-shadow: 0 8px 28px rgba(8,75,82,0.08); }
@@ -158,7 +158,7 @@ export function renderQuoteSummaryHtml(lead: LeadRecord): string {
     <p>${
       isEs
         ? 'En la página segura de pago de LawPay podrá completar su inscripción pagando la <strong>tarifa fija por adelantado</strong> o eligiendo una de nuestras <strong>opciones flexibles de Pago Diferido (Pay Later)</strong>.'
-        : "On the secure LawPay checkout page, you'll be able to complete your signup by choosing to <strong>pay the flat fee upfront</strong> or using one of our <strong>flexible Pay Later options</strong> — whichever works best for you."
+        : "On the secure LawPay checkout page, you'll be able to complete your signup by choosing to <strong>pay the flat fee upfront</strong> or using one of our <strong>flexible Pay Later options</strong>, whichever works best for you."
     }</p>
 
     <h3>${isEs ? 'Servicios Incluidos:' : 'Included Services:'}</h3>
