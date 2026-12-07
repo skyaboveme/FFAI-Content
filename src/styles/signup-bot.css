@@ -405,8 +405,8 @@
   pointer-events: none;
 }
 
-.ff-currency-input {
-  padding-left: 26px;
+.ff-input.ff-currency-input {
+  padding-left: 28px;
 }
 
 .ff-cred-label-row {
