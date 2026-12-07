@@ -655,9 +655,30 @@ function parseJsonFromAiOutput(raw: unknown): { reply?: string; extracted?: Reco
 function humanizeReply(text: string): string {
   return text
     .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/\s+-\s+/g, ', ')
     .replace(/,\s*,/g, ',')
     .replace(/\s+([.,!?])/g, '$1')
     .trim();
+}
+
+function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
+  const isEs = locale === 'es';
+  switch (stage) {
+    case 'amount':
+      return isEs ? '¿Más o menos cuánto dicen que usted debe?' : 'About how much do you owe?';
+    case 'creditor':
+      return creditorQuestionForAction(intake.debtCollectorAction, locale);
+    case 'papers':
+      return papersQuestionForAction(intake.debtCollectorAction, locale);
+    case 'debtType':
+      return isEs ? '¿Esta deuda es personal o de un negocio?' : 'Is this a personal debt or a business debt?';
+    case 'paymentPreference':
+      return isEs
+        ? '¿Podría cubrir una tarifa fija de una sola vez o le funcionaría mejor una opción de pagos mensuales?'
+        : 'Can you handle a one-time flat fee, or would a monthly payment option work better for you?';
+    default:
+      return '';
+  }
 }
 
 function creditorQuestionForAction(action: string | undefined, locale: Locale): string {
@@ -922,6 +943,11 @@ export async function runHybridSignupChat(
           replyText = deterministicFallbackReply(locale, 'underMinimum', merged);
         } else if (nextStage === 'readyForQuote' && replyText.includes('?')) {
           replyText = deterministicFallbackReply(locale, 'readyForQuote', merged);
+        } else if (!replyText.includes('?')) {
+          const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
+          if (requiredQ) {
+            replyText = `${replyText.replace(/[.!?\s]+$/, '')}. ${requiredQ}`;
+          }
         }
 
         return {
