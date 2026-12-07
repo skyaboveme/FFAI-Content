@@ -3,6 +3,7 @@ import DirectAnswer from './DirectAnswer.astro';
 import KeyFactsBox from './KeyFactsBox.astro';
 import FaqList from './FaqList.astro';
 import CtaStrip from './CtaStrip.astro';
+import FunnelSidebar from './FunnelSidebar.astro';
 import AttorneyReviewStamp from './AttorneyReviewStamp.astro';
 import { FILING_STEPS, FEE_WAIVER } from '../lib/content';
 import { SITE } from '../data/site';
@@ -48,8 +49,10 @@ const faqs = situation.faqs.map((f) => ({ question: t(f.q), answer: t(f.a) }));
 const others = SITUATIONS.filter((s) => s.slug !== situation.slug);
 ---
 
-<div class="container article-layout">
-  <div class="article-header">
+<div class="container article-layout funnel-shell">
+  <div class="funnel-two-col">
+    <div class="funnel-main-col">
+      <div class="article-header">
     <slot name="top" />
     <div class="header-pills">
       <span class="badge badge-emergency">{t(situation.label)}</span>
@@ -94,6 +97,23 @@ const others = SITUATIONS.filter((s) => s.slug !== situation.slug);
     <p class="verify-note">{T.disclaimer}</p>
   </section>
 
-  <CtaStrip lang={lang} />
+  <CtaStrip lang={lang} action="Sent me a new lawsuit (Summons)" />
   <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Partner & Trial Attorney" lastReviewedDate={SITE.lastReviewed} />
+    </div>
+    <FunnelSidebar
+      lang={lang}
+      eyebrow={t(situation.label)}
+      headline={
+        lang === 'es'
+          ? 'Proteja sus Ingresos y Evite una Sentencia en Rebeldía'
+          : 'Protect Your Exempt Income & Block Default Judgment'
+      }
+      subhead={
+        lang === 'es'
+          ? 'Incluso con ingresos exentos, debe responder dentro de 30 días. Vea sus opciones y tarifa fija en 60 segundos.'
+          : 'Even when your income is exempt, you must respond within 30 days to block a judgment lien or frozen account. Check your quote in 60 seconds.'
+      }
+      action="Sent me a new lawsuit (Summons)"
+    />
+  </div>
 </div>

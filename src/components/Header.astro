@@ -4,11 +4,20 @@ interface Props {
   lang?: "en" | "es";
   /** Path of the same page in the other language, for the toggle. */
   altHref?: string;
+  /** Distraction-free funnel header (logo, language toggle & direct phone only). */
+  minimal?: boolean;
 }
 
-const { activePath = "", lang = "en", altHref } = Astro.props;
+const { activePath = "", lang = "en", altHref, minimal = false } = Astro.props;
 const es = lang === "es";
 const toggleHref = altHref ?? (es ? "/" : "/es");
+const homeHref = es ? "/es" : "/";
+const isFunnelHeader =
+  minimal ||
+  activePath === "/signup" ||
+  activePath === "/signup/form" ||
+  activePath === "/es/registro" ||
+  activePath === "/es/registro/formulario";
 const esNav = [
   { href: "/es", label: "Inicio", match: (p: string) => p === "/es" },
   { href: "/es/situaciones", label: "Su situación", match: (p: string) => p.startsWith("/es/situaciones") },
@@ -40,7 +49,7 @@ const esNav = [
   <!-- Main Navigation Bar -->
   <div class="main-nav-bar">
     <div class="container nav-container">
-      <a href="/" class="brand-crest-link" aria-label="The Fullman Firm Homepage">
+      <a href={homeHref} class="brand-crest-link" aria-label={es ? "Inicio de The Fullman Firm" : "The Fullman Firm Homepage"}>
         <img 
           src="/images/fullman-firm-logo-transparent.png" 
           alt="The Fullman Firm - California Debt Defense Attorneys" 
@@ -52,44 +61,57 @@ const esNav = [
         <span class="brand-ai-edition">.AI</span>
       </a>
 
-      <!-- Desktop Nav -->
-      <nav class="desktop-nav" aria-label={es ? "Navegación principal" : "Primary Navigation"}>
-        {es ? (
-          esNav.map((item) => (
-            <a href={item.href} class={`nav-item ${item.match(activePath) ? 'active' : ''}`}>
-              <span>{item.label}</span>
-            </a>
-          ))
-        ) : (
-          <>
-            <a href="/sued" class={`nav-item ${activePath.startsWith('/sued') ? 'active' : ''}`}>
-              <span>Being Sued</span>
-            </a>
-            <a href="/collectors" class={`nav-item ${activePath.startsWith('/collectors') ? 'active' : ''}`}>
-              <span>Collectors (25)</span>
-            </a>
-            <a href="/judgment" class={`nav-item ${activePath.startsWith('/judgment') ? 'active' : ''}`}>
-              <span>Judgment &amp; Levy</span>
-            </a>
-            <a href="/california" class={`nav-item ${activePath.startsWith('/california') ? 'active' : ''}`}>
-              <span>California Law</span>
-            </a>
-            <a href="/answers" class={`nav-item ${activePath.startsWith('/answers') ? 'active' : ''}`}>
-              <span>Q&amp;A Library</span>
-            </a>
-          </>
-        )}
-        <a href={toggleHref} class="nav-item lang-toggle" hreflang={es ? "en" : "es"} lang={es ? "en" : "es"}>
-          <span>{es ? "English" : "Español"}</span>
-        </a>
-      </nav>
+      <!-- Desktop Nav (hidden on dedicated checkout/signup funnel pages) -->
+      {!isFunnelHeader && (
+        <nav class="desktop-nav" aria-label={es ? "Navegación principal" : "Primary Navigation"}>
+          {es ? (
+            esNav.map((item) => (
+              <a href={item.href} class={`nav-item ${item.match(activePath) ? 'active' : ''}`}>
+                <span>{item.label}</span>
+              </a>
+            ))
+          ) : (
+            <>
+              <a href="/sued" class={`nav-item ${activePath.startsWith('/sued') ? 'active' : ''}`}>
+                <span>Being Sued</span>
+              </a>
+              <a href="/collectors" class={`nav-item ${activePath.startsWith('/collectors') ? 'active' : ''}`}>
+                <span>Collectors (25)</span>
+              </a>
+              <a href="/judgment" class={`nav-item ${activePath.startsWith('/judgment') ? 'active' : ''}`}>
+                <span>Judgment &amp; Levy</span>
+              </a>
+              <a href="/california" class={`nav-item ${activePath.startsWith('/california') ? 'active' : ''}`}>
+                <span>California Law</span>
+              </a>
+              <a href="/answers" class={`nav-item ${activePath.startsWith('/answers') ? 'active' : ''}`}>
+                <span>Q&amp;A Library</span>
+              </a>
+            </>
+          )}
+          <a href={toggleHref} class="nav-item lang-toggle" hreflang={es ? "en" : "es"} lang={es ? "en" : "es"}>
+            <span>{es ? "English" : "Español"}</span>
+          </a>
+        </nav>
+      )}
 
       <!-- Action Buttons -->
       <div class="header-action-deck">
-        <a href={es ? "/es/registro" : "/signup"} data-open-signup-bot class="btn btn-gold btn-header-action">
-          <span>{es ? "Registro fácil en línea" : "Easy Online Sign Up"}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+        {isFunnelHeader ? (
+          <>
+            <a href={toggleHref} class="funnel-lang-link" hreflang={es ? "en" : "es"} lang={es ? "en" : "es"}>
+              {es ? "English" : "Español"}
+            </a>
+            <a href="tel:877.227.2872" class="btn btn-primary btn-header-action">
+              <span>{es ? "Llamar 877-227-2872" : "Call 877-227-2872"}</span>
+            </a>
+          </>
+        ) : (
+          <a href={es ? "/es/registro" : "/signup"} data-open-signup-bot class="btn btn-gold btn-header-action">
+            <span>{es ? "Registro en línea" : "Easy Online Sign Up"}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        )}
       </div>
     </div>
   </div>
@@ -249,31 +271,53 @@ const esNav = [
     background: #084b52;
     border-radius: 2px;
   }
+
+  .header-action-deck {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .funnel-lang-link {
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #94a3b8;
-    padding: 0.4rem 0.2rem;
-    position: relative;
-    transition: color 0.2s ease;
+    color: #084b52;
+    text-decoration: none;
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(8, 75, 82, 0.25);
   }
 
-  .nav-item:hover, .nav-item.active {
-    color: #ffffff;
-  }
-
-  .nav-item.active::after {
-    content: "";
-    position: absolute;
-    bottom: -6px;
-    left: 0;
-    right: 0;
-    height: 2.5px;
-    background: #084b52;
-    border-radius: 2px;
+  .funnel-lang-link:hover {
+    background: rgba(8, 75, 82, 0.06);
   }
 
   .btn-header-action {
-    padding: 0.55rem 1.1rem;
+    padding: 0.55rem 1.05rem;
     font-size: 0.85rem;
     min-height: 40px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    .nav-container {
+      gap: 0.6rem;
+    }
+
+    .site-logo-img {
+      height: 34px;
+      max-width: 138px;
+    }
+
+    .brand-ai-edition {
+      display: none;
+    }
+
+    .btn-header-action {
+      padding: 0.45rem 0.72rem;
+      font-size: 0.76rem;
+      min-height: 36px;
+    }
   }
 </style>

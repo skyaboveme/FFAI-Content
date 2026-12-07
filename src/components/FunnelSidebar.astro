@@ -1,0 +1,276 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  lang?: 'en' | 'es';
+  eyebrow?: string;
+  headline?: string;
+  subhead?: string;
+  ctaLabel?: string;
+  action?: string;
+  creditor?: string;
+  autoSend?: string;
+}
+
+const {
+  lang = 'en',
+  eyebrow,
+  headline,
+  subhead,
+  ctaLabel,
+  action = 'Sent me a new lawsuit (Summons)',
+  creditor,
+  autoSend,
+} = Astro.props;
+
+const isEs = lang === 'es';
+const formHref = isEs
+  ? `/es/registro/formulario${creditor ? `?creditor=${encodeURIComponent(creditor)}` : ''}`
+  : `/signup/form${creditor ? `?creditor=${encodeURIComponent(creditor)}` : ''}`;
+const chatHref = isEs ? '/es/registro' : '/signup';
+
+const copy = {
+  eyebrow: eyebrow ?? (isEs ? 'Defensa en California · Cotización en 60 seg.' : 'California Defense · 60-Sec Quote'),
+  headline: headline ?? (isEs ? 'Proteja su Salario y Cuenta Bancaria Hoy' : 'Protect Your Paycheck & Bank Account Today'),
+  subhead:
+    subhead ??
+    (isEs
+      ? 'No deje vencer el plazo de 30 días. Vea su tarifa fija exacta y opciones mensuales con Pay Later en menos de un minuto.'
+      : "Don't let the 30-day California clock run out. See your exact flat-fee quote and monthly Pay Later options in under a minute."),
+  ctaLabel: ctaLabel ?? (isEs ? 'Ver Cotización con Hope →' : 'Get Instant Quote with Hope →'),
+  formLabel: isEs ? 'Usar Formulario de 60 Seg. (Sin Chat)' : 'Use 60-Second Form (No Chat)',
+  callLabel: isEs ? `Llamar ${SITE.phoneDisplay}` : `Call ${SITE.phoneDisplay}`,
+  bullets: isEs
+    ? [
+        'Pay Later disponible (desde ~$108/mes)',
+        'Más de 558 reseñas verificadas de 5 estrellas',
+        'Abogados en California desde 2005',
+        'Confidencial · Sin impacto a su crédito',
+      ]
+    : [
+        'Pay Later available (as low as ~$108/mo)',
+        '558+ verified 5-star Google & Yelp reviews',
+        'CA State Bar defense attorneys since 2005',
+        'Confidential · Zero credit impact',
+      ],
+};
+---
+
+<aside class="funnel-rail" aria-label={copy.headline}>
+  <div class="funnel-rail-card">
+    <div class="funnel-rail-top">
+      <img
+        src="/images/hope-avatar.jpg"
+        alt="Hope at The Fullman Firm"
+        width="44"
+        height="44"
+        class="funnel-rail-avatar"
+        loading="lazy"
+      />
+      <div>
+        <div class="funnel-rail-pill">
+          <span class="funnel-rail-dot" aria-hidden="true"></span>
+          <span>{copy.eyebrow}</span>
+        </div>
+        <h3 class="funnel-rail-title">{copy.headline}</h3>
+      </div>
+    </div>
+
+    <p class="funnel-rail-sub">{copy.subhead}</p>
+
+    <div class="funnel-rail-actions">
+      <a
+        href={chatHref}
+        data-open-signup-bot
+        data-action={action}
+        data-creditor={creditor}
+        data-auto-send={autoSend}
+        class="btn btn-gold funnel-rail-btn"
+      >
+        {copy.ctaLabel}
+      </a>
+      <a href={formHref} class="funnel-rail-form-btn">
+        {copy.formLabel} &rarr;
+      </a>
+      <a href={SITE.phoneTel} class="funnel-rail-call">
+        {copy.callLabel}
+      </a>
+    </div>
+
+    <ul class="funnel-rail-proof">
+      {copy.bullets.map((b) => <li>{b}</li>)}
+    </ul>
+  </div>
+</aside>
+
+<style is:global>
+  .funnel-shell {
+    max-width: 1180px !important;
+  }
+
+  .funnel-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .funnel-main-col {
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .funnel-two-col {
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 2.25rem;
+    }
+
+    .funnel-rail {
+      position: sticky;
+      top: 96px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .funnel-rail {
+      order: -1;
+    }
+  }
+
+  .funnel-rail-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #084b52;
+    border-radius: 16px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 12px 30px rgba(8, 75, 82, 0.09);
+  }
+
+  .funnel-rail-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 10px;
+  }
+
+  .funnel-rail-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+    border: 2px solid #d49438;
+    flex-shrink: 0;
+    background: #ffffff;
+  }
+
+  .funnel-rail-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #084b52;
+    margin-bottom: 3px;
+  }
+
+  .funnel-rail-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+
+  .funnel-rail-title {
+    margin: 0;
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: 1.04rem;
+    line-height: 1.25;
+    color: #053338;
+  }
+
+  .funnel-rail-sub {
+    margin: 0 0 13px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #475569;
+  }
+
+  .funnel-rail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 13px;
+  }
+
+  .funnel-rail-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+
+  .funnel-rail-form-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(8, 75, 82, 0.32);
+    background: #f8fafc;
+    color: #084b52;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .funnel-rail-form-btn:hover {
+    background: #e6f4f5;
+    border-color: #084b52;
+  }
+
+  .funnel-rail-call {
+    display: block;
+    text-align: center;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: #084b52;
+    text-decoration: none;
+    padding: 4px 0;
+  }
+
+  .funnel-rail-call:hover {
+    text-decoration: underline;
+  }
+
+  .funnel-rail-proof {
+    list-style: none;
+    margin: 0;
+    padding: 11px 0 0;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .funnel-rail-proof li {
+    position: relative;
+    padding-left: 17px;
+    font-size: 0.77rem;
+    color: #334155;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  .funnel-rail-proof li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #d49438;
+    font-weight: 800;
+  }
+</style>

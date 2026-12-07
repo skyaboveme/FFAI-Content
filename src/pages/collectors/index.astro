@@ -25,6 +25,33 @@ const creditors = COLLECTORS.filter(c => c.type === 'Original Creditor Litigatio
         Debt buyers and collection law firms rely on high-volume automated lawsuits, hoping California consumers fail to file an Answer within 30 days. Explore your collector below to review their typical creditors, local California court venues, and effective legal defenses.
       </p>
 
+      <div class="collector-search-bar">
+        <label for="collector-dir-search" class="collector-search-label">
+          Who is suing or contacting you? Search all 25+ collectors to start your quote:
+        </label>
+        <div class="collector-search-row">
+          <input
+            id="collector-dir-search"
+            type="search"
+            class="collector-search-input"
+            placeholder="Type collector or law firm (e.g. Midland, Portfolio Recovery, LVNV, Zwicker...)"
+            autocomplete="off"
+          />
+          <a href="/signup/form" id="collector-search-direct-form" class="btn btn-gold collector-search-cta">
+            Start 60-Sec Quote →
+          </a>
+        </div>
+        <div id="collector-search-empty" class="collector-search-empty" hidden>
+          <p>
+            We still defend California cases against <strong id="collector-search-query"></strong>. Start an instant quote right now:
+          </p>
+          <div class="collector-search-empty-actions">
+            <a href="/signup" id="collector-empty-hope" data-open-signup-bot class="btn btn-gold">Chat with Hope →</a>
+            <a href="/signup/form" id="collector-empty-form" class="btn btn-outline">Use 60-Second Form (No Chat) →</a>
+          </div>
+        </div>
+      </div>
+
       <div class="stats-ribbon">
         <div class="ribbon-item">
           <span class="ribbon-num">25</span>
@@ -90,13 +117,124 @@ const creditors = COLLECTORS.filter(c => c.type === 'Original Creditor Litigatio
       </div>
       <div class="urgency-actions">
         <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-        <a href="/signup" data-open-signup-bot class="btn btn-gold">Free Case Evaluation</a>
+        <a href="/signup" data-open-signup-bot data-action="Sent me a new lawsuit (Summons)" class="btn btn-gold">Chat with Hope →</a>
+        <a href="/signup/form" class="btn btn-outline">Use 60-Sec Form</a>
       </div>
     </div>
   </div>
 </BaseLayout>
 
+<script is:inline>
+  (() => {
+    const input = document.getElementById('collector-dir-search');
+    const emptyBox = document.getElementById('collector-search-empty');
+    const queryEl = document.getElementById('collector-search-query');
+    const hopeBtn = document.getElementById('collector-empty-hope');
+    const formBtn = document.getElementById('collector-empty-form');
+    const directFormBtn = document.getElementById('collector-search-direct-form');
+    if (!input) return;
+
+    const sections = Array.from(document.querySelectorAll('.collector-category-section'));
+
+    input.addEventListener('input', () => {
+      const q = String(input.value || '').trim();
+      const ql = q.toLowerCase();
+      let visibleTotal = 0;
+
+      sections.forEach((sec) => {
+        const cards = Array.from(sec.querySelectorAll('.collector-card'));
+        let secVisible = 0;
+        cards.forEach((card) => {
+          const text = (card.textContent || '').toLowerCase();
+          const show = !ql || text.includes(ql);
+          card.style.display = show ? '' : 'none';
+          if (show) secVisible++;
+        });
+        sec.style.display = secVisible > 0 ? '' : 'none';
+        visibleTotal += secVisible;
+      });
+
+      if (directFormBtn) {
+        directFormBtn.setAttribute(
+          'href',
+          q ? `/signup/form?creditor=${encodeURIComponent(q)}` : '/signup/form'
+        );
+      }
+
+      if (emptyBox) {
+        emptyBox.hidden = !(ql && visibleTotal === 0);
+        if (queryEl) queryEl.textContent = q;
+        if (hopeBtn) hopeBtn.setAttribute('data-creditor', q);
+        if (formBtn) formBtn.setAttribute('href', `/signup/form?creditor=${encodeURIComponent(q)}`);
+      }
+    });
+  })();
+</script>
+
 <style>
+  .collector-search-bar {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-top: 4px solid #084b52;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 0 0 1.5rem;
+    box-shadow: 0 8px 24px rgba(8, 75, 82, 0.07);
+  }
+
+  .collector-search-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #053338;
+    margin-bottom: 8px;
+  }
+
+  .collector-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .collector-search-input {
+    flex: 1;
+    min-width: 240px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-size: 0.94rem;
+    color: #1e2430;
+    font-family: inherit;
+  }
+
+  .collector-search-input:focus {
+    outline: none;
+    border-color: #084b52;
+    box-shadow: 0 0 0 3px rgba(8, 75, 82, 0.14);
+  }
+
+  .collector-search-cta {
+    white-space: nowrap;
+  }
+
+  .collector-search-empty {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .collector-search-empty p {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+
+  .collector-search-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .collectors-directory {
     padding-top: 2.5rem;
     padding-bottom: 4rem;

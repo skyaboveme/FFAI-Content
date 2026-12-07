@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import FunnelSidebar from '../../components/FunnelSidebar.astro';
 import { CASE_RESULTS } from '../../data/results';
 
 const judgmentFacts = [
@@ -25,8 +26,10 @@ const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgmen
   ]}
   activePath="/judgment"
 >
-  <div class="container article-layout">
-    <div class="article-header">
+  <div class="container article-layout funnel-shell">
+    <div class="funnel-two-col">
+      <div class="funnel-main-col">
+        <div class="article-header">
       <div class="header-pills">
         <span class="badge badge-emergency">Post-Judgment Defense Hub</span>
         <span class="badge">Cal. Civ. Proc. Code § 706.050</span>
@@ -57,7 +60,7 @@ const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgmen
       </div>
       <div class="urgency-actions">
         <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-        <a href="/signup" data-open-signup-bot class="btn btn-gold">Stop Enforcement Now</a>
+        <a href="/signup" data-open-signup-bot data-action="Garnishing my paycheck (Wage Garnishment)" class="btn btn-gold">Stop Enforcement Now →</a>
       </div>
     </div>
 
@@ -148,6 +151,16 @@ const postJudgmentResults = CASE_RESULTS.filter(r => r.outcome.includes("Judgmen
       role="Founding Partner"
       lastReviewedDate="October 2026"
     />
+      </div>
+      <FunnelSidebar
+        lang="en"
+        eyebrow="Urgent Enforcement Defense"
+        headline="Stop a Wage Garnishment or Bank Levy Fast"
+        subhead="California levies have strict 15-day windows. Check your defense options and flat-fee quote (or monthly Pay Later) in 60 seconds."
+        ctaLabel="Stop Garnishment / Levy Now →"
+        action="Garnishing my paycheck (Wage Garnishment)"
+      />
+    </div>
   </div>
 </BaseLayout>
 

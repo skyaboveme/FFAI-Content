@@ -5,34 +5,51 @@ interface Props {
   heading?: string;
   body?: string;
   lang?: 'en' | 'es';
+  action?: string;
+  creditor?: string;
 }
 
-const { lang = 'en' } = Astro.props;
+const { lang = 'en', action = 'Sent me a new lawsuit (Summons)', creditor } = Astro.props;
 const copy = {
   en: {
     heading: 'Need an Answer Prepared and Filed Fast?',
     body: 'The Fullman Firm prepares verified Answers, asserts California statutory defenses, and files with your local Superior Court.',
     call: `Call ${SITE.phoneDisplay}`,
-    online: 'Easy Online Sign Up',
+    online: 'Get Quote with Hope →',
+    formLink: 'or use 60-Second Form (No Chat) →',
   },
   es: {
     heading: '¿Necesita que le preparen y presenten su Respuesta rápidamente?',
     body: 'The Fullman Firm prepara Respuestas verificadas, hace valer las defensas legales de California y presenta ante su Tribunal Superior local.',
     call: `Llame al ${SITE.phoneDisplay}`,
-    online: 'Registro fácil en línea',
+    online: 'Ver Cotización con Hope →',
+    formLink: 'o use el Formulario Rápido (Sin Chat) →',
   },
 }[lang];
 const heading = Astro.props.heading ?? copy.heading;
 const body = Astro.props.body ?? copy.body;
+const formHref =
+  lang === 'es'
+    ? `/es/registro/formulario${creditor ? `?creditor=${encodeURIComponent(creditor)}` : ''}`
+    : `/signup/form${creditor ? `?creditor=${encodeURIComponent(creditor)}` : ''}`;
 ---
 
 <div class="cta-strip" role="region" aria-label={heading}>
   <div>
     <h3>{heading}</h3>
     <p>{body}</p>
+    <p style="margin:6px 0 0;font-size:0.84rem;">
+      <a href={formHref} style="color:#facc87;font-weight:700;text-decoration:underline;">{copy.formLink}</a>
+    </p>
   </div>
   <div class="cta-actions">
     <a href={SITE.phoneTel} class="btn btn-primary">{copy.call}</a>
-    <a href={lang === 'es' ? SITE.retainerUrlEs : SITE.retainerUrl} data-open-signup-bot class="btn btn-gold">{copy.online}</a>
+    <a
+      href={lang === 'es' ? SITE.retainerUrlEs : SITE.retainerUrl}
+      data-open-signup-bot
+      data-action={action}
+      data-creditor={creditor}
+      class="btn btn-gold"
+    >{copy.online}</a>
   </div>
 </div>

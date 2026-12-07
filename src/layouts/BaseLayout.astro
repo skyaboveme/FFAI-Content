@@ -309,8 +309,10 @@ const jsonLdString = JSON.stringify({
     </main>
 
     <Footer lang={lang} />
-    <StickyMobileBar lang={lang} />
-    {!hideSignupDrawer && activePath !== '/signup' && activePath !== '/es/registro' && activePath !== '/' && activePath !== '/es' && (
+    {activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && (
+      <StickyMobileBar lang={lang} />
+    )}
+    {!hideSignupDrawer && activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && activePath !== '/' && activePath !== '/es' && (
       <SignupBot mode="drawer" lang={lang} />
     )}
   </body>

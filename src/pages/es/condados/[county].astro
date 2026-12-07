@@ -5,6 +5,7 @@ import KeyFactsBox from '../../../components/KeyFactsBox.astro';
 import DeadlineCalculatorEs from '../../../components/DeadlineCalculatorEs.astro';
 import AttorneyReviewStamp from '../../../components/AttorneyReviewStamp.astro';
 import CtaStrip from '../../../components/CtaStrip.astro';
+import FunnelSidebar from '../../../components/FunnelSidebar.astro';
 import FaqList from '../../../components/FaqList.astro';
 import { COUNTIES, civilCourthouse, type County } from '../../../data/counties';
 import { SITE } from '../../../data/site';
@@ -57,8 +58,10 @@ const extraSchema = [
     { lang: 'x-default', href: countyPath(county) },
   ]}
 >
-  <div class="container article-layout">
-    <div class="article-header">
+  <div class="container article-layout funnel-shell">
+    <div class="funnel-two-col">
+      <div class="funnel-main-col">
+        <div class="article-header">
       <a class="lang-switch" href={countyPath(county)} hreflang="en" lang="en">Read in English</a>
       <div class="header-pills">
         <span class="badge badge-emergency">Tribunal Superior de {countyShort}</span>
@@ -117,7 +120,16 @@ const extraSchema = [
       <p class="verify-note">{VERIFY_NOTE.es(county.lastVerified, county.courtWebsite.replace('https://', ''))}</p>
     </section>
 
-    <CtaStrip lang="es" />
+    <CtaStrip lang="es" action="Sent me a new lawsuit (Summons)" />
     <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="318281" role="Socio y abogado litigante" lastReviewedDate={SITE.lastReviewed} />
+      </div>
+      <FunnelSidebar
+        lang="es"
+        eyebrow={`Tribunal de ${countyShort}`}
+        headline={`¿Demandado en ${countyShort}? Protéjase Hoy`}
+        subhead={`Nuestros abogados defienden demandas de deudas en el condado de ${countyShort}. Vea su tarifa fija y opciones mensuales de Pay Later en 60 segundos.`}
+        action="Sent me a new lawsuit (Summons)"
+      />
+    </div>
   </div>
 </ArticleLayout>

@@ -6,6 +6,7 @@ import DeadlineCalculator from '../../components/DeadlineCalculator.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
 import Timeline30Days from '../../components/Timeline30Days.astro';
 import LeadTriageForm from '../../components/LeadTriageForm.astro';
+import FunnelSidebar from '../../components/FunnelSidebar.astro';
 import { CASE_RESULTS } from '../../data/results';
 
 const suedFacts = [
@@ -59,8 +60,10 @@ const faqList = [
   }}
   activePath="/sued"
 >
-  <div class="container article-layout">
-    <div class="article-header">
+  <div class="container article-layout funnel-shell">
+    <div class="funnel-two-col">
+      <div class="funnel-main-col">
+        <div class="article-header">
       <div class="header-pills">
         <span class="badge badge-emergency">Flagship Answer Guide</span>
         <span class="badge">Cal. Civ. Proc. Code § 412.20</span>
@@ -97,7 +100,7 @@ const faqList = [
       </div>
         <div class="urgency-actions">
           <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-          <a href="/signup" data-open-signup-bot class="btn btn-gold">Easy Online Sign Up</a>
+          <a href="/signup" data-open-signup-bot data-action="Sent me a new lawsuit (Summons)" class="btn btn-gold">Get Instant Quote →</a>
         </div>
       </div>
 
@@ -214,6 +217,14 @@ const faqList = [
       role="Partner & Senior Litigator"
       lastReviewedDate="October 2026"
     />
+      </div>
+      <FunnelSidebar
+        lang="en"
+        headline="Served With a 30-Day Summons?"
+        subhead="Our California attorneys file your court Answer to block default judgment and fight to settle for as little as possible."
+        action="Sent me a new lawsuit (Summons)"
+      />
+    </div>
   </div>
 </BaseLayout>
 

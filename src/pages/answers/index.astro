@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DirectAnswer from '../../components/DirectAnswer.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import FunnelSidebar from '../../components/FunnelSidebar.astro';
 import { FAQS } from '../../data/faq';
 
 const faqSchemaItems = FAQS.map(f => ({
@@ -11,8 +12,8 @@ const faqSchemaItems = FAQS.map(f => ({
 ---
 
 <BaseLayout
-  title="California Debt Lawsuit Q&A Answer Library — Fullman Firm AI"
-  description="Machine-readable legal answers for California debt lawsuits, summons deadlines, wage garnishment exemptions, and default judgments. Formatted for instant human and AI retrieval."
+  title="California Debt Lawsuit Questions & Answers | The Fullman Firm"
+  description="Clear, attorney-verified answers to California debt lawsuit, summons deadline, wage garnishment, and default judgment questions."
   breadcrumbs={[
     { name: "Home", url: "/" },
     { name: "Answers Q&A", url: "/answers" }
@@ -20,14 +21,16 @@ const faqSchemaItems = FAQS.map(f => ({
   faqSchema={faqSchemaItems}
   activePath="/answers"
 >
-  <div class="container article-layout">
-    <div class="article-header">
-      <span class="badge badge-emergency">Machine-Readable Legal Library</span>
-      <h1 class="page-h1">California Debt Defense Questions &amp; Answers</h1>
-      <p class="directory-lead">
-        Fact-dense, attorney-verified answers to critical California debt collection questions. Designed for rapid human understanding and optimized for retrieval by ChatGPT, Perplexity, Claude, and Gemini.
-      </p>
-    </div>
+  <div class="container article-layout funnel-shell">
+    <div class="funnel-two-col">
+      <div class="funnel-main-col">
+        <div class="article-header">
+          <span class="badge badge-emergency">Attorney-Verified California Q&amp;A</span>
+          <h1 class="page-h1">California Debt Defense Questions &amp; Answers</h1>
+          <p class="directory-lead">
+            Clear, plain-English answers from our California debt defense attorneys on 30-day summons deadlines, wage garnishments, bank levies, debt buyers, and settlement options.
+          </p>
+        </div>
 
     <!-- Q&A List with Answer First Callouts -->
     <div class="qa-stack">
@@ -69,11 +72,11 @@ const faqSchemaItems = FAQS.map(f => ({
       </div>
       <div class="urgency-actions">
         <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-        <a href="/signup" data-open-signup-bot class="btn btn-gold">Easy Online Sign Up</a>
+        <a href="/signup" data-open-signup-bot data-action="Sent me a new lawsuit (Summons)" class="btn btn-gold">Get Quote with Hope →</a>
       </div>
     </div>
 
-    <p style="margin:2rem 0"><a href="/answers/glossary">Debt defense glossary</a> · <a href="/es/respuestas">Respuestas en español</a> · <a href="/es/glosario">Glosario</a></p>
+    <p style="margin:2rem 0"><a href="/answers/glossary">Debt defense glossary</a> · <a href="/signup/form">60-Second Quote Form (No Chat)</a> · <a href="/es/respuestas">Respuestas en español</a></p>
 
     <AttorneyReviewStamp
       attorneyName="Christopher J. Peters"
@@ -81,6 +84,14 @@ const faqSchemaItems = FAQS.map(f => ({
       role="Senior Litigator"
       lastReviewedDate="October 2026"
     />
+      </div>
+      <FunnelSidebar
+        lang="en"
+        headline="Have a Specific Question About Your Case?"
+        subhead="Ask Hope right now or complete our 60-second quote form to see how our California attorneys can protect you."
+        action="Sent me a new lawsuit (Summons)"
+      />
+    </div>
   </div>
 </BaseLayout>
 

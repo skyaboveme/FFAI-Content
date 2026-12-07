@@ -156,9 +156,9 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   <section class="hubs-section">
     <div class="container">
       <div class="section-header">
-        <span class="badge">Legal Architecture</span>
-        <h2>Structured California Defense Hubs</h2>
-        <p>Fact-dense, machine-readable legal answers organized for California consumers, courts, and generative answer engines.</p>
+        <span class="badge">California Defense Guides</span>
+        <h2>California Debt Defense Resources</h2>
+        <p>Clear, attorney-reviewed legal guides built for California consumers facing lawsuits, garnishments, bank levies, and debt buyers.</p>
       </div>
 
       <div class="card-grid">
@@ -262,44 +262,40 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       <p class="results-disclaimer">
         *Prior results do not guarantee or predict a similar outcome in your case. Every lawsuit depends on unique facts, court records, and applicable legal standards (California Rules of Professional Conduct 7.1–7.5).
       </p>
+
+      <div class="results-funnel-strip">
+        <div>
+          <strong>Want to see how our California attorneys can protect your paycheck &amp; bank account?</strong>
+          <span>Check your exact flat-fee quote &amp; monthly Pay Later options in 60 seconds.</span>
+        </div>
+        <div class="results-funnel-actions">
+          <a href="#meet-hope-section" class="btn btn-gold">Chat with Hope ↑</a>
+          <a href="/signup/form" class="btn btn-outline">Use 60-Second Form (No Chat) →</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- Machine & Autonomous Agent Layer Deck -->
-  <section class="agent-layer-section">
+  <!-- Final High-Converting Consumer Decision Banner -->
+  <section class="final-funnel-section">
     <div class="container">
-      <div class="agent-box">
-        <div class="agent-content">
-          <div class="agent-header-row">
-            <span class="badge badge-emergency">Autonomous Agent Protocol</span>
-            <span class="agent-live-tag">OpenAPI 3.1 &bull; Model Context Protocol</span>
-          </div>
-          <h2>The Machine-Readable California Law Firm</h2>
+      <div class="final-funnel-box">
+        <div class="final-funnel-content">
+          <span class="final-funnel-badge">FOUNDED 2005 · 558+ VERIFIED 5-STAR REVIEWS</span>
+          <h2>Don't Let the 30-Day California Clock Run Out</h2>
           <p>
-            <code>fullmanfirm.ai</code> is engineered from the ground up to serve autonomous agents, generative assistants (ChatGPT, Claude, Perplexity, Gemini), and legal automation runtimes.
+            Once a collector gets a default judgment, they can take up to 25% of every paycheck, freeze your bank account, and add 10% annual interest. Choose the fastest way to get protected today:
           </p>
-          <div class="agent-endpoints-list">
-            <div class="endpoint-chip">
-              <span class="method">GET</span>
-              <code>/api/deadline</code>
-            </div>
-            <div class="endpoint-chip">
-              <span class="method">GET</span>
-              <code>/api/collectors.json</code>
-            </div>
-            <div class="endpoint-chip">
-              <span class="method">POST</span>
-              <code>/api/intake</code>
-            </div>
-            <div class="endpoint-chip">
-              <span class="method">SPEC</span>
-              <code>/openapi.json</code>
-            </div>
+          <div class="final-funnel-proof">
+            <span>✓ As low as ~$108/mo with LawPay Pay Later</span>
+            <span>✓ Zero credit impact to check your quote</span>
+            <span>✓ Licensed California Bar attorneys across all 58 counties</span>
           </div>
         </div>
-        <div class="agent-actions">
-          <a href="/agents" class="btn btn-primary">Agent Developer Portal &rarr;</a>
-          <a href="/llms.txt" class="btn btn-outline" target="_blank">View /llms.txt Map</a>
+        <div class="final-funnel-actions">
+          <a href="#meet-hope-section" class="btn btn-gold final-cta-main">Get Instant Quote with Hope →</a>
+          <a href="/signup/form" class="btn final-cta-form">Use 60-Second Form (No Chat) →</a>
+          <a href="tel:877.227.2872" class="final-cta-phone">Or call an attorney directly: <strong>877-227-2872</strong></a>
         </div>
       </div>
     </div>
@@ -777,5 +773,136 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
 
   .triage-section {
     padding: 2rem 0;
+  }
+  .results-funnel-strip {
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #d49438;
+    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 6px 20px rgba(8, 75, 82, 0.06);
+  }
+
+  .results-funnel-strip strong {
+    display: block;
+    font-size: 1rem;
+    color: #053338;
+    margin-bottom: 2px;
+  }
+
+  .results-funnel-strip span {
+    font-size: 0.88rem;
+    color: #475569;
+  }
+
+  .results-funnel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .final-funnel-section {
+    padding: 2.5rem 0 1.5rem;
+  }
+
+  .final-funnel-box {
+    background: linear-gradient(135deg, #053338 0%, #084b52 100%);
+    border-radius: 20px;
+    border-top: 4px solid #d49438;
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    color: #ffffff;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: center;
+    box-shadow: 0 20px 45px rgba(5, 51, 56, 0.22);
+  }
+
+  @media (min-width: 900px) {
+    .final-funnel-box {
+      grid-template-columns: 1.35fr 0.9fr;
+    }
+  }
+
+  .final-funnel-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #facc87;
+    margin-bottom: 0.5rem;
+  }
+
+  .final-funnel-content h2 {
+    margin: 0 0 0.65rem;
+    color: #ffffff;
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    line-height: 1.2;
+  }
+
+  .final-funnel-content p {
+    margin: 0 0 1rem;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  .final-funnel-proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #a7f3d0;
+  }
+
+  .final-funnel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .final-cta-main {
+    width: 100%;
+    justify-content: center;
+    padding: 0.95rem 1.25rem;
+    font-size: 0.98rem;
+  }
+
+  .final-cta-form {
+    width: 100%;
+    justify-content: center;
+    padding: 0.85rem 1.25rem;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .final-cta-form:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .final-cta-phone {
+    text-align: center;
+    font-size: 0.86rem;
+    color: #facc87;
+    text-decoration: none;
+    padding-top: 2px;
+  }
+
+  .final-cta-phone:hover {
+    text-decoration: underline;
   }
 </style>
