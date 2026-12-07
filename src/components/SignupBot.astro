@@ -41,9 +41,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     <div class="ff-bot-brand">
       <div class="ff-bot-avatar" aria-hidden="true">H</div>
       <div>
-        <div class="ff-bot-title" data-ff-title>
-          {lang === 'es' ? 'Hope · The Fullman Firm' : 'Hope · The Fullman Firm'}
-        </div>
+        <div class="ff-bot-title" data-ff-title>Hope · The Fullman Firm</div>
         <div class="ff-bot-subtitle" data-ff-subtitle>
           {lang === 'es'
             ? 'Admisión de Clientes · Cotización y Registro'
@@ -70,7 +68,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     <div class="ff-bot-progress-track">
       <div class="ff-bot-progress-fill" data-ff-progress-fill></div>
     </div>
-    <span class="ff-bot-progress-label" data-ff-progress-label>1 / 9</span>
+    <span class="ff-bot-progress-label" data-ff-progress-label>1 / 6</span>
   </div>
 
   <div class="ff-bot-body" data-ff-scroll>
@@ -85,18 +83,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       name="chatMessage"
       data-ff-chat-input
       placeholder={lang === 'es'
-        ? 'Haga una pregunta o cuéntenos su caso...'
-        : 'Ask a question or tell us about your lawsuit...'}
+        ? 'Escríbale a Hope cualquier pregunta...'
+        : 'Ask Hope any question...'}
       autocomplete="off"
     />
     <button type="submit" class="ff-bot-send" data-ff-chat-send>
-      {lang === 'es' ? 'Enviar' : 'Ask'}
+      {lang === 'es' ? 'Enviar' : 'Send'}
     </button>
   </form>
 
   <div class="ff-bot-footer-bar">
     <span>
-      <span data-ff-footer-talk>{lang === 'es' ? '¿Prefiere llamar?' : 'Prefer to talk?'}</span>{' '}
+      <span data-ff-footer-talk>{lang === 'es' ? '¿Prefiere llamar?' : 'Prefer to call?'}</span>{' '}
       <a href="tel:+18772272872">877-227-2872</a>
     </span>
     <span data-ff-footer-secure>
@@ -110,7 +108,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v1';
+  const STORAGE_KEY = 'ffai_signup_bot_v2';
+  const STEP_KEYS = [
+    'debtCollectorAction',
+    'userInfo',
+    'caseBasics',
+    'caseProfile',
+    'additionalInfo',
+    'quote',
+  ];
+
   const US_STATES = [
     'California', 'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'Colorado', 'Connecticut', 'Delaware',
     'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky',
@@ -149,134 +156,50 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     },
   ];
 
-  const ACTION_REASSURANCE = {
-    en: {
-      'Sent me a new lawsuit (Summons)':
-        "The good news is you're in the right place! Responding on time stops a default judgment, protects your paycheck and bank account, and gives our attorneys 6 to 18 months of leverage to fight or settle for far less. I'll ask a few quick questions so we can figure out right away how we can help. May I get your full name, best phone number, and email?",
-      'Receiving collection phone calls or letters':
-        "The good news is you reached out at the right time! Acting before a collector files suit puts you in a much stronger position. Let's grab your name, best callback number, and email so we can see right away how we can help.",
-      'Garnishing my paycheck (Wage Garnishment)':
-        "You're in the right place. We deal with California wage garnishments every day, and most take around 20% of your paycheck. Let's get your name, best callback number, and email so our attorneys can look at how to stop or reduce it right away.",
-      'Taking money from my bank account (Bank Levy)':
-        "You're in the right place, and acting fast matters with a bank levy. Let's grab your name, best callback number, and email right away so our team can review emergency options if funds were frozen or removed.",
-      'Put a lien on my property (Abstract of Judgment)':
-        "The good news is you're in the right place. Many homeowners only discover a judgment lien when refinancing or selling. Share your name, best phone number, and email so we can look at clearing it for you.",
-    },
-    es: {
-      'Sent me a new lawsuit (Summons)':
-        '¡La buena noticia es que llegó al lugar correcto! Responder a tiempo detiene un fallo por rebeldía, protege su salario y cuenta bancaria, y nos da de 6 a 18 meses para pelear o negociar un ahorro mucho mayor. Le haré unas preguntas rápidas. ¿Me puede compartir su nombre completo, mejor teléfono y correo electrónico?',
-      'Receiving collection phone calls or letters':
-        '¡Qué bueno que se comunicó a tiempo! Actuar antes de una demanda le da mucha más ventaja. Comparta su nombre, mejor teléfono y correo para ver de inmediato cómo ayudarle.',
-      'Garnishing my paycheck (Wage Garnishment)':
-        'Está en el lugar correcto. Atendemos embargos de salario en California todos los días, y usualmente toman cerca del 20% del cheque. Déjenos su nombre, teléfono y correo para revisar cómo detenerlo o reducirlo.',
-      'Taking money from my bank account (Bank Levy)':
-        'Está en el lugar correcto y actuar rápido es clave en un embargo bancario. Comparta su nombre, teléfono y correo para revisar opciones urgentes si ya congelaron o retiraron fondos.',
-      'Put a lien on my property (Abstract of Judgment)':
-        '¡Buenas noticias, llegó al lugar correcto! Muchos propietarios descubren un gravamen al refinanciar o vender. Comparta su nombre, teléfono y correo para ver cómo resolverlo.',
-    },
-  };
-
-  const STORY_PROMPTS = {
-    en: {
-      'Sent me a new lawsuit (Summons)': {
-        heading: 'When were you served with the Summons & Complaint?',
-        sub: 'Share the date you received the court papers (if you remember) and anything else our attorneys should know, and I will pull up your instant flat-fee quote right away!',
-        placeholder: 'e.g. Served about 10 days ago in Orange County. Looking to protect my paycheck and settle for less...',
-      },
-      'Receiving collection phone calls or letters': {
-        heading: 'Tell me about the collection calls or letters.',
-        sub: 'Let me know how long they have been contacting you and whether they have threatened a lawsuit.',
-        placeholder: 'e.g. Receiving calls and letters for the past 2 months threatening legal action...',
-      },
-      'Garnishing my paycheck (Wage Garnishment)': {
-        heading: 'Are they taking about 20% of your paycheck right now?',
-        sub: 'Share when the wage garnishment started, your employer or pay schedule, and any details we should know.',
-        placeholder: 'e.g. Yes, taking about 20% starting last paycheck. I never knew there was a judgment...',
-      },
-      'Taking money from my bank account (Bank Levy)': {
-        heading: 'Has money already been frozen or removed from your bank account?',
-        sub: 'Share when the bank levy hit and any urgent deadlines so our attorneys can prioritize your review.',
-        placeholder: 'e.g. My bank froze funds yesterday and said they will release them in 10 days...',
-      },
-      'Put a lien on my property (Abstract of Judgment)': {
-        heading: 'Are you refinancing or selling and discovered a judgment lien?',
-        sub: 'Share your escrow or closing timeline and any details about the judgment so our team can help.',
-        placeholder: 'e.g. Currently in escrow to refinance or sell and title found an old judgment lien...',
-      },
-    },
-    es: {
-      'Sent me a new lawsuit (Summons)': {
-        heading: '¿Cuándo recibió la citación y demanda (Summons & Complaint)?',
-        sub: 'Indique la fecha aproximada en que le entregaron los papeles y cualquier detalle importante para preparar su cotización de tarifa fija.',
-        placeholder: 'Ej. Me entregaron los documentos hace 10 días en el condado de Orange...',
-      },
-      'Receiving collection phone calls or letters': {
-        heading: 'Cuénteme sobre las llamadas o cartas de cobro.',
-        sub: 'Indique desde cuándo le contactan y si han amenazado con presentar una demanda.',
-        placeholder: 'Ej. Llevo 2 meses recibiendo cartas y llamadas amenazando con demandarme...',
-      },
-      'Garnishing my paycheck (Wage Garnishment)': {
-        heading: '¿Le están descontando cerca del 20% de su cheque actualmente?',
-        sub: 'Comparta cuándo comenzó el embargo de salario y cualquier detalle importante.',
-        placeholder: 'Ej. Sí, empezaron a descontar cerca del 20% en mi último pago...',
-      },
-      'Taking money from my bank account (Bank Levy)': {
-        heading: '¿Ya congelaron o retiraron dinero de su cuenta bancaria?',
-        sub: 'Comparta cuándo ocurrió el embargo bancario y cualquier fecha urgente.',
-        placeholder: 'Ej. El banco congeló fondos ayer y dicen que los enviarán en 10 días...',
-      },
-      'Put a lien on my property (Abstract of Judgment)': {
-        heading: '¿Descubrió el gravamen al intentar refinanciar o vender su propiedad?',
-        sub: 'Comparta su fecha de cierre o detalles del gravamen para que nuestro equipo revise su caso.',
-        placeholder: 'Ej. Estamos en proceso de refinanciar o vender y apareció un gravamen antiguo...',
-      },
-    },
-  };
-
   const GOALS = [
     {
       value: 'I need help to Negotiate my debt & settle',
-      en: 'I need help to negotiate my debt & settle',
-      es: 'Necesito ayuda para negociar y llegar a un acuerdo',
+      en: 'Negotiate & settle',
+      es: 'Negociar y llegar a un acuerdo',
     },
     {
       value: 'I need help to fight this case',
-      en: 'I need help to fight this case',
-      es: 'Necesito ayuda para pelear este caso',
+      en: 'Fight this case',
+      es: 'Pelear este caso',
     },
     {
       value: "I'm not sure yet",
-      en: "I'm not sure yet",
-      es: 'Todavía no estoy seguro(a)',
+      en: 'Not sure yet',
+      es: 'Todavía no sé',
     },
   ];
 
   const CREDITOR_TYPES = [
     {
       value: 'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan',
-      en: 'Credit Card Company / Debt Buyer / Payday Loan / "Signature" Loan',
-      es: 'Tarjeta de crédito / Comprador de deuda / Préstamo personal o de día de pago',
+      en: 'Credit Card / Debt Buyer / Loan',
+      es: 'Tarjeta / Comprador de deuda / Préstamo',
     },
     {
       value: 'Individual (not landlord)',
-      en: 'Individual (not landlord)',
-      es: 'Persona particular (no propietario/arrendador)',
+      en: 'Individual',
+      es: 'Persona particular',
     },
     {
       value: 'Landlord',
       en: 'Landlord',
-      es: 'Propietario / Arrendador (Landlord)',
+      es: 'Propietario (Landlord)',
     },
     {
       value: 'Others',
-      en: 'Other creditor / plaintiff',
-      es: 'Otro acreedor / demandante',
+      en: 'Other',
+      es: 'Otro',
     },
   ];
 
   const DEBT_TYPES = [
     { value: 'PERSONAL', en: 'Personal Debt', es: 'Deuda Personal' },
-    { value: 'Business (LLC, Corp, Trust)', en: 'Business Debt (LLC, Corp, Trust)', es: 'Deuda Comercial (LLC, Corporación, Fideicomiso)' },
+    { value: 'Business (LLC, Corp, Trust)', en: 'Business (LLC, Corp, Trust)', es: 'Comercial (LLC, Corp, Fideicomiso)' },
   ];
 
   const SERVICES = {
@@ -304,55 +227,94 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     ],
   };
 
+  const ACTION_REASSURANCE = {
+    en: {
+      'Sent me a new lawsuit (Summons)':
+        "The good news is you're in the right place! Responding on time stops a default judgment and protects your paycheck and bank account. I just have a few quick questions to get your quote. What's your full name, best callback number, and email?",
+      'Receiving collection phone calls or letters':
+        "The good news is you reached out at the right time! Acting before a lawsuit is filed puts you in a much stronger position. What's your full name, best callback number, and email so we can see how we can help?",
+      'Garnishing my paycheck (Wage Garnishment)':
+        "You're in the right place. We handle California wage garnishments every day, and most take about 20% of your paycheck. What's your full name, best callback number, and email so our attorneys can look at stopping or reducing it?",
+      'Taking money from my bank account (Bank Levy)':
+        "You're in the right place, and acting fast matters with a bank levy. What's your full name, best callback number, and email so our team can review emergency options right away?",
+      'Put a lien on my property (Abstract of Judgment)':
+        "The good news is you're in the right place. Many homeowners only find a judgment lien when refinancing or selling. What's your full name, best callback number, and email so we can look at clearing it?",
+    },
+    es: {
+      'Sent me a new lawsuit (Summons)':
+        '¡La buena noticia es que llegó al lugar correcto! Responder a tiempo detiene un fallo por rebeldía y protege su salario y cuenta bancaria. Solo le haré unas preguntas rápidas para su cotización. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
+      'Receiving collection phone calls or letters':
+        '¡Qué bueno que se comunicó a tiempo! Actuar antes de una demanda le da mucha más ventaja. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
+      'Garnishing my paycheck (Wage Garnishment)':
+        'Está en el lugar correcto. Atendemos embargos de salario en California todos los días, y usualmente toman cerca del 20% del cheque. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
+      'Taking money from my bank account (Bank Levy)':
+        'Está en el lugar correcto y actuar rápido es clave en un embargo bancario. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico para revisar opciones urgentes?',
+      'Put a lien on my property (Abstract of Judgment)':
+        '¡Buenas noticias, llegó al lugar correcto! Muchos propietarios descubren un gravamen al refinanciar o vender. ¿Cuál es su nombre completo, mejor teléfono y correo electrónico?',
+    },
+  };
+
+  const STORY_BUBBLES = {
+    en: {
+      'Sent me a new lawsuit (Summons)': {
+        bubble: 'Last quick question! When were you served with the Summons and Complaint? Share the date if you remember and anything else our attorneys should know.',
+        placeholder: 'e.g. Served about 10 days ago in Orange County. Want to protect my paycheck and settle for less...',
+      },
+      'Receiving collection phone calls or letters': {
+        bubble: 'Last quick question! How long have they been calling or sending letters, and have they threatened to file a lawsuit?',
+        placeholder: 'e.g. Calls and letters for about 2 months threatening legal action...',
+      },
+      'Garnishing my paycheck (Wage Garnishment)': {
+        bubble: 'Last quick question! Are they taking about 20% of your paycheck right now? Let me know when it started and any details we should know.',
+        placeholder: 'e.g. Yes, taking about 20% starting last paycheck. I did not know there was a judgment...',
+      },
+      'Taking money from my bank account (Bank Levy)': {
+        bubble: 'Last quick question! Has money already been frozen or removed from your bank account? Share when it happened and any urgent dates.',
+        placeholder: 'e.g. Bank froze funds yesterday and said they will release them in 10 days...',
+      },
+      'Put a lien on my property (Abstract of Judgment)': {
+        bubble: 'Last quick question! Did you discover this judgment lien while trying to refinance or sell? Share your timeline and any details.',
+        placeholder: 'e.g. In escrow to refinance or sell and title found an old judgment lien...',
+      },
+    },
+    es: {
+      'Sent me a new lawsuit (Summons)': {
+        bubble: '¡Última pregunta rápida! ¿Cuándo recibió la citación y demanda (Summons & Complaint)? Comparta la fecha aproximada y cualquier detalle importante.',
+        placeholder: 'Ej. Me entregaron los documentos hace unos 10 días en el condado de Orange...',
+      },
+      'Receiving collection phone calls or letters': {
+        bubble: '¡Última pregunta rápida! ¿Desde cuándo le están llamando o enviando cartas, y han amenazado con demandarle?',
+        placeholder: 'Ej. Llevo 2 meses recibiendo cartas y llamadas amenazando con demandarme...',
+      },
+      'Garnishing my paycheck (Wage Garnishment)': {
+        bubble: '¡Última pregunta rápida! ¿Le están descontando cerca del 20% de su cheque actualmente? Cuénteme cuándo empezó y cualquier detalle importante.',
+        placeholder: 'Ej. Sí, empezaron a descontar cerca del 20% en mi último cheque...',
+      },
+      'Taking money from my bank account (Bank Levy)': {
+        bubble: '¡Última pregunta rápida! ¿Ya congelaron o retiraron dinero de su cuenta bancaria? Comparta cuándo pasó y cualquier fecha urgente.',
+        placeholder: 'Ej. El banco congeló fondos ayer y dicen que los enviarán en 10 días...',
+      },
+      'Put a lien on my property (Abstract of Judgment)': {
+        bubble: '¡Última pregunta rápida! ¿Descubrió este gravamen al intentar refinanciar o vender su propiedad? Comparta su fecha de cierre y detalles.',
+        placeholder: 'Ej. Estamos en proceso de refinanciar o vender y apareció un gravamen antiguo...',
+      },
+    },
+  };
+
   const COPY = {
     en: {
       title: 'Hope · The Fullman Firm',
       subtitle: 'Client Intake · Instant Quote & Sign-Up',
       launcher: 'Chat with Hope',
-      placeholder: 'Ask Hope a question or tell me about your case...',
+      placeholder: 'Ask Hope any question...',
       ask: 'Send',
       talk: 'Prefer to call?',
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
-      welcome:
-        "Hi! I'm Hope with The Fullman Firm. How may I help you today? The good news is you're in the right place. I'll ask you a few quick questions so we can figure out right away how our attorneys can protect you, and feel free to ask me anything along the way.",
-      steps: {
-        debtCollectorAction: {
-          heading: 'How may I help you today?',
-          sub: 'Let me know what the debt collector is doing right now, or type any question below.',
-        },
-        userInfo: {
-          heading: "The good news is you're in the right place! May I have your full name?",
-          sub: "Please share your best callback phone number and email so I can send your personalized quote and agreement link.",
-        },
-        userGoal: {
-          heading: 'What is your goal?',
-          sub: 'Tell me what outcome matters most to you.',
-        },
-        lawsuitDetails: {
-          heading: "Great! Let's get to work on that.",
-          sub: 'Select the state where the lawsuit was filed (California) and the creditor or plaintiff suing you.',
-        },
-        creditorType: {
-          heading: 'Tell me a little more about the creditor or plaintiff.',
-          sub: 'Choose the option that best matches who is suing you.',
-        },
-        debtAmount: {
-          heading: 'How much do they say you owe right now?',
-          sub: 'Enter the dollar amount listed on your summons or letter.',
-        },
-        debtType: {
-          heading: 'Is this a personal debt or a business debt?',
-          sub: 'Business entities (LLC, Corp, Trust) require additional defense filings.',
-        },
-        additionalInfo: {
-          heading: "Finally, tell me your side of the story. We're here to help.",
-          sub: 'Share any deadlines, court dates, or context our attorneys should know.',
-        },
-      },
+      welcome: "Hi, I'm Hope with The Fullman Firm! How may I help you today?",
       back: '← Back',
       next: 'Continue →',
-      calcBtn: 'Get My Instant Quote →',
+      calcBtn: 'See My Instant Quote →',
       crunching: 'Give me just a second while I put your quote together...',
       caOnlyError: 'We only defend debt lawsuits filed in California. Call 877-227-2872 if you are unsure where it was filed.',
       underMinTitle: 'We Have a Dedicated Option for Balances Under $7,000',
@@ -366,9 +328,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       quoteBannerBody:
         'One transparent flat fee covers your full California defense. We protect you from default judgment, deal with the court and opposing counsel, buy you 6 to 18 months of leverage, and negotiate to save you as much as possible. Plus, our Savings Bonus is only a percentage of what we actually save you!',
       almostDone:
-        'On the next page (LawPay), you can complete your signup by choosing to pay the flat fee upfront or using one of our flexible Pay Later options.',
+        'On the next page (LawPay), you can pay the flat fee upfront or choose one of our flexible Pay Later options.',
       acceptPrompt:
-        'Please enter your full name below to agree to these terms. Your sign up for services will be complete after you enter your name and pay the flat fee on LawPay.',
+        'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
       acceptPrefix: 'I,',
       acceptSuffix: ', AGREE TO ABOVE TERMS.',
       finishPay: 'FINISH & PROCEED TO LAWPAY PAYMENT →',
@@ -382,50 +344,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       title: 'Hope · The Fullman Firm',
       subtitle: 'Admisión de Clientes · Cotización y Registro',
       launcher: 'Chatea con Hope',
-      placeholder: 'Escríbale a Hope o cuénteme su caso...',
+      placeholder: 'Escríbale a Hope cualquier pregunta...',
       ask: 'Enviar',
       talk: '¿Prefiere llamar?',
       resetTip: 'Reiniciar',
       secure: 'Pago seguro con LawPay',
-      welcome:
-        '¡Hola! Soy Hope de The Fullman Firm. ¿Cómo podemos ayudarle hoy? La buena noticia es que llegó al lugar correcto. Le haré unas preguntas rápidas para ver de inmediato cómo nuestros abogados pueden protegerle, y puede preguntarme cualquier cosa en el camino.',
-      steps: {
-        debtCollectorAction: {
-          heading: '¿Cómo podemos ayudarle hoy?',
-          sub: 'Cuénteme qué está haciendo el cobrador de deudas ahora o escriba cualquier pregunta abajo.',
-        },
-        userInfo: {
-          heading: '¡La buena noticia es que llegó al lugar correcto! ¿Cuál es su nombre completo?',
-          sub: 'Comparta su mejor teléfono de contacto y correo electrónico para enviarle su cotización y enlace de acuerdo.',
-        },
-        userGoal: {
-          heading: '¿Cuál es su objetivo?',
-          sub: 'Cuénteme qué resultado busca en este caso.',
-        },
-        lawsuitDetails: {
-          heading: '¡Perfecto! Pongámonos a trabajar en eso.',
-          sub: 'Seleccione el estado donde se presentó la demanda (California) y el acreedor o demandante.',
-        },
-        creditorType: {
-          heading: 'Cuénteme más sobre el tipo de acreedor o demandante.',
-          sub: 'Elija la opción que mejor describe quién lo está demandando.',
-        },
-        debtAmount: {
-          heading: '¿Cuánto dicen que debe ahora?',
-          sub: 'Ingrese el monto en dólares indicado en la demanda o aviso.',
-        },
-        debtType: {
-          heading: '¿Esta es una deuda personal o comercial (de negocio)?',
-          sub: 'Las entidades comerciales (LLC, Corp, Fideicomiso) requieren trámites adicionales.',
-        },
-        additionalInfo: {
-          heading: 'Por último, cuénteme su versión de los hechos. Estamos aquí para ayudar.',
-          sub: 'Incluya fechas límite, audiencias o detalles importantes sobre su caso.',
-        },
-      },
+      welcome: '¡Hola, soy Hope de The Fullman Firm! ¿Cómo podemos ayudarle hoy?',
       back: '← Atrás',
       next: 'Continuar →',
-      calcBtn: 'Obtener Mi Cotización Instantánea →',
+      calcBtn: 'Ver Mi Cotización Instantánea →',
       crunching: 'Deme un segundo mientras preparo su cotización...',
       caOnlyError: 'Solo defendemos demandas de deudas presentadas en California. Llame al 877-227-2872 si tiene dudas.',
       underMinTitle: 'Tenemos una Opción Especial para Deudas Menores a $7,000',
@@ -439,9 +366,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       quoteBannerBody:
         'Una tarifa fija transparente cubre toda su defensa en California. Le protegemos contra un fallo por rebeldía, atendemos al tribunal y al abogado contrario, ganamos de 6 a 18 meses y negociamos el mayor ahorro posible. Además, el Bono por Ahorro es solo un porcentaje de lo que logremos ahorrarle.',
       almostDone:
-        'En la siguiente página segura de LawPay podrá completar su inscripción pagando la tarifa fija por adelantado o usando una opción flexible de Pago Diferido (Pay Later).',
+        'En la siguiente página segura de LawPay podrá pagar la tarifa fija por adelantado o elegir una opción flexible de Pago Diferido (Pay Later).',
       acceptPrompt:
-        'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa tras ingresar su nombre y completar el pago en LawPay.',
+        'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
       acceptPrefix: 'YO,',
       acceptSuffix: ', ACEPTO LOS TÉRMINOS ANTERIORES.',
       finishPay: 'FINALIZAR E IR AL PAGO EN LAWPAY →',
@@ -452,18 +379,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       openSummary: 'Ver / Imprimir Resumen y Términos (PDF)',
     },
   };
-
-  const STEP_KEYS = [
-    'debtCollectorAction',
-    'userInfo',
-    'userGoal',
-    'lawsuitDetails',
-    'creditorType',
-    'debtAmount',
-    'debtType',
-    'additionalInfo',
-    'quote',
-  ];
 
   function esc(str) {
     return String(str ?? '')
@@ -531,7 +446,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.intake) {
+        if (parsed && parsed.intake && STEP_KEYS.includes(parsed.step)) {
           state = {
             ...defaultState(initialLang),
             ...parsed,
@@ -604,6 +519,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     }
 
     function pushMessage(role, content) {
+      if (!content) return;
+      const last = state.messages[state.messages.length - 1];
+      if (last && last.role === role && last.content === content) return;
       state.messages.push({ role, content });
       persist();
       renderMessages();
@@ -719,10 +637,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const s = state.step;
       const errHtml = state.error ? `<div class="ff-field-error">${esc(state.error)}</div>` : '';
 
+      // STEP 1: Legal issue quick-reply buttons (no duplicate heading!)
       if (s === 'debtCollectorAction') {
         cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.debtCollectorAction.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.debtCollectorAction.sub)}</div>
           <div class="ff-options-list">
             ${ACTIONS.map(
               (a) => `<button type="button" class="ff-option-btn" data-select-action="${esc(a.value)}" data-selected="${state.intake.debtCollectorAction === a.value}">
@@ -748,10 +665,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         return;
       }
 
+      // STEP 2: Name, best callback phone, email (no duplicate heading!)
       if (s === 'userInfo') {
         cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.userInfo.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.userInfo.sub)}</div>
           <form data-step-form>
             <div class="ff-field-grid">
               <div class="ff-field">
@@ -763,12 +679,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 <input class="ff-input" name="lastName" required value="${esc(state.intake.lastName || '')}" />
               </div>
               <div class="ff-field">
-                <label>${state.lang === 'es' ? 'Teléfono (10 dígitos)' : 'Phone (10 digits)'} *</label>
+                <label>${state.lang === 'es' ? 'Mejor Teléfono (10 dígitos)' : 'Best Callback Phone'} *</label>
                 <input class="ff-input" name="phone" type="tel" required placeholder="(714) 555-0199" value="${esc(state.intake.phone || '')}" />
               </div>
               <div class="ff-field">
                 <label>${state.lang === 'es' ? 'Correo Electrónico' : 'Email'} *</label>
-                <input class="ff-input" name="email" type="email" required value="${esc(state.intake.email || '')}" />
+                <input class="ff-input" name="email" type="email" required placeholder="you@example.com" value="${esc(state.intake.email || '')}" />
               </div>
             </div>
             ${errHtml}
@@ -806,52 +722,21 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           state.intake.phone = phoneDigits;
           state.intake.email = email;
           state.error = null;
-          state.step = 'userGoal';
-          pushMessage('user', `${firstName} ${lastName} · ${email}`);
+          state.step = 'caseBasics';
+          pushMessage('user', `${firstName} ${lastName}, ${email}`);
           pushMessage(
             'assistant',
             state.lang === 'es'
-              ? `¡Gracias, ${firstName}! Con su teléfono y correo podremos enviarle su cotización y enlace de acuerdo de inmediato. ¿Cuál es su objetivo principal en este caso?`
-              : `Thanks, ${firstName}! Having your best phone number and email lets us send your personalized quote and agreement link right away. What outcome matters most to you?`
+              ? `¡Gracias, ${firstName}! ¿Cuánto dicen que debe ahora, y quién es el acreedor o cobrador de deudas?`
+              : `Thanks, ${firstName}! How much do they say you owe, and who is the creditor or debt collector?`
           );
           render();
         });
         return;
       }
 
-      if (s === 'userGoal') {
-        cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.userGoal.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.userGoal.sub)}</div>
-          <div class="ff-options-list">
-            ${GOALS.map(
-              (g) => `<button type="button" class="ff-option-btn" data-select-goal="${esc(g.value)}" data-selected="${state.intake.userGoal === g.value}">
-                <span>${esc(g[state.lang])}</span><span>→</span>
-              </button>`
-            ).join('')}
-          </div>
-          ${errHtml}
-          <div class="ff-step-actions">
-            <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-            <span></span>
-          </div>
-        `;
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelectorAll('[data-select-goal]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const val = btn.getAttribute('data-select-goal');
-            const label = btn.querySelector('span')?.textContent || val;
-            state.intake.userGoal = val;
-            state.error = null;
-            state.step = 'lawsuitDetails';
-            pushMessage('user', label);
-            render();
-          });
-        });
-        return;
-      }
-
-      if (s === 'lawsuitDetails') {
+      // STEP 3: Debt Amount + Creditor (custom autocomplete + Don't know) + State
+      if (s === 'caseBasics') {
         const isDontKnow = state.intake.creditor === "Don't know";
         const initialCreditorVal = isDontKnow ? '' : (state.intake.creditor || '');
         const comboInputId = `ff-creditor-input-${mode}`;
@@ -859,12 +744,23 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const dontKnowId = `ff-creditor-dontknow-${mode}`;
 
         cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.lawsuitDetails.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.lawsuitDetails.sub)}</div>
           <form data-step-form novalidate>
             <div class="ff-field-grid">
-              <div class="ff-field ff-field-full">
-                <label>${state.lang === 'es' ? 'Estado donde se presentó la demanda' : 'State the lawsuit was filed in'} *</label>
+              <div class="ff-field">
+                <label>${state.lang === 'es' ? 'Monto reclamado (USD)' : 'Amount They Say You Owe ($)'} *</label>
+                <input
+                  class="ff-input"
+                  name="debtAmount"
+                  type="number"
+                  step="0.01"
+                  min="2"
+                  required
+                  placeholder="12500"
+                  value="${esc(state.intake.debtAmount || '')}"
+                />
+              </div>
+              <div class="ff-field">
+                <label>${state.lang === 'es' ? 'Estado de la demanda' : 'State Filed In'} *</label>
                 <select class="ff-select" name="lawsuitState" required>
                   ${US_STATES.map(
                     (st) => `<option value="${esc(st)}" ${(state.intake.lawsuitState || 'California') === st ? 'selected' : ''}>${esc(st)}</option>`
@@ -892,7 +788,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 </div>
                 <label class="ff-dontknow-row" for="${dontKnowId}">
                   <input type="checkbox" id="${dontKnowId}" name="creditorDontKnow" ${isDontKnow ? 'checked' : ''} />
-                  <span>${state.lang === 'es' ? 'No sé el nombre del acreedor / demandante todavía' : "I don't know the creditor / plaintiff name yet"}</span>
+                  <span>${state.lang === 'es' ? 'No sé el nombre del acreedor todavía' : "I don't know the creditor name yet"}</span>
                 </label>
               </div>
             </div>
@@ -967,10 +863,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           credMenu.innerHTML = currentItems
             .map((item, i) => {
               if (item.custom) {
-                const label =
-                  state.lang === 'es'
-                    ? `Usar "${esc(item.value)}"`
-                    : `Use "${esc(item.value)}"`;
+                const label = state.lang === 'es' ? `Usar "${esc(item.value)}"` : `Use "${esc(item.value)}"`;
                 return `<button type="button" class="ff-combo-item ff-combo-custom" role="option" data-combo-idx="${i}">${label}</button>`;
               }
               return `<button type="button" class="ff-combo-item" role="option" data-combo-idx="${i}">${highlightMatch(item.value, q)}</button>`;
@@ -1008,9 +901,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           state.intake.creditor = credInput.value;
           renderMenu(credInput.value);
         });
-        credInput?.addEventListener('blur', () => {
-          setTimeout(closeMenu, 120);
-        });
+        credInput?.addEventListener('blur', () => setTimeout(closeMenu, 120));
         credInput?.addEventListener('keydown', (ev) => {
           if (credMenu?.hidden) {
             if (ev.key === 'ArrowDown') {
@@ -1055,9 +946,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         cardEl.querySelector('[data-step-form]')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
+          const amt = Number(String(fd.get('debtAmount') || '').replace(/[$,\s]/g, ''));
           const lawsuitState = String(fd.get('lawsuitState') || '').trim();
           const checkedDontKnow = Boolean(dontKnowCb?.checked);
           const creditor = checkedDontKnow ? "Don't know" : String(credInput?.value || '').trim();
+
+          if (!Number.isFinite(amt) || amt <= 1) {
+            state.error = state.lang === 'es' ? 'Ingrese un monto numérico válido.' : 'Please enter a valid dollar amount.';
+            render();
+            return;
+          }
           if (lawsuitState !== 'California') {
             state.error = c.caOnlyError;
             render();
@@ -1071,102 +969,29 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             render();
             return;
           }
+
+          state.intake.debtAmount = amt;
           state.intake.lawsuitState = lawsuitState;
           state.intake.creditor = creditor;
           state.error = null;
-          state.step = 'creditorType';
-          const displayCreditor =
-            checkedDontKnow && state.lang === 'es' ? 'No sé todavía' : creditor;
-          pushMessage('user', `${lawsuitState} · ${displayCreditor}`);
-          render();
-        });
-        return;
-      }
+          state.step = 'caseProfile';
 
-      if (s === 'creditorType') {
-        cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.creditorType.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.creditorType.sub)}</div>
-          <div class="ff-options-list">
-            ${CREDITOR_TYPES.map(
-              (ct) => `<button type="button" class="ff-option-btn" data-select-ctype="${esc(ct.value)}" data-selected="${state.intake.creditorType === ct.value}">
-                <span>${esc(ct[state.lang])}</span><span>→</span>
-              </button>`
-            ).join('')}
-          </div>
-          ${errHtml}
-          <div class="ff-step-actions">
-            <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-            <span></span>
-          </div>
-        `;
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelectorAll('[data-select-ctype]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const val = btn.getAttribute('data-select-ctype');
-            const label = btn.querySelector('span')?.textContent || val;
-            state.intake.creditorType = val;
-            state.error = null;
-            state.step = 'debtAmount';
-            pushMessage('user', label);
-            render();
-          });
-        });
-        return;
-      }
+          const displayCreditor = checkedDontKnow && state.lang === 'es' ? 'No sé todavía' : creditor;
+          pushMessage('user', `$${amt.toLocaleString('en-US')}, ${displayCreditor} (${lawsuitState})`);
 
-      if (s === 'debtAmount') {
-        cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.debtAmount.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.debtAmount.sub)}</div>
-          <form data-step-form>
-            <div class="ff-field">
-              <label>${state.lang === 'es' ? 'Monto reclamado (USD)' : 'Claimed Debt Amount (USD)'} *</label>
-              <input
-                class="ff-input"
-                name="debtAmount"
-                type="number"
-                step="0.01"
-                min="2"
-                required
-                placeholder="12500"
-                value="${esc(state.intake.debtAmount || '')}"
-              />
-            </div>
-            ${errHtml}
-            <div class="ff-step-actions">
-              <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-              <button type="submit" class="ff-btn-primary">${esc(c.next)}</button>
-            </div>
-          </form>
-        `;
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelector('[data-step-form]')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const fd = new FormData(e.target);
-          const amt = Number(String(fd.get('debtAmount') || '').replace(/[$,\s]/g, ''));
-          if (!Number.isFinite(amt) || amt <= 1) {
-            state.error = state.lang === 'es' ? 'Ingrese un monto numérico válido.' : 'Please enter a valid dollar amount.';
-            render();
-            return;
-          }
-          state.intake.debtAmount = amt;
-          state.error = null;
-          state.step = 'debtType';
-          pushMessage('user', `$${amt.toLocaleString('en-US')}`);
           if (amt < minAmount) {
             pushMessage(
               'assistant',
               state.lang === 'es'
-                ? 'Gracias por compartir el monto. Para balances menores a $7,000 trabajamos con nuestro aliado Collection Defense (877-227-2872, Ext. 735). Termine estos dos últimos pasos rápidos para registrar su caso y darle el acceso directo.'
-                : 'Thanks for sharing that! For balances under $7,000 we connect clients with our partner Collection Defense (877-227-2872, Ext. 735). Finish these last two quick steps so I can log your details and get you connected right away.'
+                ? 'Gracias por compartir el monto. Para balances menores a $7,000 trabajamos con nuestro aliado Collection Defense (877-227-2872, Ext. 735). Solo tres selecciones rápidas abajo para registrar su caso y darle el acceso directo.'
+                : 'Thanks for sharing that! For balances under $7,000 we connect clients with our partner Collection Defense (877-227-2872, Ext. 735). Just three quick taps below so I can log your details and get you connected.'
             );
           } else {
             pushMessage(
               'assistant',
               state.lang === 'es'
-                ? 'Perfecto. Defendemos reclamos de este monto en California todos los días con una tarifa fija clara más un Bono por Ahorro basado únicamente en lo que logremos ahorrarle.'
-                : 'Got it! We defend California claims of this size every day with one clear flat fee plus a Savings Bonus based only on what we actually save you.'
+                ? 'Perfecto! Defendemos reclamos de este monto en California todos los días con una tarifa fija clara más un Bono por Ahorro basado solo en lo que logremos ahorrarle. Solo tres selecciones rápidas abajo:'
+                : 'Got it! We defend California claims of this size every day with one clear flat fee plus a Savings Bonus based only on what we actually save you. Just three quick taps below:'
             );
           }
           render();
@@ -1174,55 +999,107 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         return;
       }
 
-      if (s === 'debtType') {
+      // STEP 4: 3 quick 1-tap pill groups on one compact card
+      if (s === 'caseProfile') {
         cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(c.steps.debtType.heading)}</div>
-          <div class="ff-step-sub">${esc(c.steps.debtType.sub)}</div>
-          <div class="ff-options-list">
-            ${DEBT_TYPES.map(
-              (dt) => `<button type="button" class="ff-option-btn" data-select-dtype="${esc(dt.value)}" data-selected="${state.intake.debtType === dt.value}">
-                <span>${esc(dt[state.lang])}</span><span>→</span>
-              </button>`
-            ).join('')}
+          <div class="ff-pill-group">
+            <span class="ff-pill-label">${state.lang === 'es' ? '1. Tipo de deuda' : '1. Personal or business debt?'}</span>
+            <div class="ff-pill-row">
+              ${DEBT_TYPES.map(
+                (dt) => `<button type="button" class="ff-pill-btn" data-pill-debt="${esc(dt.value)}" data-selected="${state.intake.debtType === dt.value}">${esc(dt[state.lang])}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="ff-pill-group">
+            <span class="ff-pill-label">${state.lang === 'es' ? '2. Tipo de acreedor' : '2. Type of creditor'}</span>
+            <div class="ff-pill-row">
+              ${CREDITOR_TYPES.map(
+                (ct) => `<button type="button" class="ff-pill-btn" data-pill-ctype="${esc(ct.value)}" data-selected="${state.intake.creditorType === ct.value}">${esc(ct[state.lang])}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="ff-pill-group">
+            <span class="ff-pill-label">${state.lang === 'es' ? '3. Su objetivo principal' : '3. What is your main goal?'}</span>
+            <div class="ff-pill-row">
+              ${GOALS.map(
+                (g) => `<button type="button" class="ff-pill-btn" data-pill-goal="${esc(g.value)}" data-selected="${state.intake.userGoal === g.value}">${esc(g[state.lang])}</button>`
+              ).join('')}
+            </div>
           </div>
           ${errHtml}
           <div class="ff-step-actions">
             <button type="button" class="ff-btn-secondary" data-back>${esc(c.back)}</button>
-            <span></span>
+            <button type="button" class="ff-btn-primary" data-profile-next>${esc(c.next)}</button>
           </div>
         `;
-        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
-        cardEl.querySelectorAll('[data-select-dtype]').forEach((btn) => {
+
+        cardEl.querySelectorAll('[data-pill-debt]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const val = btn.getAttribute('data-select-dtype');
-            const label = btn.querySelector('span')?.textContent || val;
-            state.intake.debtType = val;
+            state.intake.debtType = btn.getAttribute('data-pill-debt');
             state.error = null;
-            state.step = 'additionalInfo';
-            pushMessage('user', label);
-            render();
+            persist();
+            renderCard();
           });
+        });
+        cardEl.querySelectorAll('[data-pill-ctype]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.intake.creditorType = btn.getAttribute('data-pill-ctype');
+            state.error = null;
+            persist();
+            renderCard();
+          });
+        });
+        cardEl.querySelectorAll('[data-pill-goal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.intake.userGoal = btn.getAttribute('data-pill-goal');
+            state.error = null;
+            persist();
+            renderCard();
+          });
+        });
+        cardEl.querySelector('[data-back]')?.addEventListener('click', goBack);
+        cardEl.querySelector('[data-profile-next]')?.addEventListener('click', () => {
+          if (!state.intake.debtType || !state.intake.creditorType || !state.intake.userGoal) {
+            state.error =
+              state.lang === 'es'
+                ? 'Seleccione una opción en cada fila arriba para continuar.'
+                : 'Please pick one option in each row above to continue.';
+            renderCard();
+            return;
+          }
+          const debtLbl = (DEBT_TYPES.find((d) => d.value === state.intake.debtType) || {})[state.lang] || state.intake.debtType;
+          const goalLbl = (GOALS.find((g) => g.value === state.intake.userGoal) || {})[state.lang] || state.intake.userGoal;
+          state.error = null;
+          state.step = 'additionalInfo';
+          pushMessage('user', `${debtLbl}, ${goalLbl}`);
+
+          const storyObj = (STORY_BUBBLES[state.lang] || STORY_BUBBLES.en)[state.intake.debtCollectorAction];
+          pushMessage(
+            'assistant',
+            storyObj
+              ? storyObj.bubble
+              : state.lang === 'es'
+                ? '¡Última pregunta rápida! Cuénteme brevemente su versión de los hechos y cuándo ocurrió.'
+                : 'Last quick question! Share a brief note on what happened and when so our attorneys have the full picture.'
+          );
+          render();
         });
         return;
       }
 
+      // STEP 5: Issue-specific details (no duplicate heading!)
       if (s === 'additionalInfo') {
-        const storyPrompt =
-          (STORY_PROMPTS[state.lang] || STORY_PROMPTS.en)[state.intake.debtCollectorAction] || {
-            heading: c.steps.additionalInfo.heading,
-            sub: c.steps.additionalInfo.sub,
-            placeholder:
-              state.lang === 'es'
-                ? 'Fecha en que recibió los documentos, nombre del tribunal, o cualquier situación importante...'
-                : 'When you were served, court county, or anything else our attorneys should know...',
-          };
+        const storyObj = (STORY_BUBBLES[state.lang] || STORY_BUBBLES.en)[state.intake.debtCollectorAction];
+        const placeholder =
+          storyObj?.placeholder ||
+          (state.lang === 'es'
+            ? 'Fecha aproximada y cualquier detalle importante sobre su caso...'
+            : 'Approximate date and any important details about your case...');
+
         cardEl.innerHTML = `
-          <div class="ff-step-heading">${esc(storyPrompt.heading)}</div>
-          <div class="ff-step-sub">${esc(storyPrompt.sub)}</div>
           <form data-step-form>
             <div class="ff-field">
-              <label>${state.lang === 'es' ? 'Detalles de su caso' : 'Your case details'} *</label>
-              <textarea class="ff-textarea" name="additionalInfo" required minlength="10" placeholder="${esc(storyPrompt.placeholder)}">${esc(state.intake.additionalInfo || '')}</textarea>
+              <textarea class="ff-textarea" name="additionalInfo" required minlength="10" placeholder="${esc(placeholder)}">${esc(state.intake.additionalInfo || '')}</textarea>
             </div>
             ${errHtml}
             <div class="ff-step-actions">
@@ -1240,7 +1117,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             state.error =
               state.lang === 'es'
                 ? 'Comparta al menos una breve descripción (10+ caracteres).'
-                : 'Please share a brief summary (at least 10 characters).';
+                : 'Please share a brief note (at least 10 characters).';
             render();
             return;
           }
@@ -1252,6 +1129,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         return;
       }
 
+      // STEP 6: Quote, Terms Acceptance & LawPay Checkout
       if (s === 'quote') {
         if (state.busy && !state.quote) {
           cardEl.innerHTML = `<div class="ff-step-heading">${esc(c.crunching)}</div>`;
@@ -1425,15 +1303,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         }
         pushMessage(
           'assistant',
-          data.reply || (state.lang === 'es' ? '¿En qué paso desea continuar?' : 'How can I help you with the next step?')
+          data.reply || (state.lang === 'es' ? '¿Cómo puedo ayudarle con el siguiente paso?' : 'How can I help with the next step?')
         );
       } catch {
         thinkingEl.remove();
         pushMessage(
           'assistant',
           state.lang === 'es'
-            ? 'Puede continuar usando la tarjeta de pasos abajo o llamarnos al 877-227-2872.'
-            : 'You can continue with the step card below, or call our team directly at 877-227-2872.'
+            ? 'Puede continuar abajo o llamarnos directamente al 877-227-2872.'
+            : 'You can continue right below, or call our team directly at 877-227-2872.'
         );
       } finally {
         state.busy = false;
@@ -1445,7 +1323,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     });
 
     langToggle?.addEventListener('click', () => {
+      const prevLang = state.lang;
       state.lang = state.lang === 'es' ? 'en' : 'es';
+      if (state.messages.length === 1 && state.messages[0].content === COPY[prevLang].welcome) {
+        state.messages[0].content = COPY[state.lang].welcome;
+      }
       persist();
       render();
     });
@@ -1494,11 +1376,17 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         ) {
           return 'userInfo';
         }
-        if (!intakeObj.userGoal) return 'userGoal';
-        if (!intakeObj.lawsuitState || !intakeObj.creditor) return 'lawsuitDetails';
-        if (!intakeObj.creditorType) return 'creditorType';
-        if (!intakeObj.debtAmount || Number(intakeObj.debtAmount) <= 1) return 'debtAmount';
-        if (!intakeObj.debtType) return 'debtType';
+        if (
+          !intakeObj.debtAmount ||
+          Number(intakeObj.debtAmount) <= 1 ||
+          !intakeObj.creditor ||
+          !intakeObj.lawsuitState
+        ) {
+          return 'caseBasics';
+        }
+        if (!intakeObj.debtType || !intakeObj.creditorType || !intakeObj.userGoal) {
+          return 'caseProfile';
+        }
         if (!intakeObj.additionalInfo || String(intakeObj.additionalInfo).trim().length < 10) return 'additionalInfo';
         return 'quote';
       }
@@ -1510,12 +1398,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         }
         if (prefill && typeof prefill === 'object') {
           const cleaned = { ...prefill };
-          if (cleaned.creditor) {
-            cleaned.creditor = resolveCreditorName(cleaned.creditor);
-          }
-          if (cleaned.phone) {
-            cleaned.phone = String(cleaned.phone).replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
-          }
+          if (cleaned.creditor) cleaned.creditor = resolveCreditorName(cleaned.creditor);
+          if (cleaned.phone) cleaned.phone = String(cleaned.phone).replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
           state.intake = { ...state.intake, ...cleaned };
           state.quote = null;
           state.accepted = null;
@@ -1535,7 +1419,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         setOpen(true);
       };
 
-      // Intercept any CTA marked with data-open-signup-bot
       document.addEventListener('click', (ev) => {
         const trigger = ev.target?.closest?.('[data-open-signup-bot]');
         if (!trigger) return;

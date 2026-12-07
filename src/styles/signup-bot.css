@@ -238,13 +238,59 @@
   color: #64748b;
 }
 
-/* Interactive structured step card */
+/* Interactive structured quick-reply card (no redundant heading) */
 .ff-step-card {
   background: #ffffff;
-  border: 1.5px solid rgba(8, 75, 82, 0.22);
+  border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 18px;
-  box-shadow: 0 6px 20px rgba(8, 75, 82, 0.08);
+  padding: 14px 16px;
+  box-shadow: 0 4px 14px rgba(8, 75, 82, 0.06);
+}
+
+.ff-pill-group {
+  margin-bottom: 12px;
+}
+
+.ff-pill-group:last-of-type {
+  margin-bottom: 4px;
+}
+
+.ff-pill-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.ff-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ff-pill-btn {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e2430;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.ff-pill-btn:hover {
+  border-color: #084b52;
+  background: rgba(8, 75, 82, 0.05);
+}
+
+.ff-pill-btn[data-selected="true"] {
+  border-color: #084b52;
+  background: #084b52;
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .ff-step-heading {

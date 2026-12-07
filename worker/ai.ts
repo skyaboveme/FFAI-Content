@@ -37,11 +37,18 @@ export function getNextIncompleteStep(intake: SignupIntake): string {
   ) {
     return 'userInfo';
   }
-  if (!intake.userGoal) return 'userGoal';
-  if (!intake.lawsuitState || !intake.creditor) return 'lawsuitDetails';
-  if (!intake.creditorType) return 'creditorType';
-  if (!intake.debtAmount || !Number.isFinite(intake.debtAmount) || intake.debtAmount <= 1) return 'debtAmount';
-  if (!intake.debtType) return 'debtType';
+  if (
+    !intake.debtAmount ||
+    !Number.isFinite(intake.debtAmount) ||
+    intake.debtAmount <= 1 ||
+    !intake.creditor ||
+    !intake.lawsuitState
+  ) {
+    return 'caseBasics';
+  }
+  if (!intake.debtType || !intake.creditorType || !intake.userGoal) {
+    return 'caseProfile';
+  }
   if (!intake.additionalInfo || intake.additionalInfo.trim().length < 10) return 'additionalInfo';
   return 'quote';
 }
@@ -204,35 +211,24 @@ function humanizeReply(text: string): string {
 function deterministicFallbackReply(locale: Locale, nextStep: string): string {
   if (locale === 'es') {
     const map: Record<string, string> = {
-      debtCollectorAction:
-        'Hola, soy Hope de The Fullman Firm. Con mucho gusto le ayudo a obtener su cotización en línea. Primero, ¿qué está haciendo el cobrador de deudas ahora mismo?',
+      debtCollectorAction: '¡Hola! Soy Hope de The Fullman Firm. ¿Cómo podemos ayudarle hoy?',
       userInfo:
-        'La buena noticia es que llegó al lugar correcto. Por favor comparta su nombre completo, mejor teléfono de 10 dígitos y correo electrónico abajo.',
-      userGoal: '¿Cuál es su objetivo principal en este caso?',
-      lawsuitDetails: 'Indique el estado donde se presentó la demanda (California) y el nombre del acreedor o demandante.',
-      creditorType: '¿Qué tipo de acreedor o demandante presentó el reclamo?',
-      debtAmount: '¿Cuánto afirma el cobrador de deudas que usted debe actualmente?',
-      debtType: '¿Esta deuda es personal o de negocio (LLC, corporación, fideicomiso)?',
-      additionalInfo: 'Por último, cuéntenos brevemente su versión de los hechos para preparar su cotización.',
-      quote: 'Ya tengo todos sus datos. Haga clic abajo para ver su cotización de tarifa fija y opciones de pago.',
+        'La buena noticia es que llegó al lugar correcto. Por favor comparta su nombre completo, mejor teléfono y correo electrónico abajo.',
+      caseBasics: '¿Cuánto dicen que debe ahora y quién es el acreedor o cobrador de deudas?',
+      caseProfile: 'Solo tres selecciones rápidas abajo para calcular su tarifa exacta.',
+      additionalInfo: 'Por último, cuénteme brevemente qué pasó y cuándo ocurrió para preparar su cotización.',
+      quote: 'Ya tengo todos sus datos. Haga clic abajo para ver su cotización y opciones de pago.',
     };
     return map[nextStep] ?? map.debtCollectorAction;
   }
   const map: Record<string, string> = {
-    debtCollectorAction:
-      "Hi! I'm Hope with The Fullman Firm. I'd be happy to walk you through getting your quote and getting protected. First, what is the debt collector doing right now?",
+    debtCollectorAction: "Hi, I'm Hope with The Fullman Firm! How may I help you today?",
     userInfo:
-      "The good news is you're in the right place! Please share your full name, best 10-digit phone number, and email below.",
-    userGoal: 'What is your main goal with this case? Are you hoping to settle, fight it, or still figuring out your options?',
-    lawsuitDetails:
-      'Please confirm the state where the lawsuit was filed (we defend California cases) and the creditor or plaintiff listed on your papers.',
-    creditorType: 'What type of creditor or plaintiff is suing you?',
-    debtAmount: 'How much does the debt collector claim you owe right now?',
-    debtType: 'Is this a personal debt or a business debt (LLC, Corp, Trust)?',
-    additionalInfo:
-      'Finally, share a quick summary of your side of the story so our attorneys have the full picture.',
-    quote:
-      "You've given me everything we need! Click the button below to see your personalized quote and included services.",
+      "The good news is you're in the right place! What's your full name, best callback number, and email?",
+    caseBasics: 'How much do they say you owe, and who is the creditor or debt collector?',
+    caseProfile: 'Just three quick taps below so I can put together your exact quote.',
+    additionalInfo: 'Last quick question: tell me briefly what happened and when so our attorneys have the full picture.',
+    quote: "You've given me everything I need! Click below to see your personalized quote and LawPay options.",
   };
   return map[nextStep] ?? map.debtCollectorAction;
 }
