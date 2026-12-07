@@ -307,7 +307,7 @@ const jsonLdString = JSON.stringify({
 
     <Footer lang={lang} />
     <StickyMobileBar lang={lang} />
-    {activePath !== '/signup' && activePath !== '/es/registro' && (
+    {activePath !== '/signup' && activePath !== '/es/registro' && activePath !== '/' && activePath !== '/es' && (
       <SignupBot mode="drawer" lang={lang} />
     )}
   </body>

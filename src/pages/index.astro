@@ -10,6 +10,7 @@ import LiveResultsTicker from '../components/LiveResultsTicker.astro';
 import GarnishmentRiskCalculator from '../components/GarnishmentRiskCalculator.astro';
 import Timeline30Days from '../components/Timeline30Days.astro';
 import LeadTriageForm from '../components/LeadTriageForm.astro';
+import HopeHomeShowcase from '../components/HopeHomeShowcase.astro';
 
 import { COLLECTORS } from '../data/collectors';
 import { CASE_RESULTS } from '../data/results';
@@ -66,6 +67,9 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       <p class="hero-lead">
         When served with a California Superior Court summons, you have a strict 30-day window to respond. We audit collector complaints for missing chain of title, assert statutory affirmative defenses, and eliminate unlawful debt.
       </p>
+
+      <!-- Live Embedded Hope Intake & Instant Quote Spotlight -->
+      <HopeHomeShowcase lang="en" />
 
       <!-- Standardized Quotable Direct Answer Block (51 Words) -->
       <DirectAnswer

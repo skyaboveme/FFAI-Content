@@ -3,6 +3,7 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import DeadlineCalculatorEs from '../../components/DeadlineCalculatorEs.astro';
+import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
 import CtaStrip from '../../components/CtaStrip.astro';
 import FaqList from '../../components/FaqList.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
@@ -48,6 +49,8 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
         <span class="badge">Código de Proc. Civil § 412.20</span>
       </div>
       <h1 class="page-h1">¿Lo demandó un cobrador de deudas en California? Tiene 30 días para responder</h1>
+
+      <HopeHomeShowcase lang="es" />
 
       <DirectAnswer
         answer="Si le entregaron un citatorio por una deuda en California, tiene exactamente 30 días calendario para presentar una Respuesta escrita (Formulario PLD-C-010) ante el Tribunal Superior (Código de Proc. Civil § 412.20). Si no responde, el demandante puede obtener una sentencia en rebeldía que permite embargos de salario, gravámenes bancarios y 10% de interés anual."

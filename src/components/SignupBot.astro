@@ -19,9 +19,17 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       aria-haspopup="dialog"
       aria-controls={instanceId}
     >
-      <span class="ff-bot-launcher-dot" aria-hidden="true"></span>
-      <span data-ff-launcher-label>
-        {lang === 'es' ? 'Chatea con Hope' : 'Chat with Hope'}
+      <span class="ff-bot-launcher-avatar" aria-hidden="true">
+        <img src="/images/hope-avatar.jpg" alt="" width="34" height="34" />
+        <span class="ff-launcher-online-dot"></span>
+      </span>
+      <span class="ff-launcher-text-wrap">
+        <span class="ff-launcher-title" data-ff-launcher-label>
+          {lang === 'es' ? 'Chatea con Hope' : 'Chat with Hope'}
+        </span>
+        <span class="ff-launcher-sub">
+          {lang === 'es' ? 'Cotización en 60 seg.' : '60-sec defense quote'}
+        </span>
       </span>
     </button>
     <div class="ff-bot-backdrop" id="ff-bot-backdrop" data-open="false"></div>
@@ -40,7 +48,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   <header class="ff-bot-header">
     <div class="ff-bot-brand">
       <div class="ff-bot-avatar" aria-hidden="true">
-        H
+        <img src="/images/hope-avatar.jpg" alt="Hope" width="44" height="44" />
         <span class="ff-avatar-online"></span>
       </div>
       <div>
@@ -533,7 +541,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const showAvatar = !prev || prev.role !== 'assistant';
           return `
             <div class="ff-msg-row-assistant">
-              <div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">H</div>
+              <div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">
+                <img src="/images/hope-avatar.jpg" alt="" width="28" height="28" />
+              </div>
               <div class="ff-msg ff-msg-assistant">${esc(m.content)}</div>
             </div>
           `;
@@ -556,7 +566,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       row.className = 'ff-msg-row-assistant';
       const label = state.lang === 'es' ? 'Hope está escribiendo' : 'Hope is typing';
       row.innerHTML = `
-        <div class="ff-msg-mini-avatar" aria-hidden="true">H</div>
+        <div class="ff-msg-mini-avatar" aria-hidden="true">
+          <img src="/images/hope-avatar.jpg" alt="" width="28" height="28" />
+        </div>
         <div class="ff-msg ff-msg-assistant ff-typing-bubble" aria-live="polite">
           <span class="ff-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
           <span>${esc(label)}</span>
@@ -597,7 +609,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           row.className = 'ff-msg-row-assistant';
           const prev = state.messages[state.messages.length - 1];
           const showAvatar = !prev || prev.role !== 'assistant';
-          row.innerHTML = `<div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">H</div>`;
+          row.innerHTML = `<div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true"><img src="/images/hope-avatar.jpg" alt="" width="28" height="28" /></div>`;
 
           const bubble = document.createElement('div');
           bubble.className = 'ff-msg ff-msg-assistant';
@@ -1437,6 +1449,25 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       chatInput?.focus({ preventScroll: true });
     });
 
+    function resolveCreditorName(rawName) {
+      if (!rawName) return '';
+      const norm = String(rawName).trim().toLowerCase();
+      if (!norm || !creditors.length) return String(rawName).trim();
+      const exact = creditors.find((cr) => cr.toLowerCase() === norm);
+      if (exact) return exact;
+      const starts = creditors.find((cr) => cr.toLowerCase().startsWith(norm));
+      if (starts) return starts;
+      return String(rawName).trim();
+    }
+
+    let openUi = () => {
+      const section = document.getElementById('meet-hope-section') || root;
+      const rect = section.getBoundingClientRect();
+      const top = Math.max(0, rect.top + window.scrollY - 96);
+      window.scrollTo({ top, behavior: 'smooth' });
+      setTimeout(() => chatInput?.focus({ preventScroll: true }), 350);
+    };
+
     if (mode === 'drawer') {
       const launcher = document.getElementById('ff-bot-launcher-btn');
       const backdrop = document.getElementById('ff-bot-backdrop');
@@ -1448,63 +1479,58 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           setTimeout(() => chatInput?.focus(), 220);
         }
       };
+      openUi = () => setOpen(true);
       launcher?.addEventListener('click', () => setOpen(true));
       closeBtn?.addEventListener('click', () => setOpen(false));
       backdrop?.addEventListener('click', () => setOpen(false));
       document.addEventListener('keydown', (ev) => {
         if (ev.key === 'Escape' && root.getAttribute('data-open') === 'true') setOpen(false);
       });
-
-      function resolveCreditorName(rawName) {
-        if (!rawName) return '';
-        const norm = String(rawName).trim().toLowerCase();
-        if (!norm || !creditors.length) return String(rawName).trim();
-        const exact = creditors.find((cr) => cr.toLowerCase() === norm);
-        if (exact) return exact;
-        const starts = creditors.find((cr) => cr.toLowerCase().startsWith(norm));
-        if (starts) return starts;
-        return String(rawName).trim();
-      }
-
-      window.openFullmanSignupBot = (prefill, options) => {
-        const opts = options && typeof options === 'object' ? options : {};
-        if (opts.lang === 'es' || opts.lang === 'en') {
-          state.lang = opts.lang;
-        }
-        if (prefill && typeof prefill === 'object') {
-          const cleaned = { ...prefill };
-          if (cleaned.creditor) cleaned.creditor = resolveCreditorName(cleaned.creditor);
-          if (cleaned.phone) cleaned.phone = String(cleaned.phone).replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
-          state.intake = { ...state.intake, ...cleaned };
-          state.quote = null;
-          state.accepted = null;
-          state.error = null;
-          capturePartialLeadIfReady();
-        }
-        if (opts.introMessage) {
-          const last = state.messages[state.messages.length - 1];
-          if (!last || last.content !== opts.introMessage) {
-            state.messages.push({ role: 'assistant', content: opts.introMessage });
-          }
-        }
-        persist();
-        render();
-        setOpen(true);
-      };
-
-      document.addEventListener('click', (ev) => {
-        const trigger = ev.target?.closest?.('[data-open-signup-bot]');
-        if (!trigger) return;
-        ev.preventDefault();
-        const creditor = trigger.getAttribute('data-creditor') || undefined;
-        const action = trigger.getAttribute('data-action') || undefined;
-        const prefill = {};
-        if (creditor) prefill.creditor = creditor;
-        if (action) prefill.debtCollectorAction = action;
-        const hasPrefill = Object.keys(prefill).length > 0;
-        window.openFullmanSignupBot(hasPrefill ? prefill : undefined);
-      });
     }
+
+    window.openFullmanSignupBot = (prefill, options) => {
+      const opts = options && typeof options === 'object' ? options : {};
+      if (opts.lang === 'es' || opts.lang === 'en') {
+        state.lang = opts.lang;
+      }
+      if (prefill && typeof prefill === 'object') {
+        const cleaned = { ...prefill };
+        if (cleaned.creditor) cleaned.creditor = resolveCreditorName(cleaned.creditor);
+        if (cleaned.phone) cleaned.phone = String(cleaned.phone).replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+        state.intake = { ...state.intake, ...cleaned };
+        state.quote = null;
+        state.accepted = null;
+        state.error = null;
+        if (cleaned.debtCollectorAction && state.stage === 'issue') {
+          state.stage = 'debtAndCreditor';
+          state.quickReplies = [];
+          state.showCreditorHelper = !state.intake.creditor;
+        }
+        capturePartialLeadIfReady();
+      }
+      if (opts.introMessage) {
+        const last = state.messages[state.messages.length - 1];
+        if (!last || last.content !== opts.introMessage) {
+          state.messages.push({ role: 'assistant', content: opts.introMessage });
+        }
+      }
+      persist();
+      render();
+      openUi();
+    };
+
+    document.addEventListener('click', (ev) => {
+      const trigger = ev.target?.closest?.('[data-open-signup-bot]');
+      if (!trigger) return;
+      ev.preventDefault();
+      const creditor = trigger.getAttribute('data-creditor') || undefined;
+      const action = trigger.getAttribute('data-action') || undefined;
+      const prefill = {};
+      if (creditor) prefill.creditor = creditor;
+      if (action) prefill.debtCollectorAction = action;
+      const hasPrefill = Object.keys(prefill).length > 0;
+      window.openFullmanSignupBot(hasPrefill ? prefill : undefined);
+    });
 
     loadConfig().then((cfg) => {
       creditors = Array.isArray(cfg.creditors) ? cfg.creditors : [];

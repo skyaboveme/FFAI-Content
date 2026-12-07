@@ -1,0 +1,231 @@
+---
+import SignupBot from './SignupBot.astro';
+
+interface Props {
+  lang?: 'en' | 'es';
+}
+
+const { lang = 'en' } = Astro.props;
+const isEs = lang === 'es';
+---
+
+<section id="meet-hope-section" class="hope-showcase" aria-label={isEs ? 'Hable con Hope ahora' : 'Chat with Hope now'}>
+  <div class="hope-showcase-grid">
+    <aside class="hope-portrait-panel">
+      <div class="hope-live-pill">
+        <span class="hope-live-dot" aria-hidden="true"></span>
+        <span>{isEs ? 'Evaluación en Vivo · Respuesta Inmediata' : 'Live Case Check · Instant Quote'}</span>
+      </div>
+
+      <div class="hope-sketch-frame">
+        <img
+          src="/images/hope-attorney-sketch.jpg"
+          alt={isEs
+            ? 'Ilustración a pluma de Hope, especialista de admisión legal de The Fullman Firm con su iPad'
+            : 'Pen and ink illustration of Hope at The Fullman Firm holding an iPad'}
+          width="320"
+          height="320"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+
+      <div class="hope-portrait-copy">
+        <h2 class="hope-portrait-heading">
+          {isEs ? 'Hable con Hope ahora' : 'Talk to Hope Right Now'}
+        </h2>
+        <p class="hope-portrait-sub">
+          {isEs
+            ? 'Cuéntele qué está haciendo el cobrador de deudas para ver sus opciones en California y su tarifa fija exacta en 60 segundos.'
+            : "Tell Hope what the debt collector is doing to see how our California attorneys can protect you and get your exact flat-fee quote in about 60 seconds."}
+        </p>
+
+        <ul class="hope-trust-points">
+          <li>{isEs ? 'Tarifa fija clara (pago único o Pay Later)' : 'Clear flat fee (upfront or Pay Later)'}</li>
+          <li>{isEs ? 'Sin afectar su puntaje de crédito' : 'Zero credit impact to check your quote'}</li>
+          <li>{isEs ? 'Abogados con licencia en California desde 2005' : 'CA State Bar defense attorneys since 2005'}</li>
+        </ul>
+
+        <div class="hope-portrait-call">
+          <span>{isEs ? '¿Prefiere hablar por teléfono?' : 'Prefer to talk by phone?'}</span>
+          <a href="tel:+18772272872">877-227-2872</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="hope-chat-column">
+      <SignupBot mode="page" lang={lang} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hope-showcase {
+    margin: 2rem 0 2.5rem;
+    scroll-margin-top: 96px;
+  }
+
+  .hope-showcase-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 960px) {
+    .hope-showcase-grid {
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  .hope-portrait-panel {
+    background: #ffffff;
+    border: 1px solid var(--border-medium, #cbd5e1);
+    border-top: 4px solid #084b52;
+    border-radius: 18px;
+    padding: 1.4rem 1.35rem 1.5rem;
+    box-shadow: 0 12px 34px rgba(8, 75, 82, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hope-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #f0fdfa;
+    border: 1px solid rgba(8, 75, 82, 0.22);
+    color: #084b52;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 0.9rem;
+  }
+
+  .hope-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+  }
+
+  .hope-sketch-frame {
+    width: 100%;
+    max-width: 245px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto 0.75rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .hope-sketch-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .hope-portrait-copy {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .hope-portrait-heading {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: 1.38rem;
+    color: #084b52;
+    margin: 0 0 0.45rem;
+    line-height: 1.25;
+  }
+
+  .hope-portrait-sub {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.55;
+    margin: 0 0 1rem;
+  }
+
+  .hope-trust-points {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.15rem;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .hope-trust-points li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 0.83rem;
+    color: #1e2430;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  .hope-trust-points li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #d49438;
+    font-weight: 800;
+  }
+
+  .hope-portrait-call {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.82rem;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hope-portrait-call a {
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #084b52;
+    text-decoration: none;
+  }
+
+  .hope-portrait-call a:hover {
+    text-decoration: underline;
+  }
+
+  .hope-chat-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hope-chat-column :global(.ff-bot-page-shell) {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    min-height: 580px;
+    height: 100%;
+  }
+
+  @media (max-width: 959px) {
+    .hope-portrait-panel {
+      padding: 1.15rem;
+    }
+
+    .hope-sketch-frame {
+      max-width: 190px;
+    }
+  }
+</style>
