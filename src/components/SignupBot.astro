@@ -571,18 +571,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quote = data;
         state.busy = false;
         if (data.qualified) {
-          const feeFmt = `$${Number(data.flatFee + data.installmentFee).toLocaleString('en-US')}`;
-          const name = state.intake.firstName ? `${state.intake.firstName}, ` : '';
+          const name = state.intake.firstName ? `, ${state.intake.firstName}` : '';
           pushMessage(
             'assistant',
             state.lang === 'es'
-              ? `¡Excelentes noticias, ${name}su cotización personalizada está lista! Su tarifa fija es ${feeFmt} más un Bono por Ahorro del ${data.savingsBonusPct}% solo sobre lo que logremos ahorrarle. Puede pagar de una sola vez o elegir un plan Pay Later en LawPay. Solo firme abajo para ir al pago seguro.`
-              : `Great news, ${name}your personalized quote is ready! Your flat fee is ${feeFmt} plus a ${data.savingsBonusPct}% Savings Bonus based only on what we actually save you. You can pay upfront or choose a flexible Pay Later option on LawPay. Just type your name below to agree and head to checkout!`
+              ? `¡Buenas noticias${name}, podemos protegerle! Aquí tiene su precio y cotización:`
+              : `Good news${name}, we can protect you! Here is your price and quote:`
           );
         }
         persist();
         render();
-        scrollBottom();
+        requestAnimationFrame(() => {
+          cardEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
       } catch {
         state.busy = false;
         state.error =
@@ -1188,16 +1189,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
         cardEl.innerHTML = `
           <div class="ff-quote-banner">
-            <h4>${esc(c.quoteBannerTitle)}</h4>
-            <p>${esc(c.quoteBannerBody)}</p>
-          </div>
-          <div class="ff-quote-meta">
-            <div><strong>${state.lang === 'es' ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
-            <div><strong>${state.lang === 'es' ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
-            <div><strong>${state.lang === 'es' ? 'Cliente:' : 'Client:'}</strong> ${esc(fullName)}</div>
-            <div><strong>${state.lang === 'es' ? 'Acreedor:' : 'Plaintiff:'}</strong> ${esc(state.intake.creditor)}</div>
-            <div><strong>${state.lang === 'es' ? 'Deuda:' : 'Debt:'}</strong> $${Number(state.intake.debtAmount).toLocaleString('en-US')}</div>
-            <div><strong>${state.lang === 'es' ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
+            <h4>${state.lang === 'es' ? 'Buenas noticias, podemos protegerle.' : 'Good news, we can protect you.'}</h4>
+            <p>${
+              state.lang === 'es'
+                ? 'Una tarifa fija clara cubre toda su defensa en California. Pague de una sola vez o use Pay Later en LawPay.'
+                : 'One clear flat fee covers your full California defense. Pay upfront or use flexible Pay Later options on LawPay.'
+            }</p>
           </div>
           <div class="ff-fee-cards">
             <div class="ff-fee-card">
@@ -1214,10 +1211,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             <div class="ff-fee-card">
               <div class="ff-fee-label">${state.lang === 'es' ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
               <div class="ff-fee-value">${esc(q.savingsBonusPct)}%</div>
-              <div class="ff-fee-note">${state.lang === 'es' ? 'de lo que le ahorremos' : 'of whatever we save you'}</div>
+              <div class="ff-fee-note">${state.lang === 'es' ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
             </div>
           </div>
-          <p class="ff-step-sub" style="margin-bottom:8px;">${esc(c.almostDone)}</p>
+          <p class="ff-step-sub" style="font-size:0.78rem;margin-bottom:12px;">
+            * ${
+              state.lang === 'es'
+                ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el monto final del acuerdo.'
+                : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and the settlement amount.'
+            }
+          </p>
+          <div class="ff-quote-meta">
+            <div><strong>${state.lang === 'es' ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
+            <div><strong>${state.lang === 'es' ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
+            <div><strong>${state.lang === 'es' ? 'Cliente:' : 'Client:'}</strong> ${esc(fullName)}</div>
+            <div><strong>${state.lang === 'es' ? 'Acreedor:' : 'Plaintiff:'}</strong> ${esc(state.intake.creditor)}</div>
+            <div><strong>${state.lang === 'es' ? 'Deuda:' : 'Debt:'}</strong> $${Number(state.intake.debtAmount).toLocaleString('en-US')}</div>
+            <div><strong>${state.lang === 'es' ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
+          </div>
           <ul class="ff-services-list">
             ${services.map((item) => `<li>${esc(item)}</li>`).join('')}
           </ul>
@@ -1230,7 +1241,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             </label>
             ${errHtml}
             <button type="submit" class="ff-btn-primary" style="width:100%;" ${state.busy ? 'disabled' : ''}>
-              ${state.busy ? (state.lang === 'es' ? 'Procesando...' : 'Processing...') : esc(c.finishPay)}
+              ${
+                state.busy
+                  ? state.lang === 'es'
+                    ? 'Redirigiendo a LawPay...'
+                    : 'Redirecting to LawPay...'
+                  : state.lang === 'es'
+                    ? `ACEPTAR E IR A LAWPAY ($${totalDisplay}) →`
+                    : `ACCEPT & PROCEED TO LAWPAY ($${totalDisplay}) →`
+              }
             </button>
             <div class="ff-pay-note">
               <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
@@ -1253,8 +1272,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             return;
           }
           await submitAcceptance(name);
-          if (state.accepted && (state.accepted.lawpayUrl || q.lawpayUrl)) {
-            window.open(state.accepted.lawpayUrl || q.lawpayUrl, '_blank', 'noopener,noreferrer');
+          const payUrl = state.accepted?.lawpayUrl || q.lawpayUrl;
+          if (state.accepted && payUrl) {
+            window.location.href = payUrl;
           }
         });
       }
