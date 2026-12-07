@@ -36,17 +36,14 @@ const isEs = lang === 'es';
     </div>
 
     <div class="ff-wiz-progress">
-      <div class="ff-wiz-steps" data-wiz-steps>
-        <span class="ff-wstep is-active" data-wstep="1">{isEs ? '1. Situación' : '1. Situation'}</span>
-        <span class="ff-wstep" data-wstep="2">{isEs ? '2. Deuda y Acreedor' : '2. Debt & Creditor'}</span>
-        <span class="ff-wstep" data-wstep="3">{isEs ? '3. Contacto' : '3. Contact Info'}</span>
-        <span class="ff-wstep" data-wstep="4">{isEs ? '4. Cotización y LawPay' : '4. Quote & LawPay'}</span>
+      <div class="ff-wiz-step-counter-row">
+        <span class="ff-wiz-step-counter" data-wiz-step-label>
+          {isEs ? 'Pregunta 1 de 7' : 'Question 1 of 7'}
+        </span>
+        <span class="ff-bot-progress-label" data-wiz-eta>{isEs ? '~60 seg.' : '~60 sec'}</span>
       </div>
-      <div class="ff-progress-bar-row">
-        <div class="ff-bot-progress-track">
-          <div class="ff-bot-progress-fill" data-wiz-fill style="width:20%;"></div>
-        </div>
-        <span class="ff-bot-progress-label" data-wiz-eta>{isEs ? '~45 seg.' : '~45 sec'}</span>
+      <div class="ff-bot-progress-track">
+        <div class="ff-bot-progress-fill" data-wiz-fill style="width:14%;"></div>
       </div>
     </div>
   </header>
@@ -66,7 +63,7 @@ const isEs = lang === 'es';
 
 <style is:global>
   .ff-wiz-shell {
-    max-width: 780px;
+    max-width: 720px;
     margin: 0 auto;
     background: #ffffff;
     border: 1px solid #cbd5e1;
@@ -133,27 +130,19 @@ const isEs = lang === 'es';
     gap: 7px;
   }
 
-  .ff-wiz-steps {
+  .ff-wiz-step-counter-row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 10px;
   }
 
-  .ff-wstep {
-    font-size: 0.73rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.65);
-  }
-
-  .ff-wstep.is-active {
-    color: #facc87;
+  .ff-wiz-step-counter {
+    font-size: 0.76rem;
     font-weight: 700;
-  }
-
-  .ff-wstep.is-done {
-    color: #a7f3d0;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
   }
 
   .ff-wiz-progress .ff-bot-progress-track {
@@ -165,29 +154,49 @@ const isEs = lang === 'es';
   }
 
   .ff-wiz-body {
-    padding: 24px;
+    padding: 28px 26px;
+  }
+
+  .ff-wiz-step-panel {
+    animation: ffWizFadeIn 0.24s ease-out;
+  }
+
+  @keyframes ffWizFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .ff-wiz-step-h3 {
     margin: 0 0 6px;
     font-family: var(--font-heading, 'Outfit', sans-serif);
-    font-size: 1.24rem;
+    font-size: clamp(1.25rem, 2.5vw, 1.45rem);
     color: #053338;
-    line-height: 1.3;
+    line-height: 1.28;
   }
 
   .ff-wiz-step-lead {
-    margin: 0 0 18px;
-    font-size: 0.92rem;
+    margin: 0 0 20px;
+    font-size: 0.93rem;
     color: #475569;
     line-height: 1.5;
   }
 
-  /* Step 1 Option Cards */
+  /* Option Cards */
   .ff-wiz-option-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .ff-wiz-option-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .ff-wiz-option-card {
@@ -196,7 +205,7 @@ const isEs = lang === 'es';
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 15px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -240,14 +249,16 @@ const isEs = lang === 'es';
   }
 
   .ff-wiz-opt-title {
+    display: block;
     font-family: var(--font-heading, 'Outfit', sans-serif);
-    font-size: 0.98rem;
+    font-size: 0.99rem;
     font-weight: 700;
     color: #053338;
     line-height: 1.25;
   }
 
   .ff-wiz-opt-desc {
+    display: block;
     font-size: 0.82rem;
     color: #475569;
     margin-top: 2px;
@@ -268,10 +279,17 @@ const isEs = lang === 'es';
     gap: 16px;
   }
 
+  .ff-wiz-amount-input {
+    font-size: 1.35rem !important;
+    font-weight: 700 !important;
+    padding-top: 14px !important;
+    padding-bottom: 14px !important;
+  }
+
   .ff-wiz-chip-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
     margin-top: 8px;
   }
 
@@ -280,8 +298,8 @@ const isEs = lang === 'es';
     color: #084b52;
     border: 1px solid #cbd5e1;
     border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 0.77rem;
+    padding: 7px 13px;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -295,81 +313,262 @@ const isEs = lang === 'es';
     border-color: #084b52;
   }
 
-  .ff-wiz-chip-more {
-    background: #ffffff;
-    border-style: dashed;
-    color: #475569;
-  }
-
-  .ff-wiz-seg-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .ff-wiz-seg-btn {
-    text-align: left;
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 11px 14px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .ff-wiz-seg-btn strong {
-    display: block;
-    font-size: 0.9rem;
-    color: #053338;
-  }
-
-  .ff-wiz-seg-btn span {
-    display: block;
-    font-size: 0.76rem;
-    color: #64748b;
-    margin-top: 2px;
-  }
-
-  .ff-wiz-seg-btn.is-active {
-    border-color: #084b52;
-    background: #f0fdfa;
-    box-shadow: 0 0 0 2px rgba(8, 75, 82, 0.14);
-  }
-
-  .ff-wiz-ca-check {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: #1e293b;
-    padding: 10px 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-
-  .ff-wiz-ca-check input {
-    width: 17px;
-    height: 17px;
-    accent-color: #084b52;
-    cursor: pointer;
-  }
-
   .ff-wiz-nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 6px;
+    margin-top: 8px;
   }
 
   .ff-wiz-nav .ff-btn-primary {
     flex: 1;
     padding: 13px 20px;
     font-size: 0.98rem;
+  }
+
+  /* Animated Scales of Justice Loader */
+  .ff-scales-stage {
+    padding: 24px 12px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .ff-scales-emblem {
+    position: relative;
+    width: 170px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ff-scales-glow {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(250, 204, 135, 0.32) 0%, rgba(8, 75, 82, 0.06) 62%, transparent 75%);
+    animation: ffScalesPulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes ffScalesPulse {
+    0%, 100% {
+      transform: scale(0.94);
+      opacity: 0.7;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 1;
+    }
+  }
+
+  .ff-scales-svg {
+    position: relative;
+    z-index: 2;
+    width: 156px;
+    height: 142px;
+    overflow: visible;
+  }
+
+  .ff-scales-beam-group {
+    transform-origin: 100px 44px;
+    animation: ffScalesBeam 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .ff-scales-pan-left {
+    transform-origin: 42px 44px;
+    animation: ffScalesPanCounter 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .ff-scales-pan-right {
+    transform-origin: 158px 44px;
+    animation: ffScalesPanCounter 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  @keyframes ffScalesBeam {
+    0%   { transform: rotate(0deg); }
+    22%  { transform: rotate(-11deg); }
+    52%  { transform: rotate(9deg); }
+    76%  { transform: rotate(-3.5deg); }
+    92%  { transform: rotate(1deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes ffScalesPanCounter {
+    0%   { transform: rotate(0deg); }
+    22%  { transform: rotate(11deg); }
+    52%  { transform: rotate(-9deg); }
+    76%  { transform: rotate(3.5deg); }
+    92%  { transform: rotate(-1deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .ff-scales-title {
+    margin: 0;
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+    color: #053338;
+  }
+
+  .ff-scales-sub {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #475569;
+    max-width: 440px;
+  }
+
+  .ff-scales-checklist {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 390px;
+    text-align: left;
+  }
+
+  .ff-scales-checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #64748b;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    transition: all 0.25s ease;
+  }
+
+  .ff-scales-checklist li.is-active {
+    color: #053338;
+    background: #f0fdfa;
+    border-color: #99f6e4;
+  }
+
+  .ff-scales-checklist li.is-done {
+    color: #065f46;
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+  }
+
+  .ff-scales-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ff-scales-checklist li.is-active .ff-scales-dot {
+    background: #084b52;
+  }
+
+  .ff-scales-checklist li.is-done .ff-scales-dot {
+    background: #059669;
+  }
+
+  /* Flat-Fee Hero Card on Results Screen */
+  .ff-wiz-fee-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 14px;
+    margin: 16px 0 10px;
+  }
+
+  .ff-wiz-fee-hero {
+    background: linear-gradient(180deg, #fffdf7 0%, #fef9eb 100%);
+    border: 2px solid #c5a059;
+    border-radius: 16px;
+    padding: 20px 18px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .ff-wiz-fee-badge {
+    display: inline-block;
+    background: #084b52;
+    color: #facc87;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .ff-wiz-fee-big {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(2.35rem, 5vw, 3rem);
+    font-weight: 800;
+    color: #053338;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+
+  .ff-wiz-fee-monthly {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 6px 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #084b52;
+  }
+
+  .ff-wiz-fee-bonus {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .ff-wiz-bonus-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+
+  .ff-wiz-bonus-pct {
+    font-family: var(--font-serif, Georgia, serif);
+    font-size: clamp(1.9rem, 3.6vw, 2.35rem);
+    font-weight: 800;
+    color: #053338;
+    line-height: 1.1;
+  }
+
+  .ff-wiz-bonus-note {
+    font-size: 0.82rem;
+    color: #475569;
   }
 
   .ff-wiz-footer {
@@ -407,19 +606,16 @@ const isEs = lang === 'es';
     }
 
     .ff-wiz-body {
-      padding: 18px 16px;
+      padding: 20px 16px;
     }
 
     .ff-wiz-footer {
       padding: 12px 16px;
     }
 
-    .ff-wiz-seg-grid {
+    .ff-wiz-option-grid-2,
+    .ff-wiz-fee-grid {
       grid-template-columns: 1fr;
-    }
-
-    .ff-wiz-steps {
-      font-size: 0.68rem;
     }
   }
 </style>
@@ -432,13 +628,15 @@ const isEs = lang === 'es';
 
   const lang = root.getAttribute('data-lang') === 'es' ? 'es' : 'en';
   const isEs = lang === 'es';
-  const STORAGE_KEY = `ffai_pure_form_v1_${lang}`;
+  const STORAGE_KEY = `ffai_pure_form_v2_${lang}`;
 
   const bodyEl = root.querySelector('[data-wiz-body]');
   const fillEl = root.querySelector('[data-wiz-fill]');
   const etaEl = root.querySelector('[data-wiz-eta]');
-  const stepEls = root.querySelectorAll('[data-wstep]');
+  const stepLabelEl = root.querySelector('[data-wiz-step-label]');
   const resetBtn = root.querySelector('[data-wiz-reset]');
+
+  const TOTAL_QUESTIONS = 7;
 
   const ATTORNEYS = [
     { name: 'Adam C. Fullman', bar: 'CA Bar #211910', photo: '/images/attorney-adam.jpg' },
@@ -562,7 +760,8 @@ const isEs = lang === 'es';
 
   function defaultState() {
     return {
-      step: 1, // 1=issue, 2=debt+creditor+type, 3=contact, 4=quote, 'underMin', 'outsideCa'
+      // Steps: 1=situation, 2=contact(early), 3=california, 4=amount, 5=creditor, 6=debtType, 7=timing+notes, 'calculating', 8=results, 'underMin', 'outsideCa'
+      step: 1,
       intake: {
         debtCollectorAction: '',
         userGoal: "I'm not sure yet",
@@ -577,7 +776,6 @@ const isEs = lang === 'es';
         phone: '',
         email: '',
       },
-      amountMoreExpanded: false,
       quote: null,
       accepted: null,
       busy: false,
@@ -594,6 +792,7 @@ const isEs = lang === 'es';
         state = {
           ...defaultState(),
           ...parsed,
+          step: parsed.step === 'calculating' ? 7 : parsed.step,
           intake: {
             ...defaultState().intake,
             ...parsed.intake,
@@ -614,7 +813,7 @@ const isEs = lang === 'es';
       sessionStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          step: state.step,
+          step: state.step === 'calculating' ? 7 : state.step,
           intake: state.intake,
           quote: state.quote,
           accepted: state.accepted,
@@ -635,13 +834,6 @@ const isEs = lang === 'es';
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;
-  }
-
-  function isKnownDebtBuyer(name) {
-    const n = String(name || '').toLowerCase();
-    return /(midland|portfolio recovery|pra group|lvnv|cavalry|jefferson capital|unifund|crown asset|velocity|resurgent|jh portfolio|absolute resolutions|achievable solutions|encore|persolve|cascade capital|galaxy|credit corp)/.test(
-      n
-    );
   }
 
   function parseAmount(raw) {
@@ -666,42 +858,151 @@ const isEs = lang === 'es';
     }
   }
 
+  function capturePartialLead() {
+    if (!state.intake.phone && !state.intake.email) return;
+    const combinedNotes = [state.intake.timing, state.intake.additionalInfo].filter(Boolean).join('. ');
+    fetch('/api/signup/partial', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        intake: {
+          debtCollectorAction: state.intake.debtCollectorAction,
+          firstName: state.intake.firstName,
+          lastName: state.intake.lastName,
+          phone: state.intake.phone,
+          email: state.intake.email,
+          userGoal: state.intake.userGoal,
+          lawsuitState: state.intake.lawsuitState,
+          creditor: state.intake.creditor || undefined,
+          debtAmount: state.intake.debtAmount || undefined,
+          debtType: state.intake.debtType,
+          additionalInfo: combinedNotes || undefined,
+        },
+        locale: lang,
+        sourcePage: window.location.pathname,
+      }),
+    }).catch(() => {});
+  }
+
   function updateProgress() {
-    let pct = 20;
-    let activeStep = 1;
-    let eta = isEs ? '~45 seg.' : '~45 sec';
+    let pct = 14;
+    let label = isEs ? `Pregunta 1 de ${TOTAL_QUESTIONS}` : `Question 1 of ${TOTAL_QUESTIONS}`;
+    let eta = isEs ? '~60 seg.' : '~60 sec';
 
     if (state.accepted) {
       pct = 100;
-      activeStep = 4;
-      eta = isEs ? 'Acuerdo listo ✓' : 'Agreement saved ✓';
-    } else if (state.step === 4 && state.quote) {
-      pct = 94;
-      activeStep = 4;
-      eta = isEs ? 'Cotización lista' : 'Quote ready';
-    } else if (state.step === 3) {
-      pct = 75;
-      activeStep = 3;
-      eta = isEs ? '~15 seg.' : '~15 sec left';
-    } else if (state.step === 2) {
-      pct = 48;
-      activeStep = 2;
-      eta = isEs ? '~30 seg.' : '~30 sec left';
+      label = isEs ? 'Inscripción Lista' : 'Sign-Up Complete';
+      eta = isEs ? 'Acuerdo guardado ✓' : 'Agreement saved ✓';
+    } else if (state.step === 8 && state.quote) {
+      pct = 100;
+      label = isEs ? 'Su Cotización Fija' : 'Your Flat-Fee Quote';
+      eta = isEs ? 'Cotización lista ✓' : 'Quote ready ✓';
+    } else if (state.step === 'calculating') {
+      pct = 96;
+      label = isEs ? 'Calculando Cotización...' : 'Calculating Quote...';
+      eta = isEs ? 'Un momento...' : 'Just a moment...';
     } else if (state.step === 'underMin' || state.step === 'outsideCa') {
       pct = 100;
-      activeStep = 2;
-      eta = isEs ? 'Recomendación' : 'Recommendation';
+      label = isEs ? 'Recomendación' : 'Recommendation';
+      eta = isEs ? 'Listo' : 'Done';
+    } else if (typeof state.step === 'number') {
+      const s = Math.min(Math.max(state.step, 1), TOTAL_QUESTIONS);
+      pct = Math.round((s / TOTAL_QUESTIONS) * 90);
+      label = isEs ? `Pregunta ${s} de ${TOTAL_QUESTIONS}` : `Question ${s} of ${TOTAL_QUESTIONS}`;
+      const secLeft = Math.max(10, (TOTAL_QUESTIONS - s + 1) * 8);
+      eta = isEs ? `~${secLeft} seg.` : `~${secLeft} sec left`;
     }
 
     if (fillEl) fillEl.style.width = `${pct}%`;
+    if (stepLabelEl) stepLabelEl.textContent = label;
     if (etaEl) etaEl.textContent = eta;
     if (resetBtn) resetBtn.hidden = state.step === 1 && !state.quote;
+  }
 
-    stepEls.forEach((el) => {
-      const n = Number(el.getAttribute('data-wstep'));
-      el.classList.toggle('is-active', n === activeStep);
-      el.classList.toggle('is-done', n < activeStep || Boolean(state.accepted));
-    });
+  async function runCalculationAndFetchQuote() {
+    state.step = 'calculating';
+    state.busy = true;
+    state.error = null;
+    render();
+    scrollTopSmooth();
+
+    const step1El = bodyEl?.querySelector('[data-scale-step="1"]');
+    const step2El = bodyEl?.querySelector('[data-scale-step="2"]');
+    const step3El = bodyEl?.querySelector('[data-scale-step="3"]');
+
+    const t1 = setTimeout(() => {
+      step1El?.classList.remove('is-active');
+      step1El?.classList.add('is-done');
+      const d1 = step1El?.querySelector('.ff-scales-dot');
+      if (d1) d1.textContent = '✓';
+      step2El?.classList.add('is-active');
+    }, 850);
+
+    const t2 = setTimeout(() => {
+      step2El?.classList.remove('is-active');
+      step2El?.classList.add('is-done');
+      const d2 = step2El?.querySelector('.ff-scales-dot');
+      if (d2) d2.textContent = '✓';
+      step3El?.classList.add('is-active');
+    }, 1650);
+
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 2400));
+    const combinedNotes = [state.intake.timing, state.intake.additionalInfo].filter(Boolean).join('. ');
+
+    const fetchPromise = fetch('/api/signup/quote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        intake: {
+          debtCollectorAction: state.intake.debtCollectorAction,
+          firstName: state.intake.firstName,
+          lastName: state.intake.lastName,
+          phone: state.intake.phone,
+          email: state.intake.email,
+          userGoal: state.intake.userGoal,
+          lawsuitState: state.intake.lawsuitState,
+          creditor: state.intake.creditor || "Don't know",
+          debtAmount: state.intake.debtAmount,
+          debtType: state.intake.debtType,
+          additionalInfo: combinedNotes,
+        },
+        locale: lang,
+        sourcePage: window.location.pathname,
+      }),
+    })
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .catch(() => ({ ok: false, networkError: true, data: null }));
+
+    const [result] = await Promise.all([fetchPromise, minDelay]);
+    clearTimeout(t1);
+    clearTimeout(t2);
+
+    if (result.networkError) {
+      state.busy = false;
+      state.step = 7;
+      state.error = isEs
+        ? 'Error de conexión. Intente de nuevo o llame al 877-227-2872.'
+        : 'Connection error. Please try again or call 877-227-2872.';
+      render();
+      return;
+    }
+
+    if (!result.ok || !result.data) {
+      state.busy = false;
+      state.step = 7;
+      state.error =
+        (result.data && result.data.error) ||
+        (isEs ? 'No se pudo generar la cotización.' : 'Could not generate your quote.');
+      render();
+      return;
+    }
+
+    state.quote = result.data;
+    state.busy = false;
+    state.step = 8;
+    persist();
+    render();
+    scrollTopSmooth();
   }
 
   function render() {
@@ -710,35 +1011,38 @@ const isEs = lang === 'es';
 
     const errHtml = state.error ? `<div class="ff-field-error">${esc(state.error)}</div>` : '';
 
+    // STEP 1: Situation
     if (state.step === 1) {
       bodyEl.innerHTML = `
-        <h3 class="ff-wiz-step-h3">${
-          isEs ? '¿Cómo podemos ayudarle a protegerse hoy?' : 'How can our California attorneys help protect you today?'
-        }</h3>
-        <p class="ff-wiz-step-lead">${
-          isEs
-            ? 'Seleccione su situación actual para comenzar. Sin llamadas de ventas, sin impacto a su crédito.'
-            : 'Choose what best describes your situation to get started. Confidential and zero credit impact.'
-        }</p>
-        <div class="ff-wiz-option-grid">
-          ${ISSUES.map(
-            (item, idx) => `
-              <button
-                type="button"
-                class="ff-wiz-option-card ${state.intake.debtCollectorAction === item.action ? 'is-selected' : ''}"
-                data-issue-idx="${idx}"
-              >
-                <span class="ff-wiz-opt-left">
-                  <span class="ff-wiz-opt-icon" aria-hidden="true">${item.icon}</span>
-                  <span>
-                    <span class="ff-wiz-opt-title">${esc(item.title)}</span>
-                    <span class="ff-wiz-opt-desc">${esc(item.desc)}</span>
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? '¿Cómo podemos ayudarle a protegerse hoy?' : 'How can our California attorneys help protect you today?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Seleccione su situación actual para comenzar. Confidencial y sin impacto a su crédito.'
+              : 'Choose what best describes your situation. Confidential and zero credit impact.'
+          }</p>
+          <div class="ff-wiz-option-grid">
+            ${ISSUES.map(
+              (item, idx) => `
+                <button
+                  type="button"
+                  class="ff-wiz-option-card ${state.intake.debtCollectorAction === item.action ? 'is-selected' : ''}"
+                  data-issue-idx="${idx}"
+                >
+                  <span class="ff-wiz-opt-left">
+                    <span class="ff-wiz-opt-icon" aria-hidden="true">${item.icon}</span>
+                    <span>
+                      <span class="ff-wiz-opt-title">${esc(item.title)}</span>
+                      <span class="ff-wiz-opt-desc">${esc(item.desc)}</span>
+                    </span>
                   </span>
-                </span>
-                <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
-              </button>
-            `
-          ).join('')}
+                  <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
+                </button>
+              `
+            ).join('')}
+          </div>
         </div>
       `;
 
@@ -758,177 +1062,334 @@ const isEs = lang === 'es';
       return;
     }
 
-    if (state.step === 'underMin') {
-      bodyEl.innerHTML = `
-        <div class="ff-referral-card">
-          <div class="ff-referral-title">${
-            isEs ? 'Mejor Opción para Deudas Menores a $7,000' : 'Better Option for Balances Under $7,000'
-          }</div>
-          <p class="ff-referral-sub">${
-            isEs
-              ? 'Nuestro despacho representa casos en California de $7,000 o más. Para deudas menores a $7,000, recomendamos Collection Defense (no son parte de nuestro despacho, pero ayudan a resolver deudas pequeñas por muy poco dinero).'
-              : 'Our law firm defends California balances of $7,000 or more. For balances under $7,000, we recommend Collection Defense (not part of our firm, but they help resolve smaller balances for very little money).'
-          }</p>
-          <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872,735">
-            ${isEs ? 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)' : 'Call Collection Defense: 877-227-2872 (Ext. 735)'}
-          </a>
-          <button type="button" class="ff-btn-secondary" style="width:100%;margin-top:6px;" data-wiz-back-step2>
-            ${isEs ? '← Corregir el monto' : '← Go back and edit amount'}
-          </button>
-        </div>
-      `;
-      bodyEl.querySelector('[data-wiz-back-step2]')?.addEventListener('click', () => {
-        state.step = 2;
-        persist();
-        render();
-      });
-      return;
-    }
-
-    if (state.step === 'outsideCa') {
-      bodyEl.innerHTML = `
-        <div class="ff-referral-card">
-          <div class="ff-referral-title">${isEs ? 'Solo Casos en California' : 'California Cases Only'}</div>
-          <p class="ff-referral-sub">${
-            isEs
-              ? 'Actualmente solo defendemos casos de deudas presentados en California. Si tiene dudas sobre dónde se presentó su caso, llámenos al 877-227-2872.'
-              : 'We currently only defend debt cases in California. If you are unsure where yours was filed, call us at 877-227-2872.'
-          }</p>
-          <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">
-            ${isEs ? 'Llamar al 877-227-2872' : 'Call 877-227-2872'}
-          </a>
-          <button type="button" class="ff-btn-secondary" style="width:100%;margin-top:6px;" data-wiz-back-step2>
-            ${isEs ? '← Volver' : '← Go back'}
-          </button>
-        </div>
-      `;
-      bodyEl.querySelector('[data-wiz-back-step2]')?.addEventListener('click', () => {
-        state.intake.lawsuitState = 'California';
-        state.step = 2;
-        persist();
-        render();
-      });
-      return;
-    }
-
+    // STEP 2: Early Contact Info
     if (state.step === 2) {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? '¿A nombre de quién preparamos su cotización?' : 'Who should we prepare your flat-fee quote for?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Sus datos son estrictamente confidenciales. Los usamos solo para preparar y enviar su cotización exacta.'
+              : 'Your information is strictly confidential and protected. We use it only to prepare your personalized defense quote.'
+          }</p>
+          <form class="ff-wiz-form-stack" data-step-contact>
+            <div class="ff-field-grid">
+              <div class="ff-field">
+                <label for="wiz-fn">${isEs ? 'Nombre' : 'First Name'} *</label>
+                <input id="wiz-fn" class="ff-input" name="firstName" autocomplete="given-name" required placeholder="${isEs ? 'Su nombre' : 'First name'}" value="${esc(state.intake.firstName || '')}" />
+              </div>
+              <div class="ff-field">
+                <label for="wiz-ln">${isEs ? 'Apellido' : 'Last Name'} *</label>
+                <input id="wiz-ln" class="ff-input" name="lastName" autocomplete="family-name" required placeholder="${isEs ? 'Su apellido' : 'Last name'}" value="${esc(state.intake.lastName || '')}" />
+              </div>
+              <div class="ff-field">
+                <label for="wiz-ph">${isEs ? 'Teléfono (10 dígitos)' : 'Best Phone Number'} *</label>
+                <input id="wiz-ph" class="ff-input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(714) 555-0199" value="${esc(formatPhoneDisplay(state.intake.phone || ''))}" />
+              </div>
+              <div class="ff-field">
+                <label for="wiz-em">${isEs ? 'Correo Electrónico' : 'Email Address'} *</label>
+                <input id="wiz-em" class="ff-input" name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(state.intake.email || '')}" />
+              </div>
+            </div>
+
+            ${errHtml}
+
+            <div class="ff-wiz-nav">
+              <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
+              <button type="submit" class="ff-btn-primary">
+                ${isEs ? 'Continuar →' : 'Continue →'}
+              </button>
+            </div>
+
+            <div class="ff-contact-trust-row">
+              <span>${
+                isEs
+                  ? 'Confidencial · Sin impacto al crédito · Sin spam'
+                  : 'Confidential · Zero credit impact · No spam'
+              }</span>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const phoneEl = bodyEl.querySelector('#wiz-ph');
+      phoneEl?.addEventListener('input', () => {
+        phoneEl.value = formatPhoneDisplay(phoneEl.value);
+      });
+
+      bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
+        state.step = 1;
+        state.error = null;
+        persist();
+        render();
+      });
+
+      bodyEl.querySelector('[data-step-contact]')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const firstName = String(fd.get('firstName') || '').trim();
+        const lastName = String(fd.get('lastName') || '').trim();
+        const phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+        const email = String(fd.get('email') || '').trim();
+
+        if (!firstName || !lastName) {
+          state.error = isEs ? 'Ingrese su nombre y apellido.' : 'Please enter your first and last name.';
+          render();
+          return;
+        }
+        if (!/^\d{10}$/.test(phoneDigits)) {
+          state.error = isEs ? 'Ingrese un teléfono válido de 10 dígitos.' : 'Please enter a valid 10-digit phone number.';
+          render();
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          state.error = isEs ? 'Ingrese un correo electrónico válido.' : 'Please enter a valid email address.';
+          render();
+          return;
+        }
+
+        state.intake.firstName = firstName;
+        state.intake.lastName = lastName;
+        state.intake.phone = phoneDigits;
+        state.intake.email = email;
+        state.error = null;
+        state.step = 3;
+        persist();
+        capturePartialLead();
+        render();
+        scrollTopSmooth();
+      });
+
+      setTimeout(() => bodyEl.querySelector('#wiz-fn')?.focus(), 40);
+      return;
+    }
+
+    // STEP 3: California check
+    if (state.step === 3) {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? '¿Esta deuda o demanda es en California?' : 'Is this debt or lawsuit in California?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Nuestros abogados cuentan con licencia del Colegio de Abogados de California para defender en los 58 condados.'
+              : 'Our attorneys are licensed by the State Bar of California and defend cases in all 58 California counties.'
+          }</p>
+          <div class="ff-wiz-option-grid ff-wiz-option-grid-2">
+            <button type="button" class="ff-wiz-option-card ${state.intake.lawsuitState === 'California' ? 'is-selected' : ''}" data-ca-ans="yes">
+              <span class="ff-wiz-opt-left">
+                <span class="ff-wiz-opt-icon" aria-hidden="true">✓</span>
+                <span>
+                  <span class="ff-wiz-opt-title">${isEs ? 'Sí, en California' : 'Yes, in California'}</span>
+                  <span class="ff-wiz-opt-desc">${isEs ? 'Cualquiera de los 58 condados' : 'Any of the 58 CA counties'}</span>
+                </span>
+              </span>
+              <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="ff-wiz-option-card" data-ca-ans="no">
+              <span class="ff-wiz-opt-left">
+                <span class="ff-wiz-opt-icon" aria-hidden="true">✕</span>
+                <span>
+                  <span class="ff-wiz-opt-title">${isEs ? 'No, otro estado' : 'No, another state'}</span>
+                  <span class="ff-wiz-opt-desc">${isEs ? 'Fuera de California' : 'Outside of California'}</span>
+                </span>
+              </span>
+              <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div class="ff-wiz-nav" style="margin-top:18px;">
+            <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
+          </div>
+        </div>
+      `;
+
+      bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
+        state.step = 2;
+        state.error = null;
+        persist();
+        render();
+      });
+
+      bodyEl.querySelectorAll('[data-ca-ans]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isCa = btn.getAttribute('data-ca-ans') === 'yes';
+          if (!isCa) {
+            state.intake.lawsuitState = 'Outside California';
+            state.step = 'outsideCa';
+            persist();
+            capturePartialLead();
+            render();
+            scrollTopSmooth();
+            return;
+          }
+          state.intake.lawsuitState = 'California';
+          state.step = 4;
+          state.error = null;
+          persist();
+          render();
+          scrollTopSmooth();
+        });
+      });
+      return;
+    }
+
+    // STEP 4: Debt Amount (NO bubble options!)
+    if (state.step === 4) {
       const existingAmt =
         typeof state.intake.debtAmount === 'number' && state.intake.debtAmount > 0
           ? Math.round(state.intake.debtAmount).toLocaleString('en-US')
           : '';
+
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? '¿Cuánto dicen que usted debe?' : 'How much are they claiming you owe?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Un monto aproximado está perfecto. Con esto determinamos su tarifa fija exacta.'
+              : 'An estimate is totally fine. This determines your exact flat-fee tier.'
+          }</p>
+          <form class="ff-wiz-form-stack" data-step-amount novalidate>
+            <div class="ff-field">
+              <label for="wiz-debt-amount">${isEs ? 'Monto que dicen que debe' : 'Amount claiming you owe'} *</label>
+              <div class="ff-currency-wrap">
+                <span class="ff-currency-prefix" aria-hidden="true">$</span>
+                <input
+                  id="wiz-debt-amount"
+                  name="debtAmount"
+                  class="ff-input ff-currency-input ff-wiz-amount-input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="${isEs ? 'ej. 12,500' : 'e.g. 12,500'}"
+                  value="${esc(existingAmt)}"
+                />
+              </div>
+            </div>
+
+            ${errHtml}
+
+            <div class="ff-wiz-nav">
+              <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
+              <button type="submit" class="ff-btn-primary">
+                ${isEs ? 'Continuar →' : 'Continue →'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const amtInput = bodyEl.querySelector('#wiz-debt-amount');
+      amtInput?.addEventListener('blur', () => {
+        const parsed = parseAmount(amtInput.value);
+        if (parsed) amtInput.value = parsed.toLocaleString('en-US');
+      });
+
+      bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
+        state.step = 3;
+        state.error = null;
+        persist();
+        render();
+      });
+
+      bodyEl.querySelector('[data-step-amount]')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        const parsedAmt = parseAmount(fd.get('debtAmount'));
+        if (!parsedAmt) {
+          state.error = isEs
+            ? 'Por favor ingrese un monto aproximado en dólares.'
+            : 'Please enter an approximate dollar amount.';
+          render();
+          return;
+        }
+        state.intake.debtAmount = parsedAmt;
+        state.error = null;
+        capturePartialLead();
+
+        if (parsedAmt < minAmount) {
+          state.step = 'underMin';
+          persist();
+          render();
+          scrollTopSmooth();
+          return;
+        }
+
+        state.step = 5;
+        persist();
+        render();
+        scrollTopSmooth();
+      });
+
+      setTimeout(() => amtInput?.focus(), 40);
+      return;
+    }
+
+    // STEP 5: Creditor / Debt Collector
+    if (state.step === 5) {
       const existingCred = state.intake.creditor || '';
       const isDk = existingCred.toLowerCase() === "don't know" || existingCred.toLowerCase() === 'no sé';
 
       bodyEl.innerHTML = `
-        <h3 class="ff-wiz-step-h3">${
-          isEs ? 'Cuéntenos sobre la deuda y el acreedor' : 'Tell us about the debt and creditor'
-        }</h3>
-        <p class="ff-wiz-step-lead">${
-          isEs
-            ? 'Un monto aproximado está perfecto. Con esto calculamos su tarifa fija exacta.'
-            : 'An estimate is totally fine. This lets us calculate your exact flat-fee defense quote.'
-        }</p>
-        <form class="ff-wiz-form-stack" data-step2-form novalidate>
-          <div class="ff-field">
-            <label for="wiz-debt-amount">${isEs ? 'Monto que dicen que debe' : 'Amount claiming you owe'} *</label>
-            <div class="ff-currency-wrap">
-              <span class="ff-currency-prefix" aria-hidden="true">$</span>
-              <input
-                id="wiz-debt-amount"
-                name="debtAmount"
-                class="ff-input ff-currency-input"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="${isEs ? 'ej. 12,500' : 'e.g. 12,500'}"
-                value="${esc(existingAmt)}"
-              />
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? '¿Quién es el acreedor o cobrador?' : 'Who is the creditor or debt collector?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Escriba el nombre que aparece en su citatorio o carta, o seleccione "No sé el acreedor".'
+              : 'Type the bank, debt buyer, or collection firm suing you, or tap "Don\'t know creditor" if you do not have the paperwork handy.'
+          }</p>
+          <form class="ff-wiz-form-stack" data-step-creditor novalidate>
+            <div class="ff-field">
+              <div class="ff-cred-label-row">
+                <label for="wiz-creditor">${isEs ? 'Acreedor / Cobrador' : 'Creditor / Debt Collector'}</label>
+                <button type="button" class="ff-dontknow-pill ${isDk ? 'is-active' : ''}" data-wiz-dk>
+                  ${isEs ? 'No sé el acreedor' : "Don't know creditor"}
+                </button>
+              </div>
+              <div class="ff-combo-wrap">
+                <input
+                  id="wiz-creditor"
+                  name="creditor"
+                  class="ff-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="${isEs ? 'Buscar acreedor (ej. Midland, Portfolio Recovery...)' : 'Search creditor (e.g. Midland, Portfolio Recovery...)'}"
+                  value="${esc(existingCred)}"
+                />
+                <div id="wiz-cred-menu" class="ff-combo-menu" role="listbox" hidden></div>
+              </div>
+              <div class="ff-wiz-chip-row">
+                ${COMMON_CREDITORS.map(
+                  (c) =>
+                    `<button type="button" class="ff-wiz-chip ${existingCred === c.val ? 'is-active' : ''}" data-cred-chip="${esc(c.val)}">${esc(c.label)}</button>`
+                ).join('')}
+              </div>
             </div>
-          </div>
 
-          <div class="ff-field">
-            <div class="ff-cred-label-row">
-              <label for="wiz-creditor">${isEs ? 'Acreedor / Cobrador' : 'Creditor / Debt Collector'}</label>
-              <button type="button" class="ff-dontknow-pill ${isDk ? 'is-active' : ''}" data-wiz-dk>
-                ${isEs ? 'No sé el acreedor' : "Don't know creditor"}
+            ${errHtml}
+
+            <div class="ff-wiz-nav">
+              <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
+              <button type="submit" class="ff-btn-primary">
+                ${isEs ? 'Continuar →' : 'Continue →'}
               </button>
             </div>
-            <div class="ff-combo-wrap">
-              <input
-                id="wiz-creditor"
-                name="creditor"
-                class="ff-input"
-                type="text"
-                autocomplete="off"
-                placeholder="${isEs ? 'Buscar acreedor (ej. Midland, Portfolio Recovery...)' : 'Search creditor (e.g. Midland, Portfolio Recovery...)'}"
-                value="${esc(existingCred)}"
-              />
-              <div id="wiz-cred-menu" class="ff-combo-menu" role="listbox" hidden></div>
-            </div>
-            <div class="ff-wiz-chip-row">
-              ${COMMON_CREDITORS.map(
-                (c) =>
-                  `<button type="button" class="ff-wiz-chip ${existingCred === c.val ? 'is-active' : ''}" data-cred-chip="${esc(c.val)}">${esc(c.label)}</button>`
-              ).join('')}
-            </div>
-          </div>
-
-          <div class="ff-field">
-            <label>${isEs ? 'Tipo de deuda' : 'Type of debt'} *</label>
-            <div class="ff-wiz-seg-grid">
-              <button type="button" class="ff-wiz-seg-btn ${state.intake.debtType === 'PERSONAL' ? 'is-active' : ''}" data-debt-type="PERSONAL">
-                <strong>${isEs ? 'Deuda Personal' : 'Personal Debt'}</strong>
-                <span>${isEs ? 'Tarjeta de crédito, préstamo personal, auto' : 'Credit card, personal loan, auto'}</span>
-              </button>
-              <button type="button" class="ff-wiz-seg-btn ${state.intake.debtType !== 'PERSONAL' ? 'is-active' : ''}" data-debt-type="Business (LLC, Corp, Trust)">
-                <strong>${isEs ? 'Deuda Comercial' : 'Business Debt'}</strong>
-                <span>${isEs ? 'LLC, Corporación o Fideicomiso' : 'LLC, Corporation, or Trust'}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="ff-field">
-            <label for="wiz-notes">${isEs ? '¿Cuándo ocurrió? (opcional)' : 'When did this happen? (optional)'}</label>
-            <div class="ff-wiz-chip-row" style="margin-top:0;margin-bottom:8px;">
-              ${TIMING_CHIPS.map(
-                (tm) =>
-                  `<button type="button" class="ff-wiz-chip ${state.intake.timing === tm ? 'is-active' : ''}" data-timing-chip="${esc(tm)}">${esc(tm)}</button>`
-              ).join('')}
-            </div>
-            <input
-              id="wiz-notes"
-              name="additionalInfo"
-              class="ff-input"
-              type="text"
-              placeholder="${isEs ? 'Detalles adicionales o condado (opcional)' : 'Any quick details or county (optional)'}"
-              value="${esc(state.intake.additionalInfo || '')}"
-            />
-          </div>
-
-          <label class="ff-wiz-ca-check">
-            <input type="checkbox" name="isCalifornia" ${state.intake.lawsuitState === 'California' ? 'checked' : ''} />
-            <span>${isEs ? 'Sí, esta deuda o demanda es en California' : 'Yes, this debt or lawsuit is in California'}</span>
-          </label>
-
-          ${errHtml}
-
-          <div class="ff-wiz-nav">
-            <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
-            <button type="submit" class="ff-btn-primary">
-              ${isEs ? 'Continuar a Mi Cotización →' : 'Continue to My Quote →'}
-            </button>
-          </div>
-        </form>
+          </form>
+        </div>
       `;
 
-      const amtInput = bodyEl.querySelector('#wiz-debt-amount');
       const credInput = bodyEl.querySelector('#wiz-creditor');
       const credMenu = bodyEl.querySelector('#wiz-cred-menu');
       const dkBtn = bodyEl.querySelector('[data-wiz-dk]');
-      const notesInput = bodyEl.querySelector('#wiz-notes');
 
       bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
-        state.step = 1;
+        state.step = 4;
         state.error = null;
         persist();
         render();
@@ -952,22 +1413,6 @@ const isEs = lang === 'es';
         });
       });
 
-      bodyEl.querySelectorAll('[data-debt-type]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.intake.debtType = btn.getAttribute('data-debt-type') || 'PERSONAL';
-          bodyEl.querySelectorAll('[data-debt-type]').forEach((b) => b.classList.toggle('is-active', b === btn));
-        });
-      });
-
-      bodyEl.querySelectorAll('[data-timing-chip]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const tm = btn.getAttribute('data-timing-chip') || '';
-          state.intake.timing = tm;
-          bodyEl.querySelectorAll('[data-timing-chip]').forEach((b) => b.classList.toggle('is-active', b === btn));
-        });
-      });
-
-      // Live creditor autocomplete
       if (credInput && credMenu) {
         let currentItems = [];
         const closeMenu = () => {
@@ -1022,232 +1467,285 @@ const isEs = lang === 'es';
         credInput.addEventListener('blur', () => setTimeout(closeMenu, 140));
       }
 
-      bodyEl.querySelector('[data-step2-form]')?.addEventListener('submit', (ev) => {
+      bodyEl.querySelector('[data-step-creditor]')?.addEventListener('submit', (ev) => {
         ev.preventDefault();
         const fd = new FormData(ev.target);
-        const parsedAmt = parseAmount(fd.get('debtAmount'));
         const credRaw = String(fd.get('creditor') || '').trim();
-        const extraNote = String(fd.get('additionalInfo') || '').trim();
-        const isCa = fd.get('isCalifornia') === 'on';
+        state.intake.creditor = credRaw || "Don't know";
+        state.error = null;
+        state.step = 6;
+        persist();
+        capturePartialLead();
+        render();
+        scrollTopSmooth();
+      });
 
-        if (!isCa) {
-          state.intake.lawsuitState = 'Outside California';
-          state.step = 'outsideCa';
+      setTimeout(() => credInput?.focus(), 40);
+      return;
+    }
+
+    // STEP 6: Personal vs Business Debt
+    if (state.step === 6) {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? '¿Esta deuda es personal o comercial?' : 'Is this a personal debt or a business debt?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Seleccione una opción para ajustar el nivel de defensa adecuado.'
+              : 'Select one option so we apply the right California flat-fee tier.'
+          }</p>
+          <div class="ff-wiz-option-grid ff-wiz-option-grid-2">
+            <button type="button" class="ff-wiz-option-card ${state.intake.debtType === 'PERSONAL' ? 'is-selected' : ''}" data-debt-choice="PERSONAL">
+              <span class="ff-wiz-opt-left">
+                <span class="ff-wiz-opt-icon" aria-hidden="true">👤</span>
+                <span>
+                  <span class="ff-wiz-opt-title">${isEs ? 'Deuda Personal' : 'Personal Debt'}</span>
+                  <span class="ff-wiz-opt-desc">${isEs ? 'Tarjeta de crédito, préstamo personal, auto' : 'Credit card, personal loan, auto'}</span>
+                </span>
+              </span>
+              <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="ff-wiz-option-card ${state.intake.debtType !== 'PERSONAL' ? 'is-selected' : ''}" data-debt-choice="Business (LLC, Corp, Trust)">
+              <span class="ff-wiz-opt-left">
+                <span class="ff-wiz-opt-icon" aria-hidden="true">🏢</span>
+                <span>
+                  <span class="ff-wiz-opt-title">${isEs ? 'Deuda Comercial' : 'Business Debt'}</span>
+                  <span class="ff-wiz-opt-desc">${isEs ? 'LLC, Corporación o Fideicomiso' : 'LLC, Corporation, or Trust'}</span>
+                </span>
+              </span>
+              <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div class="ff-wiz-nav" style="margin-top:18px;">
+            <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
+          </div>
+        </div>
+      `;
+
+      bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
+        state.step = 5;
+        state.error = null;
+        persist();
+        render();
+      });
+
+      bodyEl.querySelectorAll('[data-debt-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.intake.debtType = btn.getAttribute('data-debt-choice') || 'PERSONAL';
+          state.step = 7;
           state.error = null;
           persist();
           render();
           scrollTopSmooth();
-          return;
-        }
+        });
+      });
+      return;
+    }
 
-        if (!parsedAmt) {
-          state.error = isEs
-            ? 'Ingrese un monto aproximado (o elija un rango rápido arriba).'
-            : 'Please enter an approximate amount owed (or tap a quick range above).';
-          render();
-          return;
-        }
+    // STEP 7: Timing & Optional Note -> Triggers Animated Scales of Justice
+    if (state.step === 7) {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel">
+          <h3 class="ff-wiz-step-h3">${
+            isEs ? 'Última pregunta: ¿cuándo ocurrió?' : 'Last question: when did this happen?'
+          }</h3>
+          <p class="ff-wiz-step-lead">${
+            isEs
+              ? 'Esto ayuda a nuestros abogados a priorizar su fecha límite. Si no está seguro, puede continuar directamente.'
+              : 'This helps our attorneys prioritize your deadline. Optional if you are not sure yet.'
+          }</p>
+          <form class="ff-wiz-form-stack" data-step-final novalidate>
+            <div class="ff-field">
+              <div class="ff-wiz-chip-row" style="margin-top:0;">
+                ${TIMING_CHIPS.map(
+                  (tm) =>
+                    `<button type="button" class="ff-wiz-chip ${state.intake.timing === tm ? 'is-active' : ''}" data-timing-chip="${esc(tm)}">${esc(tm)}</button>`
+                ).join('')}
+              </div>
+            </div>
 
-        state.intake.lawsuitState = 'California';
-        state.intake.debtAmount = parsedAmt;
-        state.intake.creditor = credRaw || "Don't know";
-        state.intake.additionalInfo = extraNote;
+            <div class="ff-field">
+              <label for="wiz-notes">${isEs ? 'Condado o detalles adicionales (opcional)' : 'County or quick details (optional)'}</label>
+              <input
+                id="wiz-notes"
+                name="additionalInfo"
+                class="ff-input"
+                type="text"
+                placeholder="${isEs ? 'ej. Condado de Orange, notificado ayer...' : 'e.g. Orange County, papers delivered yesterday...'}"
+                value="${esc(state.intake.additionalInfo || '')}"
+              />
+            </div>
+
+            ${errHtml}
+
+            <div class="ff-wiz-nav">
+              <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
+              <button type="submit" class="ff-btn-primary">
+                ${isEs ? 'Calcular Mi Tarifa Fija →' : 'See My Flat-Fee Quote →'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
+        state.step = 6;
         state.error = null;
+        persist();
+        render();
+      });
 
-        if (parsedAmt < minAmount) {
-          state.step = 'underMin';
-          persist();
-          render();
-          scrollTopSmooth();
-          return;
-        }
+      bodyEl.querySelectorAll('[data-timing-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tm = btn.getAttribute('data-timing-chip') || '';
+          state.intake.timing = state.intake.timing === tm ? '' : tm;
+          bodyEl.querySelectorAll('[data-timing-chip]').forEach((b) =>
+            b.classList.toggle('is-active', b.getAttribute('data-timing-chip') === state.intake.timing)
+          );
+        });
+      });
 
+      bodyEl.querySelector('[data-step-final]')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const fd = new FormData(ev.target);
+        state.intake.additionalInfo = String(fd.get('additionalInfo') || '').trim();
+        persist();
+        runCalculationAndFetchQuote();
+      });
+      return;
+    }
+
+    // ANIMATED SCALES OF JUSTICE INTERSTITIAL
+    if (state.step === 'calculating') {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel ff-scales-stage" role="status" aria-live="polite">
+          <div class="ff-scales-emblem" aria-hidden="true">
+            <div class="ff-scales-glow"></div>
+            <svg class="ff-scales-svg" viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Base & Pillar -->
+              <rect x="64" y="156" width="72" height="10" rx="5" fill="#084b52" />
+              <rect x="76" y="147" width="48" height="9" rx="4" fill="#c5a059" />
+              <rect x="95" y="38" width="10" height="110" rx="5" fill="#084b52" />
+              <circle cx="100" cy="30" r="8" fill="#c5a059" />
+              <circle cx="100" cy="30" r="3.5" fill="#fef3c7" />
+
+              <!-- Animated Balance Beam & Hanging Pans -->
+              <g class="ff-scales-beam-group">
+                <line x1="40" y1="44" x2="160" y2="44" stroke="#084b52" stroke-width="6" stroke-linecap="round" />
+                <circle cx="100" cy="44" r="6" fill="#c5a059" />
+                <circle cx="42" cy="44" r="4.5" fill="#c5a059" />
+                <circle cx="158" cy="44" r="4.5" fill="#c5a059" />
+
+                <!-- Left Pan (counter-rotates to stay level) -->
+                <g class="ff-scales-pan-left">
+                  <line x1="42" y1="47" x2="22" y2="96" stroke="#64748b" stroke-width="2" />
+                  <line x1="42" y1="47" x2="62" y2="96" stroke="#64748b" stroke-width="2" />
+                  <line x1="42" y1="47" x2="42" y2="96" stroke="#94a3b8" stroke-width="1.5" />
+                  <path d="M16 96 C16 112, 68 112, 68 96 Z" fill="#c5a059" stroke="#084b52" stroke-width="2.2" />
+                </g>
+
+                <!-- Right Pan (counter-rotates to stay level) -->
+                <g class="ff-scales-pan-right">
+                  <line x1="158" y1="47" x2="138" y2="96" stroke="#64748b" stroke-width="2" />
+                  <line x1="158" y1="47" x2="178" y2="96" stroke="#64748b" stroke-width="2" />
+                  <line x1="158" y1="47" x2="158" y2="96" stroke="#94a3b8" stroke-width="1.5" />
+                  <path d="M132 96 C132 112, 184 112, 184 96 Z" fill="#c5a059" stroke="#084b52" stroke-width="2.2" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <h3 class="ff-scales-title">${
+            isEs ? 'Evaluando Su Caso en California...' : 'Evaluating Your California Defense Quote...'
+          }</h3>
+          <p class="ff-scales-sub">${
+            isEs
+              ? 'Calculando su tarifa fija y verificando las opciones de defensa y pago mensual.'
+              : 'Matching your claim to the right California flat-fee defense tier and LawPay monthly options.'
+          }</p>
+
+          <ul class="ff-scales-checklist">
+            <li class="is-active" data-scale-step="1">
+              <span class="ff-scales-dot">1</span>
+              <span>${isEs ? 'Verificando reglas de tribunales de California' : 'Reviewing California Superior Court defense tier'}</span>
+            </li>
+            <li data-scale-step="2">
+              <span class="ff-scales-dot">2</span>
+              <span>${isEs ? 'Calculando tarifa fija y pago mensual Pay Later' : 'Calculating flat defense fee & Pay Later options'}</span>
+            </li>
+            <li data-scale-step="3">
+              <span class="ff-scales-dot">3</span>
+              <span>${isEs ? 'Preparando su cotización personalizada' : 'Finalizing your personalized quote'}</span>
+            </li>
+          </ul>
+        </div>
+      `;
+      return;
+    }
+
+    // UNDER MINIMUM REFERRAL
+    if (state.step === 'underMin') {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel ff-referral-card">
+          <div class="ff-referral-title">${
+            isEs ? 'Mejor Opción para Deudas Menores a $7,000' : 'Better Option for Balances Under $7,000'
+          }</div>
+          <p class="ff-referral-sub">${
+            isEs
+              ? 'Nuestro despacho representa casos en California de $7,000 o más. Para deudas menores a $7,000, recomendamos Collection Defense (no son parte de nuestro despacho, pero ayudan a resolver deudas pequeñas por muy poco dinero).'
+              : 'Our law firm defends California balances of $7,000 or more. For balances under $7,000, we recommend Collection Defense (not part of our firm, but they help resolve smaller balances for very little money).'
+          }</p>
+          <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872,735">
+            ${isEs ? 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)' : 'Call Collection Defense: 877-227-2872 (Ext. 735)'}
+          </a>
+          <button type="button" class="ff-btn-secondary" style="width:100%;margin-top:6px;" data-wiz-back-amt>
+            ${isEs ? '← Corregir el monto' : '← Go back and edit amount'}
+          </button>
+        </div>
+      `;
+      bodyEl.querySelector('[data-wiz-back-amt]')?.addEventListener('click', () => {
+        state.step = 4;
+        persist();
+        render();
+      });
+      return;
+    }
+
+    // OUTSIDE CALIFORNIA
+    if (state.step === 'outsideCa') {
+      bodyEl.innerHTML = `
+        <div class="ff-wiz-step-panel ff-referral-card">
+          <div class="ff-referral-title">${isEs ? 'Solo Casos en California' : 'California Cases Only'}</div>
+          <p class="ff-referral-sub">${
+            isEs
+              ? 'Actualmente solo defendemos casos de deudas presentados en California. Si tiene dudas sobre dónde se presentó su caso, llámenos al 877-227-2872.'
+              : 'We currently only defend debt cases in California. If you are unsure where yours was filed, call us at 877-227-2872.'
+          }</p>
+          <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">
+            ${isEs ? 'Llamar al 877-227-2872' : 'Call 877-227-2872'}
+          </a>
+          <button type="button" class="ff-btn-secondary" style="width:100%;margin-top:6px;" data-wiz-back-ca>
+            ${isEs ? '← Volver' : '← Go back'}
+          </button>
+        </div>
+      `;
+      bodyEl.querySelector('[data-wiz-back-ca]')?.addEventListener('click', () => {
+        state.intake.lawsuitState = 'California';
         state.step = 3;
         persist();
         render();
-        scrollTopSmooth();
       });
       return;
     }
 
-    if (state.step === 3) {
-      const qualCred =
-        state.intake.creditor && state.intake.creditor !== "Don't know"
-          ? state.intake.creditor.replace(/\.$/, '')
-          : isEs
-            ? 'este acreedor'
-            : 'this creditor';
-      const qualAmt =
-        typeof state.intake.debtAmount === 'number'
-          ? `$${Math.round(state.intake.debtAmount).toLocaleString('en-US')}`
-          : '';
-
-      bodyEl.innerHTML = `
-        <div class="ff-qual-banner">
-          <div class="ff-qual-badge">${
-            isEs ? '✓ ¡Buenas Noticias! Usted Califica para Defensa en California' : '✓ Good News: You Qualify for California Defense'
-          }</div>
-          <p class="ff-qual-sub">${
-            isEs
-              ? `Podemos ayudarle a defender su caso de ${esc(qualAmt)} con ${esc(qualCred)}. Ingrese sus datos abajo para ver su tarifa fija exacta y opciones mensuales con Pay Later:`
-              : `We can help defend your ${esc(qualAmt)} case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & monthly Pay Later options:`
-          }</p>
-        </div>
-
-        <form class="ff-wiz-form-stack" data-step3-form>
-          <div class="ff-field-grid">
-            <div class="ff-field">
-              <label for="wiz-fn">${isEs ? 'Nombre' : 'First Name'} *</label>
-              <input id="wiz-fn" class="ff-input" name="firstName" autocomplete="given-name" required placeholder="${isEs ? 'Su nombre' : 'First name'}" value="${esc(state.intake.firstName || '')}" />
-            </div>
-            <div class="ff-field">
-              <label for="wiz-ln">${isEs ? 'Apellido' : 'Last Name'} *</label>
-              <input id="wiz-ln" class="ff-input" name="lastName" autocomplete="family-name" required placeholder="${isEs ? 'Su apellido' : 'Last name'}" value="${esc(state.intake.lastName || '')}" />
-            </div>
-            <div class="ff-field">
-              <label for="wiz-ph">${isEs ? 'Mejor Teléfono (10 dígitos)' : 'Best Phone Number'} *</label>
-              <input id="wiz-ph" class="ff-input" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(714) 555-0199" value="${esc(formatPhoneDisplay(state.intake.phone || ''))}" />
-            </div>
-            <div class="ff-field">
-              <label for="wiz-em">${isEs ? 'Correo Electrónico' : 'Email Address'} *</label>
-              <input id="wiz-em" class="ff-input" name="email" type="email" autocomplete="email" required placeholder="you@example.com" value="${esc(state.intake.email || '')}" />
-            </div>
-          </div>
-
-          ${errHtml}
-
-          <div class="ff-wiz-nav">
-            <button type="button" class="ff-btn-secondary" data-wiz-back ${state.busy ? 'disabled' : ''}>← ${isEs ? 'Atrás' : 'Back'}</button>
-            <button type="submit" class="ff-btn-primary" ${state.busy ? 'disabled' : ''}>
-              ${
-                state.busy
-                  ? isEs
-                    ? 'Calculando su cotización...'
-                    : 'Calculating your quote...'
-                  : isEs
-                    ? 'Ver Mi Cotización y Opciones Pay Later →'
-                    : 'See My Flat-Fee Quote & Pay Later Options →'
-              }
-            </button>
-          </div>
-
-          <div class="ff-contact-trust-row">
-            <span>${
-              isEs
-                ? 'Confidencial · Sin impacto a su crédito · Sin spam · Cotización inmediata'
-                : 'Confidential · Zero credit impact · No spam · Instant flat-fee quote'
-            }</span>
-          </div>
-
-          <div class="ff-mini-review">
-            <span class="ff-mini-review-stars" aria-label="5 stars">★★★★★</span>
-            <span>${
-              isEs
-                ? '"Negociaron mi caso y me ahorraron muchísimo dinero. Proceso súper sencillo." · Reseña verificada en Google (558+ reseñas)'
-                : '"They settled my case saving me a bundle. Very easy process!" · Verified Google Review (558+ reviews)'
-            }</span>
-          </div>
-        </form>
-      `;
-
-      const phoneEl = bodyEl.querySelector('#wiz-ph');
-      phoneEl?.addEventListener('input', () => {
-        phoneEl.value = formatPhoneDisplay(phoneEl.value);
-      });
-
-      bodyEl.querySelector('[data-wiz-back]')?.addEventListener('click', () => {
-        state.step = 2;
-        state.error = null;
-        persist();
-        render();
-      });
-
-      bodyEl.querySelector('[data-step3-form]')?.addEventListener('submit', async (ev) => {
-        ev.preventDefault();
-        if (state.busy) return;
-        const fd = new FormData(ev.target);
-        const firstName = String(fd.get('firstName') || '').trim();
-        const lastName = String(fd.get('lastName') || '').trim();
-        const phoneDigits = String(fd.get('phone') || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
-        const email = String(fd.get('email') || '').trim();
-
-        if (!firstName || !lastName) {
-          state.error = isEs ? 'Ingrese su nombre y apellido.' : 'Please enter your first and last name.';
-          render();
-          return;
-        }
-        if (!/^\d{10}$/.test(phoneDigits)) {
-          state.error = isEs ? 'Ingrese un teléfono válido de 10 dígitos.' : 'Please enter a valid 10-digit phone number.';
-          render();
-          return;
-        }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          state.error = isEs ? 'Ingrese un correo electrónico válido.' : 'Please enter a valid email address.';
-          render();
-          return;
-        }
-
-        state.intake.firstName = firstName;
-        state.intake.lastName = lastName;
-        state.intake.phone = phoneDigits;
-        state.intake.email = email;
-        state.busy = true;
-        state.error = null;
-        render();
-
-        const combinedNotes = [state.intake.timing, state.intake.additionalInfo].filter(Boolean).join('. ');
-
-        try {
-          const res = await fetch('/api/signup/quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              intake: {
-                debtCollectorAction: state.intake.debtCollectorAction,
-                firstName,
-                lastName,
-                phone: phoneDigits,
-                email,
-                userGoal: state.intake.userGoal,
-                lawsuitState: state.intake.lawsuitState,
-                creditor: state.intake.creditor || "Don't know",
-                debtAmount: state.intake.debtAmount,
-                debtType: state.intake.debtType,
-                additionalInfo: combinedNotes,
-              },
-              locale: lang,
-              sourcePage: window.location.pathname,
-            }),
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            state.busy = false;
-            state.error = data.error || (isEs ? 'No se pudo generar la cotización.' : 'Could not generate your quote.');
-            render();
-            return;
-          }
-          state.quote = data;
-          state.busy = false;
-          state.step = 4;
-          persist();
-          render();
-          scrollTopSmooth();
-        } catch {
-          state.busy = false;
-          state.error = isEs
-            ? 'Error de conexión. Intente de nuevo o llame al 877-227-2872.'
-            : 'Connection error. Please try again or call 877-227-2872.';
-          render();
-        }
-      });
-      return;
-    }
-
-    if (state.step === 4 && state.quote) {
+    // STEP 8: QUOTE RESULTS (NO Red/Green Problem & Solution — BIG Flat Fee, Monthly Below)
+    if (state.step === 8 && state.quote) {
       const q = state.quote;
       if (!q.qualified) {
         bodyEl.innerHTML = `
-          <div class="ff-referral-card">
+          <div class="ff-wiz-step-panel ff-referral-card">
             <div class="ff-referral-title">${
               isEs ? 'Recibimos Sus Datos para Revisión de Abogado' : 'Case Details Received for Attorney Review'
             }</div>
@@ -1266,261 +1764,221 @@ const isEs = lang === 'es';
       }
 
       const fullName = `${state.intake.firstName || ''} ${state.intake.lastName || ''}`.trim();
+      const firstNameGreet = state.intake.firstName ? `, ${state.intake.firstName}` : '';
       const totalNumeric = Number(q.totalFee || (q.flatFee + q.installmentFee + (q.courtFee || 0)));
       const totalDisplay = Number(q.flatFee + q.installmentFee).toLocaleString('en-US');
       const totalPayable = totalNumeric.toLocaleString('en-US');
       const estMonthly = Math.max(85, Math.round(totalNumeric / 12)).toLocaleString('en-US');
+      const debtNum = Number(state.intake.debtAmount || 0);
+      const debtFormatted = debtNum.toLocaleString('en-US');
 
       if (state.accepted) {
         bodyEl.innerHTML = `
-          <div class="ff-quote-banner">
-            <h4>${
-              isEs
-                ? `¡Listo! Complete su Pago en LawPay ($${totalPayable} o ~$${estMonthly}/mes)`
-                : `You're Almost Protected! Finish on LawPay ($${totalPayable} or ~$${estMonthly}/mo)`
-            }</h4>
-            <p>${
-              isEs
-                ? `Su acuerdo quedó guardado bajo la Cotización #${esc(q.quoteNumber)}. Abrimos una nueva ventana segura en LawPay con $${esc(totalPayable)} prellenado. Si no se abrió, haga clic abajo.`
-                : `Your agreement is saved under Quote #${esc(q.quoteNumber)}. We opened a secure LawPay window pre-filled with $${esc(totalPayable)}. If it didn't open automatically, click below.`
-            }</p>
-          </div>
-          <div class="ff-options-list">
-            <a class="ff-btn-primary ff-btn-lawpay-hero" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
-              <span>${
+          <div class="ff-wiz-step-panel">
+            <div class="ff-quote-banner">
+              <h4>${
                 isEs
-                  ? `ABRIR LAWPAY AHORA ($${totalPayable} o ~$${estMonthly}/mes) →`
-                  : `OPEN SECURE LAWPAY CHECKOUT ($${totalPayable} or ~$${estMonthly}/mo) →`
-              }</span>
-            </a>
-            <div class="ff-paylater-tip">
-              ${
+                  ? `¡Listo! Complete su Pago en LawPay ($${totalPayable} o ~$${estMonthly}/mes)`
+                  : `You're Almost Protected! Finish on LawPay ($${totalPayable} or ~$${estMonthly}/mo)`
+              }</h4>
+              <p>${
                 isEs
-                  ? 'Consejo: En la pantalla de LawPay, seleccione <strong>Pay Later</strong> para pagos mensuales cómodos (sin impacto a su crédito al verificar).'
-                  : 'Tip: On the LawPay screen, choose <strong>Pay Later</strong> to split this into affordable monthly payments (zero credit impact to check).'
-              }
+                  ? `Su acuerdo quedó guardado bajo la Cotización #${esc(q.quoteNumber)}. Abrimos una nueva ventana segura en LawPay con $${esc(totalPayable)} prellenado. Si no se abrió, haga clic abajo.`
+                  : `Your agreement is saved under Quote #${esc(q.quoteNumber)}. We opened a secure LawPay window pre-filled with $${esc(totalPayable)}. If it didn't open automatically, click below.`
+              }</p>
             </div>
-            <div class="ff-quote-share-row">
-              <a class="ff-share-btn" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
-                ${isEs ? 'Ver / Imprimir Resumen y Términos (PDF)' : 'View / Print Quote & Terms PDF'}
+            <div class="ff-options-list">
+              <a class="ff-btn-primary ff-btn-lawpay-hero" href="${esc(state.accepted.lawpayUrl || q.lawpayUrl)}" target="_blank" rel="noopener noreferrer">
+                <span>${
+                  isEs
+                    ? `ABRIR LAWPAY AHORA ($${totalPayable} o ~$${estMonthly}/mes) →`
+                    : `OPEN SECURE LAWPAY CHECKOUT ($${totalPayable} or ~$${estMonthly}/mo) →`
+                }</span>
               </a>
-              <a class="ff-share-btn" href="tel:+18772272872">
-                ${isEs ? 'Llamar a un Abogado: 877-227-2872' : 'Call an Attorney: 877-227-2872'}
-              </a>
+              <div class="ff-paylater-tip">
+                ${
+                  isEs
+                    ? 'Consejo: En la pantalla de LawPay, seleccione <strong>Pay Later</strong> para pagos mensuales cómodos (sin impacto a su crédito al verificar).'
+                    : 'Tip: On the LawPay screen, choose <strong>Pay Later</strong> to split this into affordable monthly payments (zero credit impact to check).'
+                }
+              </div>
+              <div class="ff-quote-share-row">
+                <a class="ff-share-btn" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
+                  ${isEs ? 'Ver / Imprimir Resumen y Términos (PDF)' : 'View / Print Quote & Terms PDF'}
+                </a>
+                <a class="ff-share-btn" href="tel:+18772272872">
+                  ${isEs ? 'Llamar a un Abogado: 877-227-2872' : 'Call an Attorney: 877-227-2872'}
+                </a>
+              </div>
             </div>
-          </div>
-          <div class="ff-next-steps-box">
-            <div class="ff-next-steps-title">${
-              isEs ? 'Qué sucede al completar en LawPay:' : 'What happens the moment you finish on LawPay:'
-            }</div>
-            <ol class="ff-next-steps-list">
-              <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Su equipo legal toma el control y los cobradores hablan con nosotros, no con usted.' : 'Your legal team takes over. Collectors deal with us, not you.'}</li>
-              <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta formal ante la corte para bloquear un fallo por rebeldía.' : 'We file your formal court response to block a default judgment.'}</li>
-              <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas al cobrador y luchamos por el acuerdo más bajo posible.' : 'We challenge their evidence and fight for the lowest settlement possible.'}</li>
-            </ol>
+            <div class="ff-next-steps-box">
+              <div class="ff-next-steps-title">${
+                isEs ? 'Qué sucede al completar en LawPay:' : 'What happens the moment you finish on LawPay:'
+              }</div>
+              <ol class="ff-next-steps-list">
+                <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Su equipo legal toma el control y los cobradores hablan con nosotros, no con usted.' : 'Your legal team takes over. Collectors deal with us, not you.'}</li>
+                <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta formal ante la corte para bloquear un fallo por rebeldía.' : 'We file your formal court response to block a default judgment.'}</li>
+                <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas al cobrador y luchamos por el acuerdo más bajo posible.' : 'We challenge their evidence and fight for the lowest settlement possible.'}</li>
+              </ol>
+            </div>
           </div>
         `;
         return;
       }
 
-      const debtNum = Number(state.intake.debtAmount || 0);
-      const annualInterest = Math.round(debtNum * 0.1).toLocaleString('en-US');
-      const debtFormatted = debtNum.toLocaleString('en-US');
-      const problemCreditor =
-        state.intake.creditor && state.intake.creditor !== "Don't know"
-          ? state.intake.creditor
-          : isEs
-            ? 'El acreedor'
-            : 'This creditor';
-
-      const isGarnishmentOrLevy = /garnish|levy|lien/i.test(state.intake.debtCollectorAction || '');
-      const isDebtBuyer = isKnownDebtBuyer(state.intake.creditor);
-      const solutionEdge = isGarnishmentOrLevy
-        ? isEs
-          ? 'Actuamos rápido para proteger sus ingresos, presentar reclamos de exención cuando apliquen e impugnar fallos irregulares.'
-          : 'We move fast to protect your income, file claims of exemption where eligible, and challenge improper default judgments.'
-        : isDebtBuyer
-          ? isEs
-            ? `Compradores de deudas como ${problemCreditor} rara vez tienen el contrato original firmado ni la cadena completa de cesión, lo que nos da fuerte palanca para negociar mucho menos.`
-            : `Debt buyers like ${problemCreditor} rarely hold the original signed contract or full chain of title, giving us strong leverage to negotiate a much lower settlement.`
-          : '';
-
       bodyEl.innerHTML = `
-        <div class="ff-quote-banner">
-          <h4>${isEs ? '¡Buenas noticias! Podemos ayudarle.' : 'Good news! We can help.'}</h4>
-          <p>${
-            isEs
-              ? `Debe actuar ahora para proteger su salario y cuenta bancaria. Cotización #${esc(q.quoteNumber)} reservada hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
-              : `You must act now to protect your paycheck and bank account. Quote #${esc(q.quoteNumber)} is reserved through ${esc(formatExpiry(q.quoteExpiresAt))}.`
-          }</p>
-        </div>
+        <div class="ff-wiz-step-panel">
+          <div class="ff-quote-banner">
+            <h4>${
+              isEs
+                ? `¡Buenas noticias${esc(firstNameGreet)}! Aquí está su tarifa fija.`
+                : `Good news${esc(firstNameGreet)}! Here is your flat-fee defense quote.`
+            }</h4>
+            <p>${
+              isEs
+                ? `Cotización #${esc(q.quoteNumber)} reservada hasta el ${esc(formatExpiry(q.quoteExpiresAt))} para su caso de $${esc(debtFormatted)} en California.`
+                : `Quote #${esc(q.quoteNumber)} is reserved through ${esc(formatExpiry(q.quoteExpiresAt))} for your $${esc(debtFormatted)} California defense case.`
+            }</p>
+          </div>
 
-        <div class="ff-ps-stack">
-          <div class="ff-ps-card">
-            <div class="ff-ps-header ff-ps-header-problem">
-              ${isEs ? 'Su Problema (El Costo de No Actuar)' : 'Your Problem (Cost of Doing Nothing)'}
+          <div class="ff-wiz-fee-grid">
+            <div class="ff-wiz-fee-hero">
+              <span class="ff-wiz-fee-badge">${isEs ? 'Tarifa Fija de Defensa' : 'Flat Defense Fee'}</span>
+              <div class="ff-wiz-fee-big">$${esc(totalDisplay)}</div>
+              <div class="ff-wiz-fee-monthly">
+                ${
+                  isEs
+                    ? `o desde ~$${esc(estMonthly)}/mes con LawPay Pay Later`
+                    : `or as low as ~$${esc(estMonthly)}/mo with LawPay Pay Later`
+                }
+              </div>
             </div>
-            <div class="ff-ps-body">
-              <p>${
-                isEs
-                  ? `${esc(problemCreditor)} está intentando obtener una sentencia judicial para tomar su dinero por la fuerza.`
-                  : `${esc(problemCreditor)} is trying to get a court judgment to take your money by force.`
-              }</p>
-              <div class="ff-ps-meta">${
-                isEs
-                  ? `$${esc(debtFormatted)} reclamados + $${esc(annualInterest)}/año de interés legal (10%) y hasta 25% de embargo de salario.`
-                  : `$${esc(debtFormatted)} claimed + $${esc(annualInterest)}/yr statutory interest (10%) and up to 25% wage garnishment.`
-              }</div>
-            </div>
-          </div>
-          <div class="ff-ps-card">
-            <div class="ff-ps-header ff-ps-header-solution">
-              ${isEs ? 'Nuestra Solución' : 'Our Solution'}
-            </div>
-            <div class="ff-ps-body">
-              <p>${
-                isEs
-                  ? 'Como sus abogados le protegeremos, le ganaremos tiempo (de 6 a 18 meses) y negociaremos por la menor cantidad posible, ahorrándole dinero con términos accesibles.'
-                  : 'As your lawyers we will protect you, buy you time (6 to 18 months) and settle for as little money as we can, saving you money with affordable terms.'
-              }</p>
-              ${solutionEdge ? `<div class="ff-ps-edge">${esc(solutionEdge)}</div>` : ''}
+            <div class="ff-wiz-fee-bonus">
+              <div class="ff-wiz-bonus-label">${isEs ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
+              <div class="ff-wiz-bonus-pct">${esc(q.savingsBonusPct)}%</div>
+              <div class="ff-wiz-bonus-note">${isEs ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
             </div>
           </div>
-        </div>
 
-        <div class="ff-fee-cards">
-          <div class="ff-fee-card ff-fee-card-highlight">
-            <div class="ff-fee-pill">${isEs ? 'Pay Later Disponible' : 'Pay Later Available'}</div>
-            <div class="ff-fee-label">${isEs ? 'Desde aproximadamente' : 'As low as'}</div>
-            <div class="ff-fee-value">~$${esc(estMonthly)}<span class="ff-fee-mo">${isEs ? '/mes' : '/mo'}</span></div>
-            <div class="ff-fee-note">${
-              isEs ? `o $${esc(totalDisplay)} tarifa fija de contado` : `or $${esc(totalDisplay)} flat fee upfront`
-            }</div>
-          </div>
-          <div class="ff-fee-card">
-            <div class="ff-fee-label">${isEs ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
-            <div class="ff-fee-value">${esc(q.savingsBonusPct)}%</div>
-            <div class="ff-fee-note">${isEs ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
-          </div>
-        </div>
-        <p class="ff-step-sub" style="font-size:0.75rem;margin-bottom:12px;">
-          * ${
-            isEs
-              ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el acuerdo final. El estimado mensual de Pay Later depende del plan elegido en LawPay.'
-              : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and final settlement. Monthly Pay Later estimate depends on the plan selected on LawPay.'
-          }
-        </p>
-
-        <form class="ff-accept-box" data-wiz-accept-form>
-          <p>${
-            isEs
-              ? 'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.'
-              : 'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.'
-          }</p>
-          <label class="ff-accept-inline">
-            <span>${isEs ? 'YO,' : 'I,'}</span>
-            <input class="ff-input" name="acceptedName" required placeholder="${esc(fullName || 'Your Full Name')}" value="${esc(fullName)}" />
-            <span>${isEs ? ', ACEPTO LOS TÉRMINOS ANTERIORES.' : ', AGREE TO ABOVE TERMS.'}</span>
-          </label>
-          ${errHtml}
-          <button type="submit" class="ff-btn-primary ff-btn-lawpay-hero" style="width:100%;" ${state.busy ? 'disabled' : ''}>
-            ${
-              state.busy
-                ? isEs
-                  ? 'Guardando acuerdo y abriendo LawPay...'
-                  : 'Saving agreement & opening LawPay...'
-                : isEs
-                  ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable} o ~$${estMonthly}/mes) →`
-                  : `AGREE & PROCEED TO LAWPAY ($${totalPayable} or ~$${estMonthly}/mo) →`
+          <p class="ff-step-sub" style="font-size:0.75rem;margin-bottom:14px;">
+            * ${
+              isEs
+                ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el acuerdo final. El estimado mensual de Pay Later depende del plan elegido en LawPay.'
+                : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and final settlement. Monthly Pay Later estimate depends on the plan selected on LawPay.'
             }
-          </button>
-          <div class="ff-paylater-tip">
-            ${
+          </p>
+
+          <form class="ff-accept-box" data-wiz-accept-form>
+            <p>${
               isEs
-                ? 'Consejo: En LawPay puede pagar de contado o elegir <strong>Pay Later</strong> para pagos mensuales (sin impacto a su crédito al verificar).'
-                : 'Tip: On LawPay you can pay upfront or select <strong>Pay Later</strong> for monthly payments (zero credit impact to check).'
-            }
-          </div>
-          <div class="ff-quote-share-row">
-            <button type="button" class="ff-share-btn" data-wiz-send-quote>
-              ${isEs ? 'Enviarme Cotización' : 'Email / Text Quote'}
+                ? 'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.'
+                : 'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.'
+            }</p>
+            <label class="ff-accept-inline">
+              <span>${isEs ? 'YO,' : 'I,'}</span>
+              <input class="ff-input" name="acceptedName" required placeholder="${esc(fullName || 'Your Full Name')}" value="${esc(fullName)}" />
+              <span>${isEs ? ', ACEPTO LOS TÉRMINOS ANTERIORES.' : ', AGREE TO ABOVE TERMS.'}</span>
+            </label>
+            ${errHtml}
+            <button type="submit" class="ff-btn-primary ff-btn-lawpay-hero" style="width:100%;" ${state.busy ? 'disabled' : ''}>
+              ${
+                state.busy
+                  ? isEs
+                    ? 'Guardando acuerdo y abriendo LawPay...'
+                    : 'Saving agreement & opening LawPay...'
+                  : isEs
+                    ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable} o ~$${estMonthly}/mes) →`
+                    : `AGREE & PROCEED TO LAWPAY ($${totalPayable} or ~$${estMonthly}/mo) →`
+              }
             </button>
-            <button type="button" class="ff-share-btn" data-wiz-copy-quote>
-              ${isEs ? 'Copiar Enlace' : 'Copy Quote Link'}
-            </button>
-            <a class="ff-share-btn" href="tel:+18772272872">
-              ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
-            </a>
-            <div class="ff-share-feedback" data-wiz-share-feedback hidden></div>
-          </div>
-        </form>
-
-        <div class="ff-next-steps-box">
-          <div class="ff-next-steps-title">${
-            isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'
-          }</div>
-          <ol class="ff-next-steps-list">
-            <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
-            <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
-            <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
-          </ol>
-        </div>
-
-        <div class="ff-trust-strip">
-          <div class="ff-trust-heading">
-            <span>${
-              isEs
-                ? 'Sus Abogados de Defensa en California · Más de 558 Reseñas de 5 Estrellas'
-                : 'Your California State Bar Defense Team · 558+ Verified 5-Star Reviews'
-            }</span>
-          </div>
-          <div class="ff-attorneys-grid-3">
-            ${ATTORNEYS.map(
-              (att) => `
-                <div class="ff-attorney-tile">
-                  <img class="ff-attorney-photo-sm" src="${esc(att.photo)}" alt="${esc(att.name)}" width="46" height="46" loading="lazy" />
-                  <div class="ff-attorney-tile-name">${esc(att.name)}</div>
-                  <div class="ff-attorney-tile-role">${esc(att.bar)}</div>
-                  <div class="ff-attorney-stars-sm" aria-label="5 out of 5 stars">★★★★★</div>
-                </div>
-              `
-            ).join('')}
-          </div>
-          <div class="ff-mini-review" style="margin-top:8px;">
-            <span class="ff-mini-review-stars" aria-label="5 stars">★★★★★</span>
-            <span>${
-              isEs
-                ? '"Sam y Chris hicieron un trabajo excelente en mi caso, me dieron paz mental y un precio justo." · Reseña verificada en Google y Yelp'
-                : '"Sam and Chris did an awesome job on my case, brought me peace of mind, and saved me a bundle." · Verified Google & Yelp Review'
-            }</span>
-          </div>
-        </div>
-
-        <details class="ff-scope-details">
-          <summary>${
-            isEs
-              ? `Ver Detalles de Cotización #${esc(q.quoteNumber)} y las 9 Protecciones Legales Incluidas`
-              : `View Quote #${esc(q.quoteNumber)} Details & All 9 Legal Protections Included`
-          }</summary>
-          <div class="ff-scope-details-body">
-            <div class="ff-quote-meta">
-              <div><strong>${isEs ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
-              <div><strong>${isEs ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
-              <div><strong>${isEs ? 'Cliente:' : 'Client:'}</strong> ${esc(fullName)}</div>
-              <div><strong>${isEs ? 'Acreedor:' : 'Plaintiff:'}</strong> ${esc(state.intake.creditor || "Don't know")}</div>
-              <div><strong>${isEs ? 'Deuda:' : 'Debt:'}</strong> $${esc(debtFormatted)}</div>
-              <div><strong>${isEs ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
+            <div class="ff-paylater-tip">
+              ${
+                isEs
+                  ? 'Consejo: En LawPay puede pagar la tarifa fija completa o elegir <strong>Pay Later</strong> para pagos mensuales (sin impacto a su crédito al verificar).'
+                  : 'Tip: On LawPay you can pay the flat fee upfront or select <strong>Pay Later</strong> for monthly payments (zero credit impact to check).'
+              }
             </div>
-            <ul class="ff-services-list">
-              ${SERVICES.map((s) => `<li>${esc(s)}</li>`).join('')}
-            </ul>
-            <div class="ff-pay-note" style="margin-top:6px;">
-              <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
-                ${isEs ? 'Ver / Imprimir Resumen y Términos (PDF)' : 'View / Print Quote & Terms PDF'}
+            <div class="ff-quote-share-row">
+              <button type="button" class="ff-share-btn" data-wiz-send-quote>
+                ${isEs ? 'Enviarme Cotización' : 'Email / Text Quote'}
+              </button>
+              <button type="button" class="ff-share-btn" data-wiz-copy-quote>
+                ${isEs ? 'Copiar Enlace' : 'Copy Quote Link'}
+              </button>
+              <a class="ff-share-btn" href="tel:+18772272872">
+                ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
               </a>
+              <div class="ff-share-feedback" data-wiz-share-feedback hidden></div>
+            </div>
+          </form>
+
+          <div class="ff-next-steps-box">
+            <div class="ff-next-steps-title">${
+              isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'
+            }</div>
+            <ol class="ff-next-steps-list">
+              <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
+              <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
+              <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
+            </ol>
+          </div>
+
+          <div class="ff-trust-strip">
+            <div class="ff-trust-heading">
+              <span>${
+                isEs
+                  ? 'Sus Abogados de Defensa en California · Más de 558 Reseñas de 5 Estrellas'
+                  : 'Your California State Bar Defense Team · 558+ Verified 5-Star Reviews'
+              }</span>
+            </div>
+            <div class="ff-attorneys-grid-3">
+              ${ATTORNEYS.map(
+                (att) => `
+                  <div class="ff-attorney-tile">
+                    <img class="ff-attorney-photo-sm" src="${esc(att.photo)}" alt="${esc(att.name)}" width="46" height="46" loading="lazy" />
+                    <div class="ff-attorney-tile-name">${esc(att.name)}</div>
+                    <div class="ff-attorney-tile-role">${esc(att.bar)}</div>
+                    <div class="ff-attorney-stars-sm" aria-label="5 out of 5 stars">★★★★★</div>
+                  </div>
+                `
+              ).join('')}
+            </div>
+            <div class="ff-mini-review" style="margin-top:8px;">
+              <span class="ff-mini-review-stars" aria-label="5 stars">★★★★★</span>
+              <span>${
+                isEs
+                  ? '"Sam y Chris hicieron un trabajo excelente en mi caso, me dieron paz mental y un precio justo." · Reseña verificada en Google y Yelp'
+                  : '"Sam and Chris did an awesome job on my case, brought me peace of mind, and saved me a bundle." · Verified Google & Yelp Review'
+              }</span>
             </div>
           </div>
-        </details>
+
+          <details class="ff-scope-details">
+            <summary>${
+              isEs
+                ? `Ver Detalles de Cotización #${esc(q.quoteNumber)} y las 9 Protecciones Legales Incluidas`
+                : `View Quote #${esc(q.quoteNumber)} Details & All 9 Legal Protections Included`
+            }</summary>
+            <div class="ff-scope-details-body">
+              <div class="ff-quote-meta">
+                <div><strong>${isEs ? 'Cotización #' : 'Quote #'}</strong> ${esc(q.quoteNumber)}</div>
+                <div><strong>${isEs ? 'Vence:' : 'Expires:'}</strong> ${esc(formatExpiry(q.quoteExpiresAt))}</div>
+                <div><strong>${isEs ? 'Cliente:' : 'Client:'}</strong> ${esc(fullName)}</div>
+                <div><strong>${isEs ? 'Acreedor:' : 'Plaintiff:'}</strong> ${esc(state.intake.creditor || "Don't know")}</div>
+                <div><strong>${isEs ? 'Deuda:' : 'Debt:'}</strong> $${esc(debtFormatted)}</div>
+                <div><strong>${isEs ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
+              </div>
+              <ul class="ff-services-list">
+                ${SERVICES.map((s) => `<li>${esc(s)}</li>`).join('')}
+              </ul>
+              <div class="ff-pay-note" style="margin-top:6px;">
+                <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">
+                  ${isEs ? 'Ver / Imprimir Resumen y Términos (PDF)' : 'View / Print Quote & Terms PDF'}
+                </a>
+              </div>
+            </div>
+          </details>
+        </div>
       `;
 
       const shareFeedback = bodyEl.querySelector('[data-wiz-share-feedback]');
@@ -1588,7 +2046,6 @@ const isEs = lang === 'es';
           return;
         }
 
-        // Open LawPay synchronously on click so browsers allow it automatically
         let lawpayWin = null;
         try {
           lawpayWin = window.open('about:blank', '_blank');
