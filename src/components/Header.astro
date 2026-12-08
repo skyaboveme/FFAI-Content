@@ -79,6 +79,9 @@ const esNav = [
           </a>
         ) : (
             <>
+              <a href="/services" class={`nav-item ${activePath.startsWith('/services') ? 'active' : ''}`}>
+                <span>Services</span>
+              </a>
               <a href="/sued" class={`nav-item ${activePath.startsWith('/sued') ? 'active' : ''}`}>
                 <span>Being Sued</span>
               </a>

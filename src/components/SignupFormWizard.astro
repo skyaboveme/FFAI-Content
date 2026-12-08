@@ -911,22 +911,15 @@ const isEs = lang === 'es';
     : [
         {
           icon: '⚖️',
-          title: "Help, I'm being sued by a creditor",
-          desc: 'Received a Summons & Complaint (30-day California response clock)',
+          title: "Help, I'm being sued over a debt",
+          desc: 'Received a Summons & Complaint (credit card, medical, auto, business, or private student loan)',
           action: 'Sent me a new lawsuit (Summons)',
           goal: 'I need help to fight this case',
         },
         {
-          icon: '🤝',
-          title: 'I need help settling my debt',
-          desc: 'Collection calls or letters; negotiate a lower settlement amount',
-          action: 'Receiving collection phone calls or letters',
-          goal: 'I need help to Negotiate my debt & settle',
-        },
-        {
           icon: '💼',
           title: 'Stop wage garnishment',
-          desc: 'Protect your paycheck from a 20% to 25% court garnishment',
+          desc: 'Paycheck deductions ($299 Claim of Exemption under $7k, or Judgment Defense $7k+)',
           action: 'Garnishing my paycheck (Wage Garnishment)',
           goal: 'I need help to fight this case',
         },
@@ -940,15 +933,29 @@ const isEs = lang === 'es';
         {
           icon: '🏠',
           title: 'Remove judgment lien from property',
-          desc: 'Abstract of Judgment blocking a home sale or refinance',
+          desc: 'Abstract of Judgment blocking a home sale, refinance, or escrow',
           action: 'Put a lien on my property (Abstract of Judgment)',
+          goal: 'I need help to Negotiate my debt & settle',
+        },
+        {
+          icon: '📋',
+          title: 'Challenge a judgment I never knew about',
+          desc: 'Motion to Vacate screening (improper service / lack of prior notice)',
+          action: 'Vacate a default judgment (Motion to Vacate)',
+          goal: 'I need help to fight this case',
+        },
+        {
+          icon: '🏢',
+          title: 'Settle a business debt (no lawsuit yet)',
+          desc: 'Attorney Negotiated Business Debt Settlement (ANDS) for LLCs, corps & business cards',
+          action: 'Business debt negotiation (Pre-Litigation)',
           goal: 'I need help to Negotiate my debt & settle',
         },
       ];
 
   const TIMING_CHIPS = isEs
-    ? ['Notificado esta semana', 'Hace 2 a 3 semanas', 'Más de 30 días', 'Aún sin notificar', 'Ya existe fallo judicial']
-    : ['Served this week', '2 to 3 weeks ago', 'Over 30 days ago', 'Not served yet', 'Judgment already entered'];
+    ? ['Hace menos de 30 días', 'Hace exactamente 30 días', 'Hace más de 30 días', 'Nunca supe de la demanda antes de la sentencia', 'Sí sabía de la demanda antes de la sentencia']
+    : ['Served less than 30 days ago', 'Served exactly 30 days ago', 'Served more than 30 days ago', 'Never knew about the lawsuit before judgment', 'Knew about the lawsuit before judgment'];
 
   const COMMON_CREDITORS = [
     { label: 'Midland Credit', val: 'Midland Credit Management, Inc.' },
@@ -1524,14 +1531,6 @@ const isEs = lang === 'es';
         state.error = null;
         capturePartialLead();
 
-        if (parsedAmt < minAmount) {
-          state.step = 'underMin';
-          persist();
-          render();
-          scrollTopSmooth();
-          return;
-        }
-
         state.step = 5;
         persist();
         render();
@@ -1901,31 +1900,11 @@ const isEs = lang === 'es';
       return;
     }
 
-    // UNDER MINIMUM REFERRAL
+    // UNDER MINIMUM FALLBACK (routes all balances through Fullman Firm programs)
     if (state.step === 'underMin') {
-      bodyEl.innerHTML = `
-        <div class="ff-wiz-step-panel ff-referral-card">
-          <div class="ff-referral-title">${
-            isEs ? 'Mejor Opción para Deudas Menores a $7,000' : 'Better Option for Balances Under $7,000'
-          }</div>
-          <p class="ff-referral-sub">${
-            isEs
-              ? 'Nuestro despacho representa casos en California de $7,000 o más. Para deudas menores a $7,000, recomendamos Collection Defense (no son parte de nuestro despacho, pero ayudan a resolver deudas pequeñas por muy poco dinero).'
-              : 'Our law firm defends California balances of $7,000 or more. For balances under $7,000, we recommend Collection Defense (not part of our firm, but they help resolve smaller balances for very little money).'
-          }</p>
-          <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872,735">
-            ${isEs ? 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)' : 'Call Collection Defense: 877-227-2872 (Ext. 735)'}
-          </a>
-          <button type="button" class="ff-btn-secondary" style="width:100%;margin-top:6px;" data-wiz-back-amt>
-            ${isEs ? '← Corregir el monto' : '← Go back and edit amount'}
-          </button>
-        </div>
-      `;
-      bodyEl.querySelector('[data-wiz-back-amt]')?.addEventListener('click', () => {
-        state.step = 4;
-        persist();
-        render();
-      });
+      state.step = 5;
+      persist();
+      render();
       return;
     }
 
@@ -1960,16 +1939,23 @@ const isEs = lang === 'es';
     if (state.step === 8 && state.quote) {
       const q = state.quote;
       if (!q.qualified) {
+        const isDeclined = q.status === 'declined';
+        const isM2v = q.serviceCode === 'M2V_REVIEW';
         bodyEl.innerHTML = `
           <div class="ff-wiz-step-panel ff-referral-card">
-            <div class="ff-referral-title">${
-              isEs ? 'Recibimos Sus Datos para Revisión de Abogado' : 'Case Details Received for Attorney Review'
-            }</div>
+            <div class="ff-referral-title">${esc(
+              isEs ? q.serviceLabelEs || 'Revisión de Abogado' : q.serviceLabel || 'Case Details Received for Review'
+            )}</div>
             <p class="ff-referral-sub">${esc(
-              q.disqualificationReason ||
-                (isEs
-                  ? 'Un abogado de nuestro equipo revisará su caso y se comunicará con usted. También puede llamarnos directamente al 877-227-2872.'
-                  : 'An attorney on our team will review your details and reach out directly. You can also call us right now at 877-227-2872.')
+              isDeclined
+                ? (isEs ? q.declineMessageEs : q.declineMessage) || ''
+                : isM2v
+                  ? isEs
+                    ? 'Si no supo de la demanda antes de la sentencia, un abogado revisará su caso para confirmar si podemos ofrecer una Moción para Anular Sentencia y se comunicará con usted. No se cotiza tarifa antes de la revisión del abogado.'
+                    : 'Because you reported no prior notice of the lawsuit before judgment, a California attorney will review your case to advise whether we can offer our Motion to Vacate service. No motion fee is quoted until attorney review is complete.'
+                  : isEs
+                    ? 'Un miembro de nuestro equipo revisará sus datos y confirmará elegibilidad directamente con usted. También puede llamarnos al 877-227-2872.'
+                    : 'Our team received your details and will confirm eligibility and reach out directly. You can also call us right now at 877-227-2872.'
             )}</p>
             <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">
               ${isEs ? 'Llamar al 877-227-2872' : 'Call 877-227-2872 Now'}
@@ -2059,28 +2045,71 @@ const isEs = lang === 'es';
 
           <div class="ff-wiz-fee-grid">
             <div class="ff-wiz-fee-hero">
-              <span class="ff-wiz-fee-badge">${isEs ? 'Tarifa Fija de Defensa' : 'Flat Defense Fee'}</span>
+              <span class="ff-wiz-fee-badge">${esc(
+                isEs ? q.serviceLabelEs || 'Tarifa Fija de Defensa' : q.serviceLabel || 'Flat Defense Fee'
+              )}</span>
               <div class="ff-wiz-fee-big">$${esc(totalDisplay)}</div>
               <div class="ff-wiz-fee-monthly">
                 ${
-                  isEs
-                    ? `o desde ~$${esc(estMonthly)}/mes con LawPay Pay Later`
-                    : `or as low as ~$${esc(estMonthly)}/mo with LawPay Pay Later`
+                  q.isSelfRepresented
+                    ? isEs
+                      ? 'Programa de alcance limitado (autorrepresentado)'
+                      : 'Limited-scope self-represented program'
+                    : isEs
+                      ? `o desde ~$${esc(estMonthly)}/mes con LawPay Pay Later`
+                      : `or as low as ~$${esc(estMonthly)}/mo with LawPay Pay Later`
                 }
               </div>
             </div>
-            <div class="ff-wiz-fee-bonus">
-              <div class="ff-wiz-bonus-label">${isEs ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
-              <div class="ff-wiz-bonus-pct">${esc(q.savingsBonusPct)}%</div>
-              <div class="ff-wiz-bonus-note">${isEs ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
-            </div>
+            ${
+              q.savingsBonusApplies
+                ? `<div class="ff-wiz-fee-bonus">
+                    <div class="ff-wiz-bonus-label">${isEs ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
+                    <div class="ff-wiz-bonus-pct">${
+                      q.savingsBonusNeedsConfirm ? (isEs ? 'Confirmar' : 'Confirm') : `${esc(q.savingsBonusPct)}%`
+                    }</div>
+                    <div class="ff-wiz-bonus-note">${
+                      q.savingsBonusNeedsConfirm
+                        ? isEs
+                          ? 'El equipo confirmará la tasa en $25,000'
+                          : 'Staff confirms exact rate at $25,000'
+                        : isEs
+                          ? 'solo de lo que le ahorremos'
+                          : 'only of what we save you'
+                    }</div>
+                  </div>`
+                : `<div class="ff-wiz-fee-bonus">
+                    <div class="ff-wiz-bonus-label">${isEs ? 'Plan de Pago / Alcance' : 'Payment Plan / Scope'}</div>
+                    <div class="ff-wiz-bonus-pct" style="font-size:1.1rem;">${
+                      q.isSelfRepresented ? (isEs ? 'CSD' : 'CSD') : isEs ? 'Flexible' : 'Flexible'
+                    }</div>
+                    <div class="ff-wiz-bonus-note">${esc(
+                      q.paymentPlanNote ||
+                        (q.isSelfRepresented
+                          ? isEs
+                            ? 'Sin comparecencia de abogado en audiencia'
+                            : 'Attorney hearing appearance not included'
+                          : isEs
+                            ? 'Opciones disponibles en LawPay'
+                            : 'Options available on LawPay')
+                    )}</div>
+                  </div>`
+            }
           </div>
 
           <p class="ff-step-sub" style="font-size:0.75rem;margin-bottom:14px;">
             * ${
-              isEs
-                ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el acuerdo final. El estimado mensual de Pay Later depende del plan elegido en LawPay.'
-                : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and final settlement. Monthly Pay Later estimate depends on the plan selected on LawPay.'
+              q.savingsBonusApplies
+                ? isEs
+                  ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el acuerdo final. Contratar al despacho no detiene automáticamente embargos ni extiende plazos.'
+                  : 'Savings Bonus is in addition to the flat fee and is based only on savings achieved. Retaining the firm does not automatically stop enforcement or extend court deadlines.'
+                : q.isSelfRepresented
+                  ? isEs
+                    ? 'Programa de alcance limitado de The Fullman Firm: usted permanece autorrepresentado y no incluye comparecencia de abogado en audiencia.'
+                    : 'Limited-scope program through The Fullman Firm: you remain self-represented and attorney hearing appearance is not included.'
+                  : isEs
+                    ? 'Planes de pago y LawPay Pay Later sujetos a términos aplicables. Contratar al despacho no extiende automáticamente los plazos de la corte ni garantiza resultados.'
+                    : 'Payment plans and LawPay Pay Later are subject to applicable terms. Retaining the firm does not automatically extend court deadlines or guarantee an outcome.'
             }
           </p>
 

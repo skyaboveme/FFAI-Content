@@ -1,34 +1,50 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import DirectAnswer from '../components/DirectAnswer.astro';
-import KeyFactsBox from '../components/KeyFactsBox.astro';
-import DeadlineCalculator from '../components/DeadlineCalculator.astro';
-import CollectorCard from '../components/CollectorCard.astro';
-import ReviewsCarousel from '../components/ReviewsCarousel.astro';
-import AttorneyReviewStamp from '../components/AttorneyReviewStamp.astro';
-import LiveResultsTicker from '../components/LiveResultsTicker.astro';
-import GarnishmentRiskCalculator from '../components/GarnishmentRiskCalculator.astro';
-import Timeline30Days from '../components/Timeline30Days.astro';
-import LeadTriageForm from '../components/LeadTriageForm.astro';
-import SignupBot from '../components/SignupBot.astro';
-import OfferingsBar from '../components/OfferingsBar.astro';
+import BaseLayout from "../layouts/BaseLayout.astro";
+import DirectAnswer from "../components/DirectAnswer.astro";
+import KeyFactsBox from "../components/KeyFactsBox.astro";
+import DeadlineCalculator from "../components/DeadlineCalculator.astro";
+import CollectorCard from "../components/CollectorCard.astro";
+import ReviewsCarousel from "../components/ReviewsCarousel.astro";
+import AttorneyReviewStamp from "../components/AttorneyReviewStamp.astro";
+import LiveResultsTicker from "../components/LiveResultsTicker.astro";
+import GarnishmentRiskCalculator from "../components/GarnishmentRiskCalculator.astro";
+import Timeline30Days from "../components/Timeline30Days.astro";
+import LeadTriageForm from "../components/LeadTriageForm.astro";
+import SignupBot from "../components/SignupBot.astro";
+import OfferingsBar from "../components/OfferingsBar.astro";
 
-import { COLLECTORS } from '../data/collectors';
-import { CASE_RESULTS } from '../data/results';
-import { FAQS } from '../data/faq';
+import { COLLECTORS } from "../data/collectors";
+import { CASE_RESULTS } from "../data/results";
+import { FAQS } from "../data/faq";
 
 const homeFacts = [
-  { label: "California Response Clock", value: "30 Calendar Days (Personal Service)", isMono: false },
-  { label: "Governing Statute", value: "Cal. Civ. Proc. Code § 412.20", isMono: true },
-  { label: "Consequence of Default", value: "25% Wage Garnishment & 10% Interest", isMono: false },
-  { label: "Representation Scope", value: "State Bar Defense Across All 58 Counties", isMono: false }
+  {
+    label: "California Response Clock",
+    value: "30 Calendar Days (Personal Service)",
+    isMono: false,
+  },
+  {
+    label: "Governing Statute",
+    value: "Cal. Civ. Proc. Code § 412.20",
+    isMono: true,
+  },
+  {
+    label: "Consequence of Default",
+    value: "25% Wage Garnishment & 10% Interest",
+    isMono: false,
+  },
+  {
+    label: "Representation Scope",
+    value: "State Bar Defense Across All 58 Counties",
+    isMono: false,
+  },
 ];
 
 const featuredResults = CASE_RESULTS.slice(0, 5);
 
-const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
+const faqSchemaItems = FAQS.slice(0, 4).map((f) => ({
   question: f.question,
-  answer: f.shortAnswer
+  answer: f.shortAnswer,
 }));
 ---
 
@@ -39,16 +55,29 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   activePath="/"
 >
   <!-- Lemonade-style Minimal Opening: Start Directly With "How can our debt attorneys help you?" + Questions -->
-  <section id="meet-hope-section" class="ff-home-lemonade-hero" aria-label="How can our debt attorneys help you?">
+  <section
+    id="meet-hope-section"
+    class="ff-home-lemonade-hero"
+    aria-label="How can our debt attorneys help you?"
+  >
     <div class="ff-home-lemonade-inner">
-      <h1 class="ff-home-lemonade-title">How can our debt attorneys help you?</h1>
+      <h1 class="ff-home-lemonade-title">
+        How can our debt attorneys help you?
+      </h1>
 
       <SignupBot mode="page" minimal={true} directStart={true} lang="en" />
 
       <div class="ff-home-lemonade-foot">
-        <span>Prefer a step-by-step form? <a href="/signup/form">Open quick form →</a></span>
-        <span class="ff-home-foot-dot" aria-hidden="true">·</span>
-        <span>Call <a href="tel:+18772272872">877-227-2872</a></span>
+        <span>
+          Prefer a step-by-step form?{" "}
+          <a href="/signup/form">Open quick form →</a>
+        </span>
+        <span class="ff-home-foot-dot" aria-hidden="true">
+          ·
+        </span>
+        <span>
+          Call <a href="tel:+18772272872">877-227-2872</a>
+        </span>
       </div>
     </div>
   </section>
@@ -113,21 +142,38 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
         <div>
           <span class="badge badge-gold">Tracked Litigation Dossiers</span>
           <h2>California Debt Collectors &amp; Law Firms</h2>
-          <p>Filter by plaintiff type to examine litigation tactics, common creditors, and verified Fullman defense outcomes.</p>
+          <p>
+            Filter by plaintiff type to examine litigation tactics, common
+            creditors, and verified Fullman defense outcomes.
+          </p>
         </div>
-        <a href="/collectors" class="btn btn-outline">Explore All {COLLECTORS.length} Profiles</a>
+        <a href="/collectors" class="btn btn-outline">
+          Explore All {COLLECTORS.length} Profiles
+        </a>
       </div>
 
       <!-- Interactive Filter Tabs -->
       <div class="collector-filter-tabs" role="tablist">
-        <button class="filter-tab active" data-filter="all" role="tab">All Entities ({COLLECTORS.length})</button>
-        <button class="filter-tab" data-filter="Debt Buyer" role="tab">Debt Buyers</button>
-        <button class="filter-tab" data-filter="Collection Law Firm" role="tab">Collection Law Firms</button>
-        <button class="filter-tab" data-filter="Original Creditor Litigation" role="tab">Creditor Lawsuits</button>
+        <button class="filter-tab active" data-filter="all" role="tab">
+          All Entities ({COLLECTORS.length})
+        </button>
+        <button class="filter-tab" data-filter="Debt Buyer" role="tab">
+          Debt Buyers
+        </button>
+        <button class="filter-tab" data-filter="Collection Law Firm" role="tab">
+          Collection Law Firms
+        </button>
+        <button
+          class="filter-tab"
+          data-filter="Original Creditor Litigation"
+          role="tab"
+        >
+          Creditor Lawsuits
+        </button>
       </div>
 
       <div class="card-grid" id="collectors-grid">
-        {COLLECTORS.slice(0, 9).map(collector => (
+        {COLLECTORS.slice(0, 9).map((collector) => (
           <CollectorCard collector={collector} />
         ))}
       </div>
@@ -140,53 +186,152 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       <div class="section-header">
         <span class="badge">California Defense Guides</span>
         <h2>California Debt Defense Resources</h2>
-        <p>Clear, attorney-reviewed legal guides built for California consumers facing lawsuits, garnishments, bank levies, and debt buyers.</p>
+        <p>
+          Clear, attorney-reviewed legal guides built for California consumers
+          facing lawsuits, garnishments, bank levies, and debt buyers.
+        </p>
       </div>
 
       <div class="card-grid">
         <div class="card hub-card">
           <div class="hub-emblem">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+              <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+              <path d="M7 21h10" />
+              <path d="M12 3v18" />
+              <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+            </svg>
           </div>
-          <h3><a href="/sued">Being Sued by a Collector</a></h3>
-          <p>The definitive guide to California Summons and Complaints (Form SUM-100 &amp; PLD-C-001). How to prepare Form PLD-C-010 and assert mandatory evidentiary defenses.</p>
-          <a href="/sued" class="hub-link">Open Sued Hub &rarr;</a>
+          <h3>
+            <a href="/sued">Being Sued by a Collector</a>
+          </h3>
+          <p>
+            The definitive guide to California Summons and Complaints (Form
+            SUM-100 &amp; PLD-C-001). How to prepare Form PLD-C-010 and assert
+            mandatory evidentiary defenses.
+          </p>
+          <a href="/sued" class="hub-link">
+            Open Sued Hub &rarr;
+          </a>
         </div>
 
         <div class="card hub-card">
           <div class="hub-emblem">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h10"/></svg>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M7 7h10" />
+              <path d="M7 12h10" />
+              <path d="M7 17h10" />
+            </svg>
           </div>
-          <h3><a href="/collectors">Collector Directory ({COLLECTORS.length})</a></h3>
-          <p>In-depth litigation dossiers on Midland, Portfolio Recovery, LVNV, Hunt &amp; Henriques, Mandarich, Zwicker, and all {COLLECTORS.length} profiled California debt collectors.</p>
-          <a href="/collectors" class="hub-link">View All Collectors &rarr;</a>
+          <h3>
+            <a href="/collectors">Collector Directory ({COLLECTORS.length})</a>
+          </h3>
+          <p>
+            In-depth litigation dossiers on Midland, Portfolio Recovery, LVNV,
+            Hunt &amp; Henriques, Mandarich, Zwicker, and all{" "}
+            {COLLECTORS.length} profiled California debt collectors.
+          </p>
+          <a href="/collectors" class="hub-link">
+            View All Collectors &rarr;
+          </a>
         </div>
 
         <div class="card hub-card">
           <div class="hub-emblem">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <polyline points="9 12 11 14 15 10" />
+            </svg>
           </div>
-          <h3><a href="/judgment">After Judgment &amp; Enforcement</a></h3>
-          <p>Halt 25% payroll deductions (WG-006), release 15-day bank levies (EJ-160), and vacate surprise default judgments under CCP § 473(b) and § 473.5.</p>
-          <a href="/judgment" class="hub-link">Post-Judgment Defense &rarr;</a>
+          <h3>
+            <a href="/judgment">After Judgment &amp; Enforcement</a>
+          </h3>
+          <p>
+            Halt 25% payroll deductions (WG-006), release 15-day bank levies
+            (EJ-160), and vacate surprise default judgments under CCP § 473(b)
+            and § 473.5.
+          </p>
+          <a href="/judgment" class="hub-link">
+            Post-Judgment Defense &rarr;
+          </a>
         </div>
 
         <div class="card hub-card">
           <div class="hub-emblem">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+              <path d="M6 6h10" />
+              <path d="M6 10h10" />
+            </svg>
           </div>
-          <h3><a href="/california">California Consumer Statutes</a></h3>
-          <p>The Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code § 1788), the Fair Debt Buying Practices Act, and the 4-year contract statute of limitations.</p>
-          <a href="/california" class="hub-link">Statutory Library &rarr;</a>
+          <h3>
+            <a href="/california">California Consumer Statutes</a>
+          </h3>
+          <p>
+            The Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code §
+            1788), the Fair Debt Buying Practices Act, and the 4-year contract
+            statute of limitations.
+          </p>
+          <a href="/california" class="hub-link">
+            Statutory Library &rarr;
+          </a>
         </div>
 
         <div class="card hub-card">
           <div class="hub-emblem">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
           </div>
-          <h3><a href="/answers">Machine Answer Library (Q&amp;A)</a></h3>
-          <p>Atomic, 50-word quotable answers to the most common California debt collection inquiries, structured with FAQPage and HowTo schemas.</p>
-          <a href="/answers" class="hub-link">Search Q&amp;A Library &rarr;</a>
+          <h3>
+            <a href="/answers">Machine Answer Library (Q&amp;A)</a>
+          </h3>
+          <p>
+            Atomic, 50-word quotable answers to the most common California debt
+            collection inquiries, structured with FAQPage and HowTo schemas.
+          </p>
+          <a href="/answers" class="hub-link">
+            Search Q&amp;A Library &rarr;
+          </a>
         </div>
       </div>
     </div>
@@ -206,7 +351,10 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
         <div>
           <span class="badge badge-success">Proven Defense Outcomes</span>
           <h2>Recent California Superior Court Case Results</h2>
-          <p>Verified dismissals, debt eliminations, and negotiated reductions achieved for California consumers.</p>
+          <p>
+            Verified dismissals, debt eliminations, and negotiated reductions
+            achieved for California consumers.
+          </p>
         </div>
         <div class="results-summary-stat">
           <span class="stat-highlight">Millions</span>
@@ -227,12 +375,22 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
             </tr>
           </thead>
           <tbody>
-            {featuredResults.map(res => (
+            {featuredResults.map((res) => (
               <tr>
-                <td><strong>{res.plaintiff}</strong></td>
-                <td><s>${res.originalDebt.toLocaleString()}</s></td>
-                <td><strong style="color: #10b981;">${res.resolvedAmount.toLocaleString()}</strong></td>
-                <td><span class="badge badge-success">{res.outcome}</span></td>
+                <td>
+                  <strong>{res.plaintiff}</strong>
+                </td>
+                <td>
+                  <s>${res.originalDebt.toLocaleString()}</s>
+                </td>
+                <td>
+                  <strong style="color: #10b981;">
+                    ${res.resolvedAmount.toLocaleString()}
+                  </strong>
+                </td>
+                <td>
+                  <span class="badge badge-success">{res.outcome}</span>
+                </td>
                 <td>{res.countyCourt}</td>
                 <td style="font-size: 0.85rem;">{res.notes}</td>
               </tr>
@@ -242,17 +400,30 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
       </div>
 
       <p class="results-disclaimer">
-        *Prior results do not guarantee or predict a similar outcome in your case. Every lawsuit depends on unique facts, court records, and applicable legal standards (California Rules of Professional Conduct 7.1–7.5).
+        *Prior results do not guarantee or predict a similar outcome in your
+        case. Every lawsuit depends on unique facts, court records, and
+        applicable legal standards (California Rules of Professional Conduct
+        7.1–7.5).
       </p>
 
       <div class="results-funnel-strip">
         <div>
-          <strong>Want to see how our California attorneys can protect your paycheck &amp; bank account?</strong>
-          <span>Check your exact flat-fee quote &amp; monthly Pay Later options in 60 seconds.</span>
+          <strong>
+            Want to see how our California attorneys can protect your paycheck
+            &amp; bank account?
+          </strong>
+          <span>
+            Check your exact flat-fee quote &amp; monthly Pay Later options in
+            60 seconds.
+          </span>
         </div>
         <div class="results-funnel-actions">
-          <a href="#meet-hope-section" class="btn btn-gold">Get My Flat-Fee Quote ↑</a>
-          <a href="/signup/form" class="btn btn-outline">60-Second Form (No Chat) →</a>
+          <a href="#meet-hope-section" class="btn btn-gold">
+            Get My Flat-Fee Quote ↑
+          </a>
+          <a href="/signup/form" class="btn btn-outline">
+            60-Second Form (No Chat) →
+          </a>
         </div>
       </div>
     </div>
@@ -263,21 +434,33 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
     <div class="container">
       <div class="final-funnel-box">
         <div class="final-funnel-content">
-          <span class="final-funnel-badge">FOUNDED 2005 · 558+ VERIFIED 5-STAR REVIEWS</span>
+          <span class="final-funnel-badge">
+            FOUNDED 2005 · 558+ VERIFIED 5-STAR REVIEWS
+          </span>
           <h2>Don't Let the 30-Day California Clock Run Out</h2>
           <p>
-            Once a collector gets a default judgment, they can take up to 25% of every paycheck, freeze your bank account, and add 10% annual interest. Choose the fastest way to get protected today:
+            Once a collector gets a default judgment, they can take up to 25% of
+            every paycheck, freeze your bank account, and add 10% annual
+            interest. Choose the fastest way to get protected today:
           </p>
           <div class="final-funnel-proof">
             <span>✓ As low as ~$108/mo with LawPay Pay Later</span>
             <span>✓ Confidential flat-fee quote in 60 seconds</span>
-            <span>✓ Licensed California Bar attorneys across all 58 counties</span>
+            <span>
+              ✓ Licensed California Bar attorneys across all 58 counties
+            </span>
           </div>
         </div>
         <div class="final-funnel-actions">
-          <a href="#meet-hope-section" class="btn btn-gold final-cta-main">Get My Flat-Fee Quote →</a>
-          <a href="/signup/form" class="btn final-cta-form">Use 60-Second Form (No Chat) →</a>
-          <a href="tel:877.227.2872" class="final-cta-phone">Or call an attorney directly: <strong>877-227-2872</strong></a>
+          <a href="#meet-hope-section" class="btn btn-gold final-cta-main">
+            Get My Flat-Fee Quote →
+          </a>
+          <a href="/signup/form" class="btn final-cta-form">
+            Use 60-Second Form (No Chat) →
+          </a>
+          <a href="tel:877.227.2872" class="final-cta-phone">
+            Or call an attorney directly: <strong>877-227-2872</strong>
+          </a>
         </div>
       </div>
     </div>
@@ -297,38 +480,43 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
 <script>
   // Client-side interactive collector filtering with smooth animation
   function initCollectorFilters() {
-    const filterTabs = document.querySelectorAll('.filter-tab');
-    const collectorCards = document.querySelectorAll('.collector-card') as NodeListOf<HTMLElement>;
+    const filterTabs = document.querySelectorAll(".filter-tab");
+    const collectorCards = document.querySelectorAll(
+      ".collector-card",
+    ) as NodeListOf<HTMLElement>;
 
-    filterTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        filterTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
+    filterTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        filterTabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
 
-        const filterValue = tab.getAttribute('data-filter');
+        const filterValue = tab.getAttribute("data-filter");
 
-        collectorCards.forEach(card => {
-          const cardType = card.getAttribute('data-type');
-          if (filterValue === 'all' || cardType === filterValue) {
-            card.style.display = 'flex';
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(8px)';
+        collectorCards.forEach((card) => {
+          const cardType = card.getAttribute("data-type");
+          if (filterValue === "all" || cardType === filterValue) {
+            card.style.display = "flex";
+            card.style.opacity = "0";
+            card.style.transform = "translateY(8px)";
             setTimeout(() => {
-              card.style.transition = 'all 0.3s ease';
-              card.style.opacity = '1';
-              card.style.transform = 'translateY(0)';
+              card.style.transition = "all 0.3s ease";
+              card.style.opacity = "1";
+              card.style.transform = "translateY(0)";
             }, 10);
           } else {
-            card.style.display = 'none';
+            card.style.display = "none";
           }
         });
       });
     });
   }
 
-  if (typeof document !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', initCollectorFilters);
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", initCollectorFilters);
+    if (
+      document.readyState === "complete" ||
+      document.readyState === "interactive"
+    ) {
       initCollectorFilters();
     }
   }
@@ -353,7 +541,7 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
 
   .ff-home-lemonade-title {
     margin: 0 0 1.65rem;
-    font-family: var(--font-heading, 'Outfit', 'Inter', system-ui, sans-serif);
+    font-family: var(--font-heading, "Outfit", "Inter", system-ui, sans-serif);
     font-size: clamp(1.85rem, 4vw, 2.35rem);
     font-weight: 700;
     line-height: 1.2;
@@ -430,7 +618,11 @@ const faqSchemaItems = FAQS.slice(0, 4).map(f => ({
   }
 
   /* Hubs Section */
-  .hubs-section, .collectors-section, .results-section, .reviews-section, .agent-layer-section {
+  .hubs-section,
+  .collectors-section,
+  .results-section,
+  .reviews-section,
+  .agent-layer-section {
     padding: 4.5rem 0;
     border-top: 1px solid var(--border-subtle);
   }

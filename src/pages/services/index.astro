@@ -1,0 +1,275 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { FIRM_SERVICES } from '../../data/services';
+import { SITE } from '../../data/site';
+
+const categories = ['Lawsuit Defense', 'Judgment Defense', 'Business Debt', 'Specialized Defense'] as const;
+---
+
+<BaseLayout
+  title="California Debt Defense Services | The Fullman Firm"
+  description="Explore every California debt defense service offered by The Fullman Firm: Lawsuit Defense (AFS & $199 CSD), Judgment Defense (ANJS), Wage Garnishment ($299 COE), Bank Levies, Property Liens, Motion to Vacate, Business Debt Settlement (ANDS), Medical Debt, Auto Deficiency & Private Student Loans."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Services', url: '/services' },
+  ]}
+  activePath="/services"
+>
+  <section class="srv-hero">
+    <div class="container srv-container">
+      <span class="badge">All California Services · The Fullman Firm</span>
+      <h1 class="srv-h1">How Our California Debt Defense Attorneys Help</h1>
+      <p class="srv-lead">
+        From pending credit card, medical, auto, and private student loan lawsuits to wage garnishments, bank levies, property liens, Motions to Vacate, and business debt resolution — every service is handled directly by our licensed California law firm.
+      </p>
+      <div class="srv-hero-actions">
+        <a href="/" class="btn btn-primary">Check Your Options with Hope →</a>
+        <a href="/signup/form" class="btn btn-outline">Open Quick Form</a>
+        <a href="tel:+18772272872" class="btn btn-outline">Call 877-227-2872</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="srv-body">
+    <div class="container srv-container">
+      {categories.map((cat) => {
+        const items = FIRM_SERVICES.filter((s) => s.category === cat);
+        return (
+          <div class="srv-group">
+            <h2 class="srv-group-title">{cat}</h2>
+            <div class="srv-grid">
+              {items.map((srv) => (
+                <article class="srv-card">
+                  <div class="srv-card-top">
+                    <span class="srv-code">{srv.code}</span>
+                    <h3><a href={`/services/${srv.slug}`}>{srv.name}</a></h3>
+                    <p class="srv-tagline">{srv.tagline}</p>
+                    <p class="srv-summary">{srv.summary}</p>
+                  </div>
+                  <div class="srv-card-foot">
+                    <p class="srv-fee-line"><strong>Pricing:</strong> {srv.feeSummary}</p>
+                    <div class="srv-card-actions">
+                      <a href={`/services/${srv.slug}`} class="srv-link-detail">Full Service Details →</a>
+                      <a
+                        href="/signup"
+                        data-open-signup-bot
+                        data-action={srv.botAction}
+                        data-auto-send={srv.botAutoSend}
+                        class="srv-link-start"
+                      >
+                        Check Eligibility
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+
+      <div class="srv-compliance-box">
+        <h3>Scope &amp; Transparency</h3>
+        <p>
+          The Fullman Firm, P.C. represents individuals and small businesses across California. For consumer debts, we represent matters that are already in litigation or have resulted in a judgment (standalone pre-litigation personal debt settlement is outside our scope; pre-litigation negotiation is offered for business debts via ANDS). Motion to Vacate services require mandatory attorney screening before any fee is quoted.
+        </p>
+      </div>
+
+      <AttorneyReviewStamp
+        attorneyName="Adam C. Fullman"
+        barNumber="194249"
+        role="Founding Partner & Managing Attorney"
+        lastReviewedDate={SITE.lastReviewed}
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .srv-hero {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 3rem 0 2.5rem;
+  }
+
+  .srv-container {
+    max-width: 1080px;
+  }
+
+  .srv-h1 {
+    margin: 0.75rem 0 0.9rem;
+    font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+    color: #1e2430;
+    line-height: 1.16;
+  }
+
+  .srv-lead {
+    font-size: 1.05rem;
+    color: #475569;
+    line-height: 1.6;
+    max-width: 760px;
+    margin: 0 0 1.5rem;
+  }
+
+  .srv-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .srv-body {
+    padding: 2.75rem 0 4rem;
+    background: #f8fafc;
+  }
+
+  .srv-group {
+    margin-bottom: 3rem;
+  }
+
+  .srv-group-title {
+    font-size: 1.35rem;
+    color: #084b52;
+    margin: 0 0 1.1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .srv-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .srv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .srv-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  .srv-code {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #084b52;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 0.65rem;
+  }
+
+  .srv-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .srv-card h3 a {
+    color: #1e2430;
+    text-decoration: none;
+  }
+
+  .srv-card h3 a:hover {
+    color: #084b52;
+  }
+
+  .srv-tagline {
+    margin: 0 0 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #084b52;
+    line-height: 1.45;
+  }
+
+  .srv-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.55;
+  }
+
+  .srv-card-foot {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .srv-fee-line {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #334155;
+    line-height: 1.48;
+  }
+
+  .srv-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .srv-link-detail {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #084b52;
+    text-decoration: none;
+  }
+
+  .srv-link-detail:hover {
+    text-decoration: underline;
+  }
+
+  .srv-link-start {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: #084b52;
+    padding: 7px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+
+  .srv-link-start:hover {
+    background: #053338;
+  }
+
+  .srv-compliance-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #084b52;
+    border-radius: 12px;
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 2rem;
+  }
+
+  .srv-compliance-box h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    color: #084b52;
+  }
+
+  .srv-compliance-box p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.55;
+  }
+</style>

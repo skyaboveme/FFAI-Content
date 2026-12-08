@@ -173,17 +173,17 @@
         midpoint: 4500,
         flatFee: null,
         bonusPct: null,
-        eyebrow: 'Collection Defense Desk (Under $7,000 Claims)',
-        priceText: 'Custom Lower-Balance Option',
-        monthlyText: 'Call 877-227-2872, Ext. 735 for our dedicated lower-balance defense desk',
-        bonusText: 'Tailored to keep defense fees smaller than your claim',
+        eyebrow: 'Collection Self-Defense (Under $7,000 Program)',
+        priceText: '$199 Lawsuit CSD / $299 Garnishment COE',
+        monthlyText: 'Offered directly by The Fullman Firm (served < 30 days for lawsuits; judgment < $7,000 for wage garnishment COE)',
+        bonusText: 'Limited-scope self-represented program · No Savings Bonus',
       },
-      '$7,000 to $10,000': { midpoint: 8500, flatFee: 1295, bonusPct: 15 },
-      '$10,001 to $15,000': { midpoint: 12500, flatFee: 1495, bonusPct: 15 },
-      '$15,001 to $20,000': { midpoint: 17500, flatFee: 1695, bonusPct: 15 },
-      '$20,001 to $25,000': { midpoint: 22500, flatFee: 1895, bonusPct: 15 },
-      '$25,001 to $30,000': { midpoint: 27500, flatFee: 2495, bonusPct: 9 },
-      'Over $30,000': { midpoint: 35000, flatFee: 2995, bonusPct: 9 },
+      '$7,000 to $10,000': { midpoint: 8500, flatFee: 1295, bonusPct: null },
+      '$10,001 to $15,000': { midpoint: 12500, flatFee: 1495, bonusPct: null },
+      '$15,001 to $20,000': { midpoint: 17500, flatFee: 1695, bonusPct: null },
+      '$20,001 to $25,000': { midpoint: 22500, flatFee: 1995, bonusPct: null },
+      '$25,001 to $30,000': { midpoint: 27500, flatFee: 2495, bonusPct: null },
+      'Over $30,000': { midpoint: 35000, flatFee: 2995, bonusPct: null },
     };
 
     function buildPrefill() {
@@ -228,7 +228,7 @@
         if (quoteEyebrow) quoteEyebrow.textContent = 'Your Estimated California Flat-Fee Defense Quote';
         if (quotePrice) quotePrice.textContent = '$' + tier.flatFee.toLocaleString() + ' Flat Fee';
         if (quoteMonthly) quoteMonthly.textContent = 'or ~$' + estMonthly + '/mo with LawPay Pay Later';
-        if (bonusPill) bonusPill.textContent = '+ ' + tier.bonusPct + '% Savings Bonus only on debt we eliminate';
+        if (bonusPill) bonusPill.textContent = 'Up to 3 monthly payments or LawPay Pay Later available';
         if (quoteContext) {
           quoteContext.textContent =
             'Based on a ' + data.claimRange + ' consumer claim from ' + collectorLabel + ' in ' + countyLabel + '. Business/commercial debts add $500.';
@@ -240,7 +240,7 @@
         if (bonusPill) bonusPill.textContent = tier.bonusText;
         if (quoteContext) {
           quoteContext.textContent =
-            'For claims under $7,000 against ' + collectorLabel + ' in ' + countyLabel + ', our attorneys recommend speaking with our lower-balance Collection Defense desk first.';
+            'For claims strictly under $7,000 against ' + collectorLabel + ' in ' + countyLabel + ', The Fullman Firm offers Collection Self-Defense ($199 if served less than 30 days ago; $299 Claim of Exemption for wage garnishment).';
         }
       }
 

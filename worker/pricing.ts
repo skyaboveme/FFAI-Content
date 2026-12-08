@@ -1,21 +1,52 @@
-import type { Env, PricingConfig, QuoteBreakdown, SignupIntake } from './types';
+import type {
+  Env,
+  PricingConfig,
+  PriorNoticeStatus,
+  QuoteBreakdown,
+  ServedDaysBucket,
+  ServiceCode,
+  SignupIntake,
+} from './types';
+
+// Official Pricing Cheatsheet UPDATED (05.28.2026) — supplied by partner in Sales Bot Knowledge Base §9-10
+export const AFS_TIERS_2026 = [
+  { from: 0, to: 10000, flatfee: 1295 },
+  { from: 10000.01, to: 15000, flatfee: 1495 },
+  { from: 15000.01, to: 20000, flatfee: 1695 },
+  { from: 20000.01, to: 25000, flatfee: 1995 },
+  { from: 25000.01, to: 35000, flatfee: 2495 },
+  { from: 35000.01, to: 45000, flatfee: 2995 },
+  { from: 45000.01, to: Number.POSITIVE_INFINITY, flatfee: 3495 },
+] as const;
+
+export const ANJS_ANDS_TIERS_2026 = [
+  { from: 0, to: 15000, flatfee: 1295 },
+  { from: 15000.01, to: 20000, flatfee: 1495 },
+  { from: 20000.01, to: 25000, flatfee: 1595 },
+  { from: 25000.01, to: 30000, flatfee: 1795 },
+  { from: 30000.01, to: 35000, flatfee: 1995 },
+  { from: 35000.01, to: 40000, flatfee: 1995 },
+  { from: 40000.01, to: 50000, flatfee: 1995 },
+  { from: 50000.01, to: Number.POSITIVE_INFINITY, flatfee: 2995 },
+] as const;
 
 const FALLBACK_PRICING: PricingConfig = {
   minAmount: 7000,
   businessSurcharge: 500,
   installmentFee: 0,
   afsTiers: [
-    { from: 7000, to: 10000, flatfee: 1295, bonus: 15 },
-    { from: 10001, to: 15000, flatfee: 1495, bonus: 15 },
-    { from: 15001, to: 20000, flatfee: 1695, bonus: 15 },
-    { from: 20001, to: 25000, flatfee: 1895, bonus: 15 },
-    { from: 25001, to: 30000, flatfee: 2495, bonus: 9 },
-    { from: 30000, to: 100001, flatfee: 2995, bonus: 9 },
+    { from: 7000, to: 10000, flatfee: 1295, bonus: 0 },
+    { from: 10001, to: 15000, flatfee: 1495, bonus: 0 },
+    { from: 15001, to: 20000, flatfee: 1695, bonus: 0 },
+    { from: 20001, to: 25000, flatfee: 1995, bonus: 0 },
+    { from: 25001, to: 35000, flatfee: 2495, bonus: 0 },
+    { from: 35001, to: 45000, flatfee: 2995, bonus: 0 },
+    { from: 45001, to: 10000000, flatfee: 3495, bonus: 0 },
   ],
   courtFees: [
     { from: 0, to: 10000, fee: 0 },
     { from: 10001, to: 35000, fee: 0 },
-    { from: 35001, to: 100001, fee: 0 },
+    { from: 35001, to: 10000000, fee: 0 },
   ],
   creditors: [],
 };
@@ -39,7 +70,7 @@ export async function loadPricingConfig(env: Env): Promise<PricingConfig> {
       minAmount: Number(row.min_amount) || 7000,
       businessSurcharge: Number(row.business_surcharge) || 500,
       installmentFee: Number(row.installment_fee) || 0,
-      afsTiers: JSON.parse(row.afs_tiers_json),
+      afsTiers: FALLBACK_PRICING.afsTiers, // Always use verified 05.28.2026 cheatsheet
       courtFees: JSON.parse(row.court_fees_json),
       creditors: JSON.parse(row.creditors_json),
     };
@@ -75,7 +106,6 @@ export function matchApprovedCreditor(input: string, creditors: string[]): strin
 export function generateQuoteNumber(): string {
   const bytes = new Uint32Array(1);
   crypto.getRandomValues(bytes);
-  // 9-digit quote number: 100000000 .. 999999999
   const num = 100_000_000 + (bytes[0] % 900_000_000);
   return String(num);
 }
@@ -122,22 +152,136 @@ export function buildLawPayUrl(baseUrl: string, totalAmount: number, quoteNumber
   return url.toString();
 }
 
+export function inferServedDaysBucket(info?: string, explicit?: ServedDaysBucket): ServedDaysBucket {
+  if (explicit && explicit !== 'unknown') return explicit;
+  const text = (info || '').toLowerCase();
+  if (!text) return 'unknown';
+
+  // Exact 30 days boundary
+  if (/\b(exactly\s*30\s*days|30\s*days\s*ago|hace\s*exactamente\s*30\s*d[ií]as|hace\s*30\s*d[ií]as)\b/i.test(text)) {
+    return 'exact_30';
+  }
+  // Over 30 days
+  if (
+    /\b(more than 30|over 30|past 30|3[1-9]\s*days|[4-9]\d\s*days|\d{3,}\s*days|2\s*months|3\s*months|months\s*ago|year\s*ago|years\s*ago|m[aá]s de 30|hace meses|hace un a[ñn]o)\b/i.test(
+      text
+    )
+  ) {
+    return 'over_30';
+  }
+  // Under 30 days
+  if (
+    /\b(within the last 30|under 30|less than 30|yesterday|today|this week|last week|few days|couple days|([1-9]|1\d|2\d)\s*days?\s*ago|hace menos de 30|ayer|hoy|esta semana|semana pasada)\b/i.test(
+      text
+    )
+  ) {
+    return 'under_30';
+  }
+  if (/\b(no legal papers|never received|no papers|no me han entregado|nunca)\b/i.test(text)) {
+    return 'none';
+  }
+  return 'unknown';
+}
+
+export function inferPriorNotice(info?: string, explicit?: PriorNoticeStatus): PriorNoticeStatus {
+  if (explicit && explicit !== 'unknown') return explicit;
+  const text = (info || '').toLowerCase();
+  if (!text) return 'unknown';
+  if (
+    /\b(no legal papers|never knew|never received|did not know|didn'?t know|no prior notice|never served|surprise|first time hearing|no me han entregado|nunca supe|nunca recib[ií]|no sab[ií]a)\b/i.test(
+      text
+    )
+  ) {
+    return 'no';
+  }
+  if (/\b(yes|knew about|was served|handed over|received papers|s[ií],|entregaron papeles)\b/i.test(text)) {
+    return 'yes';
+  }
+  return 'unknown';
+}
+
+export function isJudgmentAction(action: string): boolean {
+  const a = action.toLowerCase();
+  return (
+    a.includes('wage garnishment') ||
+    a.includes('bank levy') ||
+    a.includes('abstract of judgment') ||
+    a.includes('lien') ||
+    a.includes('judgment') ||
+    a.includes('vacate')
+  );
+}
+
+export function isLawsuitAction(action: string): boolean {
+  const a = action.toLowerCase();
+  return a.includes('summons') || a.includes('new lawsuit');
+}
+
+export function isPreLitigationAction(action: string): boolean {
+  const a = action.toLowerCase();
+  return a.includes('collection phone calls or letters') || a.includes('business debt negotiation') || a.includes('pre-litigation');
+}
+
+export function lookupAfsBaseFee(amount: number): number {
+  const tier = AFS_TIERS_2026.find((t) => amount >= t.from && amount <= t.to);
+  return tier ? tier.flatfee : 3495;
+}
+
+export function lookupAnjsAndsFee(amount: number): number {
+  const tier = ANJS_ANDS_TIERS_2026.find((t) => amount >= t.from && amount <= t.to);
+  return tier ? tier.flatfee : 2995;
+}
+
+export function computeSavingsBonusForAnjsAnds(amount: number): {
+  pct: number;
+  needsConfirm: boolean;
+} {
+  if (amount === 25000) {
+    return { pct: 0, needsConfirm: true };
+  }
+  if (amount < 25000) {
+    return { pct: 15, needsConfirm: false };
+  }
+  return { pct: 9, needsConfirm: false };
+}
+
 export function calculateQuote(
-  intake: Required<SignupIntake>,
+  intake: SignupIntake,
   config: PricingConfig,
   lawpayBaseUrl: string,
   quoteNumber: string
 ): QuoteBreakdown {
   const quoteExpiresAt = computeExpiryDateIso(7);
-  const amount = Number(intake.debtAmount);
-  const state = intake.lawsuitState.trim().toLowerCase();
+  const amount = Number(intake.debtAmount || 0);
+  const state = (intake.lawsuitState || 'California').trim().toLowerCase();
+  const action = (intake.debtCollectorAction || '').trim();
+  const isBusiness = (intake.debtType || 'PERSONAL').trim().toLowerCase() !== 'personal';
+  const servedBucket = inferServedDaysBucket(intake.additionalInfo, intake.servedDaysBucket);
+  const priorNotice = inferPriorNotice(intake.additionalInfo, intake.priorNotice);
 
-  // Rule 1: California only
+  const urgencyFlag = action.toLowerCase().includes('bank levy')
+    ? 'active_bank_levy'
+    : action.toLowerCase().includes('wage garnishment')
+      ? 'active_wage_garnishment'
+      : action.toLowerCase().includes('lien') || action.toLowerCase().includes('abstract')
+        ? 'property_lien_or_escrow'
+        : null;
+
+  // Rule 1: California-focused practice; route out-of-state matters to staff screening
   if (state !== 'california' && state !== 'ca') {
     return {
       qualified: false,
       disqualificationReason: 'outside_california',
       status: 'manual_review',
+      serviceCode: 'OUTSIDE_CA',
+      serviceLabel: 'Outside California (Staff Screening)',
+      serviceLabelEs: 'Fuera de California (Revisión de Personal)',
+      isSelfRepresented: false,
+      reviewFlag: 'outside_california',
+      urgencyFlag,
+      paymentPlanNote: null,
+      savingsBonusApplies: false,
+      savingsBonusNeedsConfirm: false,
       flatFee: 0,
       businessSurcharge: 0,
       installmentFee: 0,
@@ -149,12 +293,23 @@ export function calculateQuote(
     };
   }
 
-  // Rule 2: Minimum debt threshold ($7,000 -> Collection Defense Ext. 735 referral)
-  if (!Number.isFinite(amount) || amount < config.minAmount) {
+  // Rule 2: Motion to Vacate (M2V / M2VR) — mandatory attorney review before quoting or selling
+  const explicitlyWantsVacate = action.toLowerCase().includes('vacate');
+  const judgmentWithoutNotice = isJudgmentAction(action) && priorNotice === 'no';
+  if (explicitlyWantsVacate || judgmentWithoutNotice) {
     return {
       qualified: false,
-      disqualificationReason: 'under_minimum',
-      status: 'under_minimum',
+      disqualificationReason: 'motion_to_vacate_attorney_review',
+      status: 'attorney_review',
+      serviceCode: 'M2V_REVIEW',
+      serviceLabel: 'Motion to Vacate / Judgment Review (Attorney Screening Required)',
+      serviceLabelEs: 'Moción para Anular Sentencia (Requiere Revisión de Abogado)',
+      isSelfRepresented: false,
+      reviewFlag: 'motion_to_vacate_review',
+      urgencyFlag,
+      paymentPlanNote: 'Up to 5 payments, 14 days apart (general policy if approved by attorney)',
+      savingsBonusApplies: false,
+      savingsBonusNeedsConfirm: false,
       flatFee: 0,
       businessSurcharge: 0,
       installmentFee: 0,
@@ -166,46 +321,299 @@ export function calculateQuote(
     };
   }
 
-  // Rule 3: All California cases >= $7,000 (Summons, Calls/Letters, Wage Garnishment,
-  // Bank Levy, Property Lien, any creditor or "Don't know") receive an instant tiered
-  // flat-fee quote + LawPay checkout link.
-  const tier =
-    config.afsTiers.find((t) => amount >= t.from && amount <= t.to) ??
-    config.afsTiers[config.afsTiers.length - 1];
+  // Rule 3: Pre-litigation (no lawsuit or judgment yet)
+  if (isPreLitigationAction(action)) {
+    if (!isBusiness) {
+      return {
+        qualified: false,
+        disqualificationReason: 'prelitigation_consumer_debt',
+        status: 'declined',
+        serviceCode: 'DECLINED_PRELIT_PERSONAL',
+        serviceLabel: 'Outside Scope — Pre-Litigation Personal Debt',
+        serviceLabelEs: 'Fuera de Alcance — Deuda Personal Sin Demanda',
+        isSelfRepresented: false,
+        reviewFlag: null,
+        urgencyFlag: null,
+        paymentPlanNote: null,
+        savingsBonusApplies: false,
+        savingsBonusNeedsConfirm: false,
+        declineMessage:
+          'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.',
+        declineMessageEs:
+          'Nos enfocamos en asuntos de deudas de consumidor que ya están en demanda judicial o tienen una sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.',
+        flatFee: 0,
+        businessSurcharge: 0,
+        installmentFee: 0,
+        courtFee: 0,
+        totalFee: 0,
+        savingsBonusPct: 0,
+        quoteExpiresAt,
+        lawpayUrl: null,
+      };
+    }
 
-  const courtTier =
-    config.courtFees.find((t) => amount >= t.from && amount <= t.to) ??
-    config.courtFees[config.courtFees.length - 1];
+    // ANDS: Attorney Negotiated Debt Settlement (Business Debts) — same fee table & SB as ANJS, NO $500 add-on
+    const flatFee = lookupAnjsAndsFee(amount);
+    const sb = computeSavingsBonusForAnjsAnds(amount);
+    return {
+      qualified: true,
+      disqualificationReason: null,
+      status: 'qualified',
+      serviceCode: 'ANDS',
+      serviceLabel: 'Attorney Negotiated Business Debt Settlement (ANDS)',
+      serviceLabelEs: 'Liquidación de Deuda Comercial Negociada por Abogado (ANDS)',
+      isSelfRepresented: false,
+      reviewFlag: sb.needsConfirm ? 'confirm_25k_sb' : null,
+      urgencyFlag: null,
+      paymentPlanNote: 'Up to 2 payments, 14 days apart (plus LawPay Pay Later option)',
+      savingsBonusApplies: true,
+      savingsBonusNeedsConfirm: sb.needsConfirm,
+      flatFee,
+      businessSurcharge: 0,
+      installmentFee: 0,
+      courtFee: 0,
+      totalFee: flatFee,
+      savingsBonusPct: sb.pct,
+      quoteExpiresAt,
+      lawpayUrl: buildLawPayUrl(lawpayBaseUrl, flatFee, quoteNumber),
+    };
+  }
 
-  const isBusiness = intake.debtType.trim().toLowerCase() !== 'personal';
-  const businessSurcharge = isBusiness ? config.businessSurcharge : 0;
-  const baseFlatFee = (tier?.flatfee ?? 2995) + businessSurcharge;
-  const installmentFee = config.installmentFee ?? 0;
-  const courtFee = courtTier?.fee ?? 0;
-  const totalFee = baseFlatFee + installmentFee + courtFee;
+  // Rule 4: Pending Lawsuit (Summons & Complaint, no judgment yet)
+  if (isLawsuitAction(action)) {
+    // Section 9 mandatory CSD gate for balances strictly below $7,000
+    if (amount < config.minAmount) {
+      if (isBusiness) {
+        return {
+          qualified: false,
+          disqualificationReason: 'business_csd_staff_confirm',
+          status: 'manual_review',
+          serviceCode: 'STAFF_REVIEW',
+          serviceLabel: 'Low-Balance Business Lawsuit (Staff Confirmation Required)',
+          serviceLabelEs: 'Demanda Comercial Menor a $7,000 (Confirmación de Personal)',
+          isSelfRepresented: false,
+          reviewFlag: 'business_csd_confirm',
+          urgencyFlag: 'lawsuit_deadline',
+          paymentPlanNote: null,
+          savingsBonusApplies: false,
+          savingsBonusNeedsConfirm: false,
+          flatFee: 0,
+          businessSurcharge: 0,
+          installmentFee: 0,
+          courtFee: 0,
+          totalFee: 0,
+          savingsBonusPct: 0,
+          quoteExpiresAt,
+          lawpayUrl: null,
+        };
+      }
+
+      if (servedBucket === 'over_30') {
+        return {
+          qualified: false,
+          disqualificationReason: 'csd_over_30_days',
+          status: 'declined',
+          serviceCode: 'DECLINED_CSD_LATE',
+          serviceLabel: 'Outside Eligibility — Under $7,000 Lawsuit Served Over 30 Days Ago',
+          serviceLabelEs: 'Fuera de Elegibilidad — Demanda Menor a $7,000 Notificada Hace Más de 30 Días',
+          isSelfRepresented: false,
+          reviewFlag: null,
+          urgencyFlag: null,
+          paymentPlanNote: null,
+          savingsBonusApplies: false,
+          savingsBonusNeedsConfirm: false,
+          declineMessage:
+            'Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly.',
+          declineMessageEs:
+            'Debido a que su demanda es por menos de $7,000 y fue notificado hace más de 30 días, no podemos ofrecer nuestros servicios de defensa judicial para este caso. Si tiene una fecha límite próxima, busque asistencia legal de inmediato.',
+          flatFee: 0,
+          businessSurcharge: 0,
+          installmentFee: 0,
+          courtFee: 0,
+          totalFee: 0,
+          savingsBonusPct: 0,
+          quoteExpiresAt,
+          lawpayUrl: null,
+        };
+      }
+
+      if (servedBucket === 'exact_30' || servedBucket === 'unknown') {
+        return {
+          qualified: false,
+          disqualificationReason: 'csd_service_date_review',
+          status: 'manual_review',
+          serviceCode: 'CSD_BOUNDARY_30',
+          serviceLabel: 'Collection Self-Defense Screening (Staff Confirmation Required)',
+          serviceLabelEs: 'Revisión de Collection Self-Defense (Confirmación de Personal)',
+          isSelfRepresented: true,
+          reviewFlag: servedBucket === 'exact_30' ? 'csd_30_day_boundary' : 'csd_service_date_unknown',
+          urgencyFlag: 'lawsuit_deadline',
+          paymentPlanNote: null,
+          savingsBonusApplies: false,
+          savingsBonusNeedsConfirm: false,
+          flatFee: 0,
+          businessSurcharge: 0,
+          installmentFee: 0,
+          courtFee: 0,
+          totalFee: 0,
+          savingsBonusPct: 0,
+          quoteExpiresAt,
+          lawpayUrl: null,
+        };
+      }
+
+      // Served strictly < 30 days ago -> $199 Collection Self-Defense (CSD)
+      return {
+        qualified: true,
+        disqualificationReason: null,
+        status: 'qualified',
+        serviceCode: 'CSD_199',
+        serviceLabel: 'Collection Self-Defense (CSD) — Limited-Scope Lawsuit Defense',
+        serviceLabelEs: 'Collection Self-Defense (CSD) — Defensa de Demanda de Alcance Limitado',
+        isSelfRepresented: true,
+        reviewFlag: null,
+        urgencyFlag: 'lawsuit_deadline',
+        paymentPlanNote: null,
+        savingsBonusApplies: false,
+        savingsBonusNeedsConfirm: false,
+        flatFee: 199,
+        businessSurcharge: 0,
+        installmentFee: 0,
+        courtFee: 0,
+        totalFee: 199,
+        savingsBonusPct: 0,
+        quoteExpiresAt,
+        lawpayUrl: buildLawPayUrl(lawpayBaseUrl, 199, quoteNumber),
+      };
+    }
+
+    // Standard AFS ($7,000+) & Business AFS (+$500)
+    const baseFee = lookupAfsBaseFee(amount);
+    const businessSurcharge = isBusiness ? config.businessSurcharge : 0;
+    const totalFee = baseFee + businessSurcharge;
+    const serviceCode: ServiceCode = isBusiness ? 'BIZ_AFS' : 'AFS';
+
+    return {
+      qualified: true,
+      disqualificationReason: null,
+      status: 'qualified',
+      serviceCode,
+      serviceLabel: isBusiness ? 'Business Lawsuit Defense (Business AFS)' : 'California Lawsuit Defense (AFS)',
+      serviceLabelEs: isBusiness
+        ? 'Defensa de Demanda Comercial (Business AFS)'
+        : 'Defensa de Demanda en California (AFS)',
+      isSelfRepresented: false,
+      reviewFlag: null,
+      urgencyFlag: 'lawsuit_deadline',
+      paymentPlanNote: 'Up to 3 monthly payments (plus LawPay Pay Later option)',
+      savingsBonusApplies: false,
+      savingsBonusNeedsConfirm: false,
+      flatFee: totalFee,
+      businessSurcharge,
+      installmentFee: 0,
+      courtFee: 0,
+      totalFee,
+      savingsBonusPct: 0,
+      quoteExpiresAt,
+      lawpayUrl: buildLawPayUrl(lawpayBaseUrl, totalFee, quoteNumber),
+    };
+  }
+
+  // Rule 5: Existing Judgment (Wage Garnishment, Bank Levy, Property Lien)
+  const isWageGarnishment = action.toLowerCase().includes('wage garnishment');
+  if (isWageGarnishment && amount < config.minAmount && !intake.wantsFullJudgmentSettlement) {
+    if (intake.garnishmentSource === 'tax_or_support') {
+      return {
+        qualified: false,
+        disqualificationReason: 'ineligible_garnishment_type',
+        status: 'declined',
+        serviceCode: 'STAFF_REVIEW',
+        serviceLabel: 'Outside Scope — Tax or Support Garnishment',
+        serviceLabelEs: 'Fuera de Alcance — Embargo Fiscal o de Manutención',
+        isSelfRepresented: false,
+        reviewFlag: 'ineligible_garnishment_type',
+        urgencyFlag: 'active_wage_garnishment',
+        paymentPlanNote: null,
+        savingsBonusApplies: false,
+        savingsBonusNeedsConfirm: false,
+        declineMessage:
+          'Our Claim of Exemption program covers consumer debt judgments and does not cover tax, child support, or spousal support garnishments.',
+        declineMessageEs:
+          'Nuestro programa de Reclamo de Exención cubre sentencias de deudas de consumidor y no cubre embargos por impuestos ni manutención infantil o conyugal.',
+        flatFee: 0,
+        businessSurcharge: 0,
+        installmentFee: 0,
+        courtFee: 0,
+        totalFee: 0,
+        savingsBonusPct: 0,
+        quoteExpiresAt,
+        lawpayUrl: null,
+      };
+    }
+
+    // Section 14: $299 CSD Claim of Exemption (COE) for wage garnishment on judgment strictly below $7,000
+    return {
+      qualified: true,
+      disqualificationReason: null,
+      status: 'qualified',
+      serviceCode: 'CSD_COE_299',
+      serviceLabel: 'Wage Garnishment Claim of Exemption (CSD / COE)',
+      serviceLabelEs: 'Reclamo de Exención de Embargo de Salario (CSD / COE)',
+      isSelfRepresented: true,
+      reviewFlag: null,
+      urgencyFlag: 'active_wage_garnishment',
+      paymentPlanNote: 'Pay Later financing option available on LawPay',
+      savingsBonusApplies: false,
+      savingsBonusNeedsConfirm: false,
+      flatFee: 299,
+      businessSurcharge: 0,
+      installmentFee: 0,
+      courtFee: 0,
+      totalFee: 299,
+      savingsBonusPct: 0,
+      quoteExpiresAt,
+      lawpayUrl: buildLawPayUrl(lawpayBaseUrl, 299, quoteNumber),
+    };
+  }
+
+  // Standard ANJS (Judgment Defense) — Wage Garnishment >= $7k, Bank Levy, Property Lien, or Full Judgment Settlement
+  const flatFee = lookupAnjsAndsFee(amount);
+  const sb = computeSavingsBonusForAnjsAnds(amount);
 
   return {
     qualified: true,
     disqualificationReason: null,
     status: 'qualified',
-    flatFee: baseFlatFee,
-    businessSurcharge,
-    installmentFee,
-    courtFee,
-    totalFee,
-    savingsBonusPct: tier?.bonus ?? 9,
+    serviceCode: 'ANJS',
+    serviceLabel: 'Judgment Defense & Resolution (ANJS)',
+    serviceLabelEs: 'Defensa y Resolución de Sentencia (ANJS)',
+    isSelfRepresented: false,
+    reviewFlag: sb.needsConfirm ? 'confirm_25k_sb' : null,
+    urgencyFlag,
+    paymentPlanNote: 'Up to 2 payments, 14 days apart (plus LawPay Pay Later option)',
+    savingsBonusApplies: true,
+    savingsBonusNeedsConfirm: sb.needsConfirm,
+    flatFee,
+    businessSurcharge: 0,
+    installmentFee: 0,
+    courtFee: 0,
+    totalFee: flatFee,
+    savingsBonusPct: sb.pct,
     quoteExpiresAt,
-    lawpayUrl: buildLawPayUrl(lawpayBaseUrl, totalFee, quoteNumber),
+    lawpayUrl: buildLawPayUrl(lawpayBaseUrl, flatFee, quoteNumber),
   };
 }
 
-export function validateCompleteIntake(raw: SignupIntake): {
-  ok: true;
-  data: Required<SignupIntake>;
-} | {
-  ok: false;
-  errors: Record<string, string>;
-} {
+export function validateCompleteIntake(raw: SignupIntake):
+  | {
+      ok: true;
+      data: Required<Omit<SignupIntake, 'servedDaysBucket' | 'priorNotice' | 'garnishmentSource' | 'wantsFullJudgmentSettlement' | 'paymentPreference'>> &
+        Pick<SignupIntake, 'servedDaysBucket' | 'priorNotice' | 'garnishmentSource' | 'wantsFullJudgmentSettlement' | 'paymentPreference'>;
+    }
+  | {
+      ok: false;
+      errors: Record<string, string>;
+    } {
   const errors: Record<string, string> = {};
   const debtCollectorAction = (raw.debtCollectorAction ?? '').trim();
   const firstName = (raw.firstName ?? '').trim();
@@ -222,7 +630,7 @@ export function validateCompleteIntake(raw: SignupIntake): {
   const rawInfo = (raw.additionalInfo ?? '').trim();
   const payPref = (raw.paymentPreference ?? '').trim();
   const baseInfo =
-    rawInfo.length >= 6
+    rawInfo.length >= 4
       ? rawInfo
       : `${debtCollectorAction || 'Debt defense inquiry'} with ${creditor} ($${Number.isFinite(debtAmount) ? debtAmount.toLocaleString('en-US') : '0'}).`;
   const additionalInfo =
@@ -230,7 +638,7 @@ export function validateCompleteIntake(raw: SignupIntake): {
       ? `${baseInfo} Payment preference: ${payPref}.`
       : baseInfo;
 
-  if (!debtCollectorAction) errors.debtCollectorAction = 'Please share what the debt collector is doing.';
+  if (!debtCollectorAction) errors.debtCollectorAction = 'Please share what is happening with your debt.';
   if (!firstName) errors.firstName = 'First name is required.';
   if (!lastName) errors.lastName = 'Last name is required.';
   if (!isValidPhone(phone)) errors.phone = 'Please enter a valid 10-digit U.S. phone number.';
@@ -256,6 +664,11 @@ export function validateCompleteIntake(raw: SignupIntake): {
       debtAmount,
       debtType,
       additionalInfo,
+      paymentPreference: payPref || undefined,
+      servedDaysBucket: inferServedDaysBucket(additionalInfo, raw.servedDaysBucket),
+      priorNotice: inferPriorNotice(additionalInfo, raw.priorNotice),
+      garnishmentSource: raw.garnishmentSource,
+      wantsFullJudgmentSettlement: raw.wantsFullJudgmentSettlement,
     },
   };
 }

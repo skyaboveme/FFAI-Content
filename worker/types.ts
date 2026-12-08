@@ -9,6 +9,24 @@ export interface D1PreparedStatement {
 
 export interface D1Database {
   prepare(query: string): D1PreparedStatement;
+  batch?(statements: D1PreparedStatement[]): Promise<unknown[]>;
+}
+
+export interface VectorizeMatch {
+  id: string;
+  score: number;
+  metadata?: Record<string, unknown>;
+}
+
+export interface VectorizeIndex {
+  query(
+    vector: number[],
+    options?: { topK?: number; returnValues?: boolean; returnMetadata?: boolean | 'all' | 'indexed' | 'none' }
+  ): Promise<{ matches: VectorizeMatch[]; count?: number }>;
+  upsert(
+    vectors: Array<{ id: string; values: number[]; metadata?: Record<string, string | number | boolean> }>
+  ): Promise<unknown>;
+  deleteByIds?(ids: string[]): Promise<unknown>;
 }
 
 export interface WorkersAI {
@@ -33,6 +51,7 @@ export interface Env {
   ASSETS: AssetsFetcher;
   AI: WorkersAI;
   DB: D1Database;
+  VECTORIZE?: VectorizeIndex;
   PUBLIC_BASE_URL: string;
   FIRM_NOTIFY_EMAIL?: string;
   LAWPAY_OPERATING_URL: string;
@@ -63,7 +82,9 @@ export type DebtCollectorAction =
   | 'Receiving collection phone calls or letters'
   | 'Put a lien on my property (Abstract of Judgment)'
   | 'Garnishing my paycheck (Wage Garnishment)'
-  | 'Taking money from my bank account (Bank Levy)';
+  | 'Taking money from my bank account (Bank Levy)'
+  | 'Vacate a default judgment (Motion to Vacate)'
+  | 'Business debt negotiation (Pre-Litigation)';
 
 export type UserGoal =
   | 'I need help to Negotiate my debt & settle'
@@ -77,6 +98,23 @@ export type CreditorType =
   | 'Others';
 
 export type DebtType = 'PERSONAL' | 'Business (LLC, Corp, Trust)';
+
+export type ServiceCode =
+  | 'AFS'
+  | 'BIZ_AFS'
+  | 'CSD_199'
+  | 'CSD_COE_299'
+  | 'ANJS'
+  | 'ANDS'
+  | 'M2V_REVIEW'
+  | 'CSD_BOUNDARY_30'
+  | 'DECLINED_CSD_LATE'
+  | 'DECLINED_PRELIT_PERSONAL'
+  | 'OUTSIDE_CA'
+  | 'STAFF_REVIEW';
+
+export type ServedDaysBucket = 'under_30' | 'exact_30' | 'over_30' | 'none' | 'unknown';
+export type PriorNoticeStatus = 'yes' | 'no' | 'unknown';
 
 export interface AfsTier {
   from: number;
@@ -114,12 +152,27 @@ export interface SignupIntake {
   debtType?: string;
   paymentPreference?: string;
   additionalInfo?: string;
+  servedDaysBucket?: ServedDaysBucket;
+  priorNotice?: PriorNoticeStatus;
+  garnishmentSource?: 'consumer' | 'tax_or_support' | 'unknown';
+  wantsFullJudgmentSettlement?: boolean;
 }
 
 export interface QuoteBreakdown {
   qualified: boolean;
   disqualificationReason: string | null;
-  status: 'qualified' | 'manual_review' | 'under_minimum';
+  status: 'qualified' | 'manual_review' | 'under_minimum' | 'attorney_review' | 'declined';
+  serviceCode: ServiceCode;
+  serviceLabel: string;
+  serviceLabelEs: string;
+  isSelfRepresented: boolean;
+  reviewFlag: string | null;
+  urgencyFlag: string | null;
+  paymentPlanNote: string | null;
+  savingsBonusApplies: boolean;
+  savingsBonusNeedsConfirm: boolean;
+  declineMessage?: string | null;
+  declineMessageEs?: string | null;
   flatFee: number;
   businessSurcharge: number;
   installmentFee: number;
@@ -137,6 +190,10 @@ export interface LeadRecord {
   locale: Locale;
   status: string;
   disqualification_reason: string | null;
+  service_code?: string | null;
+  review_flag?: string | null;
+  served_days_bucket?: string | null;
+  prior_notice?: string | null;
   debt_collector_action: string;
   first_name: string;
   last_name: string;

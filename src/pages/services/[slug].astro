@@ -1,0 +1,329 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { FIRM_SERVICES, type FirmService } from '../../data/services';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return FIRM_SERVICES.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: FirmService;
+}
+
+const { service } = Astro.props;
+const related = FIRM_SERVICES.filter((s) => s.slug !== service.slug).slice(0, 4);
+---
+
+<BaseLayout
+  title={`${service.name} | The Fullman Firm`}
+  description={`${service.tagline} ${service.summary}`}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Services', url: '/services' },
+    { name: service.shortName, url: `/services/${service.slug}` },
+  ]}
+  faqSchema={service.faqs}
+  activePath="/services"
+>
+  <article class="srvd-wrap">
+    <div class="container srvd-container">
+      <div class="srvd-header">
+        <a href="/services" class="srvd-back">← All California Services</a>
+        <span class="srvd-code">{service.category} · {service.code}</span>
+        <h1 class="srvd-h1">{service.name}</h1>
+        <p class="srvd-tagline">{service.tagline}</p>
+
+        <div class="srvd-cta-row">
+          <a
+            href="/signup"
+            data-open-signup-bot
+            data-action={service.botAction}
+            data-auto-send={service.botAutoSend}
+            class="btn btn-primary"
+          >
+            Start Online Check with Hope →
+          </a>
+          <a href="/signup/form" class="btn btn-outline">Open Step-by-Step Form</a>
+          <a href="tel:+18772272872" class="btn btn-outline">Call 877-227-2872</a>
+        </div>
+      </div>
+
+      <div class="srvd-grid">
+        <div class="srvd-main">
+          <section class="srvd-section">
+            <h2>Who This Service Is For</h2>
+            <p>{service.whoItIsFor}</p>
+          </section>
+
+          <section class="srvd-section">
+            <h2>What The Fullman Firm Does</h2>
+            <ul class="srvd-list">
+              {service.whatWeDo.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section class="srvd-section srvd-fee-box">
+            <h2>Transparent Pricing &amp; Scope</h2>
+            <p>{service.feeSummary}</p>
+            <p class="srvd-note"><strong>Important:</strong> {service.importantNote}</p>
+          </section>
+
+          {service.faqs.length > 0 && (
+            <section class="srvd-section">
+              <h2>Common Questions</h2>
+              <div class="srvd-faqs">
+                {service.faqs.map((faq) => (
+                  <div class="srvd-faq">
+                    <h3>{faq.question}</h3>
+                    <p>{faq.answer}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside class="srvd-aside">
+          <div class="srvd-side-card">
+            <h3>Check Your Options Now</h3>
+            <p>Answer a few quick plain-language questions to see which Fullman Firm program applies to your California case.</p>
+            <a
+              href="/signup"
+              data-open-signup-bot
+              data-action={service.botAction}
+              data-auto-send={service.botAutoSend}
+              class="btn btn-primary"
+              style="width:100%; justify-content:center;"
+            >
+              Chat with Hope →
+            </a>
+            <a href="tel:+18772272872" class="srvd-side-phone">Or call 877-227-2872</a>
+          </div>
+
+          <div class="srvd-side-card">
+            <h3>Other Services We Offer</h3>
+            <ul class="srvd-related">
+              {related.map((r) => (
+                <li>
+                  <a href={`/services/${r.slug}`}>{r.shortName} →</a>
+                </li>
+              ))}
+              <li>
+                <a href="/services"><strong>View All {FIRM_SERVICES.length} Services →</strong></a>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <AttorneyReviewStamp
+        attorneyName="Adam C. Fullman"
+        barNumber="194249"
+        role="Founding Partner & Managing Attorney"
+        lastReviewedDate={SITE.lastReviewed}
+      />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .srvd-wrap {
+    background: #ffffff;
+    padding: 2.5rem 0 4rem;
+  }
+
+  .srvd-container {
+    max-width: 1040px;
+  }
+
+  .srvd-header {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 2.25rem;
+  }
+
+  .srvd-back {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #084b52;
+    text-decoration: none;
+    margin-bottom: 0.9rem;
+  }
+
+  .srvd-back:hover {
+    text-decoration: underline;
+  }
+
+  .srvd-code {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #084b52;
+    margin-bottom: 0.5rem;
+  }
+
+  .srvd-h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.85rem, 3.8vw, 2.55rem);
+    color: #1e2430;
+    line-height: 1.18;
+  }
+
+  .srvd-tagline {
+    font-size: 1.08rem;
+    color: #475569;
+    line-height: 1.55;
+    max-width: 740px;
+    margin: 0 0 1.4rem;
+  }
+
+  .srvd-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .srvd-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .srvd-grid {
+      grid-template-columns: minmax(0, 1fr) 310px;
+      align-items: start;
+    }
+  }
+
+  .srvd-section {
+    margin-bottom: 2rem;
+  }
+
+  .srvd-section h2 {
+    font-size: 1.25rem;
+    color: #084b52;
+    margin: 0 0 0.7rem;
+  }
+
+  .srvd-section p {
+    color: #334155;
+    line-height: 1.65;
+    margin: 0 0 0.8rem;
+  }
+
+  .srvd-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    color: #334155;
+    line-height: 1.55;
+  }
+
+  .srvd-fee-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #084b52;
+    border-radius: 12px;
+    padding: 1.3rem 1.45rem;
+  }
+
+  .srvd-note {
+    font-size: 0.88rem;
+    color: #475569;
+    margin-bottom: 0;
+  }
+
+  .srvd-faqs {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .srvd-faq {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+  }
+
+  .srvd-faq h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    color: #1e2430;
+  }
+
+  .srvd-faq p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #475569;
+  }
+
+  .srvd-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .srvd-side-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.35rem;
+  }
+
+  .srvd-side-card h3 {
+    margin: 0 0 0.55rem;
+    font-size: 1.05rem;
+    color: #1e2430;
+  }
+
+  .srvd-side-card p {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.5;
+  }
+
+  .srvd-side-phone {
+    display: block;
+    text-align: center;
+    margin-top: 0.75rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #084b52;
+    text-decoration: none;
+  }
+
+  .srvd-related {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .srvd-related a {
+    font-size: 0.88rem;
+    color: #084b52;
+    text-decoration: none;
+  }
+
+  .srvd-related a:hover {
+    text-decoration: underline;
+  }
+</style>

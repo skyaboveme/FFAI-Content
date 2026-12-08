@@ -21,6 +21,7 @@ import {
   syncLeadToMyCase,
 } from './mycase';
 import { isDebtBuyerCreditor, runHybridSignupChat, type ChatTurn, type ConversationStage } from './ai';
+import { getKnowledgeStats, syncBundledKnowledgeBatch, upsertKnowledgeChunks, type KnowledgeChunk } from './rag';
 import { renderQuoteSummaryHtml } from './summaryHtml';
 import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
 
@@ -109,12 +110,17 @@ export default {
         fromStage: body.fromStage,
       });
 
+      // Progressively hydrate D1 + Vectorize in background until all bundled chunks are indexed
+      ctx.waitUntil(syncBundledKnowledgeBatch(env, 25).catch(() => {}));
+
       console.log(
         JSON.stringify({
           event: 'signup_chat',
           locale,
           modelUsed: result.modelUsed,
           nextStep: result.nextStep,
+          serviceCodeHint: result.serviceCodeHint,
+          ragSourcesCount: result.ragSources.length,
           extractedKeys: Object.keys(result.extracted),
         })
       );
@@ -304,6 +310,10 @@ export default {
            SET locale = ?,
                status = ?,
                disqualification_reason = ?,
+               service_code = ?,
+               review_flag = ?,
+               served_days_bucket = ?,
+               prior_notice = ?,
                debt_collector_action = ?,
                first_name = ?,
                last_name = ?,
@@ -333,6 +343,10 @@ export default {
             locale,
             quote.status,
             quote.disqualificationReason,
+            quote.serviceCode,
+            quote.reviewFlag,
+            intake.servedDaysBucket ?? null,
+            intake.priorNotice ?? null,
             intake.debtCollectorAction,
             intake.firstName,
             intake.lastName,
@@ -361,11 +375,12 @@ export default {
         await env.DB.prepare(
           `INSERT INTO signup_leads (
             id, quote_number, access_token, locale, status, disqualification_reason,
+            service_code, review_flag, served_days_bucket, prior_notice,
             debt_collector_action, first_name, last_name, phone, email, user_goal,
             lawsuit_state, creditor, creditor_type, debt_amount, debt_type, additional_info,
             flat_fee, business_surcharge, installment_fee, court_fee, total_fee,
             savings_bonus_pct, quote_expires_at, lawpay_url, mycase_sync_status, source_page, last_step
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, 'quote')`
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, 'quote')`
         )
           .bind(
             id,
@@ -374,6 +389,10 @@ export default {
             locale,
             quote.status,
             quote.disqualificationReason,
+            quote.serviceCode,
+            quote.reviewFlag,
+            intake.servedDaysBucket ?? null,
+            intake.priorNotice ?? null,
             intake.debtCollectorAction,
             intake.firstName,
             intake.lastName,
@@ -730,6 +749,37 @@ export default {
       return jsonResponse({ ok: true, deletedId: leadId });
     }
 
+    // 6f. Admin Knowledge Base endpoints (stats, progressive reindex, custom document upsert)
+    if (pathname === '/api/admin/knowledge/stats' && request.method === 'GET') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const stats = await getKnowledgeStats(env);
+      return jsonResponse(stats);
+    }
+
+    if (pathname === '/api/admin/knowledge/reindex' && request.method === 'POST') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const body = (await parseJsonBody<{ batchSize?: number }>(request)) ?? {};
+      const batchSize = Math.min(80, Math.max(5, Number(body.batchSize || 40)));
+      const progress = await syncBundledKnowledgeBatch(env, batchSize);
+      return jsonResponse(progress);
+    }
+
+    if (pathname === '/api/admin/knowledge/upsert' && request.method === 'POST') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const body = await parseJsonBody<{ chunks?: KnowledgeChunk[]; clearFirst?: boolean }>(request, 512 * 1024);
+      if (!body || !Array.isArray(body.chunks) || body.chunks.length === 0) {
+        return jsonResponse({ error: 'chunks array is required.' }, 400);
+      }
+      const res = await upsertKnowledgeChunks(env, body.chunks.slice(0, 80), { clearFirst: Boolean(body.clearFirst) });
+      return jsonResponse({ ok: true, ...res });
+    }
+
     // 7. POST /api/webhooks/lawpay — optional LawPay payment confirmation webhook
     if (pathname === '/api/webhooks/lawpay' && request.method === 'POST') {
       if (!env.LAWPAY_WEBHOOK_SECRET) {
@@ -828,6 +878,11 @@ export default {
   },
 
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(runFollowUpSweep(env));
+    ctx.waitUntil(
+      Promise.all([
+        runFollowUpSweep(env),
+        syncBundledKnowledgeBatch(env, 50).catch(() => {}),
+      ])
+    );
   },
 };

@@ -147,67 +147,85 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v6';
+  const STORAGE_KEY = 'ffai_signup_bot_v7';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
       {
-        label: 'Legal papers were handed to me',
-        value: 'Someone handed me legal papers about a debt',
+        label: "I'm being sued over a debt",
+        value: 'Someone handed me legal papers for a debt lawsuit',
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: 'Taking money from my bank account',
-        value: 'A collector is taking money from my bank account',
-        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
-      },
-      {
-        label: 'Taking money from my paycheck',
+        label: 'Taking money from my paycheck (wage garnishment)',
         value: "They're taking money out of my paycheck",
         patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
       },
       {
-        label: 'Help settling a debt',
-        value: 'I need help settling a debt',
+        label: 'Frozen or levied bank account',
+        value: 'A collector froze or took money from my bank account',
+        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
+      },
+      {
+        label: 'Judgment lien on my home or property',
+        value: "There's a judgment lien on my home or property",
+        patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
+      },
+      {
+        label: 'Challenge a judgment I never knew about',
+        value: 'I found out about a judgment and never knew about the lawsuit',
         patch: {
-          debtCollectorAction: 'Receiving collection phone calls or letters',
-          userGoal: 'I need help to Negotiate my debt & settle',
+          debtCollectorAction: 'Vacate a default judgment (Motion to Vacate)',
+          priorNotice: 'no',
         },
       },
       {
-        label: 'Lien on my home or property',
-        value: "There's a lien on my home or property",
-        patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
+        label: 'Settle a business debt (no lawsuit yet)',
+        value: 'I want to negotiate a business debt before a lawsuit is filed',
+        patch: {
+          debtCollectorAction: 'Business debt negotiation (Pre-Litigation)',
+          debtType: 'Business (LLC, Corp, Trust)',
+          userGoal: 'I need help to Negotiate my debt & settle',
+        },
       },
     ],
     es: [
       {
-        label: 'Me entregaron papeles legales',
-        value: 'Me entregaron papeles legales sobre una deuda',
+        label: 'Me están demandando por una deuda',
+        value: 'Me entregaron papeles legales de una demanda por deuda',
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
-        label: 'Tomando dinero de mi banco',
-        value: 'Están congelando o tomando dinero de mi cuenta de banco',
-        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
-      },
-      {
-        label: 'Descontando de mi cheque',
+        label: 'Me están descontando de mi cheque (embargo de salario)',
         value: 'Están descontando dinero de mi cheque de pago',
         patch: { debtCollectorAction: 'Garnishing my paycheck (Wage Garnishment)' },
       },
       {
-        label: 'Ayuda para negociar una deuda',
-        value: 'Necesito ayuda para negociar una deuda',
+        label: 'Congelaron o tomaron dinero de mi banco',
+        value: 'Están congelando o tomando dinero de mi cuenta de banco',
+        patch: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)' },
+      },
+      {
+        label: 'Gravamen judicial en mi casa o propiedad',
+        value: 'Hay un gravamen judicial en mi casa o propiedad',
+        patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
+      },
+      {
+        label: 'Anular una sentencia que no conocía',
+        value: 'Descubrí una sentencia judicial y nunca me notificaron de la demanda',
         patch: {
-          debtCollectorAction: 'Receiving collection phone calls or letters',
-          userGoal: 'I need help to Negotiate my debt & settle',
+          debtCollectorAction: 'Vacate a default judgment (Motion to Vacate)',
+          priorNotice: 'no',
         },
       },
       {
-        label: 'Gravamen en mi casa o propiedad',
-        value: 'Pusieron un gravamen en mi casa o propiedad',
-        patch: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)' },
+        label: 'Negociar una deuda comercial (sin demanda aún)',
+        value: 'Quiero negociar una deuda comercial antes de que demanden',
+        patch: {
+          debtCollectorAction: 'Business debt negotiation (Pre-Litigation)',
+          debtType: 'Business (LLC, Corp, Trust)',
+          userGoal: 'I need help to Negotiate my debt & settle',
+        },
       },
     ],
   };
@@ -290,8 +308,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
       welcome:
-        "Hi, I'm Hope, The Fullman Firm's AI intake assistant. Our California attorneys review every case personally. How can we help protect you today?",
-      underMinCallLabel: 'Call Collection Defense: 877-227-2872 (Ext. 735)',
+        "Hi, I'm Hope, The Fullman Firm's AI intake assistant. Our California attorneys review every case personally. How can our debt attorneys help you today?",
+      underMinCallLabel: 'Call The Fullman Firm: 877-227-2872',
       acceptPrompt:
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
       acceptPrefix: 'I,',
@@ -308,8 +326,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       resetTip: 'Reiniciar conversación',
       secure: 'Pago seguro con LawPay',
       welcome:
-        '¡Hola! Soy Hope, la asistente de admisión IA de The Fullman Firm. Nuestros abogados en California revisan cada caso personalmente. ¿Cómo podemos ayudarle a protegerse hoy?',
-      underMinCallLabel: 'Llamar a Collection Defense: 877-227-2872 (Ext. 735)',
+        '¡Hola! Soy Hope, la asistente de admisión IA de The Fullman Firm. Nuestros abogados en California revisan cada caso personalmente. ¿Cómo pueden ayudarle hoy nuestros abogados de deudas?',
+      underMinCallLabel: 'Llamar a The Fullman Firm: 877-227-2872',
       acceptPrompt:
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
       acceptPrefix: 'YO,',
@@ -1177,22 +1195,64 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const c = t();
       const errHtml = state.error ? `<div class="ff-field-error">${esc(state.error)}</div>` : '';
 
-      // Under $7,000 immediate Collection Defense handoff card
-      if (state.stage === 'underMinimum' && (!state.quote || !state.quote.qualified)) {
+      // Terminal decline / attorney screening / staff boundary cards
+      if (state.stage === 'declinedCsdLate' || state.stage === 'declinedPreLitPersonal') {
+        const isLate = state.stage === 'declinedCsdLate';
         cardEl.hidden = false;
         cardEl.innerHTML = `
           <div class="ff-referral-card">
             <div class="ff-referral-title">${
-              state.lang === 'es'
-                ? 'Opción Recomendada para Saldos Menores a $7,000'
-                : 'Recommended Option for Balances Under $7,000'
+              isLate
+                ? state.lang === 'es'
+                  ? 'Fuera de Elegibilidad (Demanda Menor a $7,000, Más de 30 Días)'
+                  : 'Outside Eligibility (Under $7,000, Served Over 30 Days Ago)'
+                : state.lang === 'es'
+                  ? 'Fuera de Alcance (Deuda Personal Sin Demanda)'
+                  : 'Outside Scope (Pre-Litigation Personal Debt)'
             }</div>
             <p class="ff-referral-sub">${
-              state.lang === 'es'
-                ? 'Collection Defense ayuda a resolver deudas menores a $7,000 por muy poco dinero. Llámeles directamente abajo.'
-                : 'Collection Defense specializes in helping resolve balances under $7,000 for very little money. Tap below to connect with their team directly.'
+              isLate
+                ? state.lang === 'es'
+                  ? 'Debido a que su demanda es por menos de $7,000 y fue notificado hace más de 30 días, no podemos ofrecer nuestros servicios de defensa judicial para este caso. Si tiene una fecha límite próxima, busque asistencia legal de inmediato.'
+                  : 'Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly.'
+                : state.lang === 'es'
+                  ? 'Nos enfocamos en deudas personales que ya están en demanda judicial o tienen sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.'
+                  : 'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.'
             }</p>
-            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872,735">${esc(c.underMinCallLabel)}</a>
+            <a class="ff-btn-secondary" style="width:100%;" href="tel:+18772272872">${
+              state.lang === 'es' ? 'Preguntas: 877-227-2872' : 'Questions: 877-227-2872'
+            }</a>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.stage === 'attorneyReviewM2v' || state.stage === 'staffReviewCsdBoundary') {
+        const isM2v = state.stage === 'attorneyReviewM2v';
+        cardEl.hidden = false;
+        cardEl.innerHTML = `
+          <div class="ff-referral-card">
+            <div class="ff-referral-title">${
+              isM2v
+                ? state.lang === 'es'
+                  ? 'Revisión de Abogado Programada (Moción para Anular)'
+                  : 'Flagged for Attorney Review (Motion to Vacate)'
+                : state.lang === 'es'
+                  ? 'Confirmación de Elegibilidad con Nuestro Equipo'
+                  : 'Flagged for Staff Confirmation (30-Day Boundary)'
+            }</div>
+            <p class="ff-referral-sub">${
+              isM2v
+                ? state.lang === 'es'
+                  ? 'Recibimos sus datos. Un abogado de The Fullman Firm revisará su caso para determinar si podemos ofrecer una Moción para Anular Sentencia y se comunicará con usted directamente. (No se cotiza tarifa hasta que un abogado revise el caso).'
+                  : 'We received your details. A California attorney at The Fullman Firm will review your case to determine whether we can offer our Motion to Vacate service and will follow up with you directly. No fee is quoted until attorney review is complete.'
+                : state.lang === 'es'
+                  ? 'Recibimos sus datos. Como su demanda menor a $7,000 está justo en el límite de 30 días, nuestro equipo confirmará su elegibilidad y se comunicará con usted.'
+                  : 'We received your details. Because your under-$7,000 lawsuit is right on the 30-day mark, our team will confirm eligibility and follow up directly.'
+            }</p>
+            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">${
+              state.lang === 'es' ? 'Llamar Ahora: 877-227-2872' : 'Call Now: 877-227-2872'
+            }</a>
           </div>
         `;
         return;
@@ -1290,34 +1350,53 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               ? 'este cobrador'
               : 'this creditor';
         const qualAmt =
-          typeof state.intake.debtAmount === 'number' && state.intake.debtAmount >= 7000
+          typeof state.intake.debtAmount === 'number' && state.intake.debtAmount > 1
             ? `$${Math.round(state.intake.debtAmount).toLocaleString('en-US')}`
             : '';
+        const isM2vContact =
+          String(state.intake.debtCollectorAction || '').toLowerCase().includes('vacate') ||
+          state.intake.priorNotice === 'no';
         const includedItems = SERVICES[state.lang] || SERVICES.en;
 
         cardEl.hidden = false;
         cardEl.innerHTML = `
           <div class="ff-qual-banner">
-            <div class="ff-qual-badge">${isEs ? '✓ ¡Buenas Noticias! Usted Califica para Defensa en California' : '✓ Good News: You Qualify for California Defense'}</div>
+            <div class="ff-qual-badge">${
+              isM2vContact
+                ? isEs
+                  ? '✓ Revisión de Abogado: Moción para Anular Sentencia'
+                  : '✓ Attorney Screening: Motion to Vacate Review'
+                : isEs
+                  ? '✓ ¡Buenas Noticias! Usted Califica para Defensa en California'
+                  : '✓ Good News: You Qualify for California Defense'
+            }</div>
             <p class="ff-qual-sub">${
-              isEs
-                ? `Podemos ayudarle con su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos para ver su tarifa fija y su estimado mensual con Pay Later:`
-                : `We can help defend your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & Pay Later monthly options:`
+              isM2vContact
+                ? isEs
+                  ? `Un abogado de California revisará su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)} para confirmar si podemos ofrecer una Moción para Anular Sentencia. Ingrese sus datos de contacto:`
+                  : `A California attorney will review your ${esc(qualAmt ? `${qualAmt} ` : '')}case involving ${esc(qualCred)} to determine whether we can offer our Motion to Vacate service. Enter your contact info below:`
+                : isEs
+                  ? `Podemos ayudarle con su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos para ver su tarifa fija y opciones de pago:`
+                  : `We can help defend your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & payment options:`
             }</p>
           </div>
-          <div class="ff-bot-included-box">
-            <div class="ff-bot-included-title">${
-              isEs ? 'Qué incluye su defensa legal:' : "What's included in your defense:"
-            }</div>
-            <ul class="ff-bot-included-list">
-              ${includedItems
-                .map(
-                  (item) =>
-                    `<li><span class="ff-bot-included-check" aria-hidden="true">✓</span><span>${esc(item)}</span></li>`
-                )
-                .join('')}
-            </ul>
-          </div>
+          ${
+            isM2vContact
+              ? ''
+              : `<div class="ff-bot-included-box">
+                  <div class="ff-bot-included-title">${
+                    isEs ? 'Qué incluye su defensa legal:' : "What's included in your defense:"
+                  }</div>
+                  <ul class="ff-bot-included-list">
+                    ${includedItems
+                      .map(
+                        (item) =>
+                          `<li><span class="ff-bot-included-check" aria-hidden="true">✓</span><span>${esc(item)}</span></li>`
+                      )
+                      .join('')}
+                  </ul>
+                </div>`
+          }
           <form data-contact-form>
             <div class="ff-field-grid">
               <div class="ff-field">
@@ -1415,6 +1494,36 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           pushMessage('user', `${firstName} ${lastName}, ${formattedPhone}, ${email}`);
           await generateQuoteAndPitch();
         });
+        return;
+      }
+
+      if (state.quote && !state.quote.qualified) {
+        const q = state.quote;
+        const isEs = state.lang === 'es';
+        const isDeclined = q.status === 'declined';
+        const isM2v = q.serviceCode === 'M2V_REVIEW';
+        cardEl.hidden = false;
+        cardEl.innerHTML = `
+          <div class="ff-referral-card">
+            <div class="ff-referral-title">${esc(
+              isEs ? q.serviceLabelEs || 'Revisión de Caso' : q.serviceLabel || 'Case Review'
+            )}</div>
+            <p class="ff-referral-sub">${esc(
+              isDeclined
+                ? (isEs ? q.declineMessageEs : q.declineMessage) || ''
+                : isM2v
+                  ? isEs
+                    ? 'Si no supo de la demanda antes de la sentencia, un abogado revisará su caso para determinar si podemos ofrecer una Moción para Anular Sentencia y se comunicará con usted. No se cotiza tarifa antes de la revisión del abogado.'
+                    : 'Because you reported no prior notice of the lawsuit before judgment, a California attorney will review your case to advise whether we can offer our Motion to Vacate service. No motion fee is quoted prior to attorney approval.'
+                  : isEs
+                    ? 'Recibimos sus datos y nuestro equipo confirmará su elegibilidad y se comunicará con usted directamente.'
+                    : 'We received your details and our team will confirm eligibility and follow up directly.'
+            )}</p>
+            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">${
+              isEs ? 'Llamar a The Fullman Firm: 877-227-2872' : 'Call The Fullman Firm: 877-227-2872'
+            }</a>
+          </div>
+        `;
         return;
       }
 
@@ -1589,30 +1698,77 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
         <div class="ff-fee-cards">
           <div class="ff-fee-card ff-fee-card-highlight">
-            <div class="ff-fee-pill">${isEs ? 'Pay Later Disponible' : 'Pay Later Available'}</div>
-            <div class="ff-fee-label">${isEs ? 'Desde aproximadamente' : 'As low as'}</div>
-            <div class="ff-fee-value">~$${esc(estMonthly)}<span class="ff-fee-mo">${isEs ? '/mes' : '/mo'}</span></div>
+            <div class="ff-fee-pill">${esc(isEs ? q.serviceLabelEs || 'Tarifa Fija' : q.serviceLabel || 'Flat Fee')}</div>
+            <div class="ff-fee-label">${isEs ? 'Tarifa Fija' : 'Flat Fee'}</div>
+            <div class="ff-fee-value">$${esc(totalDisplay)}</div>
             <div class="ff-fee-note">${
-              q.courtFee > 0
+              q.isSelfRepresented
                 ? isEs
-                  ? `o $${esc(totalDisplay)} tarifa fija (+ $${Number(q.courtFee).toLocaleString('en-US')} corte)`
-                  : `or $${esc(totalDisplay)} flat fee (+ $${Number(q.courtFee).toLocaleString('en-US')} court fees)`
+                  ? 'Programa de alcance limitado (usted se representa a sí mismo)'
+                  : 'Limited-scope self-represented program'
                 : isEs
-                  ? `o $${esc(totalDisplay)} tarifa fija de contado`
-                  : `or $${esc(totalDisplay)} flat fee upfront`
+                  ? `o desde ~$${esc(estMonthly)}/mes con LawPay Pay Later`
+                  : `or as low as ~$${esc(estMonthly)}/mo with LawPay Pay Later`
             }</div>
           </div>
-          <div class="ff-fee-card">
-            <div class="ff-fee-label">${isEs ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
-            <div class="ff-fee-value">${esc(q.savingsBonusPct)}%</div>
-            <div class="ff-fee-note">${isEs ? 'solo de lo que le ahorremos' : 'only of what we save you'}</div>
-          </div>
+          ${
+            q.savingsBonusApplies
+              ? `<div class="ff-fee-card">
+                  <div class="ff-fee-label">${isEs ? 'Bono por Ahorro *' : 'Savings Bonus *'}</div>
+                  <div class="ff-fee-value">${
+                    q.savingsBonusNeedsConfirm
+                      ? isEs
+                        ? 'Por confirmar'
+                        : 'Staff Confirm'
+                      : `${esc(q.savingsBonusPct)}%`
+                  }</div>
+                  <div class="ff-fee-note">${
+                    q.savingsBonusNeedsConfirm
+                      ? isEs
+                        ? 'Nuestro equipo confirmará la tasa exacta en $25,000'
+                        : 'Our team will confirm the exact rate at $25,000'
+                      : isEs
+                        ? 'solo de lo que le ahorremos'
+                        : 'only of what we save you'
+                  }</div>
+                </div>`
+              : `<div class="ff-fee-card">
+                  <div class="ff-fee-label">${isEs ? 'Opciones de Pago' : 'Payment Options'}</div>
+                  <div class="ff-fee-value" style="font-size:1.15rem;">${
+                    q.isSelfRepresented
+                      ? isEs
+                        ? 'Alcance Limitado'
+                        : 'Self-Represented'
+                      : isEs
+                        ? 'Plan o Pay Later'
+                        : 'Plan or Pay Later'
+                  }</div>
+                  <div class="ff-fee-note">${esc(
+                    q.paymentPlanNote ||
+                      (q.isSelfRepresented
+                        ? isEs
+                          ? 'No incluye comparecencia de abogado en audiencia'
+                          : 'Attorney hearing appearance not included'
+                        : isEs
+                          ? 'Opciones flexibles disponibles en LawPay'
+                          : 'Flexible options available on LawPay')
+                  )}</div>
+                </div>`
+          }
         </div>
         <p class="ff-step-sub" style="font-size:0.75rem;margin-bottom:12px;">
           * ${
-            isEs
-              ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre la diferencia entre lo reclamado y el acuerdo final. El estimado mensual de Pay Later depende de los términos que elija en LawPay.'
-              : 'Savings Bonus is in addition to the flat fee and is based only on the difference between the claimed debt and final settlement. Monthly Pay Later estimate depends on the plan you select on LawPay.'
+            q.savingsBonusApplies
+              ? isEs
+                ? 'El Bono por Ahorro es adicional a la tarifa fija y se calcula solo sobre lo que logremos ahorrarle. Contratar al despacho no detiene automáticamente embargos ni extiende plazos judiciales.'
+                : 'Savings Bonus is in addition to the flat fee and applies only to the savings achieved. Retaining counsel does not automatically stop enforcement or extend court deadlines.'
+              : q.isSelfRepresented
+                ? isEs
+                  ? 'Servicio de alcance limitado de The Fullman Firm: usted permanece autorrepresentado y no incluye comparecencia de abogado en audiencia. No se garantiza un resultado específico.'
+                  : 'Limited-scope program through The Fullman Firm: you remain self-represented and attorney hearing appearance is not included. Outcomes are not guaranteed.'
+                : isEs
+                  ? 'Los planes de pago y Pay Later están sujetos a los términos aplicables. Contratar al despacho no extiende automáticamente los plazos de la corte ni garantiza un resultado.'
+                  : 'Payment plans and LawPay Pay Later are subject to applicable terms. Retaining the firm does not automatically extend court deadlines or guarantee an outcome.'
           }
         </p>
 
