@@ -133,7 +133,7 @@
   min-height: 580px;
 }
 
-/* Lemonade-style completely open, unboxed full-page canvas on /signup & /es/registro */
+/* Lemonade-style completely open, unboxed full-page canvas on /signup, /es/registro & home */
 .ff-bot-page-shell.ff-bot-minimal {
   max-width: 560px;
   border: none;
@@ -142,6 +142,60 @@
   background: #ffffff;
   overflow: visible;
   min-height: auto;
+}
+
+/* Direct-start homepage mode: start immediately with the questions, no chrome until first reply */
+.ff-bot-direct-start[data-started="false"] .ff-bot-header,
+.ff-bot-direct-start[data-started="false"] .ff-bot-progress-wrap,
+.ff-bot-direct-start[data-started="false"] .ff-bot-messages:empty {
+  display: none;
+}
+
+.ff-bot-direct-start[data-started="false"] .ff-bot-body {
+  padding: 0 0 14px;
+  gap: 12px;
+}
+
+.ff-bot-direct-start .ff-reply-pills {
+  width: 100%;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.ff-bot-direct-start .ff-reply-pill {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #3d3d3d;
+  box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+}
+
+.ff-bot-direct-start .ff-reply-pill:hover {
+  background: #ffffff;
+  border-color: #084b52;
+  color: #084b52;
+  box-shadow: 0 8px 22px -6px rgba(8, 75, 82, 0.14);
+}
+
+.ff-reply-pill-arrow {
+  color: #94a3b8;
+  font-size: 1rem;
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.ff-bot-direct-start .ff-reply-pill:hover .ff-reply-pill-arrow {
+  color: #084b52;
+  transform: translateX(3px);
 }
 
 .ff-bot-header {

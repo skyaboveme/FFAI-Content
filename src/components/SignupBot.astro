@@ -7,9 +7,10 @@ interface Props {
   creditor?: string;
   creditorType?: string;
   minimal?: boolean;
+  directStart?: boolean;
 }
 
-const { mode = 'drawer', lang = 'en', creditor, creditorType, minimal = false } = Astro.props;
+const { mode = 'drawer', lang = 'en', creditor, creditorType, minimal = false, directStart = false } = Astro.props;
 const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bot';
 ---
 
@@ -41,12 +42,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
 <section
   id={instanceId}
-  class={`${mode === 'drawer' ? 'ff-bot-drawer' : 'ff-bot-page-shell'}${minimal ? ' ff-bot-minimal' : ''}`}
+  class={`${mode === 'drawer' ? 'ff-bot-drawer' : 'ff-bot-page-shell'}${minimal ? ' ff-bot-minimal' : ''}${directStart ? ' ff-bot-direct-start' : ''}`}
   data-ff-bot
   data-mode={mode}
   data-lang={lang}
   data-default-creditor={creditor || ''}
   data-default-creditor-type={creditorType || ''}
+  data-direct-start={directStart ? 'true' : 'false'}
+  data-started="false"
   data-open={mode === 'page' ? 'true' : 'false'}
   aria-label={lang === 'es' ? 'Chat con Hope de The Fullman Firm' : 'Chat with Hope at The Fullman Firm'}
 >
@@ -422,6 +425,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const initialLang = root.getAttribute('data-lang') === 'es' ? 'es' : 'en';
     const defaultCreditor = (root.getAttribute('data-default-creditor') || '').trim();
     const defaultCreditorType = (root.getAttribute('data-default-creditor-type') || '').trim();
+    const directStart = root.getAttribute('data-direct-start') === 'true';
     const instanceStorageKey = defaultCreditor
       ? `${STORAGE_KEY}:${defaultCreditor.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
       : STORAGE_KEY;
@@ -522,7 +526,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         lang,
         stage: 'issue',
         intake: initialIntake,
-        messages: [{ role: 'assistant', content: buildWelcomeForLang(lang) }],
+        messages: directStart && !defaultCreditor ? [] : [{ role: 'assistant', content: buildWelcomeForLang(lang) }],
         quickReplies: (INITIAL_ISSUE_REPLIES[lang] || INITIAL_ISSUE_REPLIES.en).slice(),
         showCreditorHelper: false,
         leadId: null,
@@ -542,9 +546,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.intake && Array.isArray(parsed.messages)) {
+          const hasUserHistory = parsed.messages.some((m) => m && m.role === 'user');
           state = {
             ...defaultState(initialLang),
             ...parsed,
+            messages:
+              directStart && !defaultCreditor && !hasUserHistory
+                ? []
+                : parsed.messages,
             intake: defaultCreditor
               ? { creditor: defaultCreditor, ...parsed.intake }
               : parsed.intake,
@@ -741,9 +750,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
       switch (state.stage) {
         case 'issue':
-          return isEs
-            ? 'Cuéntele a Hope qué está pasando hoy...'
-            : 'Tell Hope what is happening today...';
+          return directStart
+            ? isEs
+              ? 'O cuéntenos con sus palabras qué está pasando...'
+              : "Or tell us what's happening in your own words..."
+            : isEs
+              ? 'Cuéntele a Hope qué está pasando hoy...'
+              : 'Tell Hope what is happening today...';
         case 'amount':
           return isEs
             ? 'Más o menos cuánto debe (ej. $12,500)...'
@@ -792,6 +805,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (langToggle) langToggle.textContent = state.lang === 'es' ? 'EN' : 'ES';
       const launcherLabel = document.querySelector('[data-ff-launcher-label]');
       if (launcherLabel) launcherLabel.textContent = c.launcher;
+      const hasStarted =
+        state.messages.some((m) => m && m.role === 'user') ||
+        state.stage !== 'issue' ||
+        Boolean(state.quote) ||
+        Boolean(state.scalesIntermission);
+      root.setAttribute('data-started', hasStarted ? 'true' : 'false');
       updateProgressBar();
       renderQuickChips();
     }
@@ -1021,7 +1040,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             ${state.quickReplies
               .map(
                 (qr, i) =>
-                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}">${esc(qr.label)}</button>`
+                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}"><span>${esc(qr.label)}</span>${directStart ? '<span class="ff-reply-pill-arrow" aria-hidden="true">→</span>' : ''}</button>`
               )
               .join('')}
           </div>

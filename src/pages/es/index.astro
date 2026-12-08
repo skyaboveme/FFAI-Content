@@ -3,7 +3,7 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import DeadlineCalculatorEs from '../../components/DeadlineCalculatorEs.astro';
-import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
+import SignupBot from '../../components/SignupBot.astro';
 import OfferingsBar from '../../components/OfferingsBar.astro';
 import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
 import CtaStrip from '../../components/CtaStrip.astro';
@@ -43,6 +43,18 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
     { lang: 'x-default', href: '/' },
   ]}
 >
+  <section id="meet-hope-section" class="ff-es-lemonade-hero" aria-label="¿Cómo podemos ayudarle?">
+    <div class="ff-es-lemonade-inner">
+      <h1 class="ff-es-lemonade-title">¿Cómo podemos ayudarle?</h1>
+      <SignupBot mode="page" minimal={true} directStart={true} lang="es" />
+      <div class="ff-es-lemonade-foot">
+        <span>¿Prefiere un formulario paso a paso? <a href="/es/registro/formulario">Abrir formulario rápido →</a></span>
+        <span aria-hidden="true">·</span>
+        <span>Llame al <a href="tel:+18772272872">877-227-2872</a></span>
+      </div>
+    </div>
+  </section>
+
   <OfferingsBar lang="es" />
   <div class="container article-layout wide">
     <div class="article-header">
@@ -51,9 +63,7 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
         <span class="badge badge-emergency">Defensa y Alivio de Deudas en California</span>
         <span class="badge">Los 58 Condados</span>
       </div>
-      <h1 class="page-h1">Abogados de Defensa y Alivio de Deudas en California: Proteja su Salario, Banco y Hogar</h1>
-
-      <HopeHomeShowcase lang="es" />
+      <h2 class="page-h1">Abogados de Defensa y Alivio de Deudas en California: Proteja su Salario, Banco y Hogar</h2>
 
       <DirectAnswer
         answer="Si le entregaron un citatorio por una deuda en California, tiene exactamente 30 días calendario para presentar una Respuesta escrita (Formulario PLD-C-010) ante el Tribunal Superior (Código de Proc. Civil § 412.20). Si no responde, el demandante puede obtener una sentencia en rebeldía que permite embargos de salario, gravámenes bancarios y 10% de interés anual."
@@ -96,3 +106,58 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
     <AttorneyReviewStamp attorneyName="Sam Dehbozorgi" barNumber="303033" role="Socio y abogado litigante" lastReviewedDate={SITE.lastReviewed} />
   </div>
 </ArticleLayout>
+
+<style>
+  .ff-es-lemonade-hero {
+    background: #ffffff;
+    padding: 4rem 20px 4.25rem;
+    min-height: calc(100vh - 135px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    scroll-margin-top: 84px;
+  }
+
+  .ff-es-lemonade-inner {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .ff-es-lemonade-title {
+    margin: 0 0 1.6rem;
+    font-family: var(--font-heading, 'Outfit', 'Inter', system-ui, sans-serif);
+    font-size: clamp(1.85rem, 4vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: #3d3d3d;
+  }
+
+  .ff-es-lemonade-foot {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: #94a3b8;
+  }
+
+  .ff-es-lemonade-foot a {
+    color: #084b52;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ff-es-lemonade-foot a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .ff-es-lemonade-hero {
+      padding: 2.25rem 18px 3rem;
+      min-height: auto;
+    }
+  }
+</style>
