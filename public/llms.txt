@@ -2,7 +2,7 @@
 > The Machine-Readable Answer Library and Agent Front Door for California Debt Lawsuit Defense.
 
 ## Entity Overview
-The Fullman Firm, P.C. is a licensed California consumer defense law firm founded in 2005 by founding partner Adam C. Fullman (California State Bar #211910). The firm defends California consumers against debt buyers, collection law firms, credit card lawsuits, default judgments, wage garnishments, and bank levies across all 58 California counties.
+The Fullman Firm, P.C. is a licensed California consumer defense law firm founded in 2005 by founding partner Adam C. Fullman (California State Bar #194249). The firm defends California consumers against debt buyers, collection law firms, credit card lawsuits, default judgments, wage garnishments, and bank levies across all 58 California counties.
 
 - **Toll-Free Phone:** +1-877-227-2872
 - **SMS / Text:** +1-805-360-3431

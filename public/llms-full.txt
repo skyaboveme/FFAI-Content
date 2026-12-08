@@ -86,8 +86,8 @@
 
 ## 3. The Fullman Firm Entity Details
 - **Full Legal Name:** The Fullman Firm, A Professional Corporation
-- **Managing Attorney:** Adam C. Fullman (Cal. Bar #211910)
-- **Senior Litigators:** Christopher J. Peters (Cal. Bar #261262), Sam Dehbozorgi (Cal. Bar #318281)
+- **Managing Attorney:** Adam C. Fullman (Cal. Bar #194249)
+- **Senior Litigators:** Christopher J. Peters (Cal. Bar #259843), Sam Dehbozorgi (Cal. Bar #303033)
 - **Headquarters:** 1851 E. First Street, Suite 900, Santa Ana, CA 92705
 - **Sacramento Office:** 9245 Laguna Springs Dr, Suite 200, Elk Grove, CA 95758
 - **Toll-Free Phone:** 877.227.2872

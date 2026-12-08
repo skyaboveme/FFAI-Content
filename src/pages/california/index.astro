@@ -1,15 +1,35 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import DirectAnswer from '../../components/DirectAnswer.astro';
-import KeyFactsBox from '../../components/KeyFactsBox.astro';
-import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DirectAnswer from "../../components/DirectAnswer.astro";
+import KeyFactsBox from "../../components/KeyFactsBox.astro";
+import AttorneyReviewStamp from "../../components/AttorneyReviewStamp.astro";
 
 const lawFacts = [
-  { label: "Rosenthal Act Scope", value: "Covers Original Creditors & Debt Collectors", isMono: false },
-  { label: "Rosenthal Citation", value: "Cal. Civ. Code § 1788 et seq.", isMono: true },
-  { label: "Debt Buying Practices Act", value: "Cal. Civ. Code § 1788.50 et seq.", isMono: true },
-  { label: "Written Contract Statute of Limitations", value: "4 Years from Default (CCP § 337)", isMono: true },
-  { label: "Statutory Damages Available", value: "Up to $1,000 + Actual Damages & Attorney Fees", isMono: false }
+  {
+    label: "Rosenthal Act Scope",
+    value: "Covers Original Creditors & Debt Collectors",
+    isMono: false,
+  },
+  {
+    label: "Rosenthal Citation",
+    value: "Cal. Civ. Code § 1788 et seq.",
+    isMono: true,
+  },
+  {
+    label: "Debt Buying Practices Act",
+    value: "Cal. Civ. Code § 1788.50 et seq.",
+    isMono: true,
+  },
+  {
+    label: "Written Contract Statute of Limitations",
+    value: "4 Years from Default (CCP § 337)",
+    isMono: true,
+  },
+  {
+    label: "Statutory Damages Available",
+    value: "Up to $1,000 + Actual Damages & Attorney Fees",
+    isMono: false,
+  },
 ];
 ---
 
@@ -18,7 +38,7 @@ const lawFacts = [
   description="Master California consumer debt collection laws. Learn how the California Rosenthal Act protects against abusive tactics, what debt buyers must prove under CFDBPA, and the 4-year statute of limitations."
   breadcrumbs={[
     { name: "Home", url: "/" },
-    { name: "California Law", url: "/california" }
+    { name: "California Law", url: "/california" },
   ]}
   activePath="/california"
 >
@@ -30,7 +50,8 @@ const lawFacts = [
       </div>
 
       <h1 class="page-h1">
-        California Debt Collection Laws: Consumer Rights &amp; Statutory Defenses
+        California Debt Collection Laws: Consumer Rights &amp; Statutory
+        Defenses
       </h1>
 
       <DirectAnswer
@@ -44,44 +65,103 @@ const lawFacts = [
     <section class="content-body">
       <h2>1. The California Rosenthal Fair Debt Collection Practices Act</h2>
       <p>
-        While the federal Fair Debt Collection Practices Act (FDCPA) only applies to third-party collection agencies, California's <strong>Rosenthal Act (Cal. Civ. Code § 1788 et seq.)</strong> explicitly applies to <strong>both original creditors (like Citibank, Capital One, Wells Fargo) and debt collection agencies/buyers</strong>.
+        While the federal Fair Debt Collection Practices Act (FDCPA) only
+        applies to third-party collection agencies, California's{" "}
+        <strong>Rosenthal Act (Cal. Civ. Code § 1788 et seq.)</strong>{" "}
+        explicitly applies to{" "}
+        <strong>
+          both original creditors (like Citibank, Capital One, Wells Fargo) and
+          debt collection agencies/buyers
+        </strong>
+        .
       </p>
       <p>
-        Under California Civil Code Section 1788.17, California incorporates the substantive provisions of the federal FDCPA into California state law. Prohibited collection behaviors include:
+        Under California Civil Code Section 1788.17, California incorporates the
+        substantive provisions of the federal FDCPA into California state law.
+        Prohibited collection behaviors include:
       </p>
       <ul>
-        <li>Threatening wage garnishment or property seizure without first obtaining a valid court judgment (Cal. Civ. Code § 1788.10).</li>
-        <li>Contacting friends, family, neighbors, or employers regarding your debt (except to verify location).</li>
-        <li>Calling repeatedly with intent to annoy or harass, or using obscene or profane language (Cal. Civ. Code § 1788.11).</li>
-        <li>Continuing to contact you directly after receiving written notice that you are represented by a licensed attorney (Cal. Civ. Code § 1788.14).</li>
+        <li>
+          Threatening wage garnishment or property seizure without first
+          obtaining a valid court judgment (Cal. Civ. Code § 1788.10).
+        </li>
+        <li>
+          Contacting friends, family, neighbors, or employers regarding your
+          debt (except to verify location).
+        </li>
+        <li>
+          Calling repeatedly with intent to annoy or harass, or using obscene or
+          profane language (Cal. Civ. Code § 1788.11).
+        </li>
+        <li>
+          Continuing to contact you directly after receiving written notice that
+          you are represented by a licensed attorney (Cal. Civ. Code § 1788.14).
+        </li>
       </ul>
 
       <h2>2. The California Fair Debt Buying Practices Act (CFDBPA)</h2>
       <p>
-        Enacted under <strong>California Civil Code Section 1788.50 et seq.</strong>, the CFDBPA imposes strict evidentiary mandates on junk debt buyers (e.g., Midland Credit Management, Portfolio Recovery Associates, LVNV Funding) suing California residents:
+        Enacted under{" "}
+        <strong>California Civil Code Section 1788.50 et seq.</strong>, the
+        CFDBPA imposes strict evidentiary mandates on junk debt buyers (e.g.,
+        Midland Credit Management, Portfolio Recovery Associates, LVNV Funding)
+        suing California residents:
       </p>
       <ul>
-        <li><strong>Written Documentation Requirements:</strong> Before filing a lawsuit, a debt buyer must possess a copy of the contract or account agreement, the name of the original creditor, the date of default, and an itemized breakdown of principal, interest, and fees.</li>
-        <li><strong>Unbroken Chain of Title (Civ. Code § 1788.58):</strong> The complaint must state whether the debt buyer is the sole owner and attach authenticated bills of sale documenting every assignment from the original bank to the plaintiff.</li>
-        <li><strong>Mandatory Statutory Notice:</strong> Debt buyers must include statutory disclosure warnings in all written communications informing consumers of their legal rights and the statute of limitations.</li>
+        <li>
+          <strong>Written Documentation Requirements:</strong> Before filing a
+          lawsuit, a debt buyer must possess a copy of the contract or account
+          agreement, the name of the original creditor, the date of default, and
+          an itemized breakdown of principal, interest, and fees.
+        </li>
+        <li>
+          <strong>Unbroken Chain of Title (Civ. Code § 1788.58):</strong> The
+          complaint must state whether the debt buyer is the sole owner and
+          attach authenticated bills of sale documenting every assignment from
+          the original bank to the plaintiff.
+        </li>
+        <li>
+          <strong>Mandatory Statutory Notice:</strong> Debt buyers must include
+          statutory disclosure warnings in all written communications informing
+          consumers of their legal rights and the statute of limitations.
+        </li>
       </ul>
 
       <h2>3. California's 4-Year Statute of Limitations (CCP § 337)</h2>
       <p>
-        In California, the statute of limitations for an action on a contract, obligation, or liability founded upon an instrument in writing (including credit cards, medical bills, auto deficiencies, and personal loans) is <strong>four (4) years</strong> under California Code of Civil Procedure Section 337.
+        In California, the statute of limitations for an action on a contract,
+        obligation, or liability founded upon an instrument in writing
+        (including credit cards, medical bills, auto deficiencies, and personal
+        loans) is <strong>four (4) years</strong> under California Code of Civil
+        Procedure Section 337.
       </p>
       <p>
-        <strong>When Does the 4-Year Clock Start?</strong> The clock typically begins on the date of your first missed payment (date of default) or your last payment. Suing on time-barred debt is a direct violation of both the Rosenthal Act and the CFDBPA (Cal. Civ. Code § 1788.56).
+        <strong>When Does the 4-Year Clock Start?</strong> The clock typically
+        begins on the date of your first missed payment (date of default) or
+        your last payment. Suing on time-barred debt is a direct violation of
+        both the Rosenthal Act and the CFDBPA (Cal. Civ. Code § 1788.56).
       </p>
 
       <h2>4. Statutory Remedies &amp; Penalties for Creditor Violations</h2>
       <p>
-        If a creditor or collector violates California debt collection statutes, you have the right to file an affirmative counterclaim or separate lawsuit:
+        If a creditor or collector violates California debt collection statutes,
+        you have the right to file an affirmative counterclaim or separate
+        lawsuit:
       </p>
       <ul>
-        <li><strong>Statutory Damages:</strong> Up to $1,000 per violation under the Rosenthal Act and CFDBPA.</li>
-        <li><strong>Actual Damages:</strong> Compensation for emotional distress, lost wages, and financial harm.</li>
-        <li><strong>Attorney's Fees &amp; Costs:</strong> The court must award reasonable attorney fees to the prevailing consumer, allowing The Fullman Firm to pursue statutory claims at no upfront cost to you.</li>
+        <li>
+          <strong>Statutory Damages:</strong> Up to $1,000 per violation under
+          the Rosenthal Act and CFDBPA.
+        </li>
+        <li>
+          <strong>Actual Damages:</strong> Compensation for emotional distress,
+          lost wages, and financial harm.
+        </li>
+        <li>
+          <strong>Attorney's Fees &amp; Costs:</strong> The court must award
+          reasonable attorney fees to the prevailing consumer, allowing The
+          Fullman Firm to pursue statutory claims at no upfront cost to you.
+        </li>
       </ul>
     </section>
 
@@ -89,11 +169,18 @@ const lawFacts = [
     <div class="urgency-strip">
       <div class="urgency-content">
         <h3>Suspect a Collector Has Broken California Law?</h3>
-        <p>Our California attorneys evaluate collector correspondence and court complaints for statutory violations.</p>
+        <p>
+          Our California attorneys evaluate collector correspondence and court
+          complaints for statutory violations.
+        </p>
       </div>
       <div class="urgency-actions">
-        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-        <a href="/signup" data-open-signup-bot class="btn btn-gold">Audit Your Case Online</a>
+        <a href="tel:877.227.2872" class="btn btn-primary">
+          Call 877.227.2872
+        </a>
+        <a href="/signup" data-open-signup-bot class="btn btn-gold">
+          Audit Your Case Online
+        </a>
       </div>
     </div>
 
@@ -101,15 +188,28 @@ const lawFacts = [
       <h2>California County Court Guides</h2>
       <p>Courthouse addresses, local filing steps and fee-waiver notes:</p>
       <ul>
-        <li><a href="/california/los-angeles-county">Los Angeles</a> · <a href="/california/orange-county">Orange</a> · <a href="/california/san-diego-county">San Diego</a> · <a href="/california/riverside-county">Riverside</a> · <a href="/california/san-bernardino-county">San Bernardino</a> · <a href="/california/sacramento-county">Sacramento</a> · <a href="/california/santa-clara-county">Santa Clara</a></li>
-        <li><a href="/sued/situations">Sued while on SSDI, as a veteran, and other situations</a> · <a href="/es/condados">Guías por condado (español)</a></li>
+        <li>
+          <a href="/california/los-angeles-county">Los Angeles</a> ·{" "}
+          <a href="/california/orange-county">Orange</a> ·{" "}
+          <a href="/california/san-diego-county">San Diego</a> ·{" "}
+          <a href="/california/riverside-county">Riverside</a> ·{" "}
+          <a href="/california/san-bernardino-county">San Bernardino</a> ·{" "}
+          <a href="/california/sacramento-county">Sacramento</a> ·{" "}
+          <a href="/california/santa-clara-county">Santa Clara</a>
+        </li>
+        <li>
+          <a href="/sued/situations">
+            Sued while on SSDI, as a veteran, and other situations
+          </a>{" "}
+          · <a href="/es/condados">Guías por condado (español)</a>
+        </li>
       </ul>
     </section>
 
     <!-- Attorney Review Stamp -->
     <AttorneyReviewStamp
       attorneyName="Adam C. Fullman"
-      barNumber="211910"
+      barNumber="194249"
       role="Founding Attorney"
       lastReviewedDate="October 2026"
     />
