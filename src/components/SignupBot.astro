@@ -6,9 +6,10 @@ interface Props {
   lang?: 'en' | 'es';
   creditor?: string;
   creditorType?: string;
+  minimal?: boolean;
 }
 
-const { mode = 'drawer', lang = 'en', creditor, creditorType } = Astro.props;
+const { mode = 'drawer', lang = 'en', creditor, creditorType, minimal = false } = Astro.props;
 const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bot';
 ---
 
@@ -40,7 +41,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
 <section
   id={instanceId}
-  class={mode === 'drawer' ? 'ff-bot-drawer' : 'ff-bot-page-shell'}
+  class={`${mode === 'drawer' ? 'ff-bot-drawer' : 'ff-bot-page-shell'}${minimal ? ' ff-bot-minimal' : ''}`}
   data-ff-bot
   data-mode={mode}
   data-lang={lang}
@@ -51,10 +52,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 >
   <header class="ff-bot-header">
     <div class="ff-bot-brand">
-      <div class="ff-bot-avatar" aria-hidden="true">
-        <img src="/images/hope-avatar.jpg" alt="Hope" width="44" height="44" />
-        <span class="ff-avatar-online"></span>
-      </div>
+      {!minimal && (
+        <div class="ff-bot-avatar" aria-hidden="true">
+          <img src="/images/hope-avatar.jpg" alt="Hope" width="44" height="44" />
+          <span class="ff-avatar-online"></span>
+        </div>
+      )}
       <div>
         <div class="ff-bot-title" data-ff-title>Hope · The Fullman Firm</div>
         <div class="ff-bot-subtitle" data-ff-subtitle>
@@ -69,11 +72,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       </div>
     </div>
     <div class="ff-bot-controls">
-      <button type="button" class="ff-bot-lang-btn" data-ff-lang-toggle>
-        {lang === 'es' ? 'EN' : 'ES'}
-      </button>
+      {!minimal && (
+        <button type="button" class="ff-bot-lang-btn" data-ff-lang-toggle>
+          {lang === 'es' ? 'EN' : 'ES'}
+        </button>
+      )}
       <button type="button" class="ff-bot-icon-btn" data-ff-reset title={lang === 'es' ? 'Reiniciar conversación' : 'Start over'}>
-        ↺
+        {minimal ? (lang === 'es' ? '↺ Reiniciar' : '↺ Start over') : '↺'}
       </button>
       {mode === 'drawer' && (
         <button type="button" class="ff-bot-icon-btn" data-ff-close aria-label="Close">
@@ -91,11 +96,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     </div>
     <div class="ff-progress-bar-row">
       <div class="ff-bot-progress-track">
-        <div class="ff-bot-progress-fill" data-ff-progress-fill style="width:18%;"></div>
+        <div class="ff-bot-progress-fill" data-ff-progress-fill style="width:14%;"></div>
       </div>
-      <span class="ff-bot-progress-label" data-ff-progress-label>
-        {lang === 'es' ? '~45 seg.' : '~45 sec'}
-      </span>
+      <span class="ff-bot-progress-label" data-ff-progress-label hidden></span>
     </div>
   </div>
 
@@ -112,8 +115,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       name="chatMessage"
       data-ff-chat-input
       placeholder={lang === 'es'
-        ? 'Cuéntele a Hope cómo podemos ayudarle (demanda, negociación, embargo)...'
-        : 'Tell Hope how we can help (lawsuit, debt settlement, garnishment, levy, lien)...'}
+        ? 'Escriba su respuesta...'
+        : 'Type your reply...'}
       autocomplete="off"
     />
     <button type="submit" class="ff-bot-send" data-ff-chat-send>
@@ -121,17 +124,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     </button>
   </form>
 
-  <div class="ff-quick-chips" data-ff-chips aria-label={lang === 'es' ? 'Preguntas frecuentes' : 'Common questions'}></div>
+  <div class="ff-quick-chips" data-ff-chips hidden aria-label={lang === 'es' ? 'Opciones rápidas' : 'Quick options'}></div>
 
-  <div class="ff-bot-footer-bar">
-    <span>
-      <span data-ff-footer-talk>{lang === 'es' ? '¿Prefiere llamar?' : 'Prefer to call?'}</span>{' '}
-      <a href="tel:+18772272872">877-227-2872</a>
-    </span>
-    <span data-ff-footer-secure>
-      {lang === 'es' ? 'Pago seguro con LawPay' : 'Secure LawPay Checkout'}
-    </span>
-  </div>
+  {!minimal && (
+    <div class="ff-bot-footer-bar">
+      <span>
+        <span data-ff-footer-talk>{lang === 'es' ? '¿Prefiere llamar?' : 'Prefer to call?'}</span>{' '}
+        <a href="tel:+18772272872">877-227-2872</a>
+      </span>
+      <span data-ff-footer-secure>
+        {lang === 'es' ? 'Pago seguro con LawPay' : 'Secure LawPay Checkout'}
+      </span>
+    </div>
+  )}
 </section>
 
 <script is:inline>
@@ -666,11 +671,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         };
       }
 
-      if (state.stage === 'papers' || state.stage === 'debtType' || state.stage === 'paymentPreference') {
+      if (state.stage === 'issue' || state.stage === 'papers' || state.stage === 'debtType' || state.stage === 'paymentPreference' || state.stage === 'contactInfo') {
         return { label: '', items: [], more: [] };
       }
 
-      return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
+      return { label: '', items: [], more: [] };
     }
 
     function renderQuickChips() {
@@ -696,6 +701,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
 
       chipsEl.innerHTML = htmlParts.join('');
+      chipsEl.hidden = htmlParts.length === 0;
 
       chipsEl.querySelectorAll('[data-chip-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {

@@ -12,33 +12,43 @@ const isEs = lang === 'es';
 
 <section
   id="ff-signup-form-wizard"
-  class="ff-wiz-shell"
+  class="ff-wiz-canvas"
   data-ff-wizard
   data-lang={lang}
   data-default-creditor={creditor}
   aria-label={isEs ? 'Formulario de Inscripción y Cotización Instantánea' : 'Instant Defense Quote & Sign-Up Form'}
 >
-  <header class="ff-wiz-header">
-    <div class="ff-wiz-header-top">
-      <div>
-        <div class="ff-wiz-kicker">
-          {isEs ? 'THE FULLMAN FIRM · ABOGADOS EN CALIFORNIA' : 'THE FULLMAN FIRM · CALIFORNIA DEFENSE ATTORNEYS'}
-        </div>
-        <h2 class="ff-wiz-title" data-wiz-title>
-          {isEs ? 'Obtenga su Cotización Fija en 60 Segundos' : 'Get Your Instant Flat-Fee Quote in 60 Seconds'}
-        </h2>
-      </div>
-      <div class="ff-wiz-header-actions">
-        <button type="button" class="ff-wiz-ghost-btn" data-wiz-reset hidden>
-          {isEs ? '↺ Reiniciar' : '↺ Start Over'}
-        </button>
-      </div>
-    </div>
+  <div class="ff-wiz-grid">
+    <!-- Whisper-quiet Lemonade-style floating left step rail -->
+    <aside class="ff-wiz-rail" aria-label={isEs ? 'Progreso' : 'Progress'}>
+      <ol class="ff-wiz-rail-list" data-wiz-rail>
+        <li class="ff-wiz-rail-item is-active" data-rail-step="1">
+          <span class="ff-wiz-rail-dot" aria-hidden="true"></span>
+          <span class="ff-wiz-rail-label">{isEs ? 'Su situación' : 'Your situation'}</span>
+        </li>
+        <li class="ff-wiz-rail-item" data-rail-step="2">
+          <span class="ff-wiz-rail-dot" aria-hidden="true"></span>
+          <span class="ff-wiz-rail-label">{isEs ? 'Sobre usted' : 'About you'}</span>
+        </li>
+        <li class="ff-wiz-rail-item" data-rail-step="3">
+          <span class="ff-wiz-rail-dot" aria-hidden="true"></span>
+          <span class="ff-wiz-rail-label">{isEs ? 'Detalles del caso' : 'Case details'}</span>
+        </li>
+        <li class="ff-wiz-rail-item" data-rail-step="4">
+          <span class="ff-wiz-rail-dot" aria-hidden="true"></span>
+          <span class="ff-wiz-rail-label">{isEs ? 'Su cotización' : 'Quote'}</span>
+        </li>
+      </ol>
+      <button type="button" class="ff-wiz-reset-link" data-wiz-reset hidden>
+        {isEs ? '↺ Empezar de nuevo' : '↺ Start over'}
+      </button>
+    </aside>
 
-    <div class="ff-wiz-progress">
-      <div class="ff-wiz-step-counter-row">
-        <span class="ff-wiz-step-counter" data-wiz-step-label>
-          {isEs ? 'Pregunta 1 de 7' : 'Question 1 of 7'}
+    <!-- Open white centered question column -->
+    <div class="ff-wiz-stage" data-wiz-stage>
+      <div class="ff-wiz-top-meta">
+        <span class="ff-wiz-mobile-step" data-wiz-step-label>
+          {isEs ? 'Paso 1 de 7' : 'Step 1 of 7'}
         </span>
         <button
           type="button"
@@ -48,156 +58,203 @@ const isEs = lang === 'es';
           hidden
         ></button>
       </div>
-      <div class="ff-bot-progress-track">
-        <div class="ff-bot-progress-fill" data-wiz-fill style="width:14%;"></div>
-      </div>
+
+      <div class="ff-wiz-body" data-wiz-body></div>
     </div>
-  </header>
-
-  <div class="ff-wiz-body" data-wiz-body></div>
-
-  <footer class="ff-wiz-footer">
-    <span>
-      {isEs ? '¿Prefiere hablar por teléfono?' : 'Prefer to speak by phone?'}{' '}
-      <a href="tel:+18772272872">877-227-2872</a>
-    </span>
-    <span class="ff-wiz-footer-right">
-      {isEs ? 'Confidencial · Sin impacto al crédito · Pago seguro LawPay' : 'Confidential · Zero credit impact · Secure LawPay'}
-    </span>
-  </footer>
+  </div>
 </section>
 
 <style is:global>
-  .ff-wiz-shell {
-    max-width: 720px;
+  .ff-wiz-canvas {
+    max-width: 1080px;
     margin: 0 auto;
+    padding: 52px 24px 36px;
     background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-top: 5px solid #084b52;
-    border-radius: 20px;
-    box-shadow: 0 20px 50px rgba(8, 75, 82, 0.12);
-    overflow: visible;
   }
 
-  .ff-wiz-header {
-    background: linear-gradient(135deg, #053338 0%, #084b52 100%);
-    color: #ffffff;
-    padding: 20px 24px 16px;
-    border-radius: 15px 15px 0 0;
+  .ff-wiz-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
   }
 
-  .ff-wiz-header-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 14px;
+  @media (min-width: 960px) {
+    .ff-wiz-grid {
+      grid-template-columns: 200px minmax(0, 1fr) 200px;
+      gap: 32px;
+    }
   }
 
-  .ff-wiz-kicker {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: #facc87;
-    margin-bottom: 4px;
+  /* Floating Left Step Rail (Lemonade-inspired) */
+  .ff-wiz-rail {
+    display: none;
+    padding-top: 8px;
   }
 
-  .ff-wiz-title {
+  @media (min-width: 960px) {
+    .ff-wiz-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 48px;
+    }
+  }
+
+  .ff-wiz-rail-list {
+    list-style: none;
     margin: 0;
-    font-family: var(--font-serif, Georgia, serif);
-    font-size: clamp(1.22rem, 2.4vw, 1.55rem);
-    color: #ffffff;
-    line-height: 1.25;
-  }
-
-  .ff-wiz-ghost-btn {
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .ff-wiz-ghost-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
-  }
-
-  .ff-wiz-progress {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 12px;
-    padding: 10px 14px;
+    padding: 0;
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 22px;
   }
 
-  .ff-wiz-step-counter-row {
+  .ff-wiz-rail-list::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 10px;
+    bottom: 10px;
+    width: 1.5px;
+    background: #ececec;
+  }
+
+  .ff-wiz-rail-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ff-wiz-rail-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #b7b7b7;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .ff-wiz-rail-label {
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: #707070;
+    transition: color 0.2s ease, font-weight 0.2s ease;
+  }
+
+  .ff-wiz-rail-item.is-active .ff-wiz-rail-dot {
+    border-color: #084b52;
+    border-width: 3.5px;
+  }
+
+  .ff-wiz-rail-item.is-active .ff-wiz-rail-label {
+    color: #3d3d3d;
+    font-weight: 700;
+  }
+
+  .ff-wiz-rail-item.is-done .ff-wiz-rail-dot {
+    border-color: #084b52;
+    background: #084b52;
+  }
+
+  .ff-wiz-rail-item.is-done .ff-wiz-rail-label {
+    color: #3d3d3d;
+  }
+
+  .ff-wiz-reset-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #94a3b8;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .ff-wiz-reset-link:hover {
+    color: #084b52;
+  }
+
+  /* Centered Open White Question Column */
+  .ff-wiz-stage {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    transition: max-width 0.25s ease;
+  }
+
+  .ff-wiz-stage.is-wide {
+    max-width: 600px;
+  }
+
+  .ff-wiz-top-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 10px;
+    gap: 8px;
+    margin-bottom: 18px;
+    min-height: 28px;
   }
 
-  .ff-wiz-step-counter {
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #ffffff;
+  .ff-wiz-mobile-step {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 960px) {
+    .ff-wiz-mobile-step {
+      display: none;
+    }
   }
 
   .ff-wiz-picked-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: rgba(250, 204, 135, 0.16);
-    border: 1px solid rgba(250, 204, 135, 0.45);
-    color: #fef3c7;
-    font-size: 0.76rem;
+    background: #f7f7f7;
+    border: 1px solid #ececec;
+    color: #4b5563;
+    font-size: 0.8rem;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    max-width: 100%;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
   .ff-wiz-picked-pill:hover {
-    background: rgba(250, 204, 135, 0.26);
-    border-color: #facc87;
+    background: #f0fdfa;
+    border-color: #99f6e4;
+    color: #084b52;
   }
 
   .ff-wiz-picked-pill[hidden] {
     display: none;
   }
 
-  .ff-wiz-progress .ff-bot-progress-track {
-    background: rgba(255, 255, 255, 0.22);
-  }
-
-  .ff-wiz-progress .ff-bot-progress-label {
-    color: #facc87;
-  }
-
   .ff-wiz-body {
-    padding: 28px 26px;
+    padding: 0;
   }
 
   .ff-wiz-step-panel {
-    animation: ffWizFadeIn 0.24s ease-out;
+    animation: ffWizFadeIn 0.28s ease-out;
   }
 
   @keyframes ffWizFadeIn {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -206,28 +263,31 @@ const isEs = lang === 'es';
   }
 
   .ff-wiz-step-h3 {
-    margin: 0 0 6px;
-    font-family: var(--font-heading, 'Outfit', sans-serif);
-    font-size: clamp(1.25rem, 2.5vw, 1.45rem);
-    color: #053338;
-    line-height: 1.28;
+    margin: 0 0 8px;
+    font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+    font-size: clamp(1.15rem, 2.2vw, 1.32rem);
+    font-weight: 700;
+    color: #3d3d3d;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
   }
 
   .ff-wiz-step-lead {
-    margin: 0 0 20px;
-    font-size: 0.93rem;
-    color: #475569;
-    line-height: 1.5;
+    margin: 0 0 24px;
+    font-size: 0.94rem;
+    color: #707070;
+    line-height: 1.55;
   }
 
-  /* Option Cards */
+  /* Lemonade-style clean white lifted option buttons */
   .ff-wiz-option-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
   }
 
   .ff-wiz-option-grid-2 {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
@@ -236,128 +296,190 @@ const isEs = lang === 'es';
     width: 100%;
     text-align: left;
     background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 14px;
-    padding: 15px 16px;
+    border: 1px solid #dadada;
+    border-radius: 10px;
+    padding: 15px 20px;
+    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 20px -4px rgba(32, 32, 32, 0.08);
+    transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
     font-family: inherit;
   }
 
   .ff-wiz-option-card:hover {
     border-color: #084b52;
-    background: #f0fdfa;
+    background: #f9fafb;
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(8, 75, 82, 0.09);
   }
 
   .ff-wiz-option-card.is-selected {
     border-color: #084b52;
     background: #f0fdfa;
-    box-shadow: 0 0 0 2px rgba(8, 75, 82, 0.18);
+    box-shadow: 0 6px 20px -4px rgba(8, 75, 82, 0.14);
   }
 
   .ff-wiz-opt-left {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 12px;
     min-width: 0;
   }
 
   .ff-wiz-opt-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    background: rgba(8, 75, 82, 0.09);
-    color: #084b52;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 1.15rem;
+    display: none;
   }
 
   .ff-wiz-opt-title {
     display: block;
-    font-family: var(--font-heading, 'Outfit', sans-serif);
-    font-size: 0.99rem;
+    font-size: 0.98rem;
     font-weight: 700;
-    color: #053338;
-    line-height: 1.25;
+    color: #3d3d3d;
+    line-height: 1.3;
   }
 
   .ff-wiz-opt-desc {
     display: block;
-    font-size: 0.82rem;
-    color: #475569;
+    font-size: 0.83rem;
+    color: #707070;
     margin-top: 2px;
     line-height: 1.35;
   }
 
   .ff-wiz-opt-arrow {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #084b52;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #94a3b8;
     flex-shrink: 0;
+    transition: transform 0.15s ease, color 0.15s ease;
   }
 
-  /* Form Sections */
+  .ff-wiz-option-card:hover .ff-wiz-opt-arrow {
+    color: #084b52;
+    transform: translateX(2px);
+  }
+
+  /* Clean Flat Form Inputs (Lemonade restraint) */
   .ff-wiz-form-stack {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
+  }
+
+  .ff-wiz-canvas .ff-field label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #555555;
+    margin-bottom: 5px;
+  }
+
+  .ff-wiz-canvas .ff-input {
+    height: 54px;
+    background: #ffffff;
+    border: 1px solid #b7b7b7;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    color: #3d3d3d;
+    box-shadow: none;
+    transition: border-color 0.18s ease;
+  }
+
+  .ff-wiz-canvas .ff-input::placeholder {
+    color: #949494;
+  }
+
+  .ff-wiz-canvas .ff-input:focus {
+    outline: none;
+    border-color: #084b52;
+    box-shadow: none;
   }
 
   .ff-wiz-amount-input {
-    font-size: 1.35rem !important;
-    font-weight: 700 !important;
-    padding-top: 14px !important;
-    padding-bottom: 14px !important;
+    font-size: 1.25rem !important;
+    font-weight: 600 !important;
+    padding-left: 34px !important;
   }
 
   .ff-wiz-chip-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 8px;
+    gap: 8px;
+    margin-top: 10px;
   }
 
   .ff-wiz-chip {
-    background: #f1f5f9;
-    color: #084b52;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    padding: 7px 13px;
-    font-size: 0.82rem;
+    background: #ffffff;
+    color: #3d3d3d;
+    border: 1px solid #dadada;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
+    box-shadow: 0 3px 10px -3px rgba(32, 32, 32, 0.06);
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
 
-  .ff-wiz-chip:hover,
+  .ff-wiz-chip:hover {
+    background: #f7f7f7;
+    border-color: #084b52;
+  }
+
   .ff-wiz-chip.is-active {
-    background: #084b52;
-    color: #ffffff;
+    background: #f0fdfa;
+    color: #084b52;
     border-color: #084b52;
   }
 
   .ff-wiz-nav {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 8px;
+    gap: 14px;
+    margin-top: 10px;
   }
 
   .ff-wiz-nav .ff-btn-primary {
-    flex: 1;
-    padding: 13px 20px;
-    font-size: 0.98rem;
+    min-width: 192px;
+    height: 52px;
+    padding: 0 24px;
+    border-radius: 8px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    background: #084b52;
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 6px 20px -4px rgba(8, 75, 82, 0.25);
+  }
+
+  .ff-wiz-nav .ff-btn-primary:hover {
+    background: #053338;
+  }
+
+  .ff-wiz-nav .ff-btn-secondary {
+    background: none;
+    border: none;
+    color: #707070;
+    padding: 8px 4px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  .ff-wiz-nav .ff-btn-secondary:hover {
+    color: #3d3d3d;
+    background: none;
+  }
+
+  .ff-wiz-canvas .ff-contact-trust-row {
+    justify-content: flex-start;
+    margin-top: 2px;
+    color: #94a3b8;
+    font-size: 0.78rem;
   }
 
   /* Animated Scales of Justice Loader */
@@ -645,51 +767,23 @@ const isEs = lang === 'es';
     margin-top: 1px;
   }
 
-  .ff-wiz-footer {
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
-    border-radius: 0 0 18px 18px;
-    padding: 12px 24px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.8rem;
-    color: #475569;
-  }
-
-  .ff-wiz-footer a {
-    color: #084b52;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .ff-wiz-footer a:hover {
-    text-decoration: underline;
-  }
-
-  .ff-wiz-footer-right {
-    font-size: 0.76rem;
-    color: #64748b;
-  }
-
   @media (max-width: 600px) {
-    .ff-wiz-header {
-      padding: 16px;
-    }
-
-    .ff-wiz-body {
-      padding: 20px 16px;
-    }
-
-    .ff-wiz-footer {
-      padding: 12px 16px;
+    .ff-wiz-canvas {
+      padding: 20px 18px 28px;
     }
 
     .ff-wiz-option-grid-2,
     .ff-wiz-fee-grid {
       grid-template-columns: 1fr;
+    }
+
+    .ff-wiz-nav {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .ff-wiz-nav .ff-btn-secondary {
+      text-align: center;
     }
   }
 </style>
@@ -705,7 +799,8 @@ const isEs = lang === 'es';
   const STORAGE_KEY = `ffai_pure_form_v2_${lang}`;
 
   const bodyEl = root.querySelector('[data-wiz-body]');
-  const fillEl = root.querySelector('[data-wiz-fill]');
+  const stageEl = root.querySelector('[data-wiz-stage]');
+  const railItems = root.querySelectorAll('[data-rail-step]');
   const stepLabelEl = root.querySelector('[data-wiz-step-label]');
   const pickedEl = root.querySelector('[data-wiz-picked]');
   const resetBtn = root.querySelector('[data-wiz-reset]');
@@ -959,33 +1054,43 @@ const isEs = lang === 'es';
   }
 
   function updateProgress() {
-    let pct = 14;
-    let label = isEs ? `Pregunta 1 de ${TOTAL_QUESTIONS}` : `Question 1 of ${TOTAL_QUESTIONS}`;
+    let railActive = 1;
+    let label = isEs ? `Paso 1 de ${TOTAL_QUESTIONS}` : `Step 1 of ${TOTAL_QUESTIONS}`;
 
     if (state.accepted) {
-      pct = 100;
-      label = isEs ? 'Inscripción Lista' : 'Sign-Up Complete';
+      railActive = 5;
+      label = isEs ? 'Inscripción lista' : 'Sign-up complete';
     } else if (state.step === 8 && state.quote) {
-      pct = 100;
-      label = isEs ? 'Su Cotización Fija' : 'Your Flat-Fee Quote';
+      railActive = 4;
+      label = isEs ? 'Su cotización fija' : 'Your flat-fee quote';
     } else if (state.step === 'calculating') {
-      pct = 96;
-      label = isEs ? 'Calculando Cotización...' : 'Calculating Quote...';
+      railActive = 4;
+      label = isEs ? 'Evaluando su caso...' : 'Evaluating your case...';
     } else if (state.step === 'underMin' || state.step === 'outsideCa') {
-      pct = 100;
+      railActive = 4;
       label = isEs ? 'Recomendación' : 'Recommendation';
     } else if (typeof state.step === 'number') {
       const s = Math.min(Math.max(state.step, 1), TOTAL_QUESTIONS);
-      pct = Math.round((s / TOTAL_QUESTIONS) * 90);
-      label = isEs ? `Pregunta ${s} de ${TOTAL_QUESTIONS}` : `Question ${s} of ${TOTAL_QUESTIONS}`;
+      label = isEs ? `Paso ${s} de ${TOTAL_QUESTIONS}` : `Step ${s} of ${TOTAL_QUESTIONS}`;
+      if (s === 1) railActive = 1;
+      else if (s === 2) railActive = 2;
+      else railActive = 3;
     }
 
-    if (fillEl) fillEl.style.width = `${pct}%`;
+    railItems.forEach((el) => {
+      const n = Number(el.getAttribute('data-rail-step'));
+      el.classList.toggle('is-active', n === railActive);
+      el.classList.toggle('is-done', n < railActive);
+    });
+
+    if (stageEl) {
+      stageEl.classList.toggle('is-wide', state.step === 8 && Boolean(state.quote));
+    }
     if (stepLabelEl) stepLabelEl.textContent = label;
     if (pickedEl) {
       const chosenIssue = ISSUES.find((it) => it.action === state.intake.debtCollectorAction);
       if (chosenIssue && state.step !== 1) {
-        pickedEl.innerHTML = `<span aria-hidden="true">${chosenIssue.icon}</span><span>${esc(chosenIssue.title)}</span>`;
+        pickedEl.innerHTML = `<span>${esc(chosenIssue.title)}</span>`;
         pickedEl.hidden = false;
       } else {
         pickedEl.hidden = true;

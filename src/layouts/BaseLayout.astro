@@ -301,19 +301,45 @@ const jsonLdString = JSON.stringify({
     <!-- High-Fidelity Schema.org JSON-LD -->
     <script type="application/ld+json" set:html={jsonLdString} />
   </head>
-  <body>
+  <body class={activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? 'ff-flow-canvas' : ''}>
     <Header activePath={activePath} lang={lang} altHref={alternates.find((a) => a.lang === (lang === 'es' ? 'en' : 'es'))?.href} />
     
     <main id="main-content">
       <slot />
     </main>
 
-    <Footer lang={lang} />
+    {activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? (
+      <footer class="ff-flow-micro-footer">
+        <p>
+          {lang === 'es'
+            ? 'The Fullman Firm, P.C. · Abogados con licencia en California (#211910, #261262, #318281) · Publicidad de abogados · Confidencial'
+            : 'The Fullman Firm, P.C. · California State Bar Licensed Attorneys (#211910, #261262, #318281) · Attorney Advertising · Confidential'}
+        </p>
+      </footer>
+    ) : (
+      <Footer lang={lang} />
+    )}
     {activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && (
       <StickyMobileBar lang={lang} />
     )}
     {!hideSignupDrawer && activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && activePath !== '/' && activePath !== '/es' && (
       <SignupBot mode="drawer" lang={lang} />
     )}
+    <style is:global>
+      body.ff-flow-canvas {
+        background: #ffffff !important;
+      }
+      .ff-flow-micro-footer {
+        background: #ffffff;
+        padding: 40px 20px 32px;
+        text-align: center;
+      }
+      .ff-flow-micro-footer p {
+        margin: 0;
+        font-size: 0.75rem;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+    </style>
   </body>
 </html>

@@ -1,12 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SignupFormWizard from '../../components/SignupFormWizard.astro';
-import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
 ---
 
 <BaseLayout
-  title="Instant Quote & Online Sign-Up Form | The Fullman Firm"
-  description="Complete our 60-second step-by-step California debt defense intake form to see your exact flat-fee quote, Pay Later monthly options, and sign up online via LawPay."
+  title="Get Your Flat-Fee California Debt Defense Quote | The Fullman Firm"
+  description="Answer a few quick questions one at a time to see your exact California flat-fee defense quote and monthly LawPay Pay Later options."
   activePath="/signup/form"
   lang="en"
   hideSignupDrawer={true}
@@ -15,28 +14,36 @@ import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
     { lang: 'es', href: '/es/registro/formulario' },
   ]}
 >
-  <section style="padding: 28px 20px 44px; background: var(--bg-darkest);">
-    <div style="max-width: 960px; margin: 0 auto;">
-      <div style="max-width: 680px; margin: 0 auto 20px; text-align: center;">
-        <p style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin-bottom: 6px;">
-          Founded 2005 · California State Bar Licensed Defense Attorneys
-        </p>
-        <h1 style="font-family: var(--font-serif); font-size: clamp(1.7rem, 3.2vw, 2.35rem); color: var(--legal-teal); margin: 0 0 8px;">
-          Fast Online Defense Quote &amp; Sign-Up
-        </h1>
-        <p style="color: var(--text-body); max-width: 600px; margin: 0 auto; font-size: 0.95rem; line-height: 1.55;">
-          Answer a few quick questions to see how we can protect your paycheck, bank account, and home, with your exact flat-fee quote and Pay Later monthly options.
-        </p>
-      </div>
+  <section class="ff-flow-page-section">
+    <SignupFormWizard lang="en" />
 
-      <SignupFormWizard lang="en" />
-
-      <p style="text-align: center; margin: 16px 0 0; font-size: 0.84rem; color: var(--text-muted);">
-        Prefer a live guided conversation instead?{' '}
-        <a href="/signup" style="color: var(--legal-teal); font-weight: 600;">Chat with Hope →</a>
-      </p>
-    </div>
+    <p class="ff-flow-switch-link">
+      Prefer to chat instead? <a href="/signup">Talk with Hope →</a>
+    </p>
   </section>
-
-  <ReviewsCarousel lang="en" />
 </BaseLayout>
+
+<style>
+  .ff-flow-page-section {
+    background: #ffffff;
+    min-height: calc(100vh - 150px);
+    padding: 12px 0 36px;
+  }
+
+  .ff-flow-switch-link {
+    text-align: center;
+    margin: 24px 0 0;
+    font-size: 0.84rem;
+    color: #94a3b8;
+  }
+
+  .ff-flow-switch-link a {
+    color: #084b52;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ff-flow-switch-link a:hover {
+    text-decoration: underline;
+  }
+</style>

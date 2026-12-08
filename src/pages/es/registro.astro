@@ -1,56 +1,138 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
-import ReviewsCarousel from '../../components/ReviewsCarousel.astro';
+import SignupBot from '../../components/SignupBot.astro';
 ---
 
 <BaseLayout
   title="Ver Mi Tarifa Fija de Defensa en California | The Fullman Firm"
-  description="Responda 4 preguntas rápidas para ver su tarifa fija exacta de defensa en California (la mayoría de los casos desde $1,295 o ~$108/mes con Pay Later). Abogados revisan cada caso."
+  description="Chatee con Hope, la asistente de admisión IA de The Fullman Firm, para ver su tarifa fija exacta de defensa en California y opciones mensuales con LawPay Pay Later."
   activePath="/es/registro"
   lang="es"
+  hideSignupDrawer={true}
   alternates={[
     { lang: 'es', href: '/es/registro' },
     { lang: 'en', href: '/signup' },
   ]}
 >
-  <section style="padding: 24px 20px 44px; background: var(--bg-darkest);">
-    <div style="max-width: 1120px; margin: 0 auto;">
-      <div style="max-width: 740px; margin: 0 auto 18px; text-align: center;">
-        <p style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); margin: 0 0 6px;">
-          Fundado en 2005 · Abogados con Licencia en California
+  <section class="ff-chat-flow-canvas">
+    <div class="ff-chat-flow-inner">
+      <SignupBot mode="page" minimal={true} lang="es" />
+
+      <div class="ff-chat-flow-meta">
+        <p class="ff-chat-switch-link">
+          ¿Prefiere un formulario paso a paso? <a href="/es/registro/formulario">Abrir formulario →</a>
         </p>
-        <h1 style="font-family: var(--font-serif); font-size: clamp(1.7rem, 3.2vw, 2.35rem); color: var(--legal-teal); margin: 0 0 8px;">
-          Vea Su Tarifa Fija de Defensa en 60 Segundos
-        </h1>
-        <p style="color: var(--text-body); max-width: 660px; margin: 0 auto; font-size: 0.96rem; line-height: 1.55;">
-          La mayoría de los casos en California comienzan en <strong>$1,295 tarifa fija</strong> (o desde <strong>~$108/mes</strong> con LawPay Pay Later), sin afectar su puntaje de crédito.
-        </p>
+
+        <details class="ff-chat-quiet-details">
+          <summary>Tarifas, qué incluye y primeras 24 horas</summary>
+          <div class="ff-chat-quiet-body">
+            <p>
+              <strong>Defensa con tarifa fija clara:</strong> La mayoría de los casos en California ($7,000+) comienzan en <strong>$1,295 tarifa fija</strong> (o desde <strong>~$108/mes</strong> con LawPay Pay Later, sin afectar su crédito al verificar), más un Bono por Ahorro solo sobre la deuda que logremos eliminar.
+            </p>
+            <p>
+              <strong>Primeras 24 horas:</strong> Su acuerdo abre su expediente de inmediato, un abogado con licencia en California revisa su caso el mismo día hábil o siguiente y nuestro equipo prepara su Respuesta formal ante la corte.
+            </p>
+            <p class="ff-chat-attorney-line">
+              Socios en California: Adam C. Fullman (#211910) · Christopher J. Peters (#261262) · Sam Dehbozorgi (#318281) · 4.9★ en más de 558 reseñas
+            </p>
+          </div>
+        </details>
       </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:0 auto 18px;">
-        <div style="background:#fff;border:1px solid #cbd5e1;border-top:3px solid #084b52;border-radius:12px;padding:12px 14px;">
-          <strong style="display:block;font-size:0.88rem;color:#053338;">1. Responda 4 preguntas (~60 seg.)</strong>
-          <span style="font-size:0.78rem;color:#475569;">Confidencial y sin afectar su crédito</span>
-        </div>
-        <div style="background:#fff;border:1px solid #cbd5e1;border-top:3px solid #084b52;border-radius:12px;padding:12px 14px;">
-          <strong style="display:block;font-size:0.88rem;color:#053338;">2. Vea su tarifa fija exacta</strong>
-          <span style="font-size:0.78rem;color:#475569;">Desde $1,295 de contado o Pay Later mensual</span>
-        </div>
-        <div style="background:#fff;border:1px solid #cbd5e1;border-top:3px solid #084b52;border-radius:12px;padding:12px 14px;">
-          <strong style="display:block;font-size:0.88rem;color:#053338;">3. Su abogado presenta la Respuesta</strong>
-          <span style="font-size:0.78rem;color:#475569;">Bloqueamos el fallo por rebeldía en corte</span>
-        </div>
-      </div>
-
-      <HopeHomeShowcase lang="es" />
-
-      <p style="text-align: center; margin: 16px 0 0; font-size: 0.86rem; color: var(--text-muted);">
-        ¿Prefiere un formulario paso a paso sin chat?{' '}
-        <a href="/es/registro/formulario" style="color: var(--legal-teal); font-weight: 700;">Abrir Formulario Rápido (Sin Chat) →</a>
-      </p>
     </div>
   </section>
-
-  <ReviewsCarousel lang="es" />
 </BaseLayout>
+
+<style>
+  .ff-chat-flow-canvas {
+    background: #ffffff;
+    min-height: calc(100vh - 150px);
+    padding: 44px 20px 36px;
+  }
+
+  .ff-chat-flow-inner {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .ff-chat-flow-meta {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ff-chat-switch-link {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #94a3b8;
+  }
+
+  .ff-chat-switch-link a {
+    color: #084b52;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ff-chat-switch-link a:hover {
+    text-decoration: underline;
+  }
+
+  .ff-chat-quiet-details {
+    width: 100%;
+    text-align: center;
+  }
+
+  .ff-chat-quiet-details summary {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #94a3b8;
+    cursor: pointer;
+    list-style: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .ff-chat-quiet-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ff-chat-quiet-details summary:hover {
+    color: #084b52;
+    background: #f8fafc;
+  }
+
+  .ff-chat-quiet-body {
+    margin-top: 14px;
+    text-align: left;
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid #ececec;
+    background: #fafafa;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #4b5563;
+  }
+
+  .ff-chat-quiet-body p {
+    margin: 0 0 10px;
+  }
+
+  .ff-chat-quiet-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ff-chat-attorney-line {
+    font-size: 0.78rem;
+    color: #64748b;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  @media (max-width: 600px) {
+    .ff-chat-flow-canvas {
+      padding: 20px 18px 28px;
+    }
+  }
+</style>
