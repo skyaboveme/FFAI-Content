@@ -794,7 +794,7 @@ function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntak
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Can you handle a one-time flat fee, or would a monthly payment option work better for you?" Do NOT ask for contact info yet.';
     case 'contactInfo': {
       const prefNote = intake.paymentPreference?.toLowerCase().includes('monthly')
-        ? 'Briefly reassure them that LawPay Pay Later offers monthly payment options with zero credit impact to check.'
+        ? 'Briefly reassure them that LawPay Pay Later offers convenient monthly payment options.'
         : 'Briefly reassure them we can show both their flat fee and monthly Pay Later options.';
       return `NEXT GOAL: ${prefNote} Write ONE short, warm transition sentence saying you are reviewing their California defense eligibility and what is included right now (do NOT ask for their name/email/phone in this message — the app will play a short review animation and display the qualification card and contact form right below).`;
     }
