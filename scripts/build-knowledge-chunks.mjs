@@ -129,6 +129,13 @@ function main() {
     chunks.push(...chunkMarkdownDoc(kbMd, 'sales-bot-knowledge-base.md', 'The Fullman Firm Sales Bot Knowledge Base', 1));
   }
 
+  const closerMd = path.join(KB_DIR, 'closer-playbook-and-objections.md');
+  if (fs.existsSync(closerMd)) {
+    chunks.push(
+      ...chunkMarkdownDoc(closerMd, 'closer-playbook-and-objections.md', 'The Fullman Firm Closer Playbook & Objection Bank', 1)
+    );
+  }
+
   const crawledJson = path.join(KB_DIR, 'fullmanfirm-pages.json');
   if (fs.existsSync(crawledJson)) {
     chunks.push(...chunkCrawledPages(crawledJson));
