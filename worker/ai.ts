@@ -515,16 +515,28 @@ function extractDeterministicFields(
     }
   }
 
-  // 3. Dollar amount
+  // 3. Dollar amount (NEVER misread a per-paycheck / per-month garnishment deduction as the total judgment balance!)
+  const isPaycheckDeductionMention =
+    /\b(out of|our of|from|off|per|each|every)\s+(my\s+)?(check|paycheck|paystub|pay stub|pay|month|biweekly|week|cheque|pago|quincena|mes)\b/i.test(
+      lower
+    ) ||
+    /\b(took|taking|garnish(?:ed|ing)?|deduct(?:ed|ing)?|withheld)\s+\$?[\d,]+\s+(out|our|from|off|per|a|each|every)\b/i.test(
+      lower
+    );
+  const mentionsTotalBalance = /\b(total|judgment|balance|owed|owe|sued for|suing for|claim(?:ing)?|saldo total|sentencia)\b/i.test(
+    lower
+  );
+  const skipAmountExtraction = isPaycheckDeductionMention && !mentionsTotalBalance;
+
   const strippedPhones = trimmed.replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, ' ');
-  const dollarMatch = strippedPhones.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i);
+  const dollarMatch = skipAmountExtraction ? null : strippedPhones.match(/\$\s*([\d,]+(?:\.\d{1,2})?)\s*(k)?\b/i);
   if (dollarMatch) {
     let val = Number(dollarMatch[1].replace(/,/g, ''));
     if (dollarMatch[2]) val *= 1000;
     if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
       out.debtAmount = Math.round(val * 100) / 100;
     }
-  } else {
+  } else if (!skipAmountExtraction) {
     const kMatch = strippedPhones.match(/\b(\d+(?:\.\d{1,2})?)\s*k\b/i);
     if (kMatch) {
       const val = Number(kMatch[1]) * 1000;
@@ -979,7 +991,7 @@ function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntak
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Is this a personal debt or a business debt?" (Remember: pre-litigation business debt qualifies for ANDS; pre-litigation personal debt is outside scope).';
     case 'amount':
       return isJudgmentAction(intake.debtCollectorAction || '')
-        ? `NEXT GOAL (ONE QUESTION ONLY): Briefly empathize with their situation (${intake.debtCollectorAction}), then ask ONLY for the total judgment balance (not the per-paycheck deduction): "About how much is the total judgment balance?"`
+        ? `NEXT GOAL (ONE QUESTION ONLY): Briefly empathize with their situation (${intake.debtCollectorAction}). If they said they don't know the total balance yet and only mentioned a per-paycheck deduction (like $1,000 out of a check), DO NOT treat that deduction as the total balance! Tell them briefly that HR or payroll has the Earnings Withholding Order showing the total judgment amount (and our team can also check the court record), then ask ONLY for a rough ballpark of the total debt/judgment (e.g. under $7,000, around $10,000, or over $20,000). Otherwise ask ONLY: "About how much is the total judgment balance?"`
         : `NEXT GOAL (ONE QUESTION ONLY): Briefly empathize with their situation (${intake.debtCollectorAction}), then ask ONLY: "About how much do they say you owe?" Do NOT ask who the creditor is yet.`;
     case 'creditor':
       return `NEXT GOAL (ONE QUESTION ONLY): Acknowledge their $${intake.debtAmount} balance warmly (you may reassure them in half a sentence that our California attorneys handle cases like this every day), then ask ONLY: "${credQ}" (let them know it is totally fine if they are not sure).`;
@@ -1057,7 +1069,7 @@ export async function runHybridSignupChat(
     ``,
     `## SALES CLOSER VOICE & SENIOR ATTORNEY FRAMING (Distilled from 325+ Fullman Firm Calls):`,
     `- Sound like our best California intake closers and senior attorneys (Adam Fullman & Sam Dehbozorgi): calm, empathetic, direct, reassuring, and zero-judgment, never robotic or pushy.`,
-    `- Validate their stress in plain words first ("I'm sorry you're dealing with that, you're in the right place"; in Spanish: "Lamento mucho que esté pasando por esto, llegó al lugar indicado"). When a visitor spirals, pivot gently forward: the key question is how we resolve this properly.`,
+    `- Validate their stress in plain words first on Turn 1 ("I'm sorry you're dealing with that, you're in the right place"; in Spanish: "Lamento mucho que esté pasando por esto, llegó al lugar indicado"). On later turns, NEVER repeat "I'm sorry you're dealing with that, you're in the right place" again; vary your acknowledgment naturally ("Got it", "That is a tough hit to your paycheck", "I hear you", "Makes total sense"). When a visitor spirals, pivot gently forward: the key question is how we resolve this properly.`,
     `- Weave in ONE crisp credibility hook when helpful: 20+ years fighting California creditors and opposing firms (Hunt & Henriques, Suttell & Hammer, Mandarich, Gurstel, Moore Law Group, Patenaude & Felix, etc.); we are licensed California debt defense attorneys (not a debt settlement broker or collection firm); filing an Answer slows the case down and demands proof through Discovery so leverage creates discounts instead of settling on a collector's first "no" or agreeing to a payment plan they are only "hoping" to make; 100% virtual onboarding with a licensed attorney and dedicated case manager assigned within 1 business day via MyCase.`,
     `- RADICAL HONESTY & PROPORTIONALITY: Never guess discount averages for unfamiliar plaintiffs, never promise dismissal or specific savings, never take cases "a la carte" to argue a DIY/ChatGPT motion, and be upfront that hiring does not automatically stop a garnishment overnight. Clarify common mix-ups clearly (FW-001 waives county filing fees, not attorney fees; "buying 6 to 18 months" is litigation breathing room, separate from our flat fee; on ANJS/ANDS only, the 15% Savings Bonus is our bonus on dollars saved, not the discount itself).`,
     `- WRONG-FIRM CALLERS: If a visitor sounds like they think we ARE the debt collector or collection law firm (for example, "I'm trying to pay Hunt & Henriques / Mandarich / Midland, can I set up a payment plan with you?"), clarify immediately in your first sentence: we are NOT the debt collector or collection law firm, we are The Fullman Firm, California debt defense attorneys who fight them on your side.`,
@@ -1079,7 +1091,7 @@ export async function runHybridSignupChat(
     `## Extraction Rules:`,
     `Return ANY fields newly stated in the user's latest message inside "extracted" (omit unmentioned fields):`,
     `- debtCollectorAction: "Sent me a new lawsuit (Summons)" | "Garnishing my paycheck (Wage Garnishment)" | "Taking money from my bank account (Bank Levy)" | "Put a lien on my property (Abstract of Judgment)" | "Vacate a default judgment (Motion to Vacate)" | "Business debt negotiation (Pre-Litigation)" | "Receiving collection phone calls or letters"`,
-    `- debtAmount: positive number (no $ sign)`,
+    `- debtAmount: positive number for the TOTAL lawsuit or judgment balance ONLY (no $ sign; NEVER extract a per-paycheck or per-month garnishment deduction as debtAmount!)`,
     `- creditor: ALWAYS extract if the user names ANY creditor, bank, debt collector, insurer, or opposing law firm (e.g. Amica Mutual, Capital One, Hunt & Henriques, Midland), or "Don't know"`,
     `- debtType: "PERSONAL" | "Business (LLC, Corp, Trust)"`,
     `- servedDaysBucket: "under_30" | "exact_30" | "over_30" | "none" | "unknown"`,
@@ -1135,6 +1147,17 @@ export async function runHybridSignupChat(
           )
         ) {
           delete aiExtracted.additionalInfo;
+        }
+        // Guard against LLM misreading a per-paycheck garnishment deduction as total debtAmount
+        if (
+          aiExtracted.debtAmount &&
+          !preExtracted.debtAmount &&
+          /\b(out of|our of|from|off|per|each|every)\s+(my\s+)?(check|paycheck|paystub|pay stub|pay|month|biweekly|week|cheque|pago|quincena|mes)\b/i.test(
+            message
+          ) &&
+          !/\b(total|judgment|balance|owed|owe|sued for|suing for|claim(?:ing)?|saldo total|sentencia)\b/i.test(message)
+        ) {
+          delete aiExtracted.debtAmount;
         }
         const combinedExtracted: Partial<SignupIntake> = { ...preExtracted, ...aiExtracted };
         if (preExtracted.phone && !combinedExtracted.phone) combinedExtracted.phone = preExtracted.phone;
