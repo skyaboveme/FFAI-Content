@@ -1309,39 +1309,45 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
 
   if (isEs) {
     if (action.includes('wage garnishment')) {
-      return 'Lamento mucho que le estén descontando de su cheque, sé lo pesado que es ver eso. Respire tranquilo, llegó al lugar indicado. Nuestros abogados en California manejan embargos de salario todos los días, así que permítame hacerle unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
+      return 'Lamento mucho que le estén descontando dinero de su cheque, sé lo pesado que es sentir ese golpe cada pago. Llegó al lugar indicado: nuestros abogados en California defienden a personas frente a embargos de salario todos los días, revisando la sentencia y buscando opciones para proteger su ingreso. Permítame hacerle unas preguntas rápidas para ver exactamente cómo podemos ayudarle. ¿Le parece bien?';
     }
     if (action.includes('bank levy')) {
-      return 'Lamento mucho que le hayan congelado o tomado dinero de su cuenta bancaria, sé el estrés que eso causa. Llegó al lugar indicado. Nuestros abogados en California manejan embargos bancarios todos los días, y con unas preguntas rápidas puedo ver de inmediato cómo podemos ayudarle. ¿Le parece bien?';
+      return 'Lamento mucho que le hayan congelado o tomado dinero de su cuenta bancaria, sé el estrés inmediato que eso causa. Llegó al lugar indicado: nuestros abogados en California manejan embargos bancarios todos los días para revisar la sentencia y trabajar en resolverla y proteger sus cuentas. Con unas preguntas rápidas puedo ver qué opciones tiene. ¿Le parece bien?';
     }
     if (action.includes('lien')) {
-      return 'Sé lo frustrante que es descubrir un gravamen en su propiedad, especialmente si está intentando vender o refinanciar. Llegó al lugar indicado. Permítame hacerle unas preguntas rápidas para ver cómo nuestros abogados en California pueden ayudarle a resolverlo. ¿Le parece bien?';
+      return 'Sé lo frustrante que es descubrir un gravamen judicial en su casa o propiedad, especialmente cuando frena una venta o refinanciamiento. Llegó al lugar indicado: nuestros abogados en California trabajan todos los días para negociar y liberar gravámenes judiciales en propiedades. Permítame hacerle unas preguntas rápidas para ver cómo podemos ayudarle a resolverlo. ¿Le parece bien?';
     }
     if (action.includes('vacate')) {
-      return 'Enterarse de una sentencia de una demanda que ni siquiera sabía que existía es muy frustrante, qué bueno que nos contactó. Permítame hacerle unas preguntas rápidas para que nuestros abogados en California revisen qué pasó y qué opciones tiene. ¿Le parece bien?';
+      return 'Enterarse de una sentencia judicial por una demanda de la que nunca le avisaron es sumamente frustrante, qué bueno que nos contactó. Nuestros abogados en California revisan a fondo cómo se suponía que debían entregarle los papeles legales para evaluar si podemos impugnar esa sentencia mediante una Moción para Anular. Permítame hacerle unas preguntas rápidas para que puedan revisarlo. ¿Le parece bien?';
     }
     if (action.includes('business debt')) {
-      return 'Qué bueno que nos contactó a tiempo, actuar antes de una demanda suele ser lo más inteligente con una deuda comercial. Permítame hacerle unas preguntas rápidas para ver cómo nuestros abogados en California pueden negociar esto por usted. ¿Le parece bien?';
+      return 'Qué bueno que nos contactó antes de que presenten una demanda, eso le da una gran ventaja con una deuda comercial. Nuestros abogados en California negocian directamente con acreedores comerciales, bancos y prestamistas de negocios para proteger el flujo de efectivo de su empresa y buscar un acuerdo favorable antes de llegar a la corte. Permítame hacerle unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
     }
-    return 'Lamento que le hayan entregado papeles de una demanda, sé lo estresante que se siente eso. Respire tranquilo, llegó al lugar indicado. Nuestros abogados en California defienden demandas de deudas todos los días, así que le haré unas preguntas rápidas para ver cómo protegerlo (y si no somos la opción adecuada, con gusto le oriento). ¿Le parece bien?';
+    if (action.includes('collection phone calls') || action.includes('letters')) {
+      return 'Sé lo desgastante que es recibir llamadas y cartas de cobro sin parar. Permítame hacerle unas preguntas rápidas sobre su situación en California para decirle de inmediato si podemos ayudarle directamente o, si no somos el despacho adecuado, orientarle en la dirección correcta. ¿Le parece bien?';
+    }
+    return 'Lamento que le hayan entregado papeles de una demanda por deuda, sé lo estresante que se siente abrir eso. Respire tranquilo, llegó al lugar indicado: nuestros abogados en California defienden demandas de deudas todos los días, ayudando a proteger a las personas antes del plazo de 30 días y evitando un fallo por rebeldía. Le haré unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
   }
 
   if (action.includes('wage garnishment')) {
-    return "I'm really sorry they're taking money out of your paycheck, I know how hard that hits. Take a breath, you're in the right place. Our California attorneys handle wage garnishments every day, so let me ask a few quick questions to see what options we have for you. Sound good?";
+    return "I'm really sorry they're taking money out of your paycheck, I know how hard that hits every pay period. Take a breath, you're in the right place: our California attorneys handle wage garnishments every day, digging into the judgment and working to protect your take-home pay. Let me ask a few quick questions to see what options we have for you. Sound good?";
   }
   if (action.includes('bank levy')) {
-    return "I'm really sorry you're dealing with a frozen bank account, I know how stressful that is. You're in the right place. Our California attorneys deal with bank levies every day, and a few quick questions will tell me right away how we can help. Sound good?";
+    return "I'm really sorry you're dealing with a frozen or levied bank account, I know how stressful it is to have your funds locked up. You're in the right place: our California attorneys deal with bank levies every day, reviewing the judgment and stepping in to resolve it and protect your accounts. A few quick questions will tell me right away how we can help. Sound good?";
   }
   if (action.includes('lien')) {
-    return "Finding a judgment lien on your property is stressful, especially if you're trying to sell or refinance. You're in the right place. Let me ask a few quick questions so I can see how our California attorneys can help clear it up. Sound good?";
+    return "Discovering a judgment lien on your home or property is stressful, especially when it holds up a sale or refinance. You're in the right place: our California attorneys work every day to negotiate and clear property judgment liens so you can protect your equity and move forward. Let me ask a few quick questions to see how we can help clear this up. Sound good?";
   }
   if (action.includes('vacate')) {
-    return "Finding out about a court judgment you never even knew existed is so frustrating, and I'm glad you reached out. Let me run through a few quick questions so our California attorneys can look at what happened and see what options you have. Sound good?";
+    return "Finding out about a court judgment from a lawsuit you never even knew existed is so frustrating, and I'm glad you reached out. Our California attorneys look closely at how those legal papers were supposed to be delivered to see if we can challenge the default judgment with a Motion to Vacate. Let me ask a few quick questions so our team can take a closer look. Sound good?";
   }
   if (action.includes('business debt')) {
-    return "I'm glad you reached out early, that's honestly the smartest move with business debt. Let me ask a few quick questions to see how our California attorneys can step in and negotiate this for you. Sound good?";
+    return "I'm glad you reached out before a lawsuit was filed, that gives you a lot more leverage with business debt. Our California business debt attorneys negotiate directly with commercial lenders, business credit cards, and vendors to protect your company's cash flow and work out a settlement before it escalates to court. Let me ask a few quick questions to see how we can step in for you. Sound good?";
   }
-  return "I'm sorry you got handed lawsuit papers, I know how stressful that feels. Take a breath though, you're in the right place. Our California attorneys defend debt lawsuits every day, so I'll ask a few quick questions to see how we can protect you (and if we aren't the right fit, I'll point you in the right direction). Sound good?";
+  if (action.includes('collection phone calls') || action.includes('letters')) {
+    return "Dealing with nonstop collection calls and letters is exhausting, and I'm glad you reached out. Let me ask a few quick questions about what's going on in California so I can tell you right away if our attorneys can help directly, or point you in the right direction if not. Sound good?";
+  }
+  return "I'm sorry you got handed lawsuit papers, I know how stressful it feels to see a debt lawsuit with your name on it. Take a breath though, you're in the right place: our California attorneys defend debt lawsuits every day, stepping in to respond to the court before the 30-day clock runs out and protect you from a default judgment. Let me ask a few quick questions to see how we can help. Sound good?";
 }
 
 function isInvitingToAskQuestion(message: string): boolean {
@@ -1590,7 +1596,7 @@ function stageInstructionForPrompt(
       if (stageBefore === 'permission') {
         return 'NEXT GOAL (SALES SCRIPT STEP 3 - QUESTION BEFORE QUALIFYING, ONE QUESTION ONLY): The visitor asked a question or said they have a question before starting. NEVER repeat your previous welcome or "We are a California law firm..." line! Sound completely human and conversational: if they just said "I have a quick question first", warmly invite them to ask ("Of course, go right ahead. What is on your mind?"). If they asked an actual question, answer it naturally in 1 to 2 short sentences using the Retrieved Firm Knowledge, then end with ONE light check-in question like "Ready to run through a few quick questions now?"';
       }
-      return `NEXT GOAL (SALES SCRIPT STEP 3 - REASSURANCE & PERMISSION TO QUALIFY, ONE QUESTION ONLY): Do NOT ask for the dollar amount or creditor yet! Speak like a warm, real human (NOT a canned script): briefly empathize specifically with what they shared (${intake.debtCollectorAction}), reassure them they are in the right place and our California attorneys handle this every day, let them know you will ask a few quick questions to see how we can help (and point them in the right direction if not), and end with ONE natural check-in like "Sound good?"`;
+      return `NEXT GOAL (SALES SCRIPT STEP 3 - REASSURANCE & PERMISSION TO QUALIFY, ONE QUESTION ONLY): Do NOT ask for the dollar amount or creditor yet! Speak like a warm, real human (NEVER use generic boilerplate like "helps people with exactly these kinds of issues"): speak specifically to the exact situation they selected (${intake.debtCollectorAction}) and how our California attorneys help with THAT exact problem (follow this tailored tone and substance: "${buildOrganicPermissionReply(intake, locale)}"), let them know you will ask a few quick questions to see how we can help, and end with ONE natural check-in like "Sound good?"`;
     case 'debtType':
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Is this a personal debt or a business debt?" (Remember: pre-litigation business debt qualifies for ANDS; pre-litigation personal debt is outside scope).';
     case 'amount':
