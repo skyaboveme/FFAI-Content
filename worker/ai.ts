@@ -277,7 +277,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
 
     // Standard AFS ($7,000+)
     if (!hasCreditor) return 'creditor';
-    if (!hasDetails) return 'papers';
+    if (!hasDetails && servedBucket === 'unknown') return 'papers';
     if (!intake.debtType) return 'debtType';
     if (!hasContact) return 'contactInfo';
     return 'readyForQuote';
@@ -647,8 +647,8 @@ function extractDeterministicFields(
     }
   }
 
-  // 10. Papers / prior notice answer when on papers stage
-  if (currentStage === 'papers' && !intake.additionalInfo && trimmed.length >= 2 && !trimmed.includes('?')) {
+  // 10. Papers / prior notice answer when on papers stage (or whenever servedDaysBucket was explicitly stated)
+  if (!intake.additionalInfo && ((currentStage === 'papers' && trimmed.length >= 2 && !trimmed.includes('?')) || inferredBucket !== 'unknown')) {
     out.additionalInfo = trimmed.length < 6 ? `Notice / timing: ${trimmed}` : trimmed.slice(0, 1500);
   }
 
@@ -804,6 +804,8 @@ function parseJsonFromAiOutput(raw: unknown): { reply?: string; extracted?: Reco
 
 function humanizeReply(text: string): string {
   return text
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
     .replace(/\s*[—–]\s*/g, ', ')
     .replace(/\s+-\s+/g, ', ')
     .replace(/,\s*,/g, ',')
