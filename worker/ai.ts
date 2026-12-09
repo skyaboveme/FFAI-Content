@@ -699,8 +699,13 @@ function extractDeterministicFields(
       if (Number.isFinite(val) && val > 1 && val <= 10_000_000) {
         out.debtAmount = Math.round(val * 100) / 100;
       }
-    } else if (currentStage === 'amount') {
-      const plainNum = strippedPhones.match(/\b(\d{3,7}(?:,\d{3})?(?:\.\d{1,2})?)\b/);
+    } else {
+      const contextualNum = strippedPhones.match(
+        /\b(?:suing(?:\s+me)?\s+for|sued(?:\s+me)?\s+for|owe(?:s|d|ing)?(?:\s+(?:about|around|roughly))?|for\s+(?:about\s+|around\s+|roughly\s+)?|balance\s+(?:of|is)|judgment\s+(?:of|for)|debt\s+(?:of|for)|claim(?:ing)?\s+(?:about\s+|around\s+)?|por|debo)\s+\$?\s*(\d{3,7}(?:,\d{3})?(?:\.\d{1,2})?)\b/i
+      );
+      const plainNum =
+        contextualNum ||
+        (currentStage === 'amount' ? strippedPhones.match(/\b(\d{3,7}(?:,\d{3})?(?:\.\d{1,2})?)\b/) : null);
       if (plainNum) {
         const val = Number(plainNum[1].replace(/,/g, ''));
         if (Number.isFinite(val) && val >= 100 && val <= 10_000_000) {
@@ -1135,8 +1140,8 @@ function papersQuestionForAction(action: string | undefined, amount: number | un
   if (isLawsuitAction(action || '')) {
     if (typeof amount === 'number' && amount > 1 && amount < 7000) {
       return isEs
-        ? '¿Cuándo le entregaron los papeles legales a usted o a alguien con quien vive (hace menos de 30 días o más de 30 días)?'
-        : 'When were the legal papers handed to you or someone you live with (less than 30 days ago, or more than 30 days ago)?';
+        ? '¿Le entregaron papeles legales a usted o a alguien con quien vive, y si fue así, fue hace menos de 30 días o más de 30 días?'
+        : 'Were any legal papers handed to you or someone you live with, and if so, was that less than 30 days ago or more than 30 days ago?';
     }
     return isEs
       ? '¿Cuándo le entregaron los papeles legales a usted o a alguien que vive con usted?'
@@ -1357,7 +1362,7 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
     if (action.includes('collection phone calls') || action.includes('letters')) {
       return 'Sé lo desgastante que es recibir llamadas y cartas de cobro sin parar. Permítame hacerle unas preguntas rápidas sobre su situación en California para decirle de inmediato si podemos ayudarle directamente o, si no somos el despacho adecuado, orientarle en la dirección correcta. ¿Le parece bien?';
     }
-    return 'Lamento que le hayan entregado papeles de una demanda por deuda, sé lo estresante que se siente abrir eso. Respire tranquilo, llegó al lugar indicado: nuestros abogados en California defienden demandas de deudas todos los días, ayudando a proteger a las personas antes del plazo de 30 días y evitando un fallo por rebeldía. Le haré unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
+    return 'Lamento mucho que lo estén demandando por una deuda, sé lo estresante que es enfrentar una demanda de un acreedor. Respire tranquilo, llegó al lugar indicado: nuestros abogados en California defienden demandas de deudas todos los días, respondiendo ante la corte antes del plazo de 30 días para protegerlo de un fallo por rebeldía. Le haré unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
   }
 
   if (action.includes('wage garnishment')) {
@@ -1378,7 +1383,7 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
   if (action.includes('collection phone calls') || action.includes('letters')) {
     return "Dealing with nonstop collection calls and letters is exhausting, and I'm glad you reached out. Let me ask a few quick questions about what's going on in California so I can tell you right away if our attorneys can help directly, or point you in the right direction if not. Sound good?";
   }
-  return "I'm sorry you got handed lawsuit papers, I know how stressful it feels to see a debt lawsuit with your name on it. Take a breath though, you're in the right place: our California attorneys defend debt lawsuits every day, stepping in to respond to the court before the 30-day clock runs out and protect you from a default judgment. Let me ask a few quick questions to see how we can help. Sound good?";
+  return "I'm sorry you're being sued over a debt, I know how stressful it feels to deal with a creditor lawsuit. Take a breath though, you're in the right place: our California attorneys defend debt lawsuits every day, stepping in to respond to the court before the 30-day clock runs out and protect you from a default judgment. Let me ask a few quick questions to see how we can help. Sound good?";
 }
 
 function isInvitingToAskQuestion(message: string): boolean {
@@ -1643,8 +1648,14 @@ function deterministicFallbackReply(
           ? 'Perfecto. ¿Más o menos cuál es el monto total de la sentencia?'
           : 'Perfecto. ¿Más o menos cuánto dicen que usted debe?';
       case 'creditor':
+        if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+          return `Lamento que esté lidiando con una deuda de $${Math.round(intake.debtAmount).toLocaleString('en-US')}, llegó al lugar indicado y nuestros abogados en California manejan esto todos los días. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
+        }
         return `Gracias por ese dato. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'papers':
+        if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+          return `Lamento que lo estén demandando por $${Math.round(intake.debtAmount).toLocaleString('en-US')}, llegó al lugar indicado y para montos menores a $7,000 podríamos tener una opción muy accesible. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
+        }
         return `Entiendo. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
       case 'firmIntro':
         return buildFirmIntroText(intake, 'es');
@@ -1684,8 +1695,14 @@ function deterministicFallbackReply(
         ? 'Got it. About how much is the total judgment balance?'
         : 'Got it. About how much do they say you owe?';
     case 'creditor':
+      if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+        return `I'm sorry you're dealing with a $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue, take a breath though, you're in the right place and our California attorneys handle this every day. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
+      }
       return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'papers':
+      if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+        return `I'm sorry you're being sued for $${Math.round(intake.debtAmount).toLocaleString('en-US')}, take a breath though, you're in the right place and for balances under $7,000 we may have an affordable option for you. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
+      }
       return `Thanks for sharing that. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
     case 'firmIntro':
       return buildFirmIntroText(intake, 'en');
