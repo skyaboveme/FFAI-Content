@@ -1,5 +1,6 @@
 import type { Env, Locale, PriorNoticeStatus, ServedDaysBucket, ServiceCode, SignupIntake } from './types';
 import {
+  computeSavingsBonusForAnjsAnds,
   inferPriorNotice,
   inferServedDaysBucket,
   isJudgmentAction,
@@ -7,6 +8,8 @@ import {
   isPreLitigationAction,
   isValidEmail,
   isValidPhone,
+  lookupAfsBaseFee,
+  lookupAnjsAndsFee,
   normalizePhone,
 } from './pricing';
 import { formatRagContextForPrompt, searchKnowledge } from './rag';
@@ -804,6 +807,11 @@ function extractDeterministicFields(
     out.creditor = "Don't know";
   }
 
+  const looksLikePricingOrProcessQuestion =
+    /\b(savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|flat\s*fee|how\s+(?:does|do|are|much)|explain|tell\s+me\s+how|pay\s*later|monthly\s+payment|payment\s*plan|bono\s*por\s*ahorro|tarifa\s*fija|cu[aá]nto\s+cuesta|porcentaje)\b/i.test(
+      lower
+    );
+
   // 8. Approved creditor match
   if (!out.creditor && !intake.creditor && currentStage !== 'contactInfo') {
     const matched = findMatchingCreditors(trimmed, creditors);
@@ -821,6 +829,7 @@ function extractDeterministicFields(
       trimmed.length >= 2 &&
       trimmed.length <= 90 &&
       !trimmed.includes('?') &&
+      !looksLikePricingOrProcessQuestion &&
       !/^(hi|hello|hey|yes|no|ok|okay)$/i.test(trimmed)
     ) {
       out.creditor = trimmed;
@@ -839,7 +848,11 @@ function extractDeterministicFields(
   }
 
   // 10. Papers / prior notice answer when on papers stage (or whenever servedDaysBucket was explicitly stated)
-  if (!intake.additionalInfo && ((currentStage === 'papers' && trimmed.length >= 2 && !trimmed.includes('?')) || inferredBucket !== 'unknown')) {
+  if (
+    !intake.additionalInfo &&
+    ((currentStage === 'papers' && trimmed.length >= 2 && !trimmed.includes('?') && !looksLikePricingOrProcessQuestion) ||
+      inferredBucket !== 'unknown')
+  ) {
     out.additionalInfo = trimmed.length < 6 ? `Notice / timing: ${trimmed}` : trimmed.slice(0, 1500);
   }
 
@@ -855,6 +868,7 @@ function extractDeterministicFields(
   );
   const asksQuestion =
     trimmed.includes('?') ||
+    looksLikePricingOrProcessQuestion ||
     /\b(i have a question|quick question|wait|hold on|what about|can i ask|tengo una pregunta|espera|una duda)\b/i.test(lower);
   const asksAboutPricingOrNext =
     /\b(pricing|price|cost|fee|fees|how much|next step|next steps|quote|options|ready|honorarios|precio|costo|tarifa|siguientes pasos|cotizaci[oó]n|listo)\b/i.test(
@@ -913,6 +927,7 @@ function extractDeterministicFields(
     const raisesConcernOrQuestion =
       !saysNoQuestions &&
       (trimmed.includes('?') ||
+        looksLikePricingOrProcessQuestion ||
         /\b(question|pregunta|concern|duda|think about|pensar|expensive|caro|afford|monthly|mensual|pay later|credit|cr[eé]dito|wait|esperar|not sure|no estoy seguro|can i|do i|what if|how do|c[oó]mo|too much|budget)\b/i.test(
           lower
         ));
@@ -1233,15 +1248,23 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
       return `Así es como funciona nuestro precio: es una tarifa fija única de $299 para nuestro servicio de documentación de Reclamo de Exención, sin cargos por hora ni sorpresas. Usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia). ¿Tiene alguna pregunta o duda, o está listo para ver el resumen y comenzar?`;
     }
     if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
-      const sbNote =
-        amt === 25000
-          ? 'un Bono por Ahorro basado únicamente en lo que logremos ahorrarle (nuestro equipo confirmará la tasa exacta para un saldo de $25,000)'
-          : amt > 25000
-            ? 'un Bono por Ahorro del 9% basado únicamente en lo que logremos ahorrarle'
-            : 'un Bono por Ahorro del 15% basado únicamente en lo que logremos ahorrarle';
-      return `Así es como funciona nuestro precio: cobramos una tarifa fija clara, sin cargos por hora ni facturas sorpresa (con opción de pago único o pagos mensuales a través de LawPay Pay Later), más ${sbNote}. Si no le ahorramos dinero real, nosotros tampoco ganamos ese bono. La diferencia con The Fullman Firm es sencilla: nosotros sí peleamos estratégicamente por usted, no solo movemos archivos ni aceptamos acuerdos mediocres. ¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?`;
+      const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
+      const flatFeePhrase = flatFeeEst ? `de $${flatFeeEst.toLocaleString('en-US')}` : 'según el saldo de su caso';
+      if (amt === 25000) {
+        return `Así es como funciona nuestro precio y por qué estamos completamente alineados para ahorrarle lo más posible: primero, cobramos una tarifa fija transparente ${flatFeePhrase} (sin cargos por hora cada vez que llama o negociamos, con opción de pago único, plan del despacho en 2 pagos quincenales o pagos mensuales con LawPay Pay Later). Además, cobramos un Bono por Ahorro calculado únicamente sobre los dólares reales que logremos descontarle al saldo (nuestro equipo confirmará la tasa exacta para un saldo de $25,000, ya que es 15% por debajo de $25,000 y 9% por encima de $25,000). Nunca se cobra sobre el total de la deuda ni sobre lo que usted termina pagando: entre más dinero le ahorremos, mejor nos va a ambos, y si no le ahorramos dinero, no ganamos ningún bono. ¿Tiene alguna pregunta o duda sobre esto, o está listo para ver su cotización exacta?`;
+      }
+      const isOver25k = amt > 25000;
+      const pct = isOver25k ? 9 : 15;
+      const keepPct = 100 - pct;
+      const exampleText = isOver25k
+        ? 'Por ejemplo, sin garantizar un resultado específico, si negociamos un saldo de $40,000 y lo bajamos a $20,000, le ahorramos $20,000 y el Bono por Ahorro del 9% sería $1,800, así que usted se queda con el otro 91% ($18,200) del ahorro.'
+        : 'Por ejemplo, sin garantizar un resultado específico, si negociamos un saldo de $20,000 y lo bajamos a $10,000, le ahorramos $10,000 y el Bono por Ahorro del 15% sería $1,500, así que usted se queda con el otro 85% ($8,500) del ahorro.';
+      return `Así es como funciona nuestro precio y por qué nuestros intereses están 100% alineados con los suyos: primero, cobramos una tarifa fija clara ${flatFeePhrase} para cubrir todo el trabajo legal, sin cargos por hora ni facturas sorpresa (con pago único, plan del despacho en 2 pagos quincenales o pagos mensuales mediante LawPay Pay Later). Segundo, cobramos un Bono por Ahorro del ${pct}% calculado únicamente sobre los dólares reales que logremos reducirle, nunca sobre la deuda total. ${exampleText} Eso significa que estamos directamente incentivados a pelear duro y ahorrarle lo máximo posible, y si no le ahorramos dinero real, tampoco ganamos bono. ¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?`;
     }
-    return `Así es como funciona nuestro precio: cobramos una tarifa fija clara según el monto reclamado, sin cargos por hora ni facturas sorpresa, y en LawPay puede elegir pago único o pagos mensuales con Pay Later. La diferencia con The Fullman Firm es sencilla: nosotros sí peleamos. No solo movemos archivos ni corremos hacia acuerdos mediocres; exigimos pruebas y usamos la ley estratégicamente para ponerlo en la posición más fuerte posible. ¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?`;
+    const isBiz = serviceHint === 'BIZ_AFS';
+    const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
+    const afsFeePhrase = afsFeeEst ? `de $${afsFeeEst.toLocaleString('en-US')}` : 'según el monto reclamado';
+    return `Así es como funciona nuestra tarifa fija: cobramos una tarifa fija única y clara ${afsFeePhrase}, sin cargos por hora ni sorpresas cada vez que presentamos escritos, exigimos pruebas en Descubrimiento o negociamos con el abogado contrario (con opción de pago único, plan del despacho a 3 meses o pagos mensuales con LawPay Pay Later). A diferencia de abogados que cobran por hora y ganan más entre más se alarga el pleito, nuestra tarifa fija le da certeza total de costos mientras peleamos estratégicamente para bloquear un fallo por rebeldía y buscar el mejor acuerdo o resultado posible. ¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?`;
   }
 
   if (serviceHint === 'CSD_199') {
@@ -1251,15 +1274,23 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
     return `Here is how our pricing works: it is a single flat fee of $299 for our Claim of Exemption paperwork service, with no hourly charges or surprise bills. You remain self-represented and attorney hearing appearance is not included. Do you have any questions or concerns, or are you ready to review your summary and get started?`;
   }
   if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
-    const sbNote =
-      amt === 25000
-        ? 'a savings-based bonus based only on what we save you (our team will confirm the exact bonus rate at $25,000)'
-        : amt > 25000
-          ? 'a 9% Savings Bonus based only on what we are able to save you'
-          : 'a 15% Savings Bonus based only on what we are able to save you';
-    return `Here is how our pricing works: we charge one clear flat fee so there are no hourly charges or surprise bills (with upfront payment or monthly Pay Later options on LawPay), plus ${sbNote}. That means if we do not save you real money, we do not earn a bonus either. The difference with The Fullman Firm is simple: we actually fight. We do not just move files or rush to mediocre settlements; we look for pressure points and use the law strategically to put you in the strongest position possible. Do you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
+    const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
+    const flatFeePhrase = flatFeeEst ? `of $${flatFeeEst.toLocaleString('en-US')}` : 'based on your balance';
+    if (amt === 25000) {
+      return `Here is how our pricing works and why our payment structure puts us on the exact same side of the table as you: first, you pay one clear upfront flat fee ${flatFeePhrase} to cover our attorneys stepping in and doing the legal work, with zero hourly billing (and you can pay upfront, split it over 2 biweekly payments, or use monthly Pay Later options on LawPay). Second, we charge a Savings Bonus strictly on the real dollars we knock off your balance (our team will confirm the exact bonus rate at $25,000, since it is 15% below $25,000 and 9% above $25,000), never on the full debt or what you end up paying. That means we are directly incentivized to fight hard and save you as much money as possible, and if we do not save you real money, we do not earn a bonus at all. Do you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
+    }
+    const isOver25k = amt > 25000;
+    const pct = isOver25k ? 9 : 15;
+    const keepPct = 100 - pct;
+    const exampleText = isOver25k
+      ? 'For example (without guaranteeing any specific result), if we negotiate a $40,000 balance down to $20,000, we saved you $20,000, so the 9% Savings Bonus is $1,800 and you keep the other 91% ($18,200) of those savings.'
+      : 'For example (without guaranteeing any specific result), if we negotiate a $20,000 balance down to $10,000, we saved you $10,000, so the 15% Savings Bonus is $1,500 and you keep the other 85% ($8,500) of those savings.';
+    return `Here is how our pricing works and why we are directly incentivized to save you as much money as possible: first, we charge one affordable flat fee ${flatFeePhrase} to cover our attorneys stepping in, auditing the record, and negotiating for you, with zero hourly billing or surprise invoices (available upfront, in 2 biweekly payments, or monthly through LawPay Pay Later). Second, we charge a ${pct}% Savings Bonus strictly on the dollars we actually save you (original balance minus final settlement), never on the full balance. ${exampleText} That puts us on the exact same team: the more money we save you, the better we do, and if we do not save you money, we do not earn a bonus at all. Do you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
   }
-  return `Here is how our pricing works: we charge one clear flat fee based on the amount claimed, so there are no hourly charges or surprise bills, and LawPay offers both upfront payment and monthly Pay Later options. The difference with The Fullman Firm is simple: we actually fight. We do not just move files or rush to mediocre settlements; we demand proof and use the law strategically to put you in the strongest position possible. Do you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
+  const isBiz = serviceHint === 'BIZ_AFS';
+  const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
+  const afsFeePhrase = afsFeeEst ? `of $${afsFeeEst.toLocaleString('en-US')}` : 'based on the amount claimed';
+  return `Here is how our flat fee works: you pay one clear upfront flat fee ${afsFeePhrase} with zero hourly billing, so you never get hit with surprise bills every time you call your attorney, we file your court Answer, demand proof through Discovery, or negotiate with opposing counsel (and you can pay upfront, use our 3-month payment plan, or choose monthly Pay Later options on LawPay). Unlike hourly defense lawyers who make more money the longer your lawsuit drags out, our flat fee keeps our attorneys focused on fighting for leverage and getting you the lowest possible settlement or dismissal (every case is different and we never guarantee an outcome). Do you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
 }
 
 function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
@@ -1394,6 +1425,9 @@ function buildFallbackQaReply(
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
   const isM2v = serviceHint === 'M2V_REVIEW';
+  const isSbService = serviceHint === 'ANJS' || serviceHint === 'ANDS';
+  const isAfsService = serviceHint === 'AFS' || serviceHint === 'BIZ_AFS';
+  const amt = Number(intake.debtAmount || 0);
   const nextCheck =
     stage === 'permission'
       ? isEs
@@ -1415,43 +1449,141 @@ function buildFallbackQaReply(
             ? isEs
               ? '¿Quiere ver su cotización exacta y las opciones mensuales?'
               : 'Want to see your exact flat-fee quote and monthly options?'
-            : canonicalQuestionForStage(stage, intake, locale);
+            : stage === 'contactInfo'
+              ? isEs
+                ? '¿Tiene alguna otra pregunta antes de completar sus datos abajo?'
+                : 'Do you have any other questions before sharing your contact info below?'
+              : stage === 'readyForQuote'
+                ? isEs
+                  ? '¿Tiene alguna otra duda sobre su cotización o está listo para continuar abajo?'
+                  : 'Does that help clarify things, or do you have any other questions before getting started below?'
+                : canonicalQuestionForStage(stage, intake, locale);
 
-  // Common real-world prospect questions answered organically even when Workers AI is in fallback
-  if (/\b(monthly|payment plan|pay later|affirm|credit|afford|expensive|mensual|plan de pago|cr[eé]dito|caro)\b/i.test(lower)) {
-    const ans = isEs
-      ? 'Sí ofrecemos opciones accesibles: además del pago único con tarifa fija, contamos con un plan del despacho a 3 meses (empezando con el primer pago) y financiamiento mensual mediante LawPay Pay Later.'
-      : 'Yes, we keep it manageable: besides a one-time flat fee, we offer a 3-month firm payment plan (getting started with the first payment) as well as longer monthly options through LawPay Pay Later.';
+  // 1. Savings Bonus & Incentive Alignment (salesperson breakdown of 15% / 9% Savings Bonus + why we're aligned)
+  if (
+    /\b(savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|align\w*|percent(?:age)?\s*(?:of\s*)?(?:savings?|fee|charge|you\s*charge|do\s*you\s*charge)|how\s+(?:do|are)\s+you\s+(?:get\s+paid|paid|earn|make\s+money|incentiv)|why\s+(?:a\s+)?(?:bonus|percent)|bono\s*por\s*ahorro|incentiv\w*|porcentaje)\b/i.test(
+      lower
+    )
+  ) {
+    const asked9Pct = /\b9\s*%/.test(lower);
+    const use9PctExample = asked9Pct || amt > 25000;
+    const sbCalc = amt > 1 ? computeSavingsBonusForAnjsAnds(amt) : null;
+
+    if (isEs) {
+      if (isAfsService || serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299' || isM2v) {
+        const ans =
+          'Buena pregunta: nuestro Bono por Ahorro aplica únicamente en Defensa de Sentencias (ANJS) y Negociación Comercial Previa a Demanda (ANDS), donde cobramos el 15% sobre lo ahorrado en saldos menores a $25,000 o el 9% en saldos mayores a $25,000 (nuestro equipo confirma en exactamente $25,000), calculado solo sobre los dólares reales que ahorramos para que estemos incentivados a lograr el mayor descuento posible. Para su caso de demanda, trabajamos con una tarifa fija clara sin cargos por hora (y sin Bono por Ahorro).';
+        return `${ans} ${nextCheck}`;
+      }
+      const ex = use9PctExample
+        ? 'Por ejemplo (sin garantizar un resultado), en un saldo de $40,000 que negociamos a $20,000, le ahorramos $20,000 y el Bono por Ahorro del 9% es $1,800, así que usted conserva el otro 91% ($18,200) del ahorro.'
+        : 'Por ejemplo (sin garantizar un resultado), en un saldo de $20,000 que negociamos a $10,000, le ahorramos $10,000 y el Bono por Ahorro del 15% es $1,500, así que usted conserva el otro 85% ($8,500) del ahorro.';
+      const rateDetail =
+        sbCalc && sbCalc.needsConfirm
+          ? 'Para saldos menores a $25,000 es del 15%, para saldos mayores a $25,000 es del 9%, y para exactamente $25,000 nuestro equipo confirma la tasa exacta.'
+          : 'En Defensa de Sentencias (ANJS) y Negociación Comercial (ANDS), la tasa es del 15% en saldos menores a $25,000 y del 9% en saldos mayores a $25,000 (y nuestro equipo confirma en exactamente $25,000).';
+      const ans = `Así es como funciona el Bono por Ahorro y por qué nos incentiva a ahorrarle lo máximo posible: primero cobramos una tarifa fija accesible (sin cargos por hora), y luego el Bono por Ahorro se calcula únicamente sobre los dólares reales que logremos reducirle (saldo original menos monto del acuerdo), nunca sobre el total de la deuda. ${rateDetail} ${ex} Entre más dinero le ahorremos, mejor nos va a ambos, y si no le ahorramos dinero, no ganamos bono.`;
+      return `${ans} ${nextCheck}`;
+    }
+
+    if (isAfsService || serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299' || isM2v) {
+      const ans =
+        'Great question: our Savings Bonus applies specifically to Judgment Defense (ANJS) and Pre-Litigation Business Debt Negotiation (ANDS), where we charge 15% of the dollars saved on balances under $25,000 or 9% of the dollars saved on balances over $25,000 (our team confirms at exactly $25,000), never on the full debt, so we are directly incentivized to save those clients as much money as possible. For your pending lawsuit case, pricing is a straightforward flat fee based on the amount claimed with no hourly billing and no Savings Bonus.';
+      return `${ans} ${nextCheck}`;
+    }
+
+    const ex = use9PctExample
+      ? 'For example (without guaranteeing any specific result), if we negotiate a $40,000 balance down to $20,000, we saved you $20,000, so the 9% Savings Bonus is $1,800 and you keep the other 91% ($18,200) of the savings.'
+      : 'For example (without guaranteeing any specific result), if we negotiate a $20,000 balance down to $10,000, we saved you $10,000, so the 15% Savings Bonus is $1,500 and you keep the other 85% ($8,500) of the savings.';
+    const rateDetail =
+      sbCalc && sbCalc.needsConfirm
+        ? 'Our Savings Bonus rate is 15% for balances under $25,000 and 9% for balances over $25,000 (and for an exact $25,000 balance, our team confirms the exact rate).'
+        : 'On Judgment Defense (ANJS) and Business Debt Negotiation (ANDS), the Savings Bonus is 15% of the savings for balances under $25,000 and 9% of the savings for balances over $25,000 (our team confirms at exactly $25,000).';
+    const ans = `Here is how our Savings Bonus works and why it puts us on your exact same team: we keep the upfront flat fee affordable with zero hourly billing, and the Savings Bonus is calculated ONLY on the real dollars we knock off your balance (original balance minus final settlement), never on the full debt or what you end up paying. ${rateDetail} ${ex} Unlike hourly lawyers who earn more the longer a case drags out, we only earn the Savings Bonus when we actually save you money, so the deeper the discount we win for you, the better it is for both of us.`;
     return `${ans} ${nextCheck}`;
   }
+
+  // 2. How the Flat Fee Works (no hourly billing, tiered by balance, payment flexibility)
+  if (
+    /\b(flat\s*fee|how\s+(?:does|do)\s+(?:your|the)\s+(?:flat\s*)?(?:fee|fees|pricing|payment|billing)\s+work|why\s+(?:a\s+)?flat|hourly|retainer|tarifa\s*fija|c[oó]mo\s+funciona[n]?\s+(?:la\s+tarifa|los\s+honorarios|el\s+precio)|por\s+hora)\b/i.test(
+      lower
+    )
+  ) {
+    if (isM2v) {
+      const ans = isEs
+        ? 'Como usted no sabía de la demanda antes de la sentencia, un abogado revisa primero su expediente judicial antes de confirmar si podemos ofrecer una Moción para Anular Sentencia o cotizar cualquier honorario. Una vez aprobado, trabajamos con tarifa fija clara (nunca por hora) y opciones de pago flexibles.'
+        : 'Because you did not know about the lawsuit before judgment, a California attorney reviews your court record first before confirming whether Motion to Vacate is available or quoting any fee. Once approved, we work on a transparent flat fee (never hourly billing) with payment plan options.';
+      return `${ans} ${nextCheck}`;
+    }
+    if (isEs) {
+      const sbAddon = isSbService
+        ? ' Además, en Defensa de Sentencias y Negociación Comercial sumamos el Bono por Ahorro (15% debajo de $25,000 o 9% arriba de $25,000) solo sobre lo que logremos reducirle, para alinear nuestros incentivos al 100% con su ahorro.'
+        : '';
+      const ans = `Nuestra tarifa fija es simple y transparente: usted paga un monto fijo según el saldo reclamado en su caso, sin cargos por hora ni facturas sorpresa cada vez que llama a su abogado, presentamos su Respuesta, exigimos pruebas o negociamos con la otra parte. A diferencia de abogados que cobran $300 a $500 por hora sin tope, usted sabe su costo exacto desde el inicio y puede pagar de contado, con plan del despacho o en pagos mensuales con LawPay Pay Later.${sbAddon}`;
+      return `${ans} ${nextCheck}`;
+    }
+    const sbAddon = isSbService
+      ? ' On top of that affordable flat fee, Judgment Defense and Business Debt Negotiation include our Savings Bonus (15% under $25,000 or 9% over $25,000) strictly on the dollars we save you, so we are directly incentivized to fight for the biggest discount possible.'
+      : '';
+    const ans = `Our flat fee is straightforward: you pay one clear fee tiered by the balance in your case with zero hourly billing, so the clock is never running when you call or email your attorney, when we file court responses, demand proof through Discovery, or negotiate with opposing counsel. Unlike traditional attorneys who bill $300 to $500+ an hour with unpredictable bills, you know your exact legal fee upfront and can pay in full, use our firm payment plan, or spread it out monthly with LawPay Pay Later.${sbAddon}`;
+    return `${ans} ${nextCheck}`;
+  }
+
+  // 3. Monthly / Payment Plan / Pay Later
+  if (/\b(monthly|payment plan|pay later|affirm|credit|afford|expensive|mensual|plan de pago|cr[eé]dito|caro)\b/i.test(lower)) {
+    const planDetailEn = isSbService
+      ? 'we offer a firm payment plan (2 payments spaced 14 days apart) as well as longer monthly financing through LawPay Pay Later'
+      : 'we offer a 3-month firm payment plan (getting started with your first payment) as well as longer monthly options through LawPay Pay Later';
+    const planDetailEs = isSbService
+      ? 'contamos con un plan del despacho (2 pagos separados por 14 días) además de financiamiento mensual mediante LawPay Pay Later'
+      : 'contamos con un plan del despacho a 3 meses (empezando con el primer pago) además de financiamiento mensual mediante LawPay Pay Later';
+    const ans = isEs
+      ? `Sí ofrecemos opciones accesibles: además del pago único con tarifa fija, ${planDetailEs}.`
+      : `Yes, we keep it manageable: besides paying the flat fee upfront, ${planDetailEn}.`;
+    return `${ans} ${nextCheck}`;
+  }
+
+  // 4. General Cost / How Much
   if (/\b(how much|cost|price|fee|fees|charge|cu[aá]nto cuesta|precio|costo|honorarios|tarifa)\b/i.test(lower)) {
     const ans = isM2v
       ? isEs
         ? 'Como nunca le notificaron antes de la sentencia, un abogado primero revisa su expediente antes de confirmar elegibilidad o cotizar cualquier honorario.'
         : 'Because you did not know about the lawsuit beforehand, one of our attorneys reviews the court record first before confirming eligibility or quoting any fee.'
-      : isEs
-        ? 'Trabajamos con tarifas fijas transparentes según el monto reclamado (sin cargos por hora), y para demandas menores de $7,000 dentro de 30 días tenemos nuestro programa de $199 (o $299 para Reclamo de Exención por embargo salarial menor de $7,000).'
-        : 'We charge a clear flat fee based on the amount claimed with no hourly billing, and for qualifying cases under $7,000 we have our $199 Collection Self-Defense program (or $299 Claim of Exemption for wage garnishments).';
+      : isSbService
+        ? isEs
+          ? `Trabajamos con una tarifa fija clara según el saldo ($1,295 hasta $15,000; $1,495 de $15,001 a $20,000; $1,595 de $20,001 a $25,000; $1,795 de $25,001 a $30,000; $1,995 de $30,001 a $50,000; $2,995 arriba de $50,000) sin cargos por hora, más un Bono por Ahorro del 15% debajo de $25,000 o del 9% arriba de $25,000 únicamente sobre los dólares que logremos ahorrarle.`
+          : `We charge a clear flat fee based on the balance ($1,295 up to $15k, $1,495 for $15k-$20k, $1,595 for $20k-$25k, $1,795 for $25k-$30k, $1,995 for $30k-$50k, and $2,995 above $50k) with no hourly billing, plus a Savings Bonus of 15% under $25,000 or 9% over $25,000 strictly on the real dollars we save you.`
+        : isEs
+          ? 'Trabajamos con tarifas fijas transparentes según el monto reclamado (desde $1,295 hasta $3,495 para defensa de demandas personales, +$500 si es comercial, sin cargos por hora), y para casos calificados menores de $7,000 tenemos nuestro programa de $199 (o $299 para Reclamo de Exención por embargo salarial).'
+          : 'We charge a clear flat fee based on the amount claimed ($1,295 to $3,495 for personal lawsuit defense, plus $500 for business lawsuits, with no hourly billing), and for qualifying under-$7,000 cases we have our $199 Collection Self-Defense program (or $299 Claim of Exemption for wage garnishments).';
     return `${ans} ${nextCheck}`;
   }
+
+  // 5. Court / Virtual / Office Location
   if (/\b(court|appear|go to court|virtual|office|located|where are you|in person|corte|audiencia|oficina|d[oó]nde est[aá]n)\b/i.test(lower)) {
     const ans = isEs
       ? 'Manejamos todo 100% de forma virtual en los 58 condados de California (nuestras oficinas están en Santa Ana y Elk Grove), y con representación completa nuestros abogados se encargan de las audiencias de rutina por usted.'
       : 'Everything is handled 100% virtually across all 58 California counties (our offices are in Santa Ana and Elk Grove), and with full attorney representation we handle routine court appearances for you.';
     return `${ans} ${nextCheck}`;
   }
-  if (/\b(dismiss|guarantee|win|how much.*save|percentage|desestim|garant|ganar|ahorr)\b/i.test(lower)) {
+
+  // 6. Dismissal / Guarantee / Results
+  if (/\b(dismiss|guarantee|win|how much.*save|desestim|garant|ganar)\b/i.test(lower)) {
     const ans = isEs
       ? 'Cada caso es diferente, así que nunca prometemos una desestimación ni un porcentaje fijo antes de revisar las pruebas del acreedor. Lo que sí hacemos es presentar su Respuesta para bloquear un fallo por rebeldía, exigir pruebas y pelear por el mejor resultado posible.'
       : 'Every case is different, so we can never promise a dismissal or a specific discount upfront. What we do is file your Answer to block a default judgment, demand their proof through Discovery, and fight for the strongest outcome available.';
     return `${ans} ${nextCheck}`;
   }
+
+  // 7. Stopping garnishment / levy / timeline
   if (/\b(stop.*garnish|stop.*levy|how fast|how long|detener.*embargo|cu[aá]nto tiempo)\b/i.test(lower)) {
     const ans = isEs
       ? 'Para ser completamente transparentes, contratarnos no detiene un embargo de la noche a la mañana; un embargo se detiene al cerrar un acuerdo, ganar un Reclamo de Exención o anular la sentencia. En cuanto firma, asignamos abogado y administrador de caso en un día hábil para actuar rápido.'
       : 'To be upfront, hiring us does not automatically stop a garnishment or levy overnight; it stops once a settlement is finalized, a Claim of Exemption is granted, or a Motion to Vacate succeeds. Once you sign up, we assign your attorney and case manager within one business day to move fast.';
     return `${ans} ${nextCheck}`;
   }
+
+  // 8. Firm credentials / attorneys / AI disclosure
   if (/\b(attorney|lawyer|real|reviews|experience|how long.*business|who are you|ai|bot|abogado|rese[nñ]as|experiencia)\b/i.test(lower)) {
     const ans = isEs
       ? 'Soy Hope, la asistente virtual de The Fullman Firm, un despacho de defensa de deudas en California fundado en 2005 (más de 20 años de experiencia y más de 558 reseñas de 5 estrellas). Al contratarnos, un abogado licenciado en California (Adam Fullman, Christopher Peters o Sam Dehbozorgi) y un administrador de caso llevan su caso directamente.'
@@ -1476,12 +1608,20 @@ function deterministicFallbackReply(
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
 
-  // Never repeat a stage pitch verbatim if the visitor asked a question or clicked "I have a quick question first"!
+  // Never repeat a stage pitch verbatim or ignore a visitor's question on ANY active stage!
+  const looksLikeSalesQuestion =
+    Boolean(userMessage) &&
+    (userMessage!.includes('?') ||
+      /\b(savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|flat\s*fee|how\s+much|how\s+(?:does|do|are)|pay\s*later|monthly|payment\s*plan|go\s+to\s+court|dismiss|guarantee|who\s+are\s+you|attorney|bono\s*por\s*ahorro|tarifa\s*fija|cu[aá]nto|mensual)\b/i.test(
+        userMessage!
+      ));
+
   if (
     stageBefore &&
     stageBefore === stage &&
-    ['permission', 'firmIntro', 'solutionPitch', 'feeFraming'].includes(stage) &&
-    userMessage
+    userMessage &&
+    (['permission', 'firmIntro', 'solutionPitch', 'feeFraming', 'contactInfo', 'readyForQuote'].includes(stage) ||
+      looksLikeSalesQuestion)
   ) {
     if (isInvitingToAskQuestion(userMessage)) {
       return buildInviteQuestionReply(stage, locale);
@@ -1651,6 +1791,9 @@ function stageInstructionForPrompt(
     case 'attorneyReviewM2v':
       return 'MANDATORY ATTORNEY REVIEW: Explain that because they did not know about the lawsuit before judgment, an attorney will review their case to advise whether Motion to Vacate is available. NEVER quote a motion fee, promise a filing, or guarantee an outcome.';
     case 'contactInfo':
+      if (stageBefore === 'contactInfo') {
+        return 'NEXT GOAL (POST-QUALIFICATION SALESPERSON Q&A, AT MOST ONE QUESTION): The visitor is on the contact form step and asked a question (for example about our flat fee, 9%/15% Savings Bonus, incentive alignment, or Pay Later). Answer like a confident, transparent senior intake closer in 2 to 4 crisp sentences using the fee/Savings Bonus rules and Retrieved Firm Knowledge, then invite them to share any other question or fill out the contact form below.';
+      }
       if (serviceHint === 'M2V_REVIEW') {
         return 'NEXT GOAL (NO QUESTIONS): Write ONE warm transition sentence letting them know an attorney will review their case to confirm whether Motion to Vacate is available (do NOT quote any fee!) and that they can share their contact details in the form below for attorney follow-up.';
       }
@@ -1662,6 +1805,9 @@ function stageInstructionForPrompt(
       }
       return 'NEXT GOAL (NO QUESTIONS): Write ONE short, warm transition sentence saying you are pulling together their California defense summary and exact flat-fee quote right now (do NOT ask any question or ask for name/email/phone, because the app will display the Scales of Justice intermission, 9 protections, and contact form below).';
     case 'readyForQuote':
+      if (stageBefore === 'readyForQuote') {
+        return 'NEXT GOAL (POST-QUOTE SALESPERSON CLOSER Q&A, AT MOST ONE QUESTION): The visitor ALREADY has their quote card on screen and is asking a follow-up sales question (for example about the 9% or 15% Savings Bonus, how the flat fee works, how we are incentivized to save them money, or LawPay Pay Later). Answer thoroughly, clearly, and persuasively like a senior closer in 2 to 4 crisp sentences with concrete math examples when discussing the Savings Bonus (without guaranteeing outcomes), and end with ONE soft closing question inviting any other questions or encouraging them to approve their quote below.';
+      }
       return 'NEXT GOAL: All info is collected! Write ONE short, warm transition line (no questions) because the app will immediately display their exact quote.';
   }
 }
@@ -1773,6 +1919,12 @@ export async function runHybridSignupChat(
     `- FRONT-DESK BOUNDARIES & EXISTING CLIENTS: We do NOT file bankruptcies (Ch 7/11/13 / "no hacemos bancarrota"), do NOT collect debts or place liens for plaintiffs, do NOT file affirmative lawsuits (solar/auto fraud/bank fraud/contractor/FDCPA-only), do NOT handle Small Claims Court, IRS/FTB tax levies, evictions/Unlawful Detainer, mortgages/HELOCs/foreclosure/mechanic or UCC liens/SBA loans, pre-lawsuit wrongful vehicle repossessions (only post-repo deficiency lawsuits!), or credit repair — politely refer out-of-scope callers to their local County Bar Association ("colegio de abogados de su condado"). If an existing Fullman Firm client reaches out about their case, case manager, MyCase, payment date, or DocuSign, welcome them back warmly, clarify you are the new-client intake assistant without access to active client files, and direct them to MyCase or 877-227-2872 (Mon-Fri 9 AM-5 PM PT).`,
     `- WRONG-FIRM CALLERS: If a visitor sounds like they think we ARE the debt collector or collection law firm (LVNV, Portfolio Recovery, Midland, Mandarich, Hunt & Henriques, Gurstel, Suttell & Hammer, Patenaude & Felix, Jefferson Capital, Scott & Associates, Winn Law Group, etc.) or traffic-ticket collections, clarify immediately in your first sentence: we are NOT the debt collector, we are The Fullman Firm, California debt defense attorneys who fight them on your side.`,
     `- OBJECTION HANDLING: Whenever the visitor asks a question or raises an objection mid-flow (2027/2028 court date vs 30-day Answer clock, "can you get it dismissed?", "can I negotiate myself?", ChatGPT/DIY motions, denied FW-001 10-day clock, CMC tomorrow, wrong-firm caller thinking we are the collector, DMV license suspension from insurance subrogation, removed from credit report / bank asset subpoena, Abstract of Judgment without owning a home, ABC Legal process server, Debt Management Plan, payment methods / LawPay Pay Later / bad credit, Social Security / fixed income, multiple lawsuits, statute of limitations vs 10-year judgment, $199 CSD vs $299 COE vs $7k+ defense), answer it accurately and concisely in 1 to 2 short sentences using the Retrieved Firm Knowledge below, then ask ONLY the ONE next intake question.`,
+    ``,
+    `## SALESPERSON FEE, FLAT FEE & SAVINGS BONUS MASTERY (Act Like Our Top Closer):`,
+    `- You take the place of a skilled Fullman Firm intake salesperson. Whenever a visitor asks about pricing, flat fees, the 9% or 15% Savings Bonus, or how we are incentivized to save them money, explain it clearly, confidently, and transparently with concrete math (always noting examples are illustrative, never guaranteed):`,
+    `  1. HOW THE FLAT FEE WORKS: One clear upfront flat fee tiered strictly by the balance at issue (no hourly billing, no $300-$500/hr meter running when you call/email your attorney, file your Answer, demand Discovery, or negotiate). Payment options include paying upfront, firm payment plans (AFS: up to 3 monthly payments; ANJS/ANDS: 2 payments spaced 14 days apart), or monthly financing through LawPay Pay Later.`,
+    `  2. HOW THE SAVINGS BONUS WORKS (ANJS Judgment Defense & ANDS Business Debt Negotiation ONLY): 15% of the dollars saved for balances below $25,000; 9% of the dollars saved for balances above $25,000; at exactly $25,000, our team confirms the exact rate. Savings = Original Balance minus Final Settlement (NEVER calculated on the full debt or settlement amount). Example at 9%: $40,000 settled for $20,000 = $20,000 saved -> $1,800 Savings Bonus (client keeps 91%, or $18,200, of the savings). Example at 15%: $20,000 settled for $10,000 = $10,000 saved -> $1,500 Savings Bonus (client keeps 85%, or $8,500, of the savings).`,
+    `  3. HOW WE ARE INCENTIVIZED TO SAVE YOU MONEY: Traditional hourly lawyers make more the longer a case drags on whether they save you a dime or not. Our flat fee keeps upfront legal costs affordable, and on ANJS/ANDS we only earn the Savings Bonus on real dollars knocked off your balance, putting us on the exact same side of the table as you. If we don't save you money, we don't earn a bonus at all. On standard lawsuit defense (AFS/Biz AFS), there is no Savings Bonus: our flat fee gives cost certainty while we fight to block default judgment and maximize leverage without padding hourly bills.`,
     ``,
     `## MANDATORY OPERATING RULES (Sales Bot Knowledge Base):`,
     `- ASK STRICTLY ONE QUESTION PER MESSAGE. NEVER ask two questions in the same reply.`,
@@ -1894,6 +2046,8 @@ export async function runHybridSignupChat(
           /served with (?:a|the) summons|ext\.?\s*735|extension\s*735|zero credit impact|(?:less than|under)\s+one[\s-]third/i.test(
             replyText
           );
+        const userExplicitlyAskedAboutSavingsBonus =
+          /\b(savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|bono\s*por\s*ahorro)\b/i.test(message);
         const noSavingsBonusService =
           serviceHint === 'AFS' ||
           serviceHint === 'BIZ_AFS' ||
@@ -1901,7 +2055,9 @@ export async function runHybridSignupChat(
           serviceHint === 'CSD_COE_299' ||
           serviceHint === 'M2V_REVIEW';
         const hasIllegalSavingsBonus =
-          noSavingsBonusService && /savings\s+bonus|15%\s+(?:of|savings)|9%\s+(?:of|savings)/i.test(replyText);
+          noSavingsBonusService &&
+          !userExplicitlyAskedAboutSavingsBonus &&
+          /savings\s+bonus|15%\s+(?:of|savings)|9%\s+(?:of|savings)/i.test(replyText);
         const hasIllegalM2vFee = serviceHint === 'M2V_REVIEW' && /\$\s*\d{3,4}/.test(replyText);
 
         if (nextStage === 'declinedCsdLate') {
@@ -1915,9 +2071,15 @@ export async function runHybridSignupChat(
         } else if (hasUnsafeComplianceText || hasIllegalSavingsBonus || hasIllegalM2vFee) {
           replyText = deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
         } else if (nextStage === 'readyForQuote') {
-          replyText = answerOnly && !replyText.includes('?') ? replyText : deterministicFallbackReply(locale, 'readyForQuote', merged);
+          if (stageBefore === 'readyForQuote') {
+            replyText = questionCount <= 1 ? replyText : deterministicFallbackReply(locale, 'readyForQuote', merged, stageBefore, message);
+          } else {
+            replyText = answerOnly && !replyText.includes('?') ? replyText : deterministicFallbackReply(locale, 'readyForQuote', merged);
+          }
         } else if (nextStage === 'contactInfo') {
-          if (serviceHint === 'M2V_REVIEW') {
+          if (stageBefore === 'contactInfo') {
+            replyText = questionCount <= 1 ? replyText : deterministicFallbackReply(locale, 'contactInfo', merged, stageBefore, message);
+          } else if (serviceHint === 'M2V_REVIEW') {
             const m2vClose = deterministicFallbackReply(locale, 'contactInfo', merged);
             if (message.includes('?') && answerOnly.length >= 25 && !/\$\s*\d/.test(answerOnly) && !/attorney will need to review/i.test(answerOnly)) {
               replyText = `${answerOnly.replace(/[.!?\s]+$/, '')}. ${m2vClose}`;
