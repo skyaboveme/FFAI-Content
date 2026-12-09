@@ -283,6 +283,36 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     ],
   };
 
+  const CSD_LAWSUIT_SERVICES = {
+    en: [
+      'Prepare your formal California court Answer paperwork properly to help protect against an automatic default judgment',
+      'Clear step-by-step instructions for reviewing, signing, filing, and serving your court response',
+      'Built by The Fullman Firm’s California debt defense team specifically for lawsuits under $7,000',
+      'One transparent $199 flat fee with zero hourly charges (limited-scope program — you remain self-represented)',
+    ],
+    es: [
+      'Preparación adecuada de su Respuesta judicial formal en California para ayudar a protegerse contra un fallo por rebeldía',
+      'Instrucciones claras paso a paso para revisar, firmar, presentar y notificar su respuesta ante la corte',
+      'Creado por el equipo de defensa de deudas de The Fullman Firm específicamente para demandas menores a $7,000',
+      'Una tarifa fija transparente de $199 sin cargos por hora (programa de alcance limitado — usted permanece autorrepresentado)',
+    ],
+  };
+
+  const CSD_COE_SERVICES = {
+    en: [
+      'Prepare your California Claim of Exemption & Financial Statement paperwork using your paystubs and statements',
+      'Clear step-by-step instructions to review, sign, and submit your exemption request promptly',
+      'Built by The Fullman Firm’s California debt defense team specifically for judgments under $7,000',
+      'One transparent $299 flat fee with LawPay Pay Later available (self-represented — attorney hearing appearance not included)',
+    ],
+    es: [
+      'Preparación de sus formularios de Reclamo de Exención y Declaración Financiera en California con sus recibos y estados de cuenta',
+      'Instrucciones claras paso a paso para revisar, firmar y presentar su solicitud de exención con rapidez',
+      'Creado por el equipo de defensa de deudas de The Fullman Firm específicamente para sentencias menores a $7,000',
+      'Una tarifa fija transparente de $299 con opción Pay Later en LawPay (autorrepresentado — no incluye abogado en audiencia)',
+    ],
+  };
+
   const COPY = {
     en: {
       title: 'Hope · The Fullman Firm',
@@ -1186,6 +1216,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
 
       if (state.stage === 'contactInfo' && !state.quote) {
+        const contactAmt = Number(state.intake.debtAmount || 0);
+        const contactAction = String(state.intake.debtCollectorAction || '').toLowerCase();
+        const isM2vContact = contactAction.includes('vacate') || state.intake.priorNotice === 'no';
+        const isCsdContact = !isM2vContact && contactAmt > 1 && contactAmt < 7000;
+        const isCsdCoeContact = isCsdContact && (contactAction.includes('wage garnishment') || contactAction.includes('bank levy'));
+        const isCsdLawsuitContact = isCsdContact && (contactAction.includes('summons') || contactAction.includes('new lawsuit'));
+
         if (state.scalesIntermission) {
           const isEs = state.lang === 'es';
           cardEl.hidden = false;
@@ -1230,15 +1267,39 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               <ul class="ff-bot-scales-checklist">
                 <li class="is-active" data-bot-scale-step="1">
                   <span class="ff-bot-scales-dot">1</span>
-                  <span>${isEs ? 'Revisando defensas legales en California' : 'Reviewing California defense eligibility'}</span>
+                  <span>${
+                    isCsdContact
+                      ? isEs
+                        ? 'Confirmando elegibilidad de Collection Self-Defense (menor a $7,000)'
+                        : 'Confirming Collection Self-Defense eligibility (under $7,000)'
+                      : isEs
+                        ? 'Revisando defensas legales en California'
+                        : 'Reviewing California defense eligibility'
+                  }</span>
                 </li>
                 <li data-bot-scale-step="2">
                   <span class="ff-bot-scales-dot">2</span>
-                  <span>${isEs ? 'Confirmando las 9 protecciones incluidas' : 'Matching your 9 included attorney protections'}</span>
+                  <span>${
+                    isCsdContact
+                      ? isEs
+                        ? 'Preparando su paquete de documentación de alcance limitado'
+                        : 'Matching your California self-defense paperwork package'
+                      : isEs
+                        ? 'Confirmando las 9 protecciones incluidas'
+                        : 'Matching your 9 included attorney protections'
+                  }</span>
                 </li>
                 <li data-bot-scale-step="3">
                   <span class="ff-bot-scales-dot">3</span>
-                  <span>${isEs ? 'Preparando su cotización y opciones mensuales' : 'Preparing your flat-fee & Pay Later options'}</span>
+                  <span>${
+                    isCsdContact
+                      ? isEs
+                        ? 'Preparando su tarifa fija de Collection Self-Defense'
+                        : 'Preparing your Collection Self-Defense flat-fee summary'
+                      : isEs
+                        ? 'Preparando su cotización y opciones mensuales'
+                        : 'Preparing your flat-fee & Pay Later options'
+                  }</span>
                 </li>
               </ul>
             </div>
@@ -1260,10 +1321,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           typeof state.intake.debtAmount === 'number' && state.intake.debtAmount > 1
             ? `$${Math.round(state.intake.debtAmount).toLocaleString('en-US')}`
             : '';
-        const isM2vContact =
-          String(state.intake.debtCollectorAction || '').toLowerCase().includes('vacate') ||
-          state.intake.priorNotice === 'no';
-        const includedItems = SERVICES[state.lang] || SERVICES.en;
+        const includedItems = isCsdCoeContact
+          ? CSD_COE_SERVICES[state.lang] || CSD_COE_SERVICES.en
+          : isCsdLawsuitContact
+            ? CSD_LAWSUIT_SERVICES[state.lang] || CSD_LAWSUIT_SERVICES.en
+            : SERVICES[state.lang] || SERVICES.en;
 
         cardEl.hidden = false;
         cardEl.innerHTML = `
@@ -1273,26 +1335,40 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 ? isEs
                   ? '✓ Revisión de Abogado: Moción para Anular Sentencia'
                   : '✓ Attorney Screening: Motion to Vacate Review'
-                : isEs
-                  ? '✓ ¡Buenas Noticias! Usted Califica para Defensa en California'
-                  : '✓ Good News: You Qualify for California Defense'
+                : isCsdContact
+                  ? isEs
+                    ? '✓ ¡Buenas Noticias! Califica para Collection Self-Defense'
+                    : '✓ Good News: You Qualify for Collection Self-Defense'
+                  : isEs
+                    ? '✓ ¡Buenas Noticias! Usted Califica para Defensa en California'
+                    : '✓ Good News: You Qualify for California Defense'
             }</div>
             <p class="ff-qual-sub">${
               isM2vContact
                 ? isEs
                   ? `Un abogado de California revisará su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)} para confirmar si podemos ofrecer una Moción para Anular Sentencia. Ingrese sus datos de contacto:`
                   : `A California attorney will review your ${esc(qualAmt ? `${qualAmt} ` : '')}case involving ${esc(qualCred)} to determine whether we can offer our Motion to Vacate service. Enter your contact info below:`
-                : isEs
-                  ? `Podemos ayudarle con su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos para ver su tarifa fija y opciones de pago:`
-                  : `We can help defend your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & payment options:`
+                : isCsdContact
+                  ? isEs
+                    ? `Como su saldo de ${esc(qualAmt || 'menos de $7,000')} con ${esc(qualCred)} es menor a $7,000, su caso entra en nuestro programa interno Collection Self-Defense. Ingrese sus datos para ver su tarifa fija y próximos pasos:`
+                    : `Because your ${esc(qualAmt || 'under-$7,000')} case involving ${esc(qualCred)} is under $7,000, you qualify for The Fullman Firm's internal Collection Self-Defense program. Enter your contact info below to view your summary:`
+                  : isEs
+                    ? `Podemos ayudarle con su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos para ver su tarifa fija y opciones de pago:`
+                    : `We can help defend your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & payment options:`
             }</p>
           </div>
           ${
-            isM2vContact
+            isM2vContact || (isCsdContact && !isCsdLawsuitContact && !isCsdCoeContact)
               ? ''
               : `<div class="ff-bot-included-box">
                   <div class="ff-bot-included-title">${
-                    isEs ? 'Qué incluye su defensa legal:' : "What's included in your defense:"
+                    isCsdContact
+                      ? isEs
+                        ? 'Qué incluye Collection Self-Defense:'
+                        : "What's included in Collection Self-Defense:"
+                      : isEs
+                        ? 'Qué incluye su defensa legal:'
+                        : "What's included in your defense:"
                   }</div>
                   <ul class="ff-bot-included-list">
                     ${includedItems
@@ -1660,16 +1736,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 ? isEs
                   ? 'Guardando acuerdo y abriendo LawPay...'
                   : 'Saving agreement & opening LawPay...'
-                : isEs
-                  ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable} o ~$${estMonthly}/mes) →`
-                  : `AGREE & PROCEED TO LAWPAY ($${totalPayable} or ~$${estMonthly}/mo) →`
+                : q.isSelfRepresented
+                  ? isEs
+                    ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable}) →`
+                    : `AGREE & PROCEED TO LAWPAY ($${totalPayable}) →`
+                  : isEs
+                    ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable} o ~$${estMonthly}/mes) →`
+                    : `AGREE & PROCEED TO LAWPAY ($${totalPayable} or ~$${estMonthly}/mo) →`
             }
           </button>
           <div class="ff-paylater-tip">
             ${
-              isEs
-                ? 'Consejo: En LawPay puede pagar de contado o elegir <strong>Pay Later</strong> para pagos mensuales.'
-                : 'Tip: On LawPay you can pay upfront or select <strong>Pay Later</strong> for monthly payments.'
+              q.serviceCode === 'CSD_199'
+                ? isEs
+                  ? 'Programa interno Collection Self-Defense de The Fullman Firm · Pago seguro en LawPay.'
+                  : "The Fullman Firm's internal Collection Self-Defense program · Secure LawPay checkout."
+                : isEs
+                  ? 'Consejo: En LawPay puede pagar de contado o elegir <strong>Pay Later</strong> para pagos mensuales.'
+                  : 'Tip: On LawPay you can pay upfront or select <strong>Pay Later</strong> for monthly payments.'
             }
           </div>
           <div class="ff-quote-share-row">
@@ -1688,20 +1772,32 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
         <div class="ff-next-steps-box">
           <div class="ff-next-steps-title">${isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'}</div>
-          <ol class="ff-next-steps-list">
-            <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
-            <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
-            <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
-          </ol>
+          ${
+            q.isSelfRepresented
+              ? `<ol class="ff-next-steps-list">
+                  <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Le enviamos instrucciones seguras para subir sus papeles judiciales o de embargo.' : 'We send you secure instructions to upload your court or garnishment paperwork.'}</li>
+                  <li><strong>${isEs ? 'Siguiente día hábil:' : 'Next business day:'}</strong> ${isEs ? 'Nuestro equipo de Collection Self-Defense prepara sus formularios legales de California.' : 'Our Collection Self-Defense team prepares your California court paperwork.'}</li>
+                  <li><strong>${isEs ? 'Listo para presentar:' : 'Ready to submit:'}</strong> ${isEs ? 'Usted revisa, firma y presenta sus documentos con nuestra guía paso a paso.' : 'You review, sign, and submit your completed paperwork with our step-by-step instructions.'}</li>
+                </ol>`
+              : `<ol class="ff-next-steps-list">
+                  <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
+                  <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
+                  <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
+                </ol>`
+          }
         </div>
 
         ${trustStripHtml}
 
         <details class="ff-scope-details">
           <summary>${
-            isEs
-              ? `Ver Detalles de Cotización #${esc(q.quoteNumber)} y las 9 Protecciones Legales Incluidas`
-              : `View Quote #${esc(q.quoteNumber)} Details & All 9 Legal Protections Included`
+            q.isSelfRepresented
+              ? isEs
+                ? `Ver Detalles de Cotización #${esc(q.quoteNumber)} y Alcance de Collection Self-Defense`
+                : `View Quote #${esc(q.quoteNumber)} Details & Collection Self-Defense Scope`
+              : isEs
+                ? `Ver Detalles de Cotización #${esc(q.quoteNumber)} y las 9 Protecciones Legales Incluidas`
+                : `View Quote #${esc(q.quoteNumber)} Details & All 9 Legal Protections Included`
           }</summary>
           <div class="ff-scope-details-body">
             <div class="ff-quote-meta">
@@ -1713,7 +1809,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               <div><strong>${isEs ? 'Tipo:' : 'Type:'}</strong> ${esc(state.intake.debtType === 'PERSONAL' ? 'Personal' : 'Business')}</div>
             </div>
             <ul class="ff-services-list">
-              ${services.map((item) => `<li>${esc(item)}</li>`).join('')}
+              ${(q.serviceCode === 'CSD_COE_299'
+                ? CSD_COE_SERVICES[state.lang] || CSD_COE_SERVICES.en
+                : q.serviceCode === 'CSD_199'
+                  ? CSD_LAWSUIT_SERVICES[state.lang] || CSD_LAWSUIT_SERVICES.en
+                  : services
+              )
+                .map((item) => `<li>${esc(item)}</li>`)
+                .join('')}
             </ul>
             <div class="ff-pay-note" style="margin-top:6px;">
               <a href="${esc(q.summaryUrl)}" target="_blank" rel="noopener noreferrer" style="color:#084b52;font-weight:600;">

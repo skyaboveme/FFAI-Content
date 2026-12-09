@@ -520,59 +520,91 @@ export function calculateQuote(
   }
 
   // Rule 5: Existing Judgment (Wage Garnishment, Bank Levy, Property Lien)
-  const isWageGarnishment = action.toLowerCase().includes('wage garnishment');
-  if (isWageGarnishment && amount < config.minAmount && !intake.wantsFullJudgmentSettlement) {
-    if (intake.garnishmentSource === 'tax_or_support') {
+  const actionLower = action.toLowerCase();
+  const isWageGarnishment = actionLower.includes('wage garnishment');
+  const isBankLevy = actionLower.includes('bank levy');
+  if (amount < config.minAmount && !intake.wantsFullJudgmentSettlement) {
+    if (isWageGarnishment || isBankLevy) {
+      if (intake.garnishmentSource === 'tax_or_support') {
+        return {
+          qualified: false,
+          disqualificationReason: 'ineligible_garnishment_type',
+          status: 'declined',
+          serviceCode: 'STAFF_REVIEW',
+          serviceLabel: 'Outside Scope — Tax or Support Garnishment',
+          serviceLabelEs: 'Fuera de Alcance — Embargo Fiscal o de Manutención',
+          isSelfRepresented: false,
+          reviewFlag: 'ineligible_garnishment_type',
+          urgencyFlag: isBankLevy ? 'active_bank_levy' : 'active_wage_garnishment',
+          paymentPlanNote: null,
+          savingsBonusApplies: false,
+          savingsBonusNeedsConfirm: false,
+          declineMessage:
+            'Our Claim of Exemption program covers consumer debt judgments and does not cover tax, child support, or spousal support garnishments or levies.',
+          declineMessageEs:
+            'Nuestro programa de Reclamo de Exención cubre sentencias de deudas de consumidor y no cubre embargos por impuestos ni manutención infantil o conyugal.',
+          flatFee: 0,
+          businessSurcharge: 0,
+          installmentFee: 0,
+          courtFee: 0,
+          totalFee: 0,
+          savingsBonusPct: 0,
+          quoteExpiresAt,
+          lawpayUrl: null,
+        };
+      }
+
+      // Section 14: $299 Collection Self-Defense Claim of Exemption (COE) for judgments strictly below $7,000
       return {
-        qualified: false,
-        disqualificationReason: 'ineligible_garnishment_type',
-        status: 'declined',
-        serviceCode: 'STAFF_REVIEW',
-        serviceLabel: 'Outside Scope — Tax or Support Garnishment',
-        serviceLabelEs: 'Fuera de Alcance — Embargo Fiscal o de Manutención',
-        isSelfRepresented: false,
-        reviewFlag: 'ineligible_garnishment_type',
-        urgencyFlag: 'active_wage_garnishment',
-        paymentPlanNote: null,
+        qualified: true,
+        disqualificationReason: null,
+        status: 'qualified',
+        serviceCode: 'CSD_COE_299',
+        serviceLabel: isBankLevy
+          ? 'Collection Self-Defense — Bank Levy Claim of Exemption (CSD / COE)'
+          : 'Collection Self-Defense — Wage Garnishment Claim of Exemption (CSD / COE)',
+        serviceLabelEs: isBankLevy
+          ? 'Collection Self-Defense — Reclamo de Exención de Embargo Bancario (CSD / COE)'
+          : 'Collection Self-Defense — Reclamo de Exención de Embargo de Salario (CSD / COE)',
+        isSelfRepresented: true,
+        reviewFlag: null,
+        urgencyFlag: isBankLevy ? 'active_bank_levy' : 'active_wage_garnishment',
+        paymentPlanNote: 'Pay Later financing option available on LawPay',
         savingsBonusApplies: false,
         savingsBonusNeedsConfirm: false,
-        declineMessage:
-          'Our Claim of Exemption program covers consumer debt judgments and does not cover tax, child support, or spousal support garnishments.',
-        declineMessageEs:
-          'Nuestro programa de Reclamo de Exención cubre sentencias de deudas de consumidor y no cubre embargos por impuestos ni manutención infantil o conyugal.',
-        flatFee: 0,
+        flatFee: 299,
         businessSurcharge: 0,
         installmentFee: 0,
         courtFee: 0,
-        totalFee: 0,
+        totalFee: 299,
         savingsBonusPct: 0,
         quoteExpiresAt,
-        lawpayUrl: null,
+        lawpayUrl: buildLawPayUrl(lawpayBaseUrl, 299, quoteNumber),
       };
     }
 
-    // Section 14: $299 CSD Claim of Exemption (COE) for wage garnishment on judgment strictly below $7,000
+    // Other judgments under $7,000 (e.g. property lien / Abstract of Judgment) -> Collection Self-Defense review
     return {
-      qualified: true,
-      disqualificationReason: null,
-      status: 'qualified',
-      serviceCode: 'CSD_COE_299',
-      serviceLabel: 'Wage Garnishment Claim of Exemption (CSD / COE)',
-      serviceLabelEs: 'Reclamo de Exención de Embargo de Salario (CSD / COE)',
+      qualified: false,
+      disqualificationReason: 'csd_low_balance_judgment_review',
+      status: 'manual_review',
+      serviceCode: 'CSD_BOUNDARY_30',
+      serviceLabel: 'Collection Self-Defense — Low-Balance Judgment Review (Under $7,000)',
+      serviceLabelEs: 'Collection Self-Defense — Revisión de Sentencia Menor a $7,000',
       isSelfRepresented: true,
-      reviewFlag: null,
-      urgencyFlag: 'active_wage_garnishment',
-      paymentPlanNote: 'Pay Later financing option available on LawPay',
+      reviewFlag: 'csd_low_balance_judgment',
+      urgencyFlag,
+      paymentPlanNote: null,
       savingsBonusApplies: false,
       savingsBonusNeedsConfirm: false,
-      flatFee: 299,
+      flatFee: 0,
       businessSurcharge: 0,
       installmentFee: 0,
       courtFee: 0,
-      totalFee: 299,
+      totalFee: 0,
       savingsBonusPct: 0,
       quoteExpiresAt,
-      lawpayUrl: buildLawPayUrl(lawpayBaseUrl, 299, quoteNumber),
+      lawpayUrl: null,
     };
   }
 

@@ -197,7 +197,7 @@ export function inferServiceHint(intake: SignupIntake, minAmount = 7000): Servic
       if (isBusiness === true) return 'STAFF_REVIEW';
       if (servedBucket === 'over_30') return 'DECLINED_CSD_LATE';
       if (servedBucket === 'exact_30') return 'CSD_BOUNDARY_30';
-      if (servedBucket === 'under_30') return 'CSD_199';
+      if (servedBucket === 'under_30' || servedBucket === 'none') return 'CSD_199';
       return null;
     }
     if (amount !== null && amount >= minAmount) {
@@ -207,8 +207,12 @@ export function inferServiceHint(intake: SignupIntake, minAmount = 7000): Servic
   }
 
   if (isJudgmentAction(action)) {
-    if (action.toLowerCase().includes('wage garnishment') && amount !== null && amount > 1 && amount < minAmount) {
-      return 'CSD_COE_299';
+    if (amount !== null && amount > 1 && amount < minAmount && !intake.wantsFullJudgmentSettlement) {
+      const al = action.toLowerCase();
+      if (al.includes('wage garnishment') || al.includes('bank levy')) {
+        return 'CSD_COE_299';
+      }
+      return 'CSD_BOUNDARY_30';
     }
     return 'ANJS';
   }
@@ -331,14 +335,20 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     return 'attorneyReviewM2v';
   }
 
-  // Wage garnishment strictly under $7,000 -> CSD/COE ($299)
-  const isWageGarnishmentUnder7k = action.toLowerCase().includes('wage garnishment') && amount < minAmount;
-  if (isWageGarnishmentUnder7k) {
+  // Under-$7,000 Judgments -> Collection Self-Defense (CSD) path!
+  if (amount < minAmount && !intake.wantsFullJudgmentSettlement) {
+    const al = action.toLowerCase();
+    if (al.includes('wage garnishment') || al.includes('bank levy')) {
+      if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
+      if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
+      if (!intake.feeExplained && !hasContact) return 'feeFraming';
+      if (!hasContact) return 'contactInfo';
+      return 'readyForQuote';
+    }
+    // Under-$7,000 property lien or other judgment -> Collection Self-Defense low-balance review
     if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
-    if (!intake.feeExplained && !hasContact) return 'feeFraming';
-    if (!hasContact) return 'contactInfo';
-    return 'readyForQuote';
+    return hasContact ? 'staffReviewCsdBoundary' : 'contactInfo';
   }
 
   if (!intake.debtType) return 'debtType';
@@ -1162,22 +1172,23 @@ function buildFirmIntroText(intake: SignupIntake, locale: Locale): string {
   const serviceHint = inferServiceHint(intake);
   const isM2v = serviceHint === 'M2V_REVIEW';
   const isBoundary = serviceHint === 'CSD_BOUNDARY_30';
+  const isCsdProgram = serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299' || isBoundary;
 
   if (isEs) {
     const reviewClauseEs = isM2v
       ? ' Como usted no sabía de la demanda antes de la sentencia, un abogado revisará primero su expediente para confirmar elegibilidad antes de hablar de honorarios.'
-      : isBoundary
-        ? ' Como su caso está justo en el límite de los 30 días para un saldo menor a $7,000, nuestro equipo verificará su elegibilidad exacta.'
+      : isCsdProgram
+        ? ' Como su saldo es menor a $7,000, su caso entra en nuestra vía de Autodefensa de Cobros (Collection Self-Defense), el programa accesible de alcance limitado creado por The Fullman Firm para que no tenga que pagar representación completa.'
         : '';
-    return `Gracias por compartir todos esos detalles, parece que sí podemos ayudarle. Antes de entrar en estrategia y opciones, permítame contarle un poco sobre The Fullman Firm: somos un despacho de abogados de defensa de deudas en California fundado en 2005, con más de 20 años defendiendo a consumidores y pequeños negocios contra cobradores y compradores de deudas, liderado por los abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi, y respaldado por más de 558 reseñas verificadas de 5 estrellas.${reviewClauseEs} Estamos revisando todo lo que nos compartió y pronto tendremos un resultado o posiblemente algunas preguntas adicionales para usted. ¿Le gustaría que mientras tanto le explique cómo manejan nuestros abogados un caso como el suyo?`;
+    return `Gracias por compartir todos esos detalles, parece que sí podemos ayudarle. Antes de entrar en estrategia y opciones, permítame contarle un poco sobre The Fullman Firm: somos un despacho de abogados de defensa de deudas en California fundado en 2005, con más de 20 años defendiendo a consumidores y pequeños negocios contra cobradores y compradores de deudas, liderado por los abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi, y respaldado por más de 558 reseñas verificadas de 5 estrellas.${reviewClauseEs} Estamos revisando todo lo que nos compartió y pronto tendremos un resultado o posiblemente algunas preguntas adicionales para usted. ¿Le gustaría que mientras tanto le explique cómo funciona nuestra ayuda para un caso como el suyo?`;
   }
 
   const reviewClauseEn = isM2v
     ? ' Because you did not know about the lawsuit beforehand, one of our attorneys will need to review your case record first before confirming eligibility or quoting any fee.'
-    : isBoundary
-      ? ' Because your under-$7,000 lawsuit is right on the 30-day mark, our team will confirm your exact eligibility.'
+    : isCsdProgram
+      ? ' Because your balance is under $7,000, you are on our Collection Self-Defense track, The Fullman Firm\'s affordable limited-scope program built specifically so you do not have to overpay for full representation on a smaller balance.'
       : '';
-  return `Thank you for sharing all of that, it looks like you qualify for us to help. Before we go into strategy and options, let me tell you a little about The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by our licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.${reviewClauseEn} We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Would you like me to walk you through how our attorneys handle cases like yours while we review everything?`;
+  return `Thank you for sharing all of that, it looks like you qualify for us to help. Before we go into strategy and options, let me tell you a little about The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by our licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.${reviewClauseEn} We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Would you like me to walk you through how our ${isCsdProgram ? 'Collection Self-Defense program' : 'attorneys'} handle cases like yours while we review everything?`;
 }
 
 function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
@@ -1196,13 +1207,19 @@ function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
       return `En la mayoría de los casos como este, se trata de un fallo por rebeldía dictado sin que el tribunal haya escuchado su versión. La ley de California exige reglas estrictas sobre cómo deben entregarse los papeles legales para obtener una sentencia, y nuestros abogados revisan a fondo si ${creditorName} incumplió esas reglas para evaluar si podemos impugnar la sentencia mediante una Moción para Anular Sentencia y proteger su salario, cuenta bancaria y propiedad. Contratar al despacho no detiene un embargo de la noche a la mañana y primero un abogado debe revisar el caso antes de confirmar elegibilidad u honorarios. ¿Tiene sentido cómo funciona esto hasta ahora?`;
     }
     if (serviceHint === 'CSD_BOUNDARY_30') {
-      return `Como su demanda es por menos de $7,000 y está justo en el límite de los 30 días, nuestro equipo necesita confirmar primero su elegibilidad exacta para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense), donde le preparamos su respuesta formal para protegerse de un fallo por rebeldía. ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      const isLawsuitCase = isLawsuitAction(intake.debtCollectorAction || '');
+      return isLawsuitCase
+        ? `Como su demanda es por menos de $7,000 y está justo en el límite de los 30 días, nuestro equipo necesita confirmar primero su elegibilidad exacta para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense), donde le preparamos su respuesta formal para protegerse de un fallo por rebeldía. ¿Tiene sentido cómo funciona esto hasta ahora?`
+        : `Como su sentencia es por menos de $7,000, lo estamos canalizando por nuestra vía interna de Autodefensa de Cobros (Collection Self-Defense) para que nuestro equipo confirme la opción más económica y práctica para su situación en lugar de pagar representación completa. ¿Tiene sentido cómo funciona esto hasta ahora?`;
     }
     if (serviceHint === 'CSD_199') {
       return `La buena noticia es que por el monto y el tiempo transcurrido, usted puede calificar para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense). Responder a tiempo evita que ${creditorName} obtenga un fallo por rebeldía para embargar su salario o cuenta bancaria, y nuestro equipo le prepara su respuesta judicial correctamente mientras usted permanece autorrepresentado. ¿Tiene sentido cómo funciona esto hasta ahora?`;
     }
     if (serviceHint === 'CSD_COE_299') {
-      return `La buena noticia es que por el monto de su sentencia, puede calificar para nuestro programa interno de Reclamo de Exención (Claim of Exemption). Nuestro equipo le prepara la documentación de California para solicitar alivio del embargo salarial mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no detiene los descuentos automáticamente). ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      const isBankLevyCase = (intake.debtCollectorAction || '').toLowerCase().includes('bank levy');
+      return isBankLevyCase
+        ? `La buena noticia es que como su sentencia es menor a $7,000, puede calificar para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención para embargo bancario. Nuestro equipo le prepara la documentación financiera de California para solicitar la protección de sus fondos exentos mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no garantiza devolución automática). ¿Tiene sentido cómo funciona esto hasta ahora?`
+        : `La buena noticia es que por el monto de su sentencia menor a $7,000, puede calificar para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención. Nuestro equipo le prepara la documentación de California para solicitar alivio del embargo salarial mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no detiene los descuentos automáticamente). ¿Tiene sentido cómo funciona esto hasta ahora?`;
     }
     if (serviceHint === 'ANJS') {
       return `En la mayoría de los casos donde ya existe una sentencia, se trata de un fallo por rebeldía dictado porque nadie respondió a tiempo. Aun con una sentencia, California exige procedimientos estrictos y nuestros abogados con más de 20 años de experiencia revisan el expediente de ${creditorName} en busca de fallas y usan toda la palanca legal disponible para proteger su salario, cuenta bancaria y hogar y negociar el mayor ahorro posible (aunque contratar al despacho no detiene un embargo automáticamente de la noche a la mañana). ¿Tiene sentido cómo funciona esto hasta ahora?`;
@@ -1220,13 +1237,19 @@ function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
     return `In most cases like this, it is a default judgment entered without the court ever hearing your side of the story. Even after a judgment is entered, California enforces strict rules on how legal papers must be delivered, and our attorneys look closely for where ${creditorName} may have broken those rules to see if we can challenge the judgment with a Motion to Vacate and use that leverage to protect your paycheck, bank account, and home. Retaining us does not automatically stop a garnishment or levy overnight, and an attorney has to review the record first before confirming eligibility or quoting any fee. Does that make sense so far?`;
   }
   if (serviceHint === 'CSD_BOUNDARY_30') {
-    return `Because your lawsuit is under $7,000 and right on the 30-day mark, our team needs to confirm your exact eligibility for our internal Collection Self-Defense program, where we prepare your court response to help protect you from a default judgment. Does that make sense so far?`;
+    const isLawsuitCase = isLawsuitAction(intake.debtCollectorAction || '');
+    return isLawsuitCase
+      ? `Because your lawsuit is under $7,000 and right on the 30-day mark, our team needs to confirm your exact eligibility for our internal Collection Self-Defense program, where we prepare your court response to help protect you from a default judgment. Does that make sense so far?`
+      : `Because your judgment balance is under $7,000, we are routing you down The Fullman Firm's internal Collection Self-Defense track so our team can confirm the most practical, affordable option for your situation rather than putting you into full-representation fees. Does that make sense so far?`;
   }
   if (serviceHint === 'CSD_199') {
     return `The good news is that based on the amount and timing, you may qualify for The Fullman Firm's internal Collection Self-Defense program. Filing a timely response stops ${creditorName} from getting an automatic default judgment to garnish your paycheck or freeze your bank account, and our team prepares the California court paperwork properly while you remain self-represented. Does that make sense so far?`;
   }
   if (serviceHint === 'CSD_COE_299') {
-    return `The good news is that based on your judgment balance, you may qualify for The Fullman Firm's internal Claim of Exemption paperwork service. Our team prepares the California paperwork to request relief from the wage garnishment while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not automatically stop deductions). Does that make sense so far?`;
+    const isBankLevyCase = (intake.debtCollectorAction || '').toLowerCase().includes('bank levy');
+    return isBankLevyCase
+      ? `The good news is that because your judgment balance is under $7,000, you may qualify for The Fullman Firm's internal Collection Self-Defense Claim of Exemption program. Our team prepares the California Claim of Exemption paperwork to request protection of your exempt bank funds while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not guarantee automatic return of funds). Does that make sense so far?`
+      : `The good news is that because your judgment balance is under $7,000, you may qualify for The Fullman Firm's internal Collection Self-Defense Claim of Exemption paperwork service. Our team prepares the California paperwork to request relief from the wage garnishment while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not automatically stop deductions). Does that make sense so far?`;
   }
   if (serviceHint === 'ANJS') {
     return `In most cases where there is already a judgment, it is a default judgment entered because nobody responded in time. Even with a judgment on file, California requires strict procedures for delivering legal papers and obtaining judgments, and our attorneys with over 20 years of California experience audit ${creditorName}'s record for leverage while negotiating to protect your paycheck, bank account, and home and save you as much money as we can (while being upfront that hiring us does not automatically stop an active garnishment or levy overnight). Does that make sense so far?`;

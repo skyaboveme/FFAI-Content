@@ -2115,10 +2115,45 @@ const isEs = lang === 'es';
 
           <div class="ff-wiz-included-box">
             <div class="ff-wiz-included-title">${
-              isEs ? 'Qué incluye su tarifa fija:' : "What's included in your flat fee:"
+              q.isSelfRepresented
+                ? isEs
+                  ? 'Qué incluye Collection Self-Defense:'
+                  : "What's included in Collection Self-Defense:"
+                : isEs
+                  ? 'Qué incluye su tarifa fija:'
+                  : "What's included in your flat fee:"
             }</div>
             <ul class="ff-wiz-included-list">
-              ${SERVICES.map(
+              ${(q.serviceCode === 'CSD_COE_299'
+                ? isEs
+                  ? [
+                      'Preparación de sus formularios de Reclamo de Exención y Declaración Financiera en California',
+                      'Instrucciones claras paso a paso para revisar, firmar y presentar su solicitud',
+                      'Creado por The Fullman Firm específicamente para sentencias menores a $7,000',
+                      'Tarifa fija de $299 con opción Pay Later en LawPay (usted permanece autorrepresentado; no incluye abogado en audiencia)',
+                    ]
+                  : [
+                      'Prepare your California Claim of Exemption & Financial Statement forms using your paystubs and statements',
+                      'Clear step-by-step instructions to review, sign, and submit your exemption request promptly',
+                      'Built by The Fullman Firm’s California debt defense team specifically for judgments under $7,000',
+                      'Single $299 flat fee with LawPay Pay Later available (self-represented — attorney hearing appearance not included)',
+                    ]
+                : q.serviceCode === 'CSD_199'
+                  ? isEs
+                    ? [
+                        'Preparación adecuada de su Respuesta judicial formal en California para ayudar a protegerse contra un fallo por rebeldía',
+                        'Instrucciones claras paso a paso para revisar, firmar, presentar y notificar su respuesta ante la corte',
+                        'Creado por The Fullman Firm específicamente para demandas menores a $7,000',
+                        'Tarifa fija de $199 sin cargos por hora (programa de alcance limitado — usted permanece autorrepresentado)',
+                      ]
+                    : [
+                        'Prepare your formal California court Answer paperwork properly to help protect against an automatic default judgment',
+                        'Clear step-by-step instructions for reviewing, signing, filing, and serving your court response',
+                        'Built by The Fullman Firm’s California debt defense team specifically for lawsuits under $7,000',
+                        'Single $199 flat fee with zero hourly charges (limited-scope program — you remain self-represented)',
+                      ]
+                  : SERVICES
+              ).map(
                 (s) => `<li><span class="ff-wiz-included-check" aria-hidden="true">✓</span><span>${esc(s)}</span></li>`
               ).join('')}
             </ul>
@@ -2128,11 +2163,19 @@ const isEs = lang === 'es';
             <div class="ff-next-steps-title">${
               isEs ? 'Qué sucede en cuanto usted se inscribe:' : 'What happens the moment you sign up:'
             }</div>
-            <ol class="ff-next-steps-list">
-              <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
-              <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
-              <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
-            </ol>
+            ${
+              q.isSelfRepresented
+                ? `<ol class="ff-next-steps-list">
+                    <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Le enviamos instrucciones seguras para subir sus papeles judiciales o de embargo.' : 'We send secure instructions to upload your court or garnishment paperwork.'}</li>
+                    <li><strong>${isEs ? 'Siguiente día hábil:' : 'Next business day:'}</strong> ${isEs ? 'Nuestro equipo de Collection Self-Defense prepara sus formularios legales de California.' : 'Our Collection Self-Defense team prepares your California court paperwork.'}</li>
+                    <li><strong>${isEs ? 'Listo para presentar:' : 'Ready to submit:'}</strong> ${isEs ? 'Usted revisa, firma y presenta sus documentos con nuestra guía paso a paso.' : 'You review, sign, and submit your completed paperwork with our step-by-step instructions.'}</li>
+                  </ol>`
+                : `<ol class="ff-next-steps-list">
+                    <li><strong>${isEs ? 'Hoy:' : 'Today:'}</strong> ${isEs ? 'Nuestros abogados asumen su defensa. Usted no vuelve a lidiar con el cobrador.' : 'Your attorneys take over. Collectors deal with us, not you.'}</li>
+                    <li><strong>${isEs ? 'En días:' : 'Within days:'}</strong> ${isEs ? 'Presentamos su respuesta judicial para bloquear un fallo por rebeldía y embargos.' : 'We file your court response to block default judgment and garnishment.'}</li>
+                    <li><strong>${isEs ? 'Próximos 6 a 18 meses:' : 'Next 6 to 18 months:'}</strong> ${isEs ? 'Exigimos pruebas y negociamos el monto más bajo posible con términos accesibles.' : 'We demand proof and fight for the lowest possible settlement with affordable terms.'}</li>
+                  </ol>`
+            }
           </div>
 
           <div class="ff-trust-strip">

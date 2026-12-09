@@ -139,6 +139,26 @@ const tests = [
       assert.equal(q.totalFee, 3495);
     },
   },
+  {
+    name: '13. $4,500 bank levy (knew about lawsuit) -> Collection Self-Defense COE $299',
+    intake: { debtCollectorAction: 'Taking money from my bank account (Bank Levy)', debtAmount: 4500, debtType: 'PERSONAL', priorNotice: 'yes' },
+    check: (q) => {
+      assert.equal(q.qualified, true);
+      assert.equal(q.serviceCode, 'CSD_COE_299');
+      assert.equal(q.totalFee, 299);
+      assert.equal(q.isSelfRepresented, true);
+    },
+  },
+  {
+    name: '14. $4,000 property lien (knew about lawsuit) -> Collection Self-Defense low-balance review (not $1,295 ANJS)',
+    intake: { debtCollectorAction: 'Put a lien on my property (Abstract of Judgment)', debtAmount: 4000, debtType: 'PERSONAL', priorNotice: 'yes' },
+    check: (q) => {
+      assert.equal(q.qualified, false);
+      assert.equal(q.status, 'manual_review');
+      assert.equal(q.serviceCode, 'CSD_BOUNDARY_30');
+      assert.equal(q.isSelfRepresented, true);
+    },
+  },
 ];
 
 let passed = 0;
