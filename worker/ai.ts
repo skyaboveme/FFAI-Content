@@ -28,7 +28,6 @@ export type ConversationStage =
   | 'amount'
   | 'creditor'
   | 'papers'
-  | 'paymentPreference'
   | 'contactInfo'
   | 'readyForQuote'
   | 'outsideCalifornia'
@@ -212,10 +211,10 @@ export function inferServiceHint(intake: SignupIntake, minAmount = 7000): Servic
 
 /**
  * Strictly ONE question at a time following The Fullman Firm Sales Bot Knowledge Base (§3, §9, §10, §14, §15):
- * - Pre-litigation (calls/letters/settle): issue -> debtType (personal declined vs business -> ANDS) -> amount -> creditor -> paymentPreference -> contactInfo
+ * - Pre-litigation (calls/letters/settle): issue -> debtType (personal declined vs business -> ANDS) -> amount -> creditor -> contactInfo
  * - Pending Lawsuit (<$7,000): issue -> amount -> papers (service date gate: <30d = CSD $199, >30d = explicit decline, =30d = staff confirm) -> creditor -> debtType -> contactInfo
- * - Pending Lawsuit ($7,000+): issue -> amount -> creditor -> papers -> debtType -> paymentPreference -> contactInfo (AFS / Business AFS)
- * - Existing Judgment (Garnishment / Levy / Lien): issue -> amount -> creditor -> papers (prior notice check -> if NO notice: M2V Attorney Review!) -> debtType -> paymentPreference -> contactInfo (COE $299 if garnishment <$7k, else ANJS)
+ * - Pending Lawsuit ($7,000+): issue -> amount -> creditor -> papers -> debtType -> contactInfo (AFS / Business AFS)
+ * - Existing Judgment (Garnishment / Levy / Lien): issue -> amount -> creditor -> papers (prior notice check -> if NO notice: M2V Attorney Review!) -> debtType -> contactInfo (COE $299 if garnishment <$7k, else ANJS)
  * - Motion to Vacate: issue -> amount -> creditor -> papers (when discovered) -> contactInfo (attorney review, NO fee quoted!)
  */
 export function getConversationStage(intake: SignupIntake, minAmount = 7000): ConversationStage {
@@ -255,7 +254,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     }
     if (!hasAmount) return 'amount';
     if (!hasCreditor) return 'creditor';
-    if (!intake.paymentPreference) return 'paymentPreference';
     if (!hasContact) return 'contactInfo';
     return 'readyForQuote';
   }
@@ -281,7 +279,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!hasCreditor) return 'creditor';
     if (!hasDetails) return 'papers';
     if (!intake.debtType) return 'debtType';
-    if (!intake.paymentPreference) return 'paymentPreference';
     if (!hasContact) return 'contactInfo';
     return 'readyForQuote';
   }
@@ -300,13 +297,11 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   // Wage garnishment strictly under $7,000 -> CSD/COE ($299)
   const isWageGarnishmentUnder7k = action.toLowerCase().includes('wage garnishment') && amount < minAmount;
   if (isWageGarnishmentUnder7k) {
-    if (!intake.paymentPreference) return 'paymentPreference';
     if (!hasContact) return 'contactInfo';
     return 'readyForQuote';
   }
 
   if (!intake.debtType) return 'debtType';
-  if (!intake.paymentPreference) return 'paymentPreference';
   if (!hasContact) return 'contactInfo';
   return 'readyForQuote';
 }
@@ -443,26 +438,6 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
         label: isEs ? 'Deuda de negocio (LLC / Corp)' : 'Business debt (LLC / Corp)',
         value: isEs ? 'Es una deuda de negocio' : 'It is a business debt',
         patch: { debtType: 'Business (LLC, Corp, Trust)' },
-      },
-    ];
-  }
-
-  if (stage === 'paymentPreference') {
-    return [
-      {
-        label: isEs ? 'Puedo pagar una tarifa fija' : 'I can handle a one-time flat fee',
-        value: isEs ? 'Puedo pagar una tarifa fija de contado' : 'I can handle a one-time flat fee',
-        patch: { paymentPreference: 'Flat fee upfront' },
-      },
-      {
-        label: isEs ? 'Prefiero pagos mensuales / Pay Later' : 'Monthly payments / Pay Later works better',
-        value: isEs ? 'Una opción de pagos mensuales me funciona mejor' : 'A monthly payment option would work better for me',
-        patch: { paymentPreference: 'Monthly payment option' },
-      },
-      {
-        label: isEs ? 'Muéstrame ambas opciones' : 'Show me both options',
-        value: isEs ? 'Quisiera ver ambas opciones, tarifa fija y pagos mensuales' : 'Please show me both the flat fee and monthly payment options',
-        patch: { paymentPreference: 'Show both flat fee and monthly options' },
       },
     ];
   }
@@ -659,20 +634,7 @@ function extractDeterministicFields(
     out.additionalInfo = trimmed.length < 6 ? `Notice / timing: ${trimmed}` : trimmed.slice(0, 1500);
   }
 
-  // 11. Payment preference
-  if (currentStage === 'paymentPreference' && !intake.paymentPreference) {
-    if (/\b(both|either|ambas|ambos|not sure|no s[eé]|show me)\b/i.test(lower)) {
-      out.paymentPreference = 'Show both flat fee and monthly options';
-    } else if (/\b(monthly|month|payment plan|payments|pay later|finance|mensual|meses|cuotas)\b/i.test(lower)) {
-      out.paymentPreference = 'Monthly payment option';
-    } else if (/\b(flat fee|flat|upfront|one-time|one time|full|all at once|contado|tarifa fija)\b/i.test(lower)) {
-      out.paymentPreference = 'Flat fee upfront';
-    } else if (trimmed.length >= 2 && !trimmed.includes('?')) {
-      out.paymentPreference = trimmed.slice(0, 120);
-    }
-  }
-
-  // 12. Full name extraction on contactInfo
+  // 11. Full name extraction on contactInfo
   if (currentStage === 'contactInfo' && (!intake.firstName || !intake.lastName)) {
     const withoutEmailPhone = trimmed
       .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]{2,}\b/g, ' ')
@@ -894,10 +856,6 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
       return papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, locale);
     case 'debtType':
       return isEs ? '¿Esta deuda es personal o de un negocio?' : 'Is this a personal debt or a business debt?';
-    case 'paymentPreference':
-      return isEs
-        ? '¿Podría cubrir una tarifa fija de una sola vez o le funcionaría mejor una opción de pagos mensuales?'
-        : 'Can you handle a one-time flat fee, or would a monthly payment option work better for you?';
     default:
       return '';
   }
@@ -921,8 +879,6 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
         return `Gracias por ese dato. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'papers':
         return `Entiendo. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
-      case 'paymentPreference':
-        return 'Una última pregunta rápida: ¿podría cubrir una tarifa fija de una sola vez o le funcionaría mejor una opción de pagos mensuales?';
       case 'declinedCsdLate':
         return 'Debido a que su demanda es por menos de $7,000 y fue notificado hace más de 30 días, no podemos ofrecer nuestros servicios de defensa judicial para este caso. Si tiene una fecha límite próxima, busque asistencia legal de inmediato.';
       case 'declinedPreLitPersonal':
@@ -956,8 +912,6 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
       return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'papers':
       return `Thanks for sharing that. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
-    case 'paymentPreference':
-      return 'One quick question before I show your options: can you handle a one-time flat fee, or would a monthly payment option work better for you?';
     case 'declinedCsdLate':
       return 'Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly.';
     case 'declinedPreLitPersonal':
@@ -1001,9 +955,7 @@ function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntak
     case 'creditor':
       return `NEXT GOAL (ONE QUESTION ONLY): Acknowledge their $${intake.debtAmount} balance briefly, then ask ONLY: "${credQ}" (let them know it is totally fine if they are not sure).`;
     case 'papers':
-      return `NEXT GOAL (ONE QUESTION ONLY): Acknowledge briefly, then ask ONLY: "${papersQ}" Do NOT ask personal vs business yet.`;
-    case 'paymentPreference':
-      return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Can you handle a one-time flat fee, or would a monthly payment option work better for you?" Do NOT ask for contact info yet.';
+      return `NEXT GOAL (ONE QUESTION ONLY): Acknowledge briefly, then ask ONLY: "${papersQ}" NEVER say "served with a summons". Do NOT ask personal vs business yet.`;
     case 'declinedCsdLate':
       return 'MANDATORY DECLINE: The lawsuit is under $7,000 and papers were handed over more than 30 days ago. Explicitly decline lawsuit defense using this exact policy: "Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly." NEVER offer AFS or any workaround, and NEVER refer to an outside company or Extension 735.';
     case 'declinedPreLitPersonal':
@@ -1086,7 +1038,6 @@ export async function runHybridSignupChat(
     `- debtType: "PERSONAL" | "Business (LLC, Corp, Trust)"`,
     `- servedDaysBucket: "under_30" | "exact_30" | "over_30" | "none" | "unknown"`,
     `- priorNotice: "yes" | "no" | "unknown"`,
-    `- paymentPreference: "Flat fee upfront" | "Monthly payment option" | "Show both flat fee and monthly options"`,
     `- lawsuitState: US state name (only if explicitly mentioned)`,
     `- additionalInfo: brief note summarizing timing/situation details`,
     `- firstName, lastName, phone (10 digits), email`,
@@ -1139,14 +1090,6 @@ export async function runHybridSignupChat(
         ) {
           delete aiExtracted.additionalInfo;
         }
-        if (
-          stageBefore !== 'paymentPreference' &&
-          aiExtracted.paymentPreference &&
-          !/\b(flat|monthly|month|pay later|payment|upfront|both|mensual|tarifa fija|contado|ambas)\b/i.test(message)
-        ) {
-          delete aiExtracted.paymentPreference;
-        }
-
         const combinedExtracted: Partial<SignupIntake> = { ...preExtracted, ...aiExtracted };
         if (preExtracted.phone && !combinedExtracted.phone) combinedExtracted.phone = preExtracted.phone;
         if (preExtracted.email && !combinedExtracted.email) combinedExtracted.email = preExtracted.email;
@@ -1159,7 +1102,11 @@ export async function runHybridSignupChat(
         const serviceHint = inferServiceHint(merged);
 
         let replyText = humanizeReply(parsed.reply);
-        // Hard compliance guardrails on terminal/decline/review states
+        // Hard compliance & stage-sync guardrails:
+        // 1) Terminal / decline / review states always use exact policy copy
+        // 2) If LLM extracted extra fields that jumped past nextStagePreview, sync text to nextStage so text ALWAYS matches the buttons below!
+        // 3) Never let legal jargon ("served with the summons") or two questions in one turn slip through
+        const questionCount = (replyText.match(/\?/g) || []).length;
         if (nextStage === 'declinedCsdLate') {
           replyText = deterministicFallbackReply(locale, 'declinedCsdLate', merged);
         } else if (nextStage === 'declinedPreLitPersonal') {
@@ -1168,10 +1115,16 @@ export async function runHybridSignupChat(
           replyText = deterministicFallbackReply(locale, 'staffReviewCsdBoundary', merged);
         } else if (nextStage === 'attorneyReviewM2v') {
           replyText = deterministicFallbackReply(locale, 'attorneyReviewM2v', merged);
+        } else if (nextStage !== nextStagePreview) {
+          replyText = deterministicFallbackReply(locale, nextStage, merged);
         } else if (nextStage === 'readyForQuote' && replyText.includes('?')) {
           replyText = deterministicFallbackReply(locale, 'readyForQuote', merged);
+        } else if (nextStage === 'contactInfo' && replyText.includes('?')) {
+          replyText = deterministicFallbackReply(locale, 'contactInfo', merged);
+        } else if (questionCount > 1 || /served with (?:a|the) summons/i.test(replyText)) {
+          replyText = deterministicFallbackReply(locale, nextStage, merged);
         } else if (
-          ['amount', 'creditor', 'papers', 'debtType', 'paymentPreference'].includes(nextStage) &&
+          ['amount', 'creditor', 'papers', 'debtType'].includes(nextStage) &&
           !replyText.includes('?')
         ) {
           const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);

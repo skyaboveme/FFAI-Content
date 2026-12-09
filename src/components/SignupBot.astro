@@ -505,11 +505,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       } else if (state.stage === 'contactInfo') {
         pct = 82;
         stepNum = 2;
-      } else if (state.stage === 'paymentPreference') {
-        pct = 70;
-        stepNum = 1;
       } else if (state.stage === 'debtType') {
-        pct = 58;
+        pct = 66;
         stepNum = 1;
       } else if (state.stage === 'papers' || state.stage === 'caseDetails') {
         pct = 46;
@@ -698,7 +695,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         };
       }
 
-      if (state.stage === 'issue' || state.stage === 'papers' || state.stage === 'debtType' || state.stage === 'paymentPreference' || state.stage === 'contactInfo') {
+      if (state.stage === 'issue' || state.stage === 'papers' || state.stage === 'debtType' || state.stage === 'contactInfo') {
         return { label: '', items: [], more: [] };
       }
 
@@ -789,10 +786,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : 'Reply yes, no, or when legal papers were handed over...';
         case 'debtType':
           return isEs ? "Escriba 'Personal' o 'Negocio'..." : "Type 'Personal' or 'Business'...";
-        case 'paymentPreference':
-          return isEs
-            ? 'Tarifa fija, pagos mensuales o ambas opciones...'
-            : 'Flat fee, monthly payments, or show both...';
         case 'contactInfo':
           return isEs
             ? 'Complete el formulario arriba o hágale una pregunta a Hope...'
@@ -2229,22 +2222,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : [
                 { label: 'Personal debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
                 { label: 'Business debt (LLC / Corp)', value: 'It is a business debt', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-              ];
-        return;
-      }
-      if (!i.paymentPreference) {
-        state.stage = 'paymentPreference';
-        state.quickReplies =
-          state.lang === 'es'
-            ? [
-                { label: 'Puedo pagar una tarifa fija', value: 'Puedo pagar una tarifa fija de contado', patch: { paymentPreference: 'Flat fee upfront' } },
-                { label: 'Prefiero pagos mensuales', value: 'Una opción de pagos mensuales me funciona mejor', patch: { paymentPreference: 'Monthly payment option' } },
-                { label: 'Muéstrame ambas opciones', value: 'Quisiera ver ambas opciones, tarifa fija y mensual', patch: { paymentPreference: 'Show both flat fee and monthly options' } },
-              ]
-            : [
-                { label: 'I can handle a flat fee', value: 'I can handle a one-time flat fee', patch: { paymentPreference: 'Flat fee upfront' } },
-                { label: 'Monthly payment option works better', value: 'A monthly payment option would work better for me', patch: { paymentPreference: 'Monthly payment option' } },
-                { label: 'Show me both options', value: 'Please show me both the flat fee and monthly payment options', patch: { paymentPreference: 'Show both flat fee and monthly options' } },
               ];
         return;
       }
