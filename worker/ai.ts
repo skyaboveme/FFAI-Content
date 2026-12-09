@@ -1438,22 +1438,199 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
   }
 }
 
-function deterministicFallbackReply(locale: Locale, stage: ConversationStage, intake: SignupIntake): string {
+function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): string {
+  const isEs = locale === 'es';
+  const action = (intake.debtCollectorAction || '').toLowerCase();
+
+  if (isEs) {
+    if (action.includes('wage garnishment')) {
+      return 'Lamento mucho que le estén descontando de su cheque, sé lo pesado que es ver eso. Respire tranquilo, llegó al lugar indicado. Nuestros abogados en California manejan embargos de salario todos los días, así que permítame hacerle unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
+    }
+    if (action.includes('bank levy')) {
+      return 'Lamento mucho que le hayan congelado o tomado dinero de su cuenta bancaria, sé el estrés que eso causa. Llegó al lugar indicado. Nuestros abogados en California manejan embargos bancarios todos los días, y con unas preguntas rápidas puedo ver de inmediato cómo podemos ayudarle. ¿Le parece bien?';
+    }
+    if (action.includes('lien')) {
+      return 'Sé lo frustrante que es descubrir un gravamen en su propiedad, especialmente si está intentando vender o refinanciar. Llegó al lugar indicado. Permítame hacerle unas preguntas rápidas para ver cómo nuestros abogados en California pueden ayudarle a resolverlo. ¿Le parece bien?';
+    }
+    if (action.includes('vacate')) {
+      return 'Enterarse de una sentencia de una demanda que ni siquiera sabía que existía es muy frustrante, qué bueno que nos contactó. Permítame hacerle unas preguntas rápidas para que nuestros abogados en California revisen qué pasó y qué opciones tiene. ¿Le parece bien?';
+    }
+    if (action.includes('business debt')) {
+      return 'Qué bueno que nos contactó a tiempo, actuar antes de una demanda suele ser lo más inteligente con una deuda comercial. Permítame hacerle unas preguntas rápidas para ver cómo nuestros abogados en California pueden negociar esto por usted. ¿Le parece bien?';
+    }
+    return 'Lamento que le hayan entregado papeles de una demanda, sé lo estresante que se siente eso. Respire tranquilo, llegó al lugar indicado. Nuestros abogados en California defienden demandas de deudas todos los días, así que le haré unas preguntas rápidas para ver cómo protegerlo (y si no somos la opción adecuada, con gusto le oriento). ¿Le parece bien?';
+  }
+
+  if (action.includes('wage garnishment')) {
+    return "I'm really sorry they're taking money out of your paycheck, I know how hard that hits. Take a breath, you're in the right place. Our California attorneys handle wage garnishments every day, so let me ask a few quick questions to see what options we have for you. Sound good?";
+  }
+  if (action.includes('bank levy')) {
+    return "I'm really sorry you're dealing with a frozen bank account, I know how stressful that is. You're in the right place. Our California attorneys deal with bank levies every day, and a few quick questions will tell me right away how we can help. Sound good?";
+  }
+  if (action.includes('lien')) {
+    return "Finding a judgment lien on your property is stressful, especially if you're trying to sell or refinance. You're in the right place. Let me ask a few quick questions so I can see how our California attorneys can help clear it up. Sound good?";
+  }
+  if (action.includes('vacate')) {
+    return "Finding out about a court judgment you never even knew existed is so frustrating, and I'm glad you reached out. Let me run through a few quick questions so our California attorneys can look at what happened and see what options you have. Sound good?";
+  }
+  if (action.includes('business debt')) {
+    return "I'm glad you reached out early, that's honestly the smartest move with business debt. Let me ask a few quick questions to see how our California attorneys can step in and negotiate this for you. Sound good?";
+  }
+  return "I'm sorry you got handed lawsuit papers, I know how stressful that feels. Take a breath though, you're in the right place. Our California attorneys defend debt lawsuits every day, so I'll ask a few quick questions to see how we can protect you (and if we aren't the right fit, I'll point you in the right direction). Sound good?";
+}
+
+function isInvitingToAskQuestion(message: string): boolean {
+  const lower = message.trim().toLowerCase();
+  if (!lower || lower.includes('?')) return false;
+  return /^(i have a (quick )?question( first| about (the|your) firm( first)?| before.*)?|i have a concern.*|i have another concern.*|can i ask a (quick )?question|tengo una pregunta( r[aá]pida)?( primero| sobre.*| antes.*)?|tengo una duda.*)$/i.test(
+    lower
+  );
+}
+
+function buildInviteQuestionReply(stage: ConversationStage, locale: Locale): string {
+  const isEs = locale === 'es';
+  if (isEs) {
+    switch (stage) {
+      case 'firmIntro':
+        return 'Con mucho gusto le cuento lo que necesite saber sobre The Fullman Firm. ¿Qué pregunta tiene?';
+      case 'solutionPitch':
+        return 'Claro, pregunte con toda confianza antes de seguir. ¿Qué duda le surgió?';
+      case 'feeFraming':
+        return 'Por supuesto, pregúnteme lo que necesite antes de ver números. ¿Cuál es su duda?';
+      default:
+        return 'Claro que sí, adelante. ¿Qué pregunta tiene?';
+    }
+  }
+  switch (stage) {
+    case 'firmIntro':
+      return 'Happy to answer anything about The Fullman Firm. What would you like to know?';
+    case 'solutionPitch':
+      return 'Of course, ask away. What question came to mind?';
+    case 'feeFraming':
+      return "Totally fair, ask me anything before we look at numbers. What's on your mind?";
+    default:
+      return "Of course, go right ahead. What's on your mind?";
+  }
+}
+
+function buildFallbackQaReply(
+  message: string,
+  stage: ConversationStage,
+  intake: SignupIntake,
+  locale: Locale
+): string | null {
+  const lower = message.trim().toLowerCase();
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
+  const isM2v = serviceHint === 'M2V_REVIEW';
+  const nextCheck =
+    stage === 'permission'
+      ? isEs
+        ? '¿Le gustaría que empecemos con esas preguntas rápidas ahora?'
+        : 'Ready to run through a few quick questions so I can check your options?'
+      : stage === 'firmIntro'
+        ? isEs
+          ? '¿Le gustaría que le explique cómo manejan nuestros abogados un caso como el suyo?'
+          : 'Would you like me to walk through how our attorneys handle cases like yours?'
+        : stage === 'solutionPitch'
+          ? isM2v
+            ? isEs
+              ? '¿Le gustaría ver los siguientes pasos para que un abogado revise su caso?'
+              : 'Would you like to see the next steps so an attorney can review your case?'
+            : isEs
+              ? '¿Le gustaría que le explique cómo funcionan nuestros honorarios?'
+              : 'Would you like to hear how our flat-fee pricing works?'
+          : stage === 'feeFraming'
+            ? isEs
+              ? '¿Quiere ver su cotización exacta y las opciones mensuales?'
+              : 'Want to see your exact flat-fee quote and monthly options?'
+            : canonicalQuestionForStage(stage, intake, locale);
+
+  // Common real-world prospect questions answered organically even when Workers AI is in fallback
+  if (/\b(monthly|payment plan|pay later|affirm|credit|afford|expensive|mensual|plan de pago|cr[eé]dito|caro)\b/i.test(lower)) {
+    const ans = isEs
+      ? 'Sí ofrecemos opciones accesibles: además del pago único con tarifa fija, contamos con un plan del despacho a 3 meses (empezando con el primer pago) y financiamiento mensual mediante LawPay Pay Later.'
+      : 'Yes, we keep it manageable: besides a one-time flat fee, we offer a 3-month firm payment plan (getting started with the first payment) as well as longer monthly options through LawPay Pay Later.';
+    return `${ans} ${nextCheck}`;
+  }
+  if (/\b(how much|cost|price|fee|fees|charge|cu[aá]nto cuesta|precio|costo|honorarios|tarifa)\b/i.test(lower)) {
+    const ans = isM2v
+      ? isEs
+        ? 'Como nunca le notificaron antes de la sentencia, un abogado primero revisa su expediente antes de confirmar elegibilidad o cotizar cualquier honorario.'
+        : 'Because you did not know about the lawsuit beforehand, one of our attorneys reviews the court record first before confirming eligibility or quoting any fee.'
+      : isEs
+        ? 'Trabajamos con tarifas fijas transparentes según el monto reclamado (sin cargos por hora), y para demandas menores de $7,000 dentro de 30 días tenemos nuestro programa de $199 (o $299 para Reclamo de Exención por embargo salarial menor de $7,000).'
+        : 'We charge a clear flat fee based on the amount claimed with no hourly billing, and for qualifying cases under $7,000 we have our $199 Collection Self-Defense program (or $299 Claim of Exemption for wage garnishments).';
+    return `${ans} ${nextCheck}`;
+  }
+  if (/\b(court|appear|go to court|virtual|office|located|where are you|in person|corte|audiencia|oficina|d[oó]nde est[aá]n)\b/i.test(lower)) {
+    const ans = isEs
+      ? 'Manejamos todo 100% de forma virtual en los 58 condados de California (nuestras oficinas están en Santa Ana y Elk Grove), y con representación completa nuestros abogados se encargan de las audiencias de rutina por usted.'
+      : 'Everything is handled 100% virtually across all 58 California counties (our offices are in Santa Ana and Elk Grove), and with full attorney representation we handle routine court appearances for you.';
+    return `${ans} ${nextCheck}`;
+  }
+  if (/\b(dismiss|guarantee|win|how much.*save|percentage|desestim|garant|ganar|ahorr)\b/i.test(lower)) {
+    const ans = isEs
+      ? 'Cada caso es diferente, así que nunca prometemos una desestimación ni un porcentaje fijo antes de revisar las pruebas del acreedor. Lo que sí hacemos es presentar su Respuesta para bloquear un fallo por rebeldía, exigir pruebas y pelear por el mejor resultado posible.'
+      : 'Every case is different, so we can never promise a dismissal or a specific discount upfront. What we do is file your Answer to block a default judgment, demand their proof through Discovery, and fight for the strongest outcome available.';
+    return `${ans} ${nextCheck}`;
+  }
+  if (/\b(stop.*garnish|stop.*levy|how fast|how long|detener.*embargo|cu[aá]nto tiempo)\b/i.test(lower)) {
+    const ans = isEs
+      ? 'Para ser completamente transparentes, contratarnos no detiene un embargo de la noche a la mañana; un embargo se detiene al cerrar un acuerdo, ganar un Reclamo de Exención o anular la sentencia. En cuanto firma, asignamos abogado y administrador de caso en un día hábil para actuar rápido.'
+      : 'To be upfront, hiring us does not automatically stop a garnishment or levy overnight; it stops once a settlement is finalized, a Claim of Exemption is granted, or a Motion to Vacate succeeds. Once you sign up, we assign your attorney and case manager within one business day to move fast.';
+    return `${ans} ${nextCheck}`;
+  }
+  if (/\b(attorney|lawyer|real|reviews|experience|how long.*business|who are you|ai|bot|abogado|rese[nñ]as|experiencia)\b/i.test(lower)) {
+    const ans = isEs
+      ? 'Soy Hope, la asistente virtual de The Fullman Firm, un despacho de defensa de deudas en California fundado en 2005 (más de 20 años de experiencia y más de 558 reseñas de 5 estrellas). Al contratarnos, un abogado licenciado en California (Adam Fullman, Christopher Peters o Sam Dehbozorgi) y un administrador de caso llevan su caso directamente.'
+      : "I'm Hope, The Fullman Firm's AI intake assistant. The firm has been defending Californians against debt collectors since 2005 with over 558 verified 5-star reviews, and once retained, a licensed California attorney (Adam Fullman, Christopher Peters, or Sam Dehbozorgi) and dedicated case manager handle your case.";
+    return `${ans} ${nextCheck}`;
+  }
+
+  // Generic natural answer when staying on the same stage so we NEVER repeat the previous pitch verbatim
+  const generic = isEs
+    ? 'Buena pregunta. Para darle una respuesta exacta según su caso en California (sin adivinar), ayuda mucho conocer primero un par de datos básicos, o también puede hablar directo con nuestro equipo al 877-227-2872.'
+    : 'That is a great question. To give you an accurate answer tailored to your California case without guessing, it helps to grab a couple quick details first (or you can always call our team directly at 877-227-2872).';
+  return `${generic} ${nextCheck}`;
+}
+
+function deterministicFallbackReply(
+  locale: Locale,
+  stage: ConversationStage,
+  intake: SignupIntake,
+  stageBefore?: ConversationStage,
+  userMessage?: string
+): string {
+  const isEs = locale === 'es';
+  const serviceHint = inferServiceHint(intake);
+
+  // Never repeat a stage pitch verbatim if the visitor asked a question or clicked "I have a quick question first"!
+  if (
+    stageBefore &&
+    stageBefore === stage &&
+    ['permission', 'firmIntro', 'solutionPitch', 'feeFraming'].includes(stage) &&
+    userMessage
+  ) {
+    if (isInvitingToAskQuestion(userMessage)) {
+      return buildInviteQuestionReply(stage, locale);
+    }
+    const qaReply = buildFallbackQaReply(userMessage, stage, intake, locale);
+    if (qaReply) return qaReply;
+  }
 
   if (isEs) {
     switch (stage) {
       case 'issue':
         return '¿Cómo pueden ayudarle hoy nuestros abogados de defensa de deudas?';
       case 'permission':
-        return 'La buena noticia es que llegó al lugar indicado. Somos un despacho de abogados en California que ayuda a personas exactamente con este tipo de situaciones. Le haré unas preguntas rápidas para saber de inmediato si podemos ayudarle, y si no podemos asistirle directamente, haré lo posible por orientarle. ¿Le parece bien?';
+        return buildOrganicPermissionReply(intake, 'es');
       case 'debtType':
         return 'Con gusto reviso si podemos ayudarle. ¿Esta deuda es personal o de un negocio?';
       case 'amount':
         return isJudgmentAction(intake.debtCollectorAction || '')
-          ? 'Perfecto, empecemos. ¿Más o menos cuál es el monto total de la sentencia?'
-          : 'Perfecto, empecemos. ¿Más o menos cuánto dicen que usted debe?';
+          ? 'Perfecto. ¿Más o menos cuál es el monto total de la sentencia?'
+          : 'Perfecto. ¿Más o menos cuánto dicen que usted debe?';
       case 'creditor':
         return `Gracias por ese dato. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'papers':
@@ -1488,13 +1665,13 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
     case 'issue':
       return 'How can our debt defense attorneys help you today?';
     case 'permission':
-      return "Okay, the good news is that you're in the right place. We're a California law firm that helps people with exactly these kinds of issues. I'll ask you a few quick questions so I can figure out right away if we can help, and if we can't assist directly, I'll do my best to point you in the right direction. How does that sound?";
+      return buildOrganicPermissionReply(intake, 'en');
     case 'debtType':
       return 'I would be glad to see how we can help. Is this a personal debt or a business debt?';
     case 'amount':
       return isJudgmentAction(intake.debtCollectorAction || '')
-        ? 'Great, let us get started. About how much is the total judgment balance?'
-        : 'Great, let us get started. About how much do they say you owe?';
+        ? 'Got it. About how much is the total judgment balance?'
+        : 'Got it. About how much do they say you owe?';
     case 'creditor':
       return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'papers':
@@ -1546,9 +1723,9 @@ function stageInstructionForPrompt(
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly in plain language what is happening today (lawsuit papers, paycheck garnishment, bank levy, property lien, judgment they never knew about, or business debt negotiation).';
     case 'permission':
       if (stageBefore === 'permission') {
-        return 'NEXT GOAL (SALES SCRIPT STEP 3 - QUESTION BEFORE QUALIFYING, ONE QUESTION ONLY): The visitor asked a question or said they have a question before starting. Answer their question concisely and warmly in 1 to 2 short sentences using the Retrieved Firm Knowledge (or invite them to ask if they just said "I have a quick question first"), then end with ONE gentle check-in question like "Ready to run through a few quick questions so I can see how we can help?"';
+        return 'NEXT GOAL (SALES SCRIPT STEP 3 - QUESTION BEFORE QUALIFYING, ONE QUESTION ONLY): The visitor asked a question or said they have a question before starting. NEVER repeat your previous welcome or "We are a California law firm..." line! Sound completely human and conversational: if they just said "I have a quick question first", warmly invite them to ask ("Of course, go right ahead. What is on your mind?"). If they asked an actual question, answer it naturally in 1 to 2 short sentences using the Retrieved Firm Knowledge, then end with ONE light check-in question like "Ready to run through a few quick questions now?"';
       }
-      return `NEXT GOAL (SALES SCRIPT STEP 3 - REASSURANCE & PERMISSION TO QUALIFY, ONE QUESTION ONLY): Do NOT ask for the dollar amount or creditor yet! Follow The Fullman Firm Sales Intake Script Step 3 closely: briefly validate their situation (${intake.debtCollectorAction}), tell them the good news is they are in the right place and we are a California law firm that helps people with exactly these kinds of issues, explain that you will ask a few quick questions to figure out right away if we can help (and if we cannot assist directly, you will do your best to point them in the right direction), and end with ONLY: "How does that sound?"`;
+      return `NEXT GOAL (SALES SCRIPT STEP 3 - REASSURANCE & PERMISSION TO QUALIFY, ONE QUESTION ONLY): Do NOT ask for the dollar amount or creditor yet! Speak like a warm, real human (NOT a canned script): briefly empathize specifically with what they shared (${intake.debtCollectorAction}), reassure them they are in the right place and our California attorneys handle this every day, let them know you will ask a few quick questions to see how we can help (and point them in the right direction if not), and end with ONE natural check-in like "Sound good?"`;
     case 'debtType':
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Is this a personal debt or a business debt?" (Remember: pre-litigation business debt qualifies for ANDS; pre-litigation personal debt is outside scope).';
     case 'amount':
@@ -1670,6 +1847,32 @@ export async function runHybridSignupChat(
     };
   }
 
+  // Instant warm human handoff when visitor clicks "I have a quick question first" / "I have a question first"
+  if (
+    ['permission', 'firmIntro', 'solutionPitch', 'feeFraming'].includes(stageBefore) &&
+    isInvitingToAskQuestion(message)
+  ) {
+    const allStageChips = getQuickRepliesForStage(stageBefore, intake, locale);
+    const continueOnlyChips = allStageChips.filter((c) => Boolean(c.patch));
+    return {
+      reply: buildInviteQuestionReply(stageBefore, locale),
+      extracted: {},
+      stage: stageBefore,
+      nextStep: stageBefore,
+      serviceCodeHint: inferServiceHint(intake),
+      readyForQuote: false,
+      underMinimum: false,
+      outsideCalifornia: false,
+      isDeclined: false,
+      requiresAttorneyReview: false,
+      isDebtBuyer: isDebtBuyerCreditor(intake.creditor),
+      quickReplies: continueOnlyChips,
+      showCreditorHelper: false,
+      ragSources: [],
+      modelUsed: 'conversational-qa',
+    };
+  }
+
   const preExtracted = extractDeterministicFields(message, intake, stageBefore, creditors, triageKind);
   const preMerged: SignupIntake = { lawsuitState: 'California', ...intake, ...preExtracted };
   const candidateCreditors = stageBefore === 'contactInfo' ? [] : findMatchingCreditors(message, creditors);
@@ -1685,8 +1888,8 @@ export async function runHybridSignupChat(
   ]
     .filter(Boolean)
     .join(' ');
-  const ragHits = await searchKnowledge(env, ragQuery, { topK: 5 });
-  const ragBlock = formatRagContextForPrompt(ragHits, 4800);
+  const ragHits = await searchKnowledge(env, ragQuery, { topK: 4 });
+  const ragBlock = formatRagContextForPrompt(ragHits, 2600);
   const ragSources = Array.from(new Set(ragHits.map((h) => h.source_url || h.source_name).filter(Boolean)));
 
   const systemPrompt = [
@@ -1748,8 +1951,8 @@ export async function runHybridSignupChat(
   ];
 
   const models = [
-    '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     '@cf/meta/llama-3.1-8b-instruct-fast',
+    '@cf/meta/llama-3.2-3b-instruct',
     '@cf/meta/llama-3.1-8b-instruct',
   ];
 
@@ -1841,7 +2044,7 @@ export async function runHybridSignupChat(
         } else if (nextStage === 'attorneyReviewM2v') {
           replyText = deterministicFallbackReply(locale, 'attorneyReviewM2v', merged);
         } else if (hasUnsafeComplianceText || hasIllegalSavingsBonus || hasIllegalM2vFee) {
-          replyText = deterministicFallbackReply(locale, nextStage, merged);
+          replyText = deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
         } else if (nextStage === 'readyForQuote') {
           replyText = answerOnly && !replyText.includes('?') ? replyText : deterministicFallbackReply(locale, 'readyForQuote', merged);
         } else if (nextStage === 'contactInfo') {
@@ -1872,16 +2075,16 @@ export async function runHybridSignupChat(
           } else if (questionCount !== 1) {
             replyText = answerOnly
               ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
-              : deterministicFallbackReply(locale, nextStage, merged);
+              : deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
           }
         } else if (nextStage === 'permission') {
           const requiredQ = canonicalQuestionForStage('permission', merged, locale);
           if (nextStage !== nextStagePreview) {
-            replyText = deterministicFallbackReply(locale, 'permission', merged);
+            replyText = deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
           } else if (questionCount !== 1) {
             replyText = answerOnly
               ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
-              : deterministicFallbackReply(locale, 'permission', merged);
+              : deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
           }
         } else if (['amount', 'creditor', 'papers', 'debtType'].includes(nextStage)) {
           const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
@@ -1904,7 +2107,16 @@ export async function runHybridSignupChat(
             }
           }
         } else if (nextStage !== nextStagePreview || questionCount > 1) {
-          replyText = deterministicFallbackReply(locale, nextStage, merged);
+          replyText = deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
+        }
+
+        // Anti-repeat guard: never echo the exact same assistant opening twice in a row
+        const lastAssistant = [...history].reverse().find((t) => t.role === 'assistant')?.content || '';
+        if (
+          lastAssistant &&
+          replyText.trim().slice(0, 48).toLowerCase() === lastAssistant.trim().slice(0, 48).toLowerCase()
+        ) {
+          replyText = deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
         }
 
         return {
@@ -1934,7 +2146,7 @@ export async function runHybridSignupChat(
   const nextStage = getConversationStage(fallbackMerged);
   const serviceHint = inferServiceHint(fallbackMerged);
   return {
-    reply: deterministicFallbackReply(locale, nextStage, fallbackMerged),
+    reply: deterministicFallbackReply(locale, nextStage, fallbackMerged, stageBefore, message),
     extracted: preExtracted,
     stage: nextStage,
     nextStep: nextStage === 'readyForQuote' ? 'quote' : nextStage,
