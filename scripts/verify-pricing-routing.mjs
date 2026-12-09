@@ -159,6 +159,16 @@ const tests = [
       assert.equal(q.isSelfRepresented, true);
     },
   },
+  {
+    name: '15. Outside California (Texas) -> explicitly declined (OUTSIDE_CA)',
+    intake: { debtCollectorAction: 'Sent me a new lawsuit (Summons)', debtAmount: 15000, debtType: 'PERSONAL', lawsuitState: 'Texas' },
+    check: (q) => {
+      assert.equal(q.qualified, false);
+      assert.equal(q.status, 'declined');
+      assert.equal(q.serviceCode, 'OUTSIDE_CA');
+      assert.equal(q.lawpayUrl, null);
+    },
+  },
 ];
 
 let passed = 0;

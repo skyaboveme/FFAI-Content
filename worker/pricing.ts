@@ -267,21 +267,25 @@ export function calculateQuote(
         ? 'property_lien_or_escrow'
         : null;
 
-  // Rule 1: California-focused practice; route out-of-state matters to staff screening
+  // Rule 1: California-only practice — client must be in California or the debt/lawsuit must originate in California
   if (state !== 'california' && state !== 'ca') {
     return {
       qualified: false,
       disqualificationReason: 'outside_california',
-      status: 'manual_review',
+      status: 'declined',
       serviceCode: 'OUTSIDE_CA',
-      serviceLabel: 'Outside California (Staff Screening)',
-      serviceLabelEs: 'Fuera de California (Revisión de Personal)',
+      serviceLabel: 'Outside California — Unable to Assist',
+      serviceLabelEs: 'Fuera de California — No Podemos Asistir',
       isSelfRepresented: false,
       reviewFlag: 'outside_california',
       urgencyFlag,
       paymentPlanNote: null,
       savingsBonusApplies: false,
       savingsBonusNeedsConfirm: false,
+      declineMessage:
+        'We can only work with clients who are in California or whose debt or lawsuit originated in California. Since neither you nor the debt is in California, we are unable to take your case. We recommend contacting a licensed debt defense attorney or County Bar Association in your state.',
+      declineMessageEs:
+        'Solo podemos trabajar con clientes que se encuentran en California o cuya deuda o demanda se originó en California. Como ni usted ni la deuda están en California, no podemos tomar su caso. Le recomendamos contactar a un abogado de defensa de deudas o al colegio de abogados en su estado.',
       flatFee: 0,
       businessSurcharge: 0,
       installmentFee: 0,

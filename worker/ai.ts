@@ -28,6 +28,7 @@ export interface QuickReplyChip {
 export type ConversationStage =
   | 'issue'
   | 'permission'
+  | 'california'
   | 'debtType'
   | 'amount'
   | 'creditor'
@@ -263,6 +264,14 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   // (Auto-bypassed if visitor already volunteered their dollar amount or contact info upfront)
   if (!intake.permissionConfirmed && !hasAmount && !hasContact) {
     return 'permission';
+  }
+
+  // Mandatory California eligibility gate: client must be in California or the debt/case must originate in California
+  const hasLaterProgress = Boolean(
+    hasCreditor || hasDetails || intake.firmIntroShown || intake.solutionExplained || intake.feeExplained || hasContact
+  );
+  if (!intake.californiaConfirmed && !hasLaterProgress) {
+    return 'california';
   }
 
   // Branch A: Pre-litigation (no lawsuit or judgment yet) -> ask personal vs business FIRST per §3.4
@@ -851,13 +860,51 @@ function extractDeterministicFields(
     }
   }
 
-  // 9. Non-California state detection (ignore if user also explicitly says it's a California case/judgment)
-  if (!/\bcalifornia\b/i.test(lower)) {
+  // 9. California vs Non-California jurisdiction detection
+  const mentionsCaliforniaLocation =
+    /\b(california|cali|socal|norcal|bay area|los angeles|orange county|san diego|sacramento|san francisco|san jose|riverside|san bernardino|fresno|bakersfield|oakland|long beach|santa ana|anaheim|irvine|elk grove|alameda|contra costa|ventura|santa clara|san mateo|santa barbara|monterey|stockton|modesto|pasadena|glendale|torrance|pomona|chula vista|huntington beach|fontana|oxnard|oceanside|in ca\b|from ca\b)\b/i.test(
+      lower
+    );
+  const negatesCalifornia =
+    /\b(not in california|outside(?: of)? california|out of state|another state|different state|neither|don'?t live in california|do not live in california|never lived in california|no estoy en california|fuera de california|otro estado|ni uno)\b/i.test(
+      lower
+    );
+  const NON_CA_ABBR_RE =
+    /\b(al|ak|az|ar|co|ct|de|dc|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|ma|mi|mn|ms|mo|mt|ne|nv|nh|nj|nm|ny|nc|nd|oh|ok|or|pa|ri|sc|sd|tn|tx|ut|vt|va|wa|wv|wi|wy)\b/i;
+
+  if (mentionsCaliforniaLocation && !negatesCalifornia) {
+    out.californiaConfirmed = true;
+    out.lawsuitState = 'California';
+  } else if (negatesCalifornia) {
+    out.lawsuitState = 'Outside California';
+  } else {
+    let matchedNonCa: string | null = null;
     for (const st of NON_CA_STATES) {
-      const re = new RegExp(`\\b(in|from|filed in|live in)\\s+${st}\\b`, 'i');
+      const re =
+        currentStage === 'california'
+          ? new RegExp(`\\b${st}\\b`, 'i')
+          : new RegExp(`\\b(in|from|live in|living in|moved to|filed in|based in|sued in|debt in|judgment in|state of|en|de|vivo en)\\s+${st}\\b`, 'i');
       if (re.test(lower)) {
-        out.lawsuitState = st.replace(/\b\w/g, (ch) => ch.toUpperCase());
+        matchedNonCa = st.replace(/\b\w/g, (ch) => ch.toUpperCase());
         break;
+      }
+    }
+    if (matchedNonCa) {
+      out.lawsuitState = matchedNonCa;
+    } else if (currentStage === 'california') {
+      if (
+        /^(no|nope|nah|neither|none|not in ca|no es en california)\b/i.test(lower) ||
+        (NON_CA_ABBR_RE.test(lower) && !/\b(yes|yeah|yep|si|sí|ca|california|la)\b/i.test(lower))
+      ) {
+        out.lawsuitState = 'Outside California';
+      } else if (
+        /\b(yes|yeah|yea|yep|yup|ca|cali|california|both|i am|i do|i live here|here|originated|si|sí|claro|aqu[ií]|ambos)\b/i.test(
+          lower
+        ) &&
+        !trimmed.includes('?')
+      ) {
+        out.californiaConfirmed = true;
+        out.lawsuitState = 'California';
       }
     }
   }
@@ -1327,6 +1374,10 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
   switch (stage) {
     case 'permission':
       return isEs ? '¿Le parece bien?' : 'How does that sound?';
+    case 'california':
+      return isEs
+        ? '¿Se encuentra usted en California, o esta deuda o demanda se originó en California?'
+        : 'Are you in California, or did this debt or lawsuit originate in California?';
     case 'amount':
       return isJudgmentAction(intake.debtCollectorAction || '')
         ? isEs
@@ -1664,6 +1715,11 @@ function deterministicFallbackReply(
         return '¿Cómo pueden ayudarle hoy nuestros abogados de defensa de deudas?';
       case 'permission':
         return buildOrganicPermissionReply(intake, 'es');
+      case 'california':
+        if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+          return `Lamento que esté lidiando con este asunto de $${Math.round(intake.debtAmount).toLocaleString('en-US')}. Primera pregunta rápida para confirmar que podemos ayudarle: ¿se encuentra usted en California, o esta deuda o demanda se originó en California?`;
+        }
+        return 'Primera pregunta rápida para confirmar que podemos ayudarle: ¿se encuentra usted en California, o esta deuda o demanda se originó en California?';
       case 'debtType':
         return 'Con gusto reviso si podemos ayudarle. ¿Esta deuda es personal o de un negocio?';
       case 'amount':
@@ -1696,7 +1752,7 @@ function deterministicFallbackReply(
       case 'declinedPreLitPersonal':
         return 'Nos enfocamos en asuntos de deudas personales que ya están en demanda judicial o tienen una sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.';
       case 'outsideCalifornia':
-        return 'Gracias por avisarme. Nuestra práctica maneja casos presentados en California o sentencias de otro estado que hayan sido formalmente domesticadas (registradas) en California. Si su caso no está en California, le recomendamos contactar a un abogado con licencia en ese estado, o llame al 877-227-2872 si no está seguro dónde se presentó.';
+        return 'Gracias por avisarme. Solo podemos trabajar con clientes que se encuentran en California o cuya deuda o demanda se originó en California, por lo que no podemos tomar su caso. Le recomendamos contactar a un abogado de defensa de deudas o al colegio de abogados en su estado.';
       case 'staffReviewCsdBoundary':
         return 'Gracias por compartir esa información. Como el caso está justo en el límite de los 30 días para un saldo menor a $7,000, nuestro equipo revisará su elegibilidad directamente y se comunicará con usted.';
       case 'attorneyReviewM2v':
@@ -1716,6 +1772,11 @@ function deterministicFallbackReply(
       return 'How can our debt defense attorneys help you today?';
     case 'permission':
       return buildOrganicPermissionReply(intake, 'en');
+    case 'california':
+      if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
+        return `I'm sorry you're dealing with a $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue. First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?`;
+      }
+      return 'First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?';
     case 'debtType':
       return 'I would be glad to see how we can help. Is this a personal debt or a business debt?';
     case 'amount':
@@ -1748,7 +1809,7 @@ function deterministicFallbackReply(
     case 'declinedPreLitPersonal':
       return 'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.';
     case 'outsideCalifornia':
-      return "Thanks for letting me know. Our firm handles cases filed in California as well as out-of-state judgments formally domesticated (registered) in California. If your case is only in another state, we recommend contacting an attorney licensed there, or feel free to call 877-227-2872 if you're not sure where your case was filed.";
+      return "Thank you for letting me know. We can only work with clients who are in California or whose debt or lawsuit originated in California, so we're unable to take your case. We recommend contacting a licensed debt defense attorney or your local County Bar Association in your state for help.";
     case 'staffReviewCsdBoundary':
       return 'Thanks for sharing those details. Because your under-$7,000 lawsuit is right on the 30-day mark, our team will confirm eligibility for you and follow up shortly.';
     case 'attorneyReviewM2v':
@@ -1787,6 +1848,8 @@ function stageInstructionForPrompt(
         return 'NEXT GOAL (SALES SCRIPT STEP 3 - QUESTION BEFORE QUALIFYING, ONE QUESTION ONLY): The visitor asked a question or said they have a question before starting. NEVER repeat your previous welcome or "We are a California law firm..." line! Sound completely human and conversational: if they just said "I have a quick question first", warmly invite them to ask ("Of course, go right ahead. What is on your mind?"). If they asked an actual question, answer it naturally in 1 to 2 short sentences using the Retrieved Firm Knowledge, then end with ONE light check-in question like "Ready to run through a few quick questions now?"';
       }
       return `NEXT GOAL (SALES SCRIPT STEP 3 - REASSURANCE & PERMISSION TO QUALIFY, ONE QUESTION ONLY): Do NOT ask for the dollar amount or creditor yet! Speak like a warm, real human (NEVER use generic boilerplate like "helps people with exactly these kinds of issues"): speak specifically to the exact situation they selected (${intake.debtCollectorAction}) and how our California attorneys help with THAT exact problem (follow this tailored tone and substance: "${buildOrganicPermissionReply(intake, locale)}"), let them know you will ask a few quick questions to see how we can help, and end with ONE natural check-in like "Sound good?"`;
+    case 'california':
+      return 'NEXT GOAL (MANDATORY CALIFORNIA CHECK, ONE QUESTION ONLY): Ask ONLY: "First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?" (We can only work with clients who are in California or whose debt/lawsuit originated in California.)';
     case 'debtType':
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Is this a personal debt or a business debt?" (Remember: pre-litigation business debt qualifies for ANDS; pre-litigation personal debt is outside scope).';
     case 'amount':
@@ -1835,7 +1898,7 @@ function stageInstructionForPrompt(
     case 'declinedPreLitPersonal':
       return 'MANDATORY SCOPE DECLINE: This is a pre-litigation personal/consumer debt (no lawsuit or judgment). Politely explain: "We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer." NEVER suggest waiting to be sued.';
     case 'outsideCalifornia':
-      return 'NEXT GOAL: Politely explain that our practice is California-focused, and invite them to call 877-227-2872 if they are unsure where the case is located.';
+      return 'MANDATORY DECLINE: The visitor is not in California and the debt/lawsuit did not originate in California. Politely decline: "Thank you for letting me know. We can only work with clients who are in California or whose debt or lawsuit originated in California, so we are unable to take your case. We recommend contacting a licensed debt defense attorney or your local County Bar Association in your state for help."';
     case 'staffReviewCsdBoundary':
       return 'NEXT GOAL: Do NOT automatically offer CSD or AFS. Let them know their under-$7,000 case at the 30-day mark has been flagged for staff confirmation and someone from our team will follow up.';
     case 'attorneyReviewM2v':
@@ -2069,6 +2132,7 @@ export async function runHybridSignupChat(
         if (intake.priorNotice && stageBefore !== 'papers' && !preExtracted.priorNotice) {
           delete combinedExtracted.priorNotice;
         }
+        if (preExtracted.californiaConfirmed) combinedExtracted.californiaConfirmed = true;
         if (preExtracted.permissionConfirmed) combinedExtracted.permissionConfirmed = true;
         if (preExtracted.firmIntroShown) combinedExtracted.firmIntroShown = true;
         if (preExtracted.solutionExplained) combinedExtracted.solutionExplained = true;
@@ -2118,6 +2182,8 @@ export async function runHybridSignupChat(
           replyText = deterministicFallbackReply(locale, 'staffReviewCsdBoundary', merged);
         } else if (nextStage === 'attorneyReviewM2v') {
           replyText = deterministicFallbackReply(locale, 'attorneyReviewM2v', merged);
+        } else if (nextStage === 'outsideCalifornia') {
+          replyText = deterministicFallbackReply(locale, 'outsideCalifornia', merged);
         } else if (hasUnsafeComplianceText || hasIllegalSavingsBonus || hasIllegalM2vFee) {
           replyText = deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
         } else if (nextStage === 'readyForQuote') {
@@ -2167,16 +2233,17 @@ export async function runHybridSignupChat(
               ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
               : deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
           }
-        } else if (['amount', 'creditor', 'papers', 'debtType'].includes(nextStage)) {
+        } else if (['california', 'amount', 'creditor', 'papers', 'debtType'].includes(nextStage)) {
           const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
           if (nextStage !== nextStagePreview || questionCount !== 1) {
             replyText = answerOnly
               ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
               : deterministicFallbackReply(locale, nextStage, merged);
           } else {
-            // Even when stage matches, ensure the single question aligns with the stage's UI chips
+            // Even when stage matches, ensure the single question aligns with the stage
             const lowerQ = (replyText.match(/[^.!?]*\?/) || [''])[0].toLowerCase();
             const qAligned =
+              (nextStage === 'california' && /california|originat/.test(lowerQ)) ||
               (nextStage === 'amount' && /how much|balance|owe|cu[aá]nto|monto|debe/.test(lowerQ)) ||
               (nextStage === 'creditor' && /who|creditor|collector|company|suing|garnish|lien|qui[eé]n|acreedor|empresa|demand/.test(lowerQ)) ||
               (nextStage === 'papers' && /paper|handed|when|knew|know|notice|papeles|cu[aá]ndo|entregaron|sab[ií]a/.test(lowerQ)) ||
@@ -2209,7 +2276,10 @@ export async function runHybridSignupChat(
           readyForQuote: nextStage === 'readyForQuote',
           underMinimum: false,
           outsideCalifornia: nextStage === 'outsideCalifornia',
-          isDeclined: nextStage === 'declinedCsdLate' || nextStage === 'declinedPreLitPersonal',
+          isDeclined:
+            nextStage === 'declinedCsdLate' ||
+            nextStage === 'declinedPreLitPersonal' ||
+            nextStage === 'outsideCalifornia',
           requiresAttorneyReview: nextStage === 'attorneyReviewM2v' || serviceHint === 'M2V_REVIEW',
           isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
           quickReplies: getQuickRepliesForStage(nextStage, merged, locale),

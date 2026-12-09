@@ -597,7 +597,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     function getContextualChips() {
       const isEs = state.lang === 'es';
-      if (state.quote || state.stage === 'underMinimum' || state.stage === 'outsideCalifornia') {
+      if (state.quote || state.stage === 'underMinimum') {
         return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
       }
 
@@ -705,6 +705,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return isEs
             ? 'Responda sí para comenzar o haga una pregunta primero...'
             : 'Reply yes to get started, or ask Hope a question first...';
+        case 'california':
+          return isEs
+            ? 'Responda sí si está en California o si la deuda se originó en California...'
+            : 'Reply yes if you or the debt is in California, or no if out of state...';
         case 'amount':
           return isEs
             ? 'Más o menos cuánto debe (ej. $12,500)...'
@@ -1200,15 +1204,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         cardEl.innerHTML = `
           <div class="ff-referral-card">
             <div class="ff-referral-title">${
-              state.lang === 'es' ? 'Solo Casos en California' : 'California Cases Only'
+              state.lang === 'es' ? 'Solo Clientes o Deudas en California' : 'California Residents & California Debts Only'
             }</div>
             <p class="ff-referral-sub">${
               state.lang === 'es'
-                ? 'Actualmente solo defendemos demandas de deudas en California. Si tiene dudas, llámenos al 877-227-2872.'
-                : 'We currently only defend debt lawsuits in California. If you are not sure where yours was filed, call us at 877-227-2872.'
+                ? 'Solo podemos trabajar con clientes que se encuentran en California o cuya deuda o demanda se originó en California. Le recomendamos contactar a un abogado de defensa de deudas o al colegio de abogados en su estado.'
+                : 'We can only work with clients who are in California or whose debt or lawsuit originated in California, so we are unable to take out-of-state matters. We recommend reaching out to a licensed debt defense attorney or County Bar Association in your state.'
             }</p>
-            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">${
-              state.lang === 'es' ? 'Llamar al 877-227-2872' : 'Call 877-227-2872'
+            <a class="ff-btn-secondary" style="width:100%;" href="tel:+18772272872">${
+              state.lang === 'es' ? '¿Dudas? 877-227-2872' : 'Questions: 877-227-2872'
             }</a>
           </div>
         `;

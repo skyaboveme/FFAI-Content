@@ -1391,12 +1391,14 @@ const isEs = lang === 'es';
       bodyEl.innerHTML = `
         <div class="ff-wiz-step-panel">
           <h3 class="ff-wiz-step-h3">${
-            isEs ? '¿Esta deuda o demanda es en California?' : 'Is this debt or lawsuit in California?'
+            isEs
+              ? '¿Está usted en California, o esta deuda se originó en California?'
+              : 'Are you in California, or did this debt originate in California?'
           }</h3>
           <p class="ff-wiz-step-lead">${
             isEs
-              ? 'Nuestros abogados cuentan con licencia del Colegio de Abogados de California para defender en los 58 condados.'
-              : 'Our attorneys are licensed by the State Bar of California and defend cases in all 58 California counties.'
+              ? 'Solo podemos trabajar con clientes que viven en California o cuya deuda o demanda se originó en California.'
+              : 'We can only work with clients who are in California or whose debt or lawsuit originated in California.'
           }</p>
           <div class="ff-wiz-option-grid ff-wiz-option-grid-2">
             <button type="button" class="ff-wiz-option-card ${state.intake.lawsuitState === 'California' ? 'is-selected' : ''}" data-ca-ans="yes">
@@ -1404,7 +1406,7 @@ const isEs = lang === 'es';
                 <span class="ff-wiz-opt-icon" aria-hidden="true">✓</span>
                 <span>
                   <span class="ff-wiz-opt-title">${isEs ? 'Sí, en California' : 'Yes, in California'}</span>
-                  <span class="ff-wiz-opt-desc">${isEs ? 'Cualquiera de los 58 condados' : 'Any of the 58 CA counties'}</span>
+                  <span class="ff-wiz-opt-desc">${isEs ? 'Vivo en California o la deuda se originó en California' : "I'm in California or the debt originated in California"}</span>
                 </span>
               </span>
               <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
@@ -1413,8 +1415,8 @@ const isEs = lang === 'es';
               <span class="ff-wiz-opt-left">
                 <span class="ff-wiz-opt-icon" aria-hidden="true">✕</span>
                 <span>
-                  <span class="ff-wiz-opt-title">${isEs ? 'No, otro estado' : 'No, another state'}</span>
-                  <span class="ff-wiz-opt-desc">${isEs ? 'Fuera de California' : 'Outside of California'}</span>
+                  <span class="ff-wiz-opt-title">${isEs ? 'No, fuera de California' : 'No, outside California'}</span>
+                  <span class="ff-wiz-opt-desc">${isEs ? 'Ni yo ni la deuda somos de California' : 'Neither I nor the debt originated in California'}</span>
                 </span>
               </span>
               <span class="ff-wiz-opt-arrow" aria-hidden="true">→</span>
@@ -1912,16 +1914,15 @@ const isEs = lang === 'es';
     if (state.step === 'outsideCa') {
       bodyEl.innerHTML = `
         <div class="ff-wiz-step-panel ff-referral-card">
-          <div class="ff-referral-title">${isEs ? 'Solo Casos en California' : 'California Cases Only'}</div>
+          <div class="ff-referral-title">${
+            isEs ? 'Solo Clientes o Deudas en California' : 'California Residents & California Debts Only'
+          }</div>
           <p class="ff-referral-sub">${
             isEs
-              ? 'Actualmente solo defendemos casos de deudas presentados en California. Si tiene dudas sobre dónde se presentó su caso, llámenos al 877-227-2872.'
-              : 'We currently only defend debt cases in California. If you are unsure where yours was filed, call us at 877-227-2872.'
+              ? 'Solo podemos trabajar con clientes que se encuentran en California o cuya deuda o demanda se originó en California, por lo que no podemos tomar casos fuera de California. Le recomendamos contactar a un abogado de defensa de deudas o al colegio de abogados en su estado.'
+              : 'We can only work with clients who are in California or whose debt or lawsuit originated in California, so we are unable to take out-of-state matters. We recommend contacting a licensed debt defense attorney or County Bar Association in your state.'
           }</p>
-          <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">
-            ${isEs ? 'Llamar al 877-227-2872' : 'Call 877-227-2872'}
-          </a>
-          <button type="button" class="ff-btn-secondary" style="width:100%;margin-top:6px;" data-wiz-back-ca>
+          <button type="button" class="ff-btn-secondary" style="width:100%;" data-wiz-back-ca>
             ${isEs ? '← Volver' : '← Go back'}
           </button>
         </div>
