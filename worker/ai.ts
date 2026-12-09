@@ -734,6 +734,12 @@ function extractDeterministicFields(
     const inferredNotice = inferPriorNotice(trimmed);
     if (inferredNotice !== 'unknown') {
       out.priorNotice = inferredNotice;
+    } else if (currentStage === 'papers' && isJudgmentAction(intake.debtCollectorAction || '')) {
+      if (/^(no|nope|nah|never|not at all|no sabía|no sabia|nunca)\b/i.test(lower)) {
+        out.priorNotice = 'no';
+      } else if (/^(yes|yeah|yep|yup|si|sí)\b/i.test(lower)) {
+        out.priorNotice = 'yes';
+      }
     }
   }
 
