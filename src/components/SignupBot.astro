@@ -133,7 +133,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v9';
+  const STORAGE_KEY = 'ffai_signup_bot_v10';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
@@ -566,50 +566,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     }
 
     function getContextualChips() {
-      const isEs = state.lang === 'es';
       if (state.quote || state.stage === 'underMinimum' || state.stage === 'outsideCalifornia') {
         return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
-      }
-
-      if (state.stage === 'amount') {
-        return { label: '', items: [], more: [] };
-      }
-
-      if (state.stage === 'creditor') {
-        return {
-          label: isEs ? 'Empresas comunes:' : 'Common companies:',
-          items: [
-            { label: 'Midland Credit', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
-            { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates (PRA Group)', patch: { creditor: 'Portfolio Recovery Associates (PRA Group)' } },
-            { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
-            { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
-            {
-              label: isEs ? 'No estoy seguro' : "I'm not sure",
-              value: isEs ? 'No estoy seguro del nombre todavía.' : "I'm not sure who it is yet.",
-              patch: { creditor: "Don't know" },
-            },
-          ],
-          more: [
-            { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
-            { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
-            { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
-            { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
-            { label: 'Chase Bank', value: 'Chase Bank', patch: { creditor: 'Chase Bank' } },
-          ],
-        };
-      }
-
-      if (
-        state.stage === 'issue' ||
-        state.stage === 'permission' ||
-        state.stage === 'papers' ||
-        state.stage === 'debtType' ||
-        state.stage === 'firmIntro' ||
-        state.stage === 'solutionPitch' ||
-        state.stage === 'feeFraming' ||
-        state.stage === 'contactInfo'
-      ) {
-        return { label: '', items: [], more: [] };
       }
 
       return { label: '', items: [], more: [] };
@@ -1975,7 +1933,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           scrollCardIntoView('smooth');
         } else {
           scrollBottom();
-          if (!state.quote && mode === 'page') {
+          if (!state.quote) {
             chatInput?.focus({ preventScroll: true });
           }
         }
@@ -2092,32 +2050,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 4);
       if (!hasInfo) {
         state.stage = 'papers';
-        state.quickReplies =
-          state.lang === 'es'
-            ? [
-                { label: 'Sí, hace menos de 30 días', value: 'Sí, entregaron papeles legales hace menos de 30 días', patch: { additionalInfo: 'Legal papers handed over within the last 30 days' } },
-                { label: 'Sí, hace más de 30 días', value: 'Sí, entregaron papeles legales hace más de 30 días', patch: { additionalInfo: 'Legal papers handed over more than 30 days ago' } },
-                { label: 'No me han entregado papeles', value: 'No, no me han entregado papeles legales', patch: { additionalInfo: 'No legal papers handed to me or anyone at home' } },
-              ]
-            : [
-                { label: 'Yes, within the last 30 days', value: 'Yes, legal papers were handed to me or someone at home within the last 30 days', patch: { additionalInfo: 'Legal papers handed over within the last 30 days' } },
-                { label: 'Yes, over 30 days ago', value: 'Yes, legal papers were handed over more than 30 days ago', patch: { additionalInfo: 'Legal papers handed over more than 30 days ago' } },
-                { label: 'No legal papers handed to me', value: 'No legal papers have been handed to me or anyone I live with', patch: { additionalInfo: 'No legal papers handed to me or anyone at home' } },
-              ];
+        state.quickReplies = [];
         return;
       }
       if (!i.debtType) {
         state.stage = 'debtType';
-        state.quickReplies =
-          state.lang === 'es'
-            ? [
-                { label: 'Deuda personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
-                { label: 'Deuda de negocio (LLC / Corp)', value: 'Es una deuda de negocio', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-              ]
-            : [
-                { label: 'Personal debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
-                { label: 'Business debt (LLC / Corp)', value: 'It is a business debt', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
-              ];
+        state.quickReplies = [];
         return;
       }
       state.stage = 'contactInfo';

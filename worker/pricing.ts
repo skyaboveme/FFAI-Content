@@ -158,12 +158,12 @@ export function inferServedDaysBucket(info?: string, explicit?: ServedDaysBucket
   if (!text) return 'unknown';
 
   // Exact 30 days boundary
-  if (/\b(exactly\s*30\s*days|30\s*days\s*ago|hace\s*exactamente\s*30\s*d[ií]as|hace\s*30\s*d[ií]as)\b/i.test(text)) {
+  if (/\b(exactly\s*30\s*days|(?<!more than |over |under |less than |within )30\s*days\s*ago|about\s*30\s*days|around\s*30\s*days|hace\s*exactamente\s*30\s*d[ií]as|hace\s*30\s*d[ií]as)\b/i.test(text)) {
     return 'exact_30';
   }
   // Over 30 days
   if (
-    /\b(more than 30|over 30|past 30|3[1-9]\s*days|[4-9]\d\s*days|\d{3,}\s*days|2\s*months|3\s*months|months\s*ago|year\s*ago|years\s*ago|m[aá]s de 30|hace\s+(3[1-9]|[4-9]\d|\d{3,})\s*d[ií]as|hace\s+\d+\s*meses|hace meses|hace un a[ñn]o)\b/i.test(
+    /\b(more than 30|over 30|past 30|more than a month|over a month|over 1 month|(3[1-9]|[4-9]\d|\d{3,})\s*days?|(5|6|7|8|9|\d{2,})\s*weeks?|(2|3|4|5|6|7|8|9|\d{2,}|couple( of)?|few|several)\s*months?|months\s*ago|last year|a year ago|years?\s*ago|m[aá]s de 30|m[aá]s de un mes|hace\s+(3[1-9]|[4-9]\d|\d{3,})\s*d[ií]as?|hace\s+(5|6|7|8|9|\d{2,})\s*semanas?|hace\s+\d+\s*meses|hace meses|hace un a[ñn]o|el a[ñn]o pasado)\b/i.test(
       text
     )
   ) {
@@ -171,13 +171,13 @@ export function inferServedDaysBucket(info?: string, explicit?: ServedDaysBucket
   }
   // Under 30 days
   if (
-    /\b(within the last 30|under 30|less than 30|yesterday|today|this week|last week|few days|couple days|([1-9]|1\d|2\d)\s*days?\s*ago|hace menos de 30|hace\s+([1-9]|1\d|2\d)\s*d[ií]as?|hace\s+(1|2|3)\s*semanas?|ayer|hoy|esta semana|semana pasada)\b/i.test(
+    /\b(within the last 30|under 30|less than 30|yesterday|today|this week|last week|a week ago|last (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(1|2|3|one|two|three|a couple( of)?|a few)\s*weeks?|(a\s+)?(few|couple( of)?|several)\s*days?|([1-9]|1\d|2\d|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\s*days?|hace menos de 30|hace\s+([1-9]|1\d|2\d)\s*d[ií]as?|hace\s+(1|2|3|una|dos|tres)\s*semanas?|hace una semana|ayer|hoy|esta semana|la semana pasada|semana pasada|hace unos d[ií]as)\b/i.test(
       text
     )
   ) {
     return 'under_30';
   }
-  if (/\b(no legal papers|never received|no papers|no me han entregado|nunca)\b/i.test(text)) {
+  if (/\b(no legal papers|never received|no papers|nothing handed|not handed|haven'?t received|only a letter|just a letter|in the mail only|no me han entregado|nunca recib[ií]|nunca)\b/i.test(text)) {
     return 'none';
   }
   return 'unknown';

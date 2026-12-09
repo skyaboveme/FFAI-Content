@@ -351,9 +351,11 @@ export function getNextIncompleteStep(intake: SignupIntake): string {
   return stage === 'readyForQuote' ? 'quote' : stage;
 }
 
-export function getQuickRepliesForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): QuickReplyChip[] {
+export function getQuickRepliesForStage(stage: ConversationStage, _intake: SignupIntake, locale: Locale): QuickReplyChip[] {
   const isEs = locale === 'es';
 
+  // Only show quick-reply boxes on the initial Turn 1 entry screen (not mid-conversation).
+  // During the chat, visitors talk naturally with Hope; structured cards only appear at the end.
   if (stage === 'issue') {
     return [
       {
@@ -392,166 +394,6 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
           debtType: 'Business (LLC, Corp, Trust)',
           userGoal: 'I need help to Negotiate my debt & settle',
         },
-      },
-    ];
-  }
-
-  if (stage === 'permission') {
-    return [
-      {
-        label: isEs ? 'Me parece bien, empecemos' : "Sounds good, let's get started",
-        value: isEs ? 'Me parece bien, adelante con las preguntas' : "Sounds good, let's get started",
-        patch: { permissionConfirmed: true },
-      },
-      {
-        label: isEs ? 'Tengo una pregunta rápida primero' : 'I have a quick question first',
-        value: isEs ? 'Tengo una pregunta rápida primero' : 'I have a quick question first',
-      },
-    ];
-  }
-
-  if (stage === 'firmIntro') {
-    return [
-      {
-        label: isEs ? 'Sí, cuénteme cómo pueden ayudar' : 'Yes, walk me through how you help',
-        value: isEs ? 'Sí, cuénteme cómo manejan casos como el mío' : 'Yes, walk me through how your attorneys handle cases like mine',
-        patch: { firmIntroShown: true },
-      },
-      {
-        label: isEs ? 'Tengo una pregunta sobre el despacho' : 'I have a quick question about the firm',
-        value: isEs ? 'Tengo una pregunta sobre The Fullman Firm primero' : 'I have a quick question about The Fullman Firm first',
-      },
-    ];
-  }
-
-  if (stage === 'solutionPitch') {
-    const hint = inferServiceHint(intake);
-    const isReviewOnly = hint === 'M2V_REVIEW' || hint === 'CSD_BOUNDARY_30';
-    return [
-      {
-        label: isReviewOnly
-          ? isEs
-            ? 'Sí, tiene sentido. ¿Cuáles son los siguientes pasos?'
-            : 'Yes, that makes sense. What are the next steps?'
-          : isEs
-            ? 'Sí, tiene sentido. ¿Cómo funcionan los honorarios?'
-            : 'Yes, that makes sense. How does pricing work?',
-        value: isReviewOnly
-          ? isEs
-            ? 'Sí, tiene sentido. ¿Cuáles son los siguientes pasos?'
-            : 'Yes, that makes sense. What are the next steps?'
-          : isEs
-            ? 'Sí, tiene sentido. ¿Cómo funcionan los honorarios?'
-            : 'Yes, that makes sense. How does pricing work?',
-        patch: { solutionExplained: true },
-      },
-      {
-        label: isEs ? 'Tengo una pregunta antes de seguir' : 'I have a question first',
-        value: isEs ? 'Tengo una pregunta antes de seguir' : 'I have a question first',
-      },
-    ];
-  }
-
-  if (stage === 'feeFraming') {
-    return [
-      {
-        label: isEs ? 'Estoy listo para ver mi cotización exacta' : "I'm ready to see my exact quote",
-        value: isEs ? 'Estoy listo para ver mi cotización exacta' : "I'm ready to see my exact quote",
-        patch: { feeExplained: true },
-      },
-      {
-        label: isEs ? '¿Cómo funcionan los pagos mensuales?' : 'How do monthly payments work?',
-        value: isEs ? '¿Cómo funcionan los pagos mensuales y Pay Later?' : 'How do monthly payments and Pay Later work?',
-      },
-      {
-        label: isEs ? 'Tengo otra duda antes de decidir' : 'I have another concern first',
-        value: isEs ? 'Tengo una duda antes de seguir' : 'I have a concern I want to ask about first',
-      },
-    ];
-  }
-
-  if (stage === 'papers') {
-    const action = intake.debtCollectorAction || '';
-    if (isLawsuitAction(action)) {
-      return [
-        {
-          label: isEs ? 'Hace menos de 30 días' : 'Less than 30 days ago',
-          value: isEs ? 'Me entregaron los papeles legales hace menos de 30 días' : 'Legal papers were handed to me less than 30 days ago',
-          patch: {
-            additionalInfo: 'Legal papers handed over less than 30 days ago',
-            servedDaysBucket: 'under_30',
-            priorNotice: 'yes',
-          },
-        },
-        {
-          label: isEs ? 'Hace más de 30 días' : 'More than 30 days ago',
-          value: isEs ? 'Me entregaron los papeles legales hace más de 30 días' : 'Legal papers were handed to me more than 30 days ago',
-          patch: {
-            additionalInfo: 'Legal papers handed over more than 30 days ago',
-            servedDaysBucket: 'over_30',
-            priorNotice: 'yes',
-          },
-        },
-        {
-          label: isEs ? 'Hace exactamente 30 días' : 'Exactly 30 days ago',
-          value: isEs ? 'Me entregaron los papeles hace exactamente 30 días' : 'Legal papers were handed to me exactly 30 days ago',
-          patch: {
-            additionalInfo: 'Legal papers handed over exactly 30 days ago',
-            servedDaysBucket: 'exact_30',
-            priorNotice: 'yes',
-          },
-        },
-        {
-          label: isEs ? 'No me entregaron papeles / No estoy seguro' : 'No papers handed to me / Not sure',
-          value: isEs ? 'No me entregaron papeles en persona o no estoy seguro de la fecha' : 'No legal papers were handed to me or I am not sure of the date',
-          patch: {
-            additionalInfo: 'Unsure of service date or no papers handed directly',
-            servedDaysBucket: 'unknown',
-          },
-        },
-      ];
-    }
-
-    // Existing judgment -> ask whether they knew about the lawsuit BEFORE judgment was entered (M2V screening!)
-    return [
-      {
-        label: isEs ? 'No, nunca supe de la demanda' : 'No, I never knew about the lawsuit',
-        value: isEs ? 'No sabía de la demanda antes de que emitieran la sentencia' : 'No, I did not know about the lawsuit before the judgment was entered',
-        patch: {
-          additionalInfo: 'Did not know about the lawsuit before judgment was entered',
-          priorNotice: 'no',
-        },
-      },
-      {
-        label: isEs ? 'Sí, sabía de la demanda antes' : 'Yes, I knew about the lawsuit before',
-        value: isEs ? 'Sí, sabía de la demanda antes de la sentencia' : 'Yes, I knew about the lawsuit before the judgment was entered',
-        patch: {
-          additionalInfo: 'Knew about the lawsuit before judgment was entered',
-          priorNotice: 'yes',
-        },
-      },
-      {
-        label: isEs ? 'No estoy seguro' : "I'm not sure",
-        value: isEs ? 'No estoy seguro si me notificaron antes de la sentencia' : "I'm not sure whether I was notified before the judgment",
-        patch: {
-          additionalInfo: 'Unsure about prior notice of lawsuit before judgment',
-          priorNotice: 'unknown',
-        },
-      },
-    ];
-  }
-
-  if (stage === 'debtType') {
-    return [
-      {
-        label: isEs ? 'Deuda personal' : 'Personal debt',
-        value: isEs ? 'Es una deuda personal' : 'It is a personal debt',
-        patch: { debtType: 'PERSONAL' },
-      },
-      {
-        label: isEs ? 'Deuda de negocio (LLC / Corp)' : 'Business debt (LLC / Corp)',
-        value: isEs ? 'Es una deuda de negocio' : 'It is a business debt',
-        patch: { debtType: 'Business (LLC, Corp, Trust)' },
       },
     ];
   }
@@ -914,7 +756,13 @@ function extractDeterministicFields(
   // 5. Debt type detection
   if (/\b(business|llc|corp|corporation|company debt|commercial|mca|merchant cash|equipment loan|comercial|empresa|negocio)\b/i.test(lower)) {
     out.debtType = 'Business (LLC, Corp, Trust)';
-  } else if (/\b(personal|consumer|my own|tarjeta personal|deuda personal)\b/i.test(lower)) {
+  } else if (
+    /\b(personal|consumer|my own|tarjeta personal|deuda personal)\b/i.test(lower) ||
+    (currentStage === 'debtType' &&
+      /\b(credit card|medical|car loan|auto loan|personal loan|just mine|mine|individual|tarjeta de cr[eé]dito|m[eé]dic[ao]|pr[eé]stamo personal)\b/i.test(
+        lower
+      ))
+  ) {
     out.debtType = 'PERSONAL';
   }
 
@@ -922,6 +770,12 @@ function extractDeterministicFields(
   const inferredBucket = inferServedDaysBucket(trimmed);
   if (inferredBucket !== 'unknown') {
     out.servedDaysBucket = inferredBucket;
+  } else if (
+    currentStage === 'papers' &&
+    isLawsuitAction(intake.debtCollectorAction || '') &&
+    /^(no|nope|nah|none|not yet|not that i know of|no recib[ií]|ninguno)\b/i.test(lower)
+  ) {
+    out.servedDaysBucket = 'none';
   }
   const explicitlyMentionsPriorNotice =
     /\b(never knew|didn'?t know|did not know|no notice|never served|knew about|aware of the lawsuit|sab[ií]a|nunca supe|no me notificaron)\b/i.test(
@@ -934,8 +788,10 @@ function extractDeterministicFields(
     } else if (currentStage === 'papers' && isJudgmentAction(intake.debtCollectorAction || '')) {
       if (/^(no|nope|nah|never|not at all|no sabía|no sabia|nunca)\b/i.test(lower)) {
         out.priorNotice = 'no';
-      } else if (/^(yes|yeah|yep|yup|si|sí)\b/i.test(lower)) {
+      } else if (/^(yes|yeah|yep|yup|yea|si|sí)\b/i.test(lower)) {
         out.priorNotice = 'yes';
+      } else if (/\b(not sure|don'?t know|dont know|no idea|unsure|no s[eé]|no estoy seguro)\b/i.test(lower)) {
+        out.priorNotice = 'unknown';
       }
     }
   }
@@ -1005,7 +861,7 @@ function extractDeterministicFields(
       lower
     );
   const isAffirmative =
-    /\b(yes|yeah|yep|yup|sure|ok|okay|sounds good|makes sense|got it|understand|go ahead|let'?s (do|go|start|get started|proceed)|fine|great|perfect|good|ready|proceed|next|show me|see my|si|sí|claro|adelante|empecemos|est[aá] bien|me parece|tiene sentido|entiendo|perfecto|listo|lista|dale|bueno)\b/i.test(
+    /\b(yes|yeah|yea|yep|yup|sure|ok|okay|alright|all right|of course|absolutely|definitely|please|cool|no problem|for sure|sounds good|makes sense|got it|understand|go ahead|let'?s (do|go|start|get started|proceed|see)|fine|great|perfect|good|ready|proceed|next|show me|see my|si|sí|claro|por supuesto|adelante|empecemos|est[aá] bien|me parece|tiene sentido|entiendo|perfecto|listo|lista|dale|bueno|va|sale|sin problema)\b/i.test(
       lower
     );
 
@@ -1018,15 +874,19 @@ function extractDeterministicFields(
   } else if (currentStage === 'firmIntro') {
     const qMarkCount = (trimmed.match(/\?/g) || []).length;
     const wantsToMoveOn =
-      /\b(walk me through|how you help|how your attorneys|tell me more|sounds good|go ahead|next|continue|cu[eé]nteme|c[oó]mo manejan|c[oó]mo pueden ayudar|adelante|siguiente)\b/i.test(
+      /\b(walk me through|how you help|how your attorneys|how do you (help|handle)|tell me more|sounds good|go ahead|next|continue|cu[eé]nteme|c[oó]mo manejan|c[oó]mo pueden ayudar|adelante|siguiente)\b/i.test(
         lower
       );
-    const asksFirmQuestion =
-      qMarkCount > 0 ||
+    const asksSpecificFirmQuestion =
       /\b(i have a question|quick question|question about|tengo una pregunta|wait|concern|duda|where are you|located|reviews|cost|fee|fees|how much|texas|live in|can you still|motion to vacate)\b/i.test(
         lower
       );
-    if (hasAnyContact || (wantsToMoveOn && !asksFirmQuestion) || (isAffirmative && !asksFirmQuestion)) {
+    const asksFirmQuestion = qMarkCount > 0 || asksSpecificFirmQuestion;
+    if (
+      hasAnyContact ||
+      (wantsToMoveOn && !asksSpecificFirmQuestion) ||
+      (isAffirmative && !asksFirmQuestion)
+    ) {
       out.firmIntroShown = true;
     }
   } else if (currentStage === 'solutionPitch') {
@@ -1046,12 +906,17 @@ function extractDeterministicFields(
       out.solutionExplained = true;
     }
   } else if (currentStage === 'feeFraming') {
-    const raisesConcernOrQuestion =
-      trimmed.includes('?') ||
-      /\b(question|pregunta|concern|duda|think about|pensar|expensive|caro|afford|monthly|mensual|pay later|credit|cr[eé]dito|wait|esperar|not sure|no estoy seguro|can i|do i|what if|how do|c[oó]mo|too much|budget)\b/i.test(
+    const saysNoQuestions =
+      /^(no|nope|nah|none|nothing|no thanks|no questions|no concerns|i'?m good|im good|all good|all set|none right now|ninguna|no tengo preguntas|no tengo dudas|todo claro)\b/i.test(
         lower
-      );
-    if (hasAnyContact || (isAffirmative && !raisesConcernOrQuestion)) {
+      ) || /\b(no questions|no concerns|no more questions|sin preguntas|sin dudas|ninguna pregunta|ninguna duda)\b/i.test(lower);
+    const raisesConcernOrQuestion =
+      !saysNoQuestions &&
+      (trimmed.includes('?') ||
+        /\b(question|pregunta|concern|duda|think about|pensar|expensive|caro|afford|monthly|mensual|pay later|credit|cr[eé]dito|wait|esperar|not sure|no estoy seguro|can i|do i|what if|how do|c[oó]mo|too much|budget)\b/i.test(
+          lower
+        ));
+    if (hasAnyContact || saysNoQuestions || (isAffirmative && !raisesConcernOrQuestion)) {
       out.feeExplained = true;
     }
   }
@@ -1840,20 +1705,18 @@ export async function runHybridSignupChat(
       isDeclined: isHardOutOfScope,
       requiresAttorneyReview: false,
       isDebtBuyer: isDebtBuyerCreditor(intake.creditor),
-      quickReplies: keepChips ? getQuickRepliesForStage('issue', intake, effectiveLocale) : [],
+      quickReplies: keepChips && stageBefore === 'issue' ? getQuickRepliesForStage('issue', intake, effectiveLocale) : [],
       showCreditorHelper: false,
       ragSources: ['closer-playbook-and-objections.md'],
       modelUsed: 'triage-guardrail',
     };
   }
 
-  // Instant warm human handoff when visitor clicks "I have a quick question first" / "I have a question first"
+  // Instant warm human handoff when visitor says "I have a quick question first" / "I have a question first"
   if (
     ['permission', 'firmIntro', 'solutionPitch', 'feeFraming'].includes(stageBefore) &&
     isInvitingToAskQuestion(message)
   ) {
-    const allStageChips = getQuickRepliesForStage(stageBefore, intake, locale);
-    const continueOnlyChips = allStageChips.filter((c) => Boolean(c.patch));
     return {
       reply: buildInviteQuestionReply(stageBefore, locale),
       extracted: {},
@@ -1866,7 +1729,7 @@ export async function runHybridSignupChat(
       isDeclined: false,
       requiresAttorneyReview: false,
       isDebtBuyer: isDebtBuyerCreditor(intake.creditor),
-      quickReplies: continueOnlyChips,
+      quickReplies: [],
       showCreditorHelper: false,
       ragSources: [],
       modelUsed: 'conversational-qa',
