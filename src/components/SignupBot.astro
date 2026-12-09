@@ -566,8 +566,36 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     }
 
     function getContextualChips() {
+      const isEs = state.lang === 'es';
       if (state.quote || state.stage === 'underMinimum' || state.stage === 'outsideCalifornia') {
         return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
+      }
+
+      if (state.stage === 'creditor') {
+        return {
+          label: isEs ? 'Acreedores frecuentes:' : 'Popular creditors:',
+          items: [
+            { label: 'Midland Credit', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
+            { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates (PRA Group)', patch: { creditor: 'Portfolio Recovery Associates (PRA Group)' } },
+            { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
+            { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
+            { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
+            {
+              label: isEs ? 'No estoy seguro' : "I'm not sure",
+              value: isEs ? 'No estoy seguro del nombre todavía.' : "I'm not sure who it is yet.",
+              patch: { creditor: "Don't know" },
+            },
+          ],
+          more: [
+            { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
+            { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
+            { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
+            { label: 'Chase Bank', value: 'Chase Bank', patch: { creditor: 'Chase Bank' } },
+            { label: 'Bank of America', value: 'Bank of America, N.A.', patch: { creditor: 'Bank of America, N.A.' } },
+            { label: 'Wells Fargo', value: 'Wells Fargo Bank, N.A.', patch: { creditor: 'Wells Fargo Bank, N.A.' } },
+            { label: 'Jefferson Capital', value: 'Jefferson Capital Systems, LLC', patch: { creditor: 'Jefferson Capital Systems, LLC' } },
+          ],
+        };
       }
 
       return { label: '', items: [], more: [] };
