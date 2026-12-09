@@ -552,14 +552,14 @@ function extractDeterministicFields(
       lower
     );
   if (!intake.debtCollectorAction) {
-    if (/\b(vacate|set aside|never knew about the lawsuit|never served.*judgment|anular.*sentencia|nunca supe.*demanda)\b/i.test(lower)) {
+    if (/\b(vacate|vacating|set aside|never knew about the lawsuit|never served.*judgment|anular.*sentencia|nunca supe.*demanda)\b/i.test(lower)) {
       out.debtCollectorAction = 'Vacate a default judgment (Motion to Vacate)';
       out.priorNotice = 'no';
-    } else if (/\b(garnish|paycheck|wage|embargo de salario|salario|n[oó]mina|claim of exemption)\b/i.test(lower)) {
+    } else if (/\b(garnish(?:ed|ing|ment|ments)?|paychecks?|wages?|embargo de salario|embargando.*salario|salario|n[oó]mina|claim of exemption)\b/i.test(lower)) {
       out.debtCollectorAction = 'Garnishing my paycheck (Wage Garnishment)';
-    } else if (/\b(bank levy|levy|froze|frozen|bank account|embargo bancario|cuenta bancaria|congel)\b/i.test(lower)) {
+    } else if (/\b(bank lev(?:y|ies|ied|ying)|lev(?:y|ies|ied|ying)|froz(?:e|en)|freez(?:e|es|ing)|bank account|embargo bancario|cuenta bancaria|congel\w*)\b/i.test(lower)) {
       out.debtCollectorAction = 'Taking money from my bank account (Bank Levy)';
-    } else if (/\b(lien|abstract of judgment|refinanc|escrow|sale of dwelling|gravamen|propiedad)\b/i.test(lower)) {
+    } else if (/\b(liens?|abstract of judgment|refinanc\w*|escrow|sale of dwelling|gravamen|grav[aá]menes|propiedad)\b/i.test(lower)) {
       out.debtCollectorAction = 'Put a lien on my property (Abstract of Judgment)';
     } else if (hasPreLitNegation) {
       if (mentionsBusiness) {
@@ -569,7 +569,7 @@ function extractDeterministicFields(
       } else {
         out.debtCollectorAction = 'Receiving collection phone calls or letters';
       }
-    } else if (/\b(summons|complaint|served|sued|lawsuit|court papers|legal papers|handed me|demanda|citaci[oó]n|demandando|demandaron|papeles legales)\b/i.test(lower)) {
+    } else if (/\b(summons(?:es)?|complaints?|served|sued|suing|lawsuits?|court papers|legal papers|handed me|demandas?|citaci[oó]n|demandando|demandaron|papeles legales)\b/i.test(lower)) {
       out.debtCollectorAction = 'Sent me a new lawsuit (Summons)';
     } else if (/\b(business.*(settle|negotiat|debt|amex|mca|merchant cash|default)|deuda comercial|negociar.*negocio)\b/i.test(lower)) {
       out.debtCollectorAction = 'Business debt negotiation (Pre-Litigation)';
