@@ -38,10 +38,19 @@ const STOPWORDS = new Set([
 
 function tokenize(text: string): string[] {
   return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9$]+/g, ' ')
     .split(/\s+/)
     .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+}
+
+function normalizeForMatch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 function buildFtsQuery(query: string): string {
@@ -60,12 +69,13 @@ function lexicalScoreSeedChunks(query: string, topK: number): KnowledgeHit[] {
 
   const scored: KnowledgeHit[] = [];
   for (const c of SEED_CHUNKS) {
-    const hay = `${c.title} ${c.section} ${c.content}`.toLowerCase();
+    const hay = normalizeForMatch(`${c.title} ${c.section} ${c.content}`);
+    const titleSec = normalizeForMatch(`${c.title} ${c.section}`);
     let score = 0;
     for (const tok of qTokens) {
       if (hay.includes(tok)) {
         score += 1;
-        if (c.title.toLowerCase().includes(tok) || c.section.toLowerCase().includes(tok)) {
+        if (titleSec.includes(tok)) {
           score += 1.5;
         }
       }
@@ -279,16 +289,16 @@ export async function searchKnowledge(
     console.error(JSON.stringify({ event: 'rag_fts_query_error', error: String(err) }));
   }
 
-  // 3. Fallback / supplement from bundled seed chunks if D1/Vectorize hasn't finished indexing yet
-  if (chunkMap.size < topK) {
-    const seedHits = lexicalScoreSeedChunks(fullQuery, topK + 2);
-    seedHits.forEach((h, rank) => {
-      if (!chunkMap.has(h.id)) {
-        chunkMap.set(h.id, h);
-        rrfScores.set(h.id, (rrfScores.get(h.id) || 0) + 1 / (50 + rank));
-      }
-    });
-  }
+  // 3. Always blend instant in-memory lexical matches from bundled chunks.json
+  //    so newly deployed playbook/KB scenarios rank immediately even while D1/Vectorize hydrates.
+  const seedHits = lexicalScoreSeedChunks(fullQuery, topK + 2);
+  seedHits.forEach((h, rank) => {
+    if (!chunkMap.has(h.id)) {
+      chunkMap.set(h.id, h);
+    }
+    const boost = h.priority === 1 ? 1.5 : h.priority === 2 ? 1.15 : 1.0;
+    rrfScores.set(h.id, (rrfScores.get(h.id) || 0) + (1 / (32 + rank)) * boost);
+  });
 
   return Array.from(rrfScores.entries())
     .map(([id, score]) => {

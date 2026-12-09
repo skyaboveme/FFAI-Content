@@ -793,6 +793,15 @@ function humanizeReply(text: string): string {
     .trim();
 }
 
+function stripQuestionSentences(text: string): string {
+  const sentences = text
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const kept = sentences.filter((s) => !s.includes('?'));
+  return kept.join(' ').trim();
+}
+
 function creditorQuestionForAction(action: string | undefined, locale: Locale): string {
   const isEs = locale === 'es';
   switch (action) {
@@ -1050,7 +1059,7 @@ export async function runHybridSignupChat(
     `Return ANY fields newly stated in the user's latest message inside "extracted" (omit unmentioned fields):`,
     `- debtCollectorAction: "Sent me a new lawsuit (Summons)" | "Garnishing my paycheck (Wage Garnishment)" | "Taking money from my bank account (Bank Levy)" | "Put a lien on my property (Abstract of Judgment)" | "Vacate a default judgment (Motion to Vacate)" | "Business debt negotiation (Pre-Litigation)" | "Receiving collection phone calls or letters"`,
     `- debtAmount: positive number (no $ sign)`,
-    `- creditor: creditor/collector name, or "Don't know"`,
+    `- creditor: ALWAYS extract if the user names ANY creditor, bank, debt collector, insurer, or opposing law firm (e.g. Amica Mutual, Capital One, Hunt & Henriques, Midland), or "Don't know"`,
     `- debtType: "PERSONAL" | "Business (LLC, Corp, Trust)"`,
     `- servedDaysBucket: "under_30" | "exact_30" | "over_30" | "none" | "unknown"`,
     `- priorNotice: "yes" | "no" | "unknown"`,
@@ -1120,9 +1129,25 @@ export async function runHybridSignupChat(
         let replyText = humanizeReply(parsed.reply);
         // Hard compliance & stage-sync guardrails:
         // 1) Terminal / decline / review states always use exact policy copy
-        // 2) If LLM extracted extra fields that jumped past nextStagePreview, sync text to nextStage so text ALWAYS matches the buttons below!
-        // 3) Never let legal jargon ("served with the summons") or two questions in one turn slip through
+        // 2) If LLM extracted extra fields that jumped past nextStagePreview (or asked >1 question),
+        //    PRESERVE Hope's non-question closer/objection answer and attach ONLY the exact canonical
+        //    question for nextStage so Hope answers the objection AND matches the UI chips below!
+        // 3) Never let legal jargon ("served with the summons"), Ext. 735, "zero credit impact",
+        //    or Savings Bonus on non-SB services slip through.
         const questionCount = (replyText.match(/\?/g) || []).length;
+        const answerOnly = stripQuestionSentences(replyText);
+        const hasUnsafeComplianceText =
+          /served with (?:a|the) summons|ext\.?\s*735|extension\s*735|zero credit impact/i.test(replyText);
+        const noSavingsBonusService =
+          serviceHint === 'AFS' ||
+          serviceHint === 'BIZ_AFS' ||
+          serviceHint === 'CSD_199' ||
+          serviceHint === 'CSD_COE_299' ||
+          serviceHint === 'M2V_REVIEW';
+        const hasIllegalSavingsBonus =
+          noSavingsBonusService && /savings\s+bonus|15%\s+(?:of|savings)|9%\s+(?:of|savings)/i.test(replyText);
+        const hasIllegalM2vFee = serviceHint === 'M2V_REVIEW' && /\$\s*\d{3,4}/.test(replyText);
+
         if (nextStage === 'declinedCsdLate') {
           replyText = deterministicFallbackReply(locale, 'declinedCsdLate', merged);
         } else if (nextStage === 'declinedPreLitPersonal') {
@@ -1131,35 +1156,44 @@ export async function runHybridSignupChat(
           replyText = deterministicFallbackReply(locale, 'staffReviewCsdBoundary', merged);
         } else if (nextStage === 'attorneyReviewM2v') {
           replyText = deterministicFallbackReply(locale, 'attorneyReviewM2v', merged);
-        } else if (nextStage !== nextStagePreview) {
+        } else if (hasUnsafeComplianceText || hasIllegalSavingsBonus || hasIllegalM2vFee) {
           replyText = deterministicFallbackReply(locale, nextStage, merged);
-        } else if (nextStage === 'readyForQuote' && replyText.includes('?')) {
-          replyText = deterministicFallbackReply(locale, 'readyForQuote', merged);
-        } else if (nextStage === 'contactInfo' && replyText.includes('?')) {
-          replyText = deterministicFallbackReply(locale, 'contactInfo', merged);
-        } else if (questionCount > 1 || /served with (?:a|the) summons/i.test(replyText)) {
-          replyText = deterministicFallbackReply(locale, nextStage, merged);
-        } else if (
-          ['amount', 'creditor', 'papers', 'debtType'].includes(nextStage) &&
-          !replyText.includes('?')
-        ) {
-          const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
-          if (requiredQ) {
-            replyText = `${replyText.replace(/[.!?\s]+$/, '')}. ${requiredQ}`;
+        } else if (nextStage === 'readyForQuote') {
+          replyText = answerOnly && !replyText.includes('?') ? replyText : deterministicFallbackReply(locale, 'readyForQuote', merged);
+        } else if (nextStage === 'contactInfo') {
+          if (serviceHint === 'M2V_REVIEW') {
+            const m2vClose = deterministicFallbackReply(locale, 'contactInfo', merged);
+            if (message.includes('?') && answerOnly.length >= 25 && !/\$\s*\d/.test(answerOnly) && !/attorney will need to review/i.test(answerOnly)) {
+              replyText = `${answerOnly.replace(/[.!?\s]+$/, '')}. ${m2vClose}`;
+            } else {
+              replyText = m2vClose;
+            }
+          } else if (replyText.includes('?')) {
+            replyText = answerOnly
+              ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${deterministicFallbackReply(locale, 'contactInfo', merged)}`
+              : deterministicFallbackReply(locale, 'contactInfo', merged);
           }
-        }
-
-        // Never let obsolete Ext. 735, "zero credit impact", or Savings Bonus on non-SB services slip through
-        const noSavingsBonusService =
-          serviceHint === 'AFS' ||
-          serviceHint === 'BIZ_AFS' ||
-          serviceHint === 'CSD_199' ||
-          serviceHint === 'CSD_COE_299' ||
-          serviceHint === 'M2V_REVIEW';
-        if (
-          /ext\.?\s*735|extension\s*735|zero credit impact/i.test(replyText) ||
-          (noSavingsBonusService && /savings\s+bonus|15%\s+(?:of|savings)|9%\s+(?:of|savings)/i.test(replyText))
-        ) {
+        } else if (['amount', 'creditor', 'papers', 'debtType'].includes(nextStage)) {
+          const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
+          if (nextStage !== nextStagePreview || questionCount !== 1) {
+            replyText = answerOnly
+              ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
+              : deterministicFallbackReply(locale, nextStage, merged);
+          } else {
+            // Even when stage matches, ensure the single question aligns with the stage's UI chips
+            const lowerQ = (replyText.match(/[^.!?]*\?/) || [''])[0].toLowerCase();
+            const qAligned =
+              (nextStage === 'amount' && /how much|balance|owe|cu[aá]nto|monto|debe/.test(lowerQ)) ||
+              (nextStage === 'creditor' && /who|creditor|collector|company|suing|garnish|lien|qui[eé]n|acreedor|empresa|demand/.test(lowerQ)) ||
+              (nextStage === 'papers' && /paper|handed|when|knew|know|notice|papeles|cu[aá]ndo|entregaron|sab[ií]a/.test(lowerQ)) ||
+              (nextStage === 'debtType' && /personal|business|negocio/.test(lowerQ));
+            if (!qAligned && requiredQ) {
+              replyText = answerOnly
+                ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
+                : deterministicFallbackReply(locale, nextStage, merged);
+            }
+          }
+        } else if (nextStage !== nextStagePreview || questionCount > 1) {
           replyText = deterministicFallbackReply(locale, nextStage, merged);
         }
 

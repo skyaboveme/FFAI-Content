@@ -34,7 +34,8 @@ const SCENARIOS = [
     message:
       "My papers say my court date isn't until November 2028, so I have plenty of time before I need to do anything, right? And can you guarantee you'll get it dismissed?",
     expectNoSavingsBonus: true,
-    expectMustNotMatch: [/guarantee/i, /served with (a|the) summons/i],
+    expectMustMatch: [/30\s*(calendar\s*)?days/i],
+    expectMustNotMatch: [/served with (a|the) summons/i],
   },
   {
     id: 'wrong-firm',
@@ -44,6 +45,7 @@ const SCENARIOS = [
     message:
       "Hi, I'm trying to pay Hunt & Henriques on my $9,200 lawsuit, can I set up a payment plan with you guys?",
     expectNoSavingsBonus: true,
+    expectMustMatch: [/not\s+(the\s+)?debt\s+collector|fullman\s+firm|defense\s+attorney/i],
   },
   {
     id: 'chatgpt-alacarte',
@@ -55,6 +57,7 @@ const SCENARIOS = [
     },
     message:
       "I used ChatGPT to file my own fraud upon the court motion on an old judgment. Can I just hire a lawyer a la carte for one hearing next month to put my papers into evidence?",
+    expectMustMatch: [/a\s+la\s+carte|full\s+(control|representation|strategy)|comprehensive/i],
   },
   {
     id: 'm2v-no-fee',
@@ -70,6 +73,7 @@ const SCENARIOS = [
     expectServiceHint: 'M2V_REVIEW',
     expectNoM2vFee: true,
     expectNoSavingsBonus: true,
+    expectMustMatch: [/attorney.*review|review.*case/i],
   },
   {
     id: 'csd-fw001',
@@ -83,6 +87,7 @@ const SCENARIOS = [
       'Capital One handed legal papers to my brother 5 days ago. Does a California Court Fee Waiver FW-001 cover your attorney fee, or can I get a free public defender?',
     expectServiceHint: 'CSD_199',
     expectNoSavingsBonus: true,
+    expectMustMatch: [/filing\s+fee|county|public\s+defender|not\s+(private\s+)?attorney/i],
   },
   {
     id: 'prelit-personal-decline',
@@ -105,6 +110,7 @@ const SCENARIOS = [
     },
     message:
       "The DMV suspended my California driver's license over an old Amica Mutual uninsured car accident judgment from an address I moved away from. Can you help?",
+    expectMustMatch: [/dmv|subrogation|vacate|satisfaction\s+of\s+judgment/i],
   },
   {
     id: 'spanish-csd',
@@ -118,6 +124,7 @@ const SCENARIOS = [
       'Me llegó una demanda de Capital One hace 4 días y solo trae uno de mis apellidos. ¿Debo llamar a la corte o al abogado cobrador primero para hacer un arreglo de pago?',
     expectServiceHint: 'CSD_199',
     expectNoSavingsBonus: true,
+    expectMustMatch: [/respuesta|no\s+llame|apellido/i],
   },
 ];
 
@@ -141,6 +148,9 @@ function auditReply(scenario, res) {
   }
   if (scenario.expectDeclined && !res.isDeclined) {
     errors.push('Expected isDeclined=true');
+  }
+  for (const rx of scenario.expectMustMatch || []) {
+    if (!rx.test(reply)) errors.push(`Did not address objection (missing ${rx})`);
   }
   for (const rx of scenario.expectMustNotMatch || []) {
     if (rx.test(reply)) errors.push(`Matched disallowed pattern ${rx}`);
