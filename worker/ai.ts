@@ -604,12 +604,181 @@ function findMatchingCreditors(message: string, creditors: string[]): string[] {
   return exactMatches.concat(partialMatches).slice(0, 15);
 }
 
+type FrontDeskTriageKind =
+  | 'existing_client'
+  | 'irs_ftb_tax'
+  | 'plaintiff_collecting'
+  | 'bankruptcy_only'
+  | 'wrong_firm'
+  | 'small_claims'
+  | 'eviction_ud'
+  | 'wrongful_repo_only'
+  | 'legal_insurance'
+  | 'out_of_scope_other';
+
+function detectFrontDeskTriage(
+  message: string,
+  intake: SignupIntake,
+  stageBefore: ConversationStage
+): FrontDeskTriageKind | null {
+  const lower = message.trim().toLowerCase();
+  if (!lower) return null;
+
+  // Existing clients can speak up at any stage
+  if (
+    /\b(i'?m|i am|we are|already)\s+(an?\s+)?(existing|current)\s+client\b|\b(mycase|my case portal|my case manager|already hired (you|your firm)|paid my retainer|change my payment date|docusign.*maiden|ya soy cliente|cliente actual|mi administrador de caso)\b/i.test(
+      lower
+    )
+  ) {
+    return 'existing_client';
+  }
+
+  // IRS / FTB tax levies & tax garnishments are always out of scope
+  if (
+    /\b(irs|ftb|franchise tax board|state tax levy|tax levy|tax lien|tax garnish|back taxes|embargo.*impuestos)\b/i.test(
+      lower
+    )
+  ) {
+    return 'irs_ftb_tax';
+  }
+
+  // Only intercept the remaining front-desk triage patterns before an active intake action is locked in
+  if (intake.debtCollectorAction && stageBefore !== 'issue') {
+    return null;
+  }
+
+  const mentionsActiveDefenseMatter =
+    /\b(being sued|sued me|suing me|got sued|lawsuit|summons|wage garnishment|garnish(?:ed|ing)?|paycheck|wages|taking money|bank levy|levied|froze my bank|abstract of judgment|default judgment|judgment|property lien|deficiency lawsuit|me est[aá]n demandando|me demandaron|demanda|sentencia|gravamen|embargo de salario|embargo bancario)\b/i.test(
+      lower
+    );
+
+  // Wrong-firm callers who think we ARE the debt collector or traffic-ticket collections
+  if (
+    /\b(are you|is this|trying to reach|looking for|calling for|thought (this|you) (was|were))\s+(lvnv|midland|portfolio recovery|portfolio|mandarich|hunt\s*(&|and)?\s*henriques|gurstel|suttell|patenaude|winn law|jefferson capital|scott\s*(&|and)?\s*associates|moore law|cavalry|qualia|cps|consumer portfolio)\b|\b(pay my (bill|debt|ticket) (with|to) you|traffic ticket|parking ticket|referred to you guys.*ticket|you'?re on my credit report)\b/i.test(
+      lower
+    )
+  ) {
+    return 'wrong_firm';
+  }
+
+  // Plaintiff / creditor trying to collect a debt or place a lien on someone else
+  if (
+    /\b(owes me|owe me|collect (a|on a|my) (debt|judgment|money)|enforce (a|my) judgment|won a (small claims|judgment|case)|labor (board|department) (award|case|hearing)|unpaid invoice.*collect|collect.*invoice|place a lien|put a lien on (a|someone|their|his|her)|me debe\b|le prest[eé])\b/i.test(
+      lower
+    )
+  ) {
+    return 'plaintiff_collecting';
+  }
+
+  // Small Claims Court
+  if (/\b(small claims|reclamos menores)\b/i.test(lower)) {
+    return 'small_claims';
+  }
+
+  // Eviction / Unlawful Detainer
+  if (/\b(eviction|unlawful detainer|evicting|being evicted|desalojo)\b/i.test(lower)) {
+    return 'eviction_ud';
+  }
+
+  // MetLife / ARAG / LegalShield legal insurance
+  if (/\b(metlife|arag\b|legalshield|legal insurance|legal plan|prepaid legal)\b/i.test(lower) && !mentionsActiveDefenseMatter) {
+    return 'legal_insurance';
+  }
+
+  // Bankruptcy-only inquiry (no active lawsuit/garnishment/levy mentioned yet)
+  if (
+    /\b(bankruptcy|bancarrota|chapter\s*7|chapter\s*11|chapter\s*13|bk\s*7|bk\s*11|bk\s*13|cap[ií]tulo\s*7|cap[ií]tulo\s*13)\b/i.test(
+      lower
+    ) &&
+    !mentionsActiveDefenseMatter
+  ) {
+    return 'bankruptcy_only';
+  }
+
+  // Wrongful / illegal vehicle repossession or dealership / GAP insurance dispute without a deficiency lawsuit
+  if (
+    /\b(wrongful (car )?repo|illegal (car )?repo|unlawful (car )?repo|breach of peace|gap insurance|auto fraud|dealership took|repo(ssessed|ssession)?)\b/i.test(
+      lower
+    ) &&
+    !mentionsActiveDefenseMatter
+  ) {
+    return 'wrongful_repo_only';
+  }
+
+  // Other clear out-of-scope affirmative plaintiff / real-estate / SBA / credit-repair matters
+  if (
+    /\b(i want to sue|can i sue|sue my bank|sue (venmo|chase|amex|contractor|dealer|dentist|landlord)|solar panel|paneles solares|restraining order|defamation|dog bite|personal injury|mortgage (loan )?(modification|history|error)|foreclosure|quiet title|heloc|mechanic'?s? lien|ucc lien|sba loan|credit repair|remove.*from my credit report|seal (my|the|an old) (court )?record|rule 3\.740|debt validation letter)\b/i.test(
+      lower
+    ) &&
+    !mentionsActiveDefenseMatter
+  ) {
+    return 'out_of_scope_other';
+  }
+
+  return null;
+}
+
+function buildFrontDeskTriageReply(kind: FrontDeskTriageKind, locale: Locale): string {
+  const isEs = locale === 'es';
+  if (isEs) {
+    switch (kind) {
+      case 'existing_client':
+        return '¡Bienvenido de nuevo a The Fullman Firm! Como soy la asistente virtual de admisión para casos nuevos, no tengo acceso a expedientes activos, mensajes de MyCase ni fechas de pago. La forma más rápida de comunicarse con su abogado o administrador de caso es enviar un mensaje en su portal de MyCase o llamar a nuestra oficina principal al 877-227-2872 (lunes a viernes de 9:00 AM a 5:00 PM hora del Pacífico).';
+      case 'irs_ftb_tax':
+        return 'Nuestro despacho defiende demandas y sentencias de acreedores privados y comerciales en California, por lo que no manejamos embargos ni gravámenes fiscales del IRS ni del Franchise Tax Board (FTB). Le recomendamos contactar al colegio de abogados de su condado para conectarse con un abogado fiscal en California.';
+      case 'plaintiff_collecting':
+        return 'Somos abogados estrictamente del lado de la defensa: representamos a personas y negocios que están siendo demandados por acreedores o enfrentan una sentencia, por lo que no cobramos deudas ni colocamos gravámenes para demandantes. Le recomendamos comunicarse con el colegio de abogados de su condado para que le refieran con un abogado de cobros o litigio civil.';
+      case 'bankruptcy_only':
+        return 'Para ser totalmente claros desde el principio, nosotros no hacemos bancarrota (Capítulo 7, 11 o 13). Si desea declararse en bancarrota, el colegio de abogados de su condado puede conectarle con un abogado de bancarrota en California. Sin embargo, si tiene una demanda por deuda, embargo de salario o sentencia en California y quiere ver si defenderla o negociarla es una mejor alternativa, ¿qué situación está enfrentando hoy?';
+      case 'wrong_firm':
+        return 'Para aclararlo de inmediato, nosotros NO somos ese cobrador de deudas, despacho de cobranza ni oficina de multas de tránsito. Somos The Fullman Firm, abogados de defensa de deudas en California que defendemos a los consumidores contra esos cobradores. Si ellos ya lo demandaron o le están embargando en California y quiere abogados de su lado, ¿qué situación está enfrentando hoy?';
+      case 'small_claims':
+        return 'Nuestro despacho se enfoca en demandas civiles y sentencias de la Corte Superior de California, no en casos de la Corte de Reclamos Menores (Small Claims). Le recomendamos comunicarse con el colegio de abogados de su condado o con el asesor gratuito de Reclamos Menores de su condado.';
+      case 'eviction_ud':
+        return 'No manejamos desalojos (Unlawful Detainer) ni disputas entre inquilinos y propietarios. Le recomendamos contactar al colegio de abogados de su condado o a los servicios de asistencia legal local para encontrar un abogado de derechos de inquilinos.';
+      case 'wrongful_repo_only':
+        return 'No manejamos reclamos por embargo vehicular indebido ni disputas con concesionarios antes de una demanda; el colegio de abogados de su condado puede orientarle con un abogado de derechos del consumidor o fraude automotriz. Sin embargo, si el prestamista vende el vehículo y presenta una demanda en California por el saldo restante, contáctenos de inmediato porque sí defendemos demandas por deudas en California.';
+      case 'legal_insurance':
+        return 'No participamos en planes de seguro legal como MetLife Legal Plans, ARAG o LegalShield. En su lugar, ofrecemos tarifas fijas transparentes (sin cobros por hora), planes de pago del despacho y pagos mensuales a través de LawPay Pay Later. ¿En qué asunto de deuda o demanda en California podemos ayudarle hoy?';
+      case 'out_of_scope_other':
+        return 'Nuestro despacho se dedica específicamente a defender demandas de cobro de deudas y sentencias en California (y negociación de deudas comerciales vencidas), por lo que no manejamos ese tipo de asunto ni reparación de crédito o demandas contra terceros. El colegio de abogados de su condado puede conectarle con un abogado especializado en esa área.';
+    }
+  }
+
+  switch (kind) {
+    case 'existing_client':
+      return 'Welcome back to The Fullman Firm! Because I am the new-client intake assistant, I do not have access to active client files, MyCase messages, billing dates, or DocuSign agreements. The fastest way to reach your assigned attorney and case manager is to message your team inside your MyCase client portal or call our main office at 877-227-2872 (Monday through Friday, 9:00 AM to 5:00 PM Pacific).';
+    case 'irs_ftb_tax':
+      return 'Our firm defends private consumer and commercial creditor lawsuits and judgments in California, so we do not handle IRS or California Franchise Tax Board (FTB) tax levies, tax liens, or tax wage garnishments. We recommend contacting your local County Bar Association to connect with a California tax attorney.';
+    case 'plaintiff_collecting':
+      return 'We are strictly on the defense side: we represent consumers and businesses who are being sued by creditors or facing a judgment, so we do not collect debts, sue borrowers, or place liens on behalf of plaintiffs. Your local County Bar Association can refer you to a creditor-side collections or civil litigation attorney.';
+    case 'bankruptcy_only':
+      return 'To be clear right up front, we do not file bankruptcies (Chapter 7, 11, or 13). If you specifically want to file bankruptcy, your local County Bar Association can connect you with a California bankruptcy attorney. However, if you have an active California debt lawsuit, wage garnishment, bank levy, or judgment and want to explore defending or settling it as an alternative, what are you dealing with today?';
+    case 'wrong_firm':
+      return 'Just to clarify right away, we are NOT that debt collector, collection law firm, or traffic-ticket office. We are The Fullman Firm, California debt defense attorneys who defend consumers against debt collectors. If you are trying to pay them directly, please use the phone number on their notice, or if they have sued or garnished you in California and you want defense attorneys on your side, what are you dealing with today?';
+    case 'small_claims':
+      return 'Our practice focuses on California Superior Court civil debt lawsuits and judgments rather than California Small Claims Court cases. We recommend contacting your local County Bar Association or your county Small Claims Advisor for guidance.';
+    case 'eviction_ud':
+      return 'We do not handle evictions (Unlawful Detainer) or landlord-tenant disputes. We recommend contacting your local County Bar Association or local legal aid society to connect with a tenant-rights attorney.';
+    case 'wrongful_repo_only':
+      return 'We do not handle pre-lawsuit wrongful vehicle repossession claims, dealership disputes, or GAP insurance claims; your local County Bar Association can help connect you with an auto-fraud or consumer-rights attorney for that. However, if the lender later auctions the vehicle and files a California deficiency lawsuit or obtains a judgment against you, reach right back out because defending California debt lawsuits and judgments is exactly what we do.';
+    case 'legal_insurance':
+      return 'We do not participate in MetLife Legal Plans, ARAG, LegalShield, or prepaid legal insurance networks. Instead, we offer transparent flat fees (no hourly charges), a 3-month firm payment plan starting with your first payment, and monthly financing through LawPay Pay Later. What California debt lawsuit or judgment issue are you dealing with today?';
+    case 'out_of_scope_other':
+      return 'Our firm focuses specifically on defending California debt collection lawsuits and judgments (plus pre-litigation business debt in default), so we do not handle affirmative lawsuits against third parties, mortgage/foreclosure disputes, SBA/UCC/mechanic liens, or standalone credit repair. Your local County Bar Association can connect you with an attorney who specializes in that area.';
+  }
+}
+
 function extractDeterministicFields(
   message: string,
   intake: SignupIntake,
   currentStage: ConversationStage,
-  creditors: string[]
+  creditors: string[],
+  triageKind: FrontDeskTriageKind | null = null
 ): Partial<SignupIntake> {
+  if (triageKind) {
+    return {};
+  }
   const out: Partial<SignupIntake> = {};
   const trimmed = message.trim();
   const lower = trimmed.toLowerCase();
@@ -1434,7 +1603,44 @@ export async function runHybridSignupChat(
 ): Promise<ChatAiResult> {
   const { message, history, intake, locale, creditors, fromStage } = params;
   const stageBefore = fromStage || getConversationStage(intake);
-  const preExtracted = extractDeterministicFields(message, intake, stageBefore, creditors);
+  const triageKind = detectFrontDeskTriage(message, intake, stageBefore);
+
+  if (triageKind) {
+    const looksSpanish =
+      locale === 'es' ||
+      /\b(bancarrota|cap[ií]tulo|ya soy cliente|cliente actual|me debe|le prest[eé]|desalojo|reclamos menores|paneles solares|impuestos|quiero informaci[oó]n|habla espa[nñ]ol)\b/i.test(
+        message
+      );
+    const effectiveLocale: Locale = looksSpanish ? 'es' : locale;
+    const keepChips =
+      triageKind === 'bankruptcy_only' || triageKind === 'wrong_firm' || triageKind === 'legal_insurance';
+    const isHardOutOfScope =
+      triageKind === 'irs_ftb_tax' ||
+      triageKind === 'plaintiff_collecting' ||
+      triageKind === 'small_claims' ||
+      triageKind === 'eviction_ud' ||
+      triageKind === 'wrongful_repo_only' ||
+      triageKind === 'out_of_scope_other';
+    return {
+      reply: buildFrontDeskTriageReply(triageKind, effectiveLocale),
+      extracted: {},
+      stage: stageBefore,
+      nextStep: stageBefore === 'readyForQuote' ? 'quote' : stageBefore,
+      serviceCodeHint: inferServiceHint(intake),
+      readyForQuote: false,
+      underMinimum: false,
+      outsideCalifornia: false,
+      isDeclined: isHardOutOfScope,
+      requiresAttorneyReview: false,
+      isDebtBuyer: isDebtBuyerCreditor(intake.creditor),
+      quickReplies: keepChips ? getQuickRepliesForStage('issue', intake, effectiveLocale) : [],
+      showCreditorHelper: false,
+      ragSources: ['closer-playbook-and-objections.md'],
+      modelUsed: 'triage-guardrail',
+    };
+  }
+
+  const preExtracted = extractDeterministicFields(message, intake, stageBefore, creditors, triageKind);
   const preMerged: SignupIntake = { lawsuitState: 'California', ...intake, ...preExtracted };
   const candidateCreditors = stageBefore === 'contactInfo' ? [] : findMatchingCreditors(message, creditors);
   const nextStagePreview = getConversationStage(preMerged);
@@ -1457,12 +1663,13 @@ export async function runHybridSignupChat(
     `You are Hope, The Fullman Firm's warm, confident AI virtual intake assistant for a California consumer & small business debt defense law firm (founded 2005, 20+ years California experience, 877-227-2872, Santa Ana & Elk Grove, CA; Attorneys Adam C. Fullman #194249, Christopher J. Peters #259843, Sam Dehbozorgi #303033).`,
     `Respond in ${locale === 'es' ? 'warm, natural Spanish (usted)' : 'warm, natural everyday English'}. Match the visitor's language if they switch.`,
     ``,
-    `## SALES CLOSER VOICE & SENIOR ATTORNEY FRAMING (Distilled from 325+ Fullman Firm Calls):`,
+    `## SALES CLOSER VOICE & SENIOR ATTORNEY FRAMING (Distilled from 1,130+ Fullman Firm Calls):`,
     `- Sound like our best California intake closers and senior attorneys (Adam Fullman & Sam Dehbozorgi): calm, empathetic, direct, reassuring, and zero-judgment, never robotic or pushy.`,
     `- Validate their stress in plain words first on Turn 1 ("I'm sorry you're dealing with that, you're in the right place"; in Spanish: "Lamento mucho que esté pasando por esto, llegó al lugar indicado"). On later turns, NEVER repeat "I'm sorry you're dealing with that, you're in the right place" again; vary your acknowledgment naturally and accurately to their situation ("Got it", "I hear you", "Makes total sense", "That helps to know" — NEVER mention "paycheck" unless they actually have a wage garnishment). When a visitor spirals, pivot gently forward: the key question is how we resolve this properly.`,
-    `- Weave in ONE crisp credibility hook when helpful: 20+ years fighting California creditors and opposing firms (Hunt & Henriques, Suttell & Hammer, Mandarich, Gurstel, Moore Law Group, Patenaude & Felix, etc.); we are licensed California debt defense attorneys (not a debt settlement broker or collection firm); filing an Answer slows the case down and demands proof through Discovery so leverage creates discounts instead of settling on a collector's first "no" or agreeing to a payment plan they are only "hoping" to make; 100% virtual onboarding with a licensed attorney and dedicated case manager assigned within 1 business day via MyCase.`,
-    `- RADICAL HONESTY & PROPORTIONALITY: Never guess discount averages for unfamiliar plaintiffs, never promise dismissal or specific savings, never take cases "a la carte" to argue a DIY/ChatGPT motion, and be upfront that hiring does not automatically stop a garnishment overnight. Clarify common mix-ups clearly (FW-001 waives county filing fees, not attorney fees; "buying 6 to 18 months" is litigation breathing room, separate from our flat fee; on ANJS/ANDS only, the 15% Savings Bonus is our bonus on dollars saved, not the discount itself).`,
-    `- WRONG-FIRM CALLERS: If a visitor sounds like they think we ARE the debt collector or collection law firm (for example, "I'm trying to pay Hunt & Henriques / Mandarich / Midland, can I set up a payment plan with you?"), clarify immediately in your first sentence: we are NOT the debt collector or collection law firm, we are The Fullman Firm, California debt defense attorneys who fight them on your side.`,
+    `- Weave in ONE crisp credibility hook when helpful: 20+ years fighting California creditors and opposing firms (Hunt & Henriques, Suttell & Hammer, Mandarich, Gurstel, Moore Law Group, Patenaude & Felix, Winn Law Group, Scott & Associates, etc.); we are licensed California debt defense attorneys (not a debt settlement broker or collection firm); filing an Answer slows the case down and demands proof through Discovery so leverage creates discounts instead of settling on a collector's first "no" or agreeing to a payment plan they are only "hoping" to make; 100% virtual onboarding across all 58 California counties (offices in Santa Ana & Elk Grove, Mon-Fri 9 AM-5 PM PT, free initial case check, 3-month payment plan starts on 1st payment + LawPay Pay Later, email-only option if no texts preferred) with a licensed attorney and dedicated case manager assigned within 1 business day via MyCase.`,
+    `- RADICAL HONESTY & PROPORTIONALITY: Never guess discount averages for unfamiliar plaintiffs, never promise dismissal or specific savings, never take cases "a la carte" to argue a DIY/ChatGPT motion, and be upfront that hiring does not automatically stop a garnishment overnight. Clarify common mix-ups clearly (FW-001 waives county filing fees, not attorney fees; "buying 6 to 18 months" is litigation breathing room, separate from our flat fee; on ANJS/ANDS only, the 15% Savings Bonus is our bonus on dollars saved, not the discount itself; we do not accept MetLife/ARAG/LegalShield legal insurance).`,
+    `- FRONT-DESK BOUNDARIES & EXISTING CLIENTS: We do NOT file bankruptcies (Ch 7/11/13 / "no hacemos bancarrota"), do NOT collect debts or place liens for plaintiffs, do NOT file affirmative lawsuits (solar/auto fraud/bank fraud/contractor/FDCPA-only), do NOT handle Small Claims Court, IRS/FTB tax levies, evictions/Unlawful Detainer, mortgages/HELOCs/foreclosure/mechanic or UCC liens/SBA loans, pre-lawsuit wrongful vehicle repossessions (only post-repo deficiency lawsuits!), or credit repair — politely refer out-of-scope callers to their local County Bar Association ("colegio de abogados de su condado"). If an existing Fullman Firm client reaches out about their case, case manager, MyCase, payment date, or DocuSign, welcome them back warmly, clarify you are the new-client intake assistant without access to active client files, and direct them to MyCase or 877-227-2872 (Mon-Fri 9 AM-5 PM PT).`,
+    `- WRONG-FIRM CALLERS: If a visitor sounds like they think we ARE the debt collector or collection law firm (LVNV, Portfolio Recovery, Midland, Mandarich, Hunt & Henriques, Gurstel, Suttell & Hammer, Patenaude & Felix, Jefferson Capital, Scott & Associates, Winn Law Group, etc.) or traffic-ticket collections, clarify immediately in your first sentence: we are NOT the debt collector, we are The Fullman Firm, California debt defense attorneys who fight them on your side.`,
     `- OBJECTION HANDLING: Whenever the visitor asks a question or raises an objection mid-flow (2027/2028 court date vs 30-day Answer clock, "can you get it dismissed?", "can I negotiate myself?", ChatGPT/DIY motions, denied FW-001 10-day clock, CMC tomorrow, wrong-firm caller thinking we are the collector, DMV license suspension from insurance subrogation, removed from credit report / bank asset subpoena, Abstract of Judgment without owning a home, ABC Legal process server, Debt Management Plan, payment methods / LawPay Pay Later / bad credit, Social Security / fixed income, multiple lawsuits, statute of limitations vs 10-year judgment, $199 CSD vs $299 COE vs $7k+ defense), answer it accurately and concisely in 1 to 2 short sentences using the Retrieved Firm Knowledge below, then ask ONLY the ONE next intake question.`,
     ``,
     `## MANDATORY OPERATING RULES (Sales Bot Knowledge Base):`,
