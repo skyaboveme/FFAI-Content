@@ -39,7 +39,7 @@ const CONVERSATIONS = [
     ],
   },
   {
-    title: 'Persona D: Full Sales Script Pacing Walkthrough (Debt Buyer Lawsuit -> Permission -> Qualification -> Authority Moment -> Fee Framing -> Concern -> Contact)',
+    title: 'Persona D: Full Sales Script Pacing Walkthrough (Debt Buyer Lawsuit -> Permission -> Qualification -> Firm Intro -> Authority Moment -> Fee Framing -> Concern -> Contact)',
     locale: 'en',
     turns: [
       'I just got sued over an old credit card and I need help',
@@ -48,13 +48,14 @@ const CONVERSATIONS = [
       'Midland Credit Management',
       'They handed the legal papers to my spouse 6 days ago',
       'Personal debt',
+      'Yes, walk me through how your attorneys handle cases like mine',
       'Yes, that makes sense. How does pricing work?',
       "I'm worried about affording a flat fee right now, how do monthly payments work?",
       "Okay that helps, I'm ready to see my exact quote",
     ],
   },
   {
-    title: 'Persona E: Full Sales Script Pacing (Wage Garnishment -> Permission -> Paycheck Deduction Guard -> Never Knew -> M2V Solution Pitch -> Contact)',
+    title: 'Persona E: Full Sales Script Pacing (Wage Garnishment -> Permission -> Paycheck Deduction Guard -> Never Knew -> Firm Intro -> M2V Solution Pitch -> Contact)',
     locale: 'en',
     turns: [
       'i got my wages garnished and I need help',
@@ -63,6 +64,7 @@ const CONVERSATIONS = [
       '7500',
       'midland credit',
       'no',
+      'Yes, walk me through how your attorneys handle cases like mine',
       'Yes, that makes sense. What are the next steps?',
     ],
   },

@@ -157,6 +157,7 @@ export interface SignupIntake {
   garnishmentSource?: 'consumer' | 'tax_or_support' | 'unknown';
   wantsFullJudgmentSettlement?: boolean;
   permissionConfirmed?: boolean;
+  firmIntroShown?: boolean;
   solutionExplained?: boolean;
   feeExplained?: boolean;
 }

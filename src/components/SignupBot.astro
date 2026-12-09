@@ -147,7 +147,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v8';
+  const STORAGE_KEY = 'ffai_signup_bot_v9';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
@@ -476,7 +476,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         pct = 78;
         stepNum = 2;
       } else if (state.stage === 'solutionPitch') {
-        pct = 68;
+        pct = 70;
+        stepNum = 2;
+      } else if (state.stage === 'firmIntro') {
+        pct = 62;
         stepNum = 2;
       } else if (state.stage === 'debtType') {
         pct = 58;
@@ -676,6 +679,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.stage === 'permission' ||
         state.stage === 'papers' ||
         state.stage === 'debtType' ||
+        state.stage === 'firmIntro' ||
         state.stage === 'solutionPitch' ||
         state.stage === 'feeFraming' ||
         state.stage === 'contactInfo'
@@ -774,6 +778,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : 'Reply yes, no, or when legal papers were handed over...';
         case 'debtType':
           return isEs ? "Escriba 'Personal' o 'Negocio'..." : "Type 'Personal' or 'Business'...";
+        case 'firmIntro':
+          return isEs
+            ? 'Responda para ver cómo podemos ayudar o pregunte sobre el despacho...'
+            : 'Reply to see how we help, or ask Hope about The Fullman Firm...';
         case 'solutionPitch':
           return isEs
             ? 'Responda si tiene sentido o pregúntele cualquier duda a Hope...'
@@ -1302,12 +1310,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 </svg>
               </div>
               <h4 class="ff-bot-scales-title">${
-                isEs ? 'Evaluando Su Caso en California...' : 'Evaluating Your California Defense Case...'
+                isEs ? 'Revisando Todo Lo Que Nos Compartió...' : 'Going Over Everything You Shared...'
               }</h4>
               <p class="ff-bot-scales-sub">${
                 isEs
-                  ? 'Verificando sus protecciones legales y preparando su tarifa fija y opciones mensuales.'
-                  : 'Checking your legal protections and preparing your exact flat-fee and monthly options.'
+                  ? 'The Fullman Firm defiende a personas y negocios en California desde 2005 (más de 558 reseñas de 5 estrellas). Estamos revisando su caso ahora mismo y pronto tendremos un resultado o posiblemente algunas preguntas más.'
+                  : 'The Fullman Firm has defended California consumers and businesses since 2005 (558+ 5-star reviews). We are going over everything right now and will have an outcome, or possibly a few more questions, for you soon.'
               }</p>
               <ul class="ff-bot-scales-checklist">
                 <li class="is-active" data-bot-scale-step="1">

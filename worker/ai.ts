@@ -29,6 +29,7 @@ export type ConversationStage =
   | 'amount'
   | 'creditor'
   | 'papers'
+  | 'firmIntro'
   | 'solutionPitch'
   | 'feeFraming'
   | 'contactInfo'
@@ -274,6 +275,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     }
     if (!hasAmount) return 'amount';
     if (!hasCreditor) return 'creditor';
+    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
@@ -289,11 +291,13 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       if (!hasDetails || servedBucket === 'unknown') return 'papers';
       if (servedBucket === 'over_30') return 'declinedCsdLate';
       if (servedBucket === 'exact_30') {
+        if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
         if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
         return hasContact ? 'staffReviewCsdBoundary' : 'contactInfo';
       }
       if (!hasCreditor) return 'creditor';
       if (!intake.debtType) return 'debtType';
+      if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
       if (!hasContact) return 'contactInfo';
@@ -304,6 +308,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!hasCreditor) return 'creditor';
     if (!hasDetails && servedBucket === 'unknown') return 'papers';
     if (!intake.debtType) return 'debtType';
+    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
@@ -315,8 +320,9 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   if (!hasCreditor) return 'creditor';
   if (!hasDetails && priorNotice === 'unknown') return 'papers';
 
-  // If no prior notice or explicit Motion to Vacate -> educate on default judgment/service rules, then collect contact for mandatory Attorney Review (NO fee framing!)
+  // If no prior notice or explicit Motion to Vacate -> introduce the firm, educate on default judgment/service rules, then collect contact for mandatory Attorney Review (NO fee framing!)
   if (action.toLowerCase().includes('vacate') || priorNotice === 'no') {
+    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!hasContact) return 'contactInfo';
     return 'attorneyReviewM2v';
@@ -325,6 +331,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   // Wage garnishment strictly under $7,000 -> CSD/COE ($299)
   const isWageGarnishmentUnder7k = action.toLowerCase().includes('wage garnishment') && amount < minAmount;
   if (isWageGarnishmentUnder7k) {
+    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
@@ -332,6 +339,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   }
 
   if (!intake.debtType) return 'debtType';
+  if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
   if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
   if (!intake.feeExplained && !hasContact) return 'feeFraming';
   if (!hasContact) return 'contactInfo';
@@ -398,6 +406,20 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
       {
         label: isEs ? 'Tengo una pregunta rápida primero' : 'I have a quick question first',
         value: isEs ? 'Tengo una pregunta rápida primero' : 'I have a quick question first',
+      },
+    ];
+  }
+
+  if (stage === 'firmIntro') {
+    return [
+      {
+        label: isEs ? 'Sí, cuénteme cómo pueden ayudar' : 'Yes, walk me through how you help',
+        value: isEs ? 'Sí, cuénteme cómo manejan casos como el mío' : 'Yes, walk me through how your attorneys handle cases like mine',
+        patch: { firmIntroShown: true },
+      },
+      {
+        label: isEs ? 'Tengo una pregunta sobre el despacho' : 'I have a quick question about the firm',
+        value: isEs ? 'Tengo una pregunta sobre The Fullman Firm primero' : 'I have a quick question about The Fullman Firm first',
       },
     ];
   }
@@ -790,6 +812,20 @@ function extractDeterministicFields(
     if (hasQualifyingData || hasAnyContact || (isAffirmative && !asksQuestion)) {
       out.permissionConfirmed = true;
     }
+  } else if (currentStage === 'firmIntro') {
+    const qMarkCount = (trimmed.match(/\?/g) || []).length;
+    const wantsToMoveOn =
+      /\b(walk me through|how you help|how your attorneys|tell me more|sounds good|go ahead|next|continue|cu[eé]nteme|c[oó]mo manejan|c[oó]mo pueden ayudar|adelante|siguiente)\b/i.test(
+        lower
+      );
+    const asksFirmQuestion =
+      qMarkCount > 0 ||
+      /\b(i have a question|quick question|question about|tengo una pregunta|wait|concern|duda|where are you|located|reviews|cost|fee|fees|how much|texas|live in|can you still|motion to vacate)\b/i.test(
+        lower
+      );
+    if (hasAnyContact || (wantsToMoveOn && !asksFirmQuestion) || (isAffirmative && !asksFirmQuestion)) {
+      out.firmIntroShown = true;
+    }
   } else if (currentStage === 'solutionPitch') {
     const previewHint = inferServiceHint({ ...intake, ...out });
     const isM2vOrBoundary = previewHint === 'M2V_REVIEW' || previewHint === 'CSD_BOUNDARY_30';
@@ -1033,6 +1069,29 @@ function papersQuestionForAction(action: string | undefined, amount: number | un
     : 'Were any legal papers handed to you or someone you live with?';
 }
 
+function buildFirmIntroText(intake: SignupIntake, locale: Locale): string {
+  const isEs = locale === 'es';
+  const serviceHint = inferServiceHint(intake);
+  const isM2v = serviceHint === 'M2V_REVIEW';
+  const isBoundary = serviceHint === 'CSD_BOUNDARY_30';
+
+  if (isEs) {
+    const reviewClauseEs = isM2v
+      ? ' Como usted no sabía de la demanda antes de la sentencia, un abogado revisará primero su expediente para confirmar elegibilidad antes de hablar de honorarios.'
+      : isBoundary
+        ? ' Como su caso está justo en el límite de los 30 días para un saldo menor a $7,000, nuestro equipo verificará su elegibilidad exacta.'
+        : '';
+    return `Gracias por compartir todos esos detalles, parece que sí podemos ayudarle. Antes de entrar en estrategia y opciones, permítame contarle un poco sobre The Fullman Firm: somos un despacho de abogados de defensa de deudas en California fundado en 2005, con más de 20 años defendiendo a consumidores y pequeños negocios contra cobradores y compradores de deudas, liderado por los abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi, y respaldado por más de 558 reseñas verificadas de 5 estrellas.${reviewClauseEs} Estamos revisando todo lo que nos compartió y pronto tendremos un resultado o posiblemente algunas preguntas adicionales para usted. ¿Le gustaría que mientras tanto le explique cómo manejan nuestros abogados un caso como el suyo?`;
+  }
+
+  const reviewClauseEn = isM2v
+    ? ' Because you did not know about the lawsuit beforehand, one of our attorneys will need to review your case record first before confirming eligibility or quoting any fee.'
+    : isBoundary
+      ? ' Because your under-$7,000 lawsuit is right on the 30-day mark, our team will confirm your exact eligibility.'
+      : '';
+  return `Thank you for sharing all of that, it looks like you qualify for us to help. Before we go into strategy and options, let me tell you a little about The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by our licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.${reviewClauseEn} We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Would you like me to walk you through how our attorneys handle cases like yours while we review everything?`;
+}
+
 function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
@@ -1155,6 +1214,10 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
       return papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, locale);
     case 'debtType':
       return isEs ? '¿Esta deuda es personal o de un negocio?' : 'Is this a personal debt or a business debt?';
+    case 'firmIntro':
+      return isEs
+        ? '¿Le gustaría que mientras tanto le explique cómo manejan nuestros abogados un caso como el suyo?'
+        : 'Would you like me to walk you through how our attorneys handle cases like yours while we review everything?';
     case 'solutionPitch':
       return isEs
         ? '¿Tiene sentido cómo funciona esto hasta ahora?'
@@ -1192,6 +1255,8 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
         return `Gracias por ese dato. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'papers':
         return `Entiendo. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
+      case 'firmIntro':
+        return buildFirmIntroText(intake, 'es');
       case 'solutionPitch':
         return buildSolutionPitchText(intake, 'es');
       case 'feeFraming':
@@ -1231,6 +1296,8 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
       return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'papers':
       return `Thanks for sharing that. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
+    case 'firmIntro':
+      return buildFirmIntroText(intake, 'en');
     case 'solutionPitch':
       return buildSolutionPitchText(intake, 'en');
     case 'feeFraming':
@@ -1296,6 +1363,13 @@ function stageInstructionForPrompt(
           : `Acknowledge ${namedCreditor} briefly in half a sentence (our attorneys handle California cases against them regularly).`
         : 'Acknowledge warmly in one brief phrase.';
       return `NEXT GOAL (ONE QUESTION ONLY): ${creditorHook} Then ask ONLY: "${papersQ}" NEVER say "served with a summons". Do NOT ask personal vs business yet.`;
+    }
+    case 'firmIntro': {
+      if (stageBefore === 'firmIntro') {
+        return `NEXT GOAL (POST-QUALIFICATION ABOUT THE FULLMAN FIRM Q&A, ONE QUESTION ONLY): The visitor asked a question or said they have a question about The Fullman Firm or their situation before moving into strategy. Answer their question warmly and accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (founded 2005, 20+ years California debt defense, licensed CA attorneys Adam C. Fullman #194249, Christopher J. Peters #259843, Sam Dehbozorgi #303033, offices in Santa Ana & Elk Grove serving all of California 100% virtually, 558+ 5-star reviews; stay 100% compliant: NO M2V fee quotes, NO Savings Bonus on non-SB services, NO guarantees), remind them briefly that we are going over everything and will have an outcome or possibly a couple more questions soon, then ask ONLY: "Would you like me to walk you through how our attorneys handle cases like yours?"`;
+      }
+      const firmGuide = buildFirmIntroText(intake, locale);
+      return `NEXT GOAL (QUALIFIED - INTRODUCE THE FULLMAN FIRM + GOING OVER EVERYTHING, ONE QUESTION ONLY): Do NOT pitch fees or ask for contact info yet! If the visitor asked a question in this message (for example about monthly payments, bad credit, M2V fees, or stopping a garnishment), answer their question first in 1 to 2 short compliant sentences (NO M2V fees, NO Savings Bonus on non-SB services, upfront that hiring does not automatically stop a garnishment overnight). Then tell them they look qualified, share a warm brief introduction to The Fullman Firm (founded 2005, 20+ years California debt defense, licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, 558+ 5-star reviews), AND clearly tell them we are going over everything they shared and will have an outcome, or possibly a few more questions, for them soon. Follow this exact substance in natural warm prose: "${firmGuide}" End with ONLY ONE question: "Would you like me to walk you through how our attorneys handle cases like yours while we review everything?"`;
     }
     case 'solutionPitch': {
       if (stageBefore === 'solutionPitch') {
@@ -1479,6 +1553,7 @@ export async function runHybridSignupChat(
           delete combinedExtracted.priorNotice;
         }
         if (preExtracted.permissionConfirmed) combinedExtracted.permissionConfirmed = true;
+        if (preExtracted.firmIntroShown) combinedExtracted.firmIntroShown = true;
         if (preExtracted.solutionExplained) combinedExtracted.solutionExplained = true;
         if (preExtracted.feeExplained) combinedExtracted.feeExplained = true;
         // If AI extracted a total debtAmount on Turn 1, also mark permissionConfirmed so we don't awkwardly backtrack
@@ -1539,10 +1614,10 @@ export async function runHybridSignupChat(
               ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${deterministicFallbackReply(locale, 'contactInfo', merged)}`
               : deterministicFallbackReply(locale, 'contactInfo', merged);
           }
-        } else if (nextStage === 'solutionPitch' || nextStage === 'feeFraming') {
+        } else if (nextStage === 'firmIntro' || nextStage === 'solutionPitch' || nextStage === 'feeFraming') {
           const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
           if (nextStage !== nextStagePreview) {
-            // Stage jumped to solutionPitch/feeFraming after AI extraction: keep any direct Q&A answer + deliver full compliant pitch
+            // Stage jumped to firmIntro/solutionPitch/feeFraming after AI extraction: keep any direct Q&A answer + deliver full compliant beat
             const pitchText = deterministicFallbackReply(locale, nextStage, merged);
             const shouldPrependAnswer =
               message.includes('?') &&
