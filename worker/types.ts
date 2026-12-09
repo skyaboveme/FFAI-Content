@@ -156,6 +156,9 @@ export interface SignupIntake {
   priorNotice?: PriorNoticeStatus;
   garnishmentSource?: 'consumer' | 'tax_or_support' | 'unknown';
   wantsFullJudgmentSettlement?: boolean;
+  permissionConfirmed?: boolean;
+  solutionExplained?: boolean;
+  feeExplained?: boolean;
 }
 
 export interface QuoteBreakdown {

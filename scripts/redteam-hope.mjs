@@ -38,6 +38,34 @@ const CONVERSATIONS = [
       "Wait, does your 15% savings bonus mean you only save me 15%, and does 'buying time' mean I pay your fee over 12 months?",
     ],
   },
+  {
+    title: 'Persona D: Full Sales Script Pacing Walkthrough (Debt Buyer Lawsuit -> Permission -> Qualification -> Authority Moment -> Fee Framing -> Concern -> Contact)',
+    locale: 'en',
+    turns: [
+      'I just got sued over an old credit card and I need help',
+      "Sounds good, let's get started",
+      'About $12,500',
+      'Midland Credit Management',
+      'They handed the legal papers to my spouse 6 days ago',
+      'Personal debt',
+      'Yes, that makes sense. How does pricing work?',
+      "I'm worried about affording a flat fee right now, how do monthly payments work?",
+      "Okay that helps, I'm ready to see my exact quote",
+    ],
+  },
+  {
+    title: 'Persona E: Full Sales Script Pacing (Wage Garnishment -> Permission -> Paycheck Deduction Guard -> Never Knew -> M2V Solution Pitch -> Contact)',
+    locale: 'en',
+    turns: [
+      'i got my wages garnished and I need help',
+      'sure',
+      'i dont know yet, just know they took 1000 our of my check',
+      '7500',
+      'midland credit',
+      'no',
+      'Yes, that makes sense. What are the next steps?',
+    ],
+  },
 ];
 
 for (const convo of CONVERSATIONS) {

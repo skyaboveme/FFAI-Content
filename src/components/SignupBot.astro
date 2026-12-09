@@ -147,7 +147,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v7';
+  const STORAGE_KEY = 'ffai_signup_bot_v8';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
@@ -352,75 +352,42 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
   function buildSalesPitchMessages(intake, quote, lang) {
     const isEs = lang === 'es';
-    const action = intake.debtCollectorAction || '';
-    const isExistingJudgment =
-      action.includes('Wage Garnishment') ||
-      action.includes('Bank Levy') ||
-      action.includes('Abstract of Judgment');
-    const isCallsOrLetters = action.includes('collection phone calls or letters');
-    const isDebtBuyer = Boolean(quote.isDebtBuyer);
     const firstName = intake.firstName ? `, ${intake.firstName}` : '';
-    const creditorName =
-      intake.creditor && intake.creditor !== "Don't know"
-        ? intake.creditor
-        : isEs
-          ? 'esta empresa'
-          : 'this creditor';
     const totalPayable = Number(quote.totalFee || quote.flatFee || 0).toLocaleString('en-US');
     const bonusPct = Number(quote.savingsBonusPct || 15);
+    const hasSavingsBonus = Boolean(quote.savingsBonusApplies);
+    const isSelfRep = Boolean(quote.isSelfRepresented);
 
     if (isEs) {
-      const feeMsgEs = `Aquí tiene cómo funciona nuestro precio: una tarifa fija de $${totalPayable} (sin cargos por hora ni sorpresas, con pago único o Pay Later en LawPay), más un Bono por Ahorro del ${bonusPct}% solo sobre lo que logremos ahorrarle. Si no le ahorramos una suma importante, nosotros tampoco ganamos.`;
-      if (isExistingJudgment) {
+      if (isSelfRep) {
         return [
-          `Buenas noticias${firstName}, podemos ayudarle. Cuando ya existe una sentencia, casi siempre es un fallo por rebeldía donde nadie respondió a tiempo. La ley de California exige reglas muy estrictas para notificar demandas y obtener sentencias, y nuestros abogados buscan dónde incumplieron esas reglas para impugnarla o negociar un acuerdo mucho mejor.`,
-          feeMsgEs,
+          `Excelente${firstName}, su resumen y tarifa fija de $${totalPayable} ya están listos abajo. Recuerde que este es un programa de alcance limitado de The Fullman Firm donde usted permanece autorrepresentado. Revise y apruebe los términos abajo cuando esté listo, y con gusto respondo cualquier pregunta.`,
         ];
       }
-      if (isDebtBuyer) {
-        return [
-          `Buenas noticias${firstName}, podemos ayudarle. ${creditorName} es un comprador de deudas, no el prestamista original. Compraron cuentas vencidas por centavos de dólar y suelen tener papeles incompletos. Llevamos más de una década atacando esas fallas, logrando acuerdos por una fracción de lo reclamado o incluso que desestimen el caso.`,
-          feeMsgEs,
-        ];
-      }
-      if (isCallsOrLetters) {
-        return [
-          `Buenas noticias${firstName}, actuó en el mejor momento. Al intervenir ahora antes de una sentencia, podemos asumir la comunicación con ${creditorName}, proteger su salario y cuenta bancaria, y negociar la mayor reducción posible.`,
-          feeMsgEs,
-        ];
-      }
+      const sbClauseEs = hasSavingsBonus
+        ? quote.savingsBonusNeedsConfirm
+          ? ' (más un Bono por Ahorro que nuestro equipo confirmará para su saldo de $25,000)'
+          : ` (más un Bono por Ahorro del ${bonusPct}% únicamente sobre lo que logremos ahorrarle)`
+        : '';
       return [
-        `Buenas noticias${firstName}, podemos ayudarle. Responder a tiempo detiene un fallo por rebeldía que permite embargar su salario o cuenta bancaria, nos da hasta un año de ventaja y nos permite negociar con ${creditorName} el menor acuerdo posible.`,
-        feeMsgEs,
+        `Excelente${firstName}, es importante actuar con rapidez. Su cotización exacta de tarifa fija de $${totalPayable}${sbClauseEs} está lista abajo para que revise y apruebe nuestro acuerdo, con opción de pago único o pagos mensuales con Pay Later en LawPay. Está en buenas manos y nos emociona darle la bienvenida a The Fullman Firm.`,
       ];
     }
 
-    const feeMsgEn = `Here's how our pricing works: one flat fee of $${totalPayable} (no hourly charges or surprise bills, and LawPay offers upfront payment or flexible Pay Later plans), plus a ${bonusPct}% Savings Bonus based only on what we save you. If we don't save you real money, we don't win either. We actually fight.`;
-
-    if (isExistingJudgment) {
+    if (isSelfRep) {
       return [
-        `Good news${firstName}, we can protect you. Most judgments like this are default judgments entered when nobody responded in time. California enforces strict rules for serving lawsuits and getting judgments, and our attorneys look for where ${creditorName} broke those rules so we can challenge the judgment or use that leverage for a far better settlement.`,
-        feeMsgEn,
+        `Great${firstName}, your summary and flat fee of $${totalPayable} are ready below. As a quick reminder, this is a limited-scope self-represented program through The Fullman Firm. Review and approve the terms below whenever you are ready, and feel free to ask me any questions.`,
       ];
     }
 
-    if (isDebtBuyer) {
-      return [
-        `Good news${firstName}, we can protect you. ${creditorName} is a debt buyer, not the original lender. They bought old charged-off accounts for pennies on the dollar, and their paperwork is often incomplete or unreliable. Over more than a decade fighting debt buyers, we've built a playbook that attacks those exact gaps, often settling for a fraction of what's claimed (sometimes under one-third) or getting the case dismissed.`,
-        feeMsgEn,
-      ];
-    }
-
-    if (isCallsOrLetters) {
-      return [
-        `Good news${firstName}, you reached out at the smartest possible time. Stepping in before a judgment lets our attorneys take over communication with ${creditorName}, protect your paycheck and bank account, and negotiate from a position of strength to save you as much as possible.`,
-        feeMsgEn,
-      ];
-    }
+    const sbClauseEn = hasSavingsBonus
+      ? quote.savingsBonusNeedsConfirm
+        ? ' (plus a Savings Bonus that our team will confirm for a $25,000 balance)'
+        : ` (plus a ${bonusPct}% Savings Bonus based only on what we save you)`
+      : '';
 
     return [
-      `Good news${firstName}, we can protect you. Responding on time stops ${creditorName} from getting a default judgment to garnish your paycheck, freeze your bank account, or lien your home. We defend the lawsuit, often buy you up to a year of leverage, and negotiate to settle for as little as possible.`,
-      feeMsgEn,
+      `Great${firstName}, we do need to act quickly. Your exact flat-fee quote of $${totalPayable}${sbClauseEn} is ready below so you can review and approve our agreement, with upfront payment or monthly Pay Later options on LawPay. You are in good hands, and we are excited to welcome you to The Fullman Firm.`,
     ];
   }
 
@@ -503,19 +470,28 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         stepNum = 3;
         badgeText = isEs ? 'Cotización lista' : 'Quote ready';
       } else if (state.stage === 'contactInfo') {
-        pct = 82;
+        pct = 86;
+        stepNum = 2;
+      } else if (state.stage === 'feeFraming') {
+        pct = 78;
+        stepNum = 2;
+      } else if (state.stage === 'solutionPitch') {
+        pct = 68;
         stepNum = 2;
       } else if (state.stage === 'debtType') {
-        pct = 66;
+        pct = 58;
         stepNum = 1;
       } else if (state.stage === 'papers' || state.stage === 'caseDetails') {
         pct = 46;
         stepNum = 1;
       } else if (state.stage === 'creditor') {
-        pct = 34;
+        pct = 36;
         stepNum = 1;
       } else if (state.stage === 'amount' || state.stage === 'debtAndCreditor') {
-        pct = 24;
+        pct = 26;
+        stepNum = 1;
+      } else if (state.stage === 'permission') {
+        pct = 18;
         stepNum = 1;
       }
 
@@ -695,7 +671,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         };
       }
 
-      if (state.stage === 'issue' || state.stage === 'papers' || state.stage === 'debtType' || state.stage === 'contactInfo') {
+      if (
+        state.stage === 'issue' ||
+        state.stage === 'permission' ||
+        state.stage === 'papers' ||
+        state.stage === 'debtType' ||
+        state.stage === 'solutionPitch' ||
+        state.stage === 'feeFraming' ||
+        state.stage === 'contactInfo'
+      ) {
         return { label: '', items: [], more: [] };
       }
 
@@ -772,6 +756,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : isEs
               ? 'Cuéntele a Hope qué está pasando hoy...'
               : 'Tell Hope what is happening today...';
+        case 'permission':
+          return isEs
+            ? 'Responda sí para comenzar o haga una pregunta primero...'
+            : 'Reply yes to get started, or ask Hope a question first...';
         case 'amount':
           return isEs
             ? 'Más o menos cuánto debe (ej. $12,500)...'
@@ -786,6 +774,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : 'Reply yes, no, or when legal papers were handed over...';
         case 'debtType':
           return isEs ? "Escriba 'Personal' o 'Negocio'..." : "Type 'Personal' or 'Business'...";
+        case 'solutionPitch':
+          return isEs
+            ? 'Responda si tiene sentido o pregúntele cualquier duda a Hope...'
+            : 'Reply if that makes sense, or ask Hope any question...';
+        case 'feeFraming':
+          return isEs
+            ? 'Pregunte cualquier duda sobre pagos o diga listo para ver su cotización...'
+            : 'Ask any question about fees or payments, or say ready for your quote...';
         case 'contactInfo':
           return isEs
             ? 'Complete el formulario arriba o hágale una pregunta a Hope...'
@@ -1651,42 +1647,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           <h4>${isEs ? '¡Buenas noticias! Podemos ayudarle.' : 'Good news! We can help.'}</h4>
           <p>${
             isEs
-              ? `Debe actuar ahora para proteger su salario y cuenta bancaria. Cotización #${esc(q.quoteNumber)} reservada hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
-              : `You must act now to protect your paycheck and bank account. Quote #${esc(q.quoteNumber)} is reserved through ${esc(formatExpiry(q.quoteExpiresAt))}.`
+              ? `Debe actuar con rapidez para proteger su salario y cuenta bancaria. Cotización #${esc(q.quoteNumber)} reservada hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
+              : `We do need to act quickly to protect your paycheck and bank account. Quote #${esc(q.quoteNumber)} is reserved through ${esc(formatExpiry(q.quoteExpiresAt))}.`
           }</p>
-        </div>
-
-        <div class="ff-ps-stack">
-          <div class="ff-ps-card">
-            <div class="ff-ps-header ff-ps-header-problem">
-              ${isEs ? 'Su Problema (El Costo de No Actuar)' : 'Your Problem (Cost of Doing Nothing)'}
-            </div>
-            <div class="ff-ps-body">
-              <p>${
-                isEs
-                  ? `${esc(problemCreditor)} está intentando obtener una sentencia judicial para tomar su dinero por la fuerza.`
-                  : `${esc(problemCreditor)} is trying to get a court judgment to take your money by force.`
-              }</p>
-              <div class="ff-ps-meta">${
-                isEs
-                  ? `$${esc(debtFormatted)} reclamados + $${esc(annualInterest)}/año de interés legal (10%) y hasta 25% de embargo de salario.`
-                  : `$${esc(debtFormatted)} claimed + $${esc(annualInterest)}/yr statutory interest (10%) and up to 25% wage garnishment.`
-              }</div>
-            </div>
-          </div>
-          <div class="ff-ps-card">
-            <div class="ff-ps-header ff-ps-header-solution">
-              ${isEs ? 'Nuestra Solución' : 'Our Solution'}
-            </div>
-            <div class="ff-ps-body">
-              <p>${
-                isEs
-                  ? 'Como sus abogados le protegeremos, le ganaremos tiempo (de 6 a 18 meses) y negociaremos por la menor cantidad posible, ahorrándole dinero con términos accesibles.'
-                  : 'As your lawyers we will protect you, buy you time (6 to 18 months) and settle for as little money as we can, saving you money with affordable terms.'
-              }</p>
-              ${solutionEdge ? `<div class="ff-ps-edge">${esc(solutionEdge)}</div>` : ''}
-            </div>
-          </div>
         </div>
 
         <div class="ff-fee-cards">
