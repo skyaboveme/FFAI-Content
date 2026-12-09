@@ -704,9 +704,15 @@ function extractDeterministicFields(
   if (inferredBucket !== 'unknown') {
     out.servedDaysBucket = inferredBucket;
   }
-  const inferredNotice = inferPriorNotice(trimmed);
-  if (inferredNotice !== 'unknown') {
-    out.priorNotice = inferredNotice;
+  const explicitlyMentionsPriorNotice =
+    /\b(never knew|didn'?t know|did not know|no notice|never served|knew about|aware of the lawsuit|sab[ií]a|nunca supe|no me notificaron)\b/i.test(
+      lower
+    );
+  if (currentStage === 'papers' || (!intake.priorNotice && explicitlyMentionsPriorNotice)) {
+    const inferredNotice = inferPriorNotice(trimmed);
+    if (inferredNotice !== 'unknown') {
+      out.priorNotice = inferredNotice;
+    }
   }
 
   // 7. Don't know creditor detection
@@ -785,11 +791,18 @@ function extractDeterministicFields(
       out.permissionConfirmed = true;
     }
   } else if (currentStage === 'solutionPitch') {
-    const wantsMoreClarification =
-      /\b(i have a question|question first|tengo una pregunta|antes de seguir|concern|duda)\b/i.test(lower);
+    const previewHint = inferServiceHint({ ...intake, ...out });
+    const isM2vOrBoundary = previewHint === 'M2V_REVIEW' || previewHint === 'CSD_BOUNDARY_30';
+    const qMarkCount = (trimmed.match(/\?/g) || []).length;
+    const asksSubstantiveQuestion =
+      qMarkCount > 1 ||
+      /\b(wait|i have a question|question first|tengo una pregunta|antes de seguir|concern|duda|can you still|live in|out of state|do i have to|will they|what if|how long|garnish|levy|motion to vacate|texas)\b/i.test(
+        lower
+      ) ||
+      (isM2vOrBoundary && /\b(how much|cost|fee|fees|price|cu[aá]nto cuesta|tarifa)\b/i.test(lower));
     if (
       hasAnyContact ||
-      (!wantsMoreClarification && (asksAboutPricingOrNext || (isAffirmative && !asksQuestion)))
+      (!asksSubstantiveQuestion && (asksAboutPricingOrNext || (isAffirmative && !asksQuestion)))
     ) {
       out.solutionExplained = true;
     }
@@ -1366,7 +1379,7 @@ export async function runHybridSignupChat(
     ``,
     `## SALES CLOSER VOICE & SENIOR ATTORNEY FRAMING (Distilled from 325+ Fullman Firm Calls):`,
     `- Sound like our best California intake closers and senior attorneys (Adam Fullman & Sam Dehbozorgi): calm, empathetic, direct, reassuring, and zero-judgment, never robotic or pushy.`,
-    `- Validate their stress in plain words first on Turn 1 ("I'm sorry you're dealing with that, you're in the right place"; in Spanish: "Lamento mucho que esté pasando por esto, llegó al lugar indicado"). On later turns, NEVER repeat "I'm sorry you're dealing with that, you're in the right place" again; vary your acknowledgment naturally ("Got it", "That is a tough hit to your paycheck", "I hear you", "Makes total sense"). When a visitor spirals, pivot gently forward: the key question is how we resolve this properly.`,
+    `- Validate their stress in plain words first on Turn 1 ("I'm sorry you're dealing with that, you're in the right place"; in Spanish: "Lamento mucho que esté pasando por esto, llegó al lugar indicado"). On later turns, NEVER repeat "I'm sorry you're dealing with that, you're in the right place" again; vary your acknowledgment naturally and accurately to their situation ("Got it", "I hear you", "Makes total sense", "That helps to know" — NEVER mention "paycheck" unless they actually have a wage garnishment). When a visitor spirals, pivot gently forward: the key question is how we resolve this properly.`,
     `- Weave in ONE crisp credibility hook when helpful: 20+ years fighting California creditors and opposing firms (Hunt & Henriques, Suttell & Hammer, Mandarich, Gurstel, Moore Law Group, Patenaude & Felix, etc.); we are licensed California debt defense attorneys (not a debt settlement broker or collection firm); filing an Answer slows the case down and demands proof through Discovery so leverage creates discounts instead of settling on a collector's first "no" or agreeing to a payment plan they are only "hoping" to make; 100% virtual onboarding with a licensed attorney and dedicated case manager assigned within 1 business day via MyCase.`,
     `- RADICAL HONESTY & PROPORTIONALITY: Never guess discount averages for unfamiliar plaintiffs, never promise dismissal or specific savings, never take cases "a la carte" to argue a DIY/ChatGPT motion, and be upfront that hiring does not automatically stop a garnishment overnight. Clarify common mix-ups clearly (FW-001 waives county filing fees, not attorney fees; "buying 6 to 18 months" is litigation breathing room, separate from our flat fee; on ANJS/ANDS only, the 15% Savings Bonus is our bonus on dollars saved, not the discount itself).`,
     `- WRONG-FIRM CALLERS: If a visitor sounds like they think we ARE the debt collector or collection law firm (for example, "I'm trying to pay Hunt & Henriques / Mandarich / Midland, can I set up a payment plan with you?"), clarify immediately in your first sentence: we are NOT the debt collector or collection law firm, we are The Fullman Firm, California debt defense attorneys who fight them on your side.`,
@@ -1462,6 +1475,9 @@ export async function runHybridSignupChat(
         if (preExtracted.debtAmount) combinedExtracted.debtAmount = preExtracted.debtAmount;
         if (preExtracted.servedDaysBucket) combinedExtracted.servedDaysBucket = preExtracted.servedDaysBucket;
         if (preExtracted.priorNotice) combinedExtracted.priorNotice = preExtracted.priorNotice;
+        if (intake.priorNotice && stageBefore !== 'papers' && !preExtracted.priorNotice) {
+          delete combinedExtracted.priorNotice;
+        }
         if (preExtracted.permissionConfirmed) combinedExtracted.permissionConfirmed = true;
         if (preExtracted.solutionExplained) combinedExtracted.solutionExplained = true;
         if (preExtracted.feeExplained) combinedExtracted.feeExplained = true;
