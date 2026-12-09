@@ -1654,7 +1654,12 @@ function deterministicFallbackReply(
         return `Gracias por ese dato. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'papers':
         if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-          return `Lamento que lo estén demandando por $${Math.round(intake.debtAmount).toLocaleString('en-US')}, llegó al lugar indicado y para montos menores a $7,000 podríamos tener una opción muy accesible. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
+          const amtText = `$${Math.round(intake.debtAmount).toLocaleString('en-US')}`;
+          const tierNote =
+            intake.debtAmount < 7000
+              ? 'y para montos menores a $7,000 podríamos tener una opción muy accesible'
+              : 'y nuestros abogados en California defienden demandas de deudas todos los días';
+          return `Lamento que lo estén demandando por ${amtText}, llegó al lugar indicado ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
         }
         return `Entiendo. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
       case 'firmIntro':
@@ -1701,7 +1706,12 @@ function deterministicFallbackReply(
       return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'papers':
       if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-        return `I'm sorry you're being sued for $${Math.round(intake.debtAmount).toLocaleString('en-US')}, take a breath though, you're in the right place and for balances under $7,000 we may have an affordable option for you. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
+        const amtText = `$${Math.round(intake.debtAmount).toLocaleString('en-US')}`;
+        const tierNote =
+          intake.debtAmount < 7000
+            ? 'and for balances under $7,000 we may have an affordable option for you'
+            : 'and our California attorneys defend debt lawsuits every day';
+        return `I'm sorry you're being sued for ${amtText}, take a breath though, you're in the right place ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
       }
       return `Thanks for sharing that. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
     case 'firmIntro':
