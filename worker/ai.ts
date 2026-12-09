@@ -607,6 +607,8 @@ function findMatchingCreditors(message: string, creditors: string[]): string[] {
 type FrontDeskTriageKind =
   | 'existing_client'
   | 'irs_ftb_tax'
+  | 'family_law'
+  | 'pro_bono_free'
   | 'plaintiff_collecting'
   | 'bankruptcy_only'
   | 'wrong_firm'
@@ -642,9 +644,27 @@ function detectFrontDeskTriage(
     return 'irs_ftb_tax';
   }
 
+  // Family law (divorce, custody, child/spousal support) is always out of scope
+  if (
+    /\b(family law|divorce|child custody|child support|spousal support|alimony|manutenci[oó]n|divorcio|derecho familiar)\b/i.test(
+      lower
+    )
+  ) {
+    return 'family_law';
+  }
+
   // Only intercept the remaining front-desk triage patterns before an active intake action is locked in
   if (intake.debtCollectorAction && stageBefore !== 'issue') {
     return null;
+  }
+
+  // Pro bono / free nonprofit / government lawyer requests
+  if (
+    /\b(pro bono|nonprofit lawyer|non-profit lawyer|free (government )?lawyer|public defender|abogado gratuito|abogado gratis|sin fines de lucro)\b/i.test(
+      lower
+    )
+  ) {
+    return 'pro_bono_free';
   }
 
   const mentionsActiveDefenseMatter =
@@ -654,7 +674,7 @@ function detectFrontDeskTriage(
 
   // Wrong-firm callers who think we ARE the debt collector or traffic-ticket collections
   if (
-    /\b(are you|is this|trying to reach|looking for|calling for|thought (this|you) (was|were))\s+(lvnv|midland|portfolio recovery|portfolio|mandarich|hunt\s*(&|and)?\s*henriques|gurstel|suttell|patenaude|winn law|jefferson capital|scott\s*(&|and)?\s*associates|moore law|cavalry|qualia|cps|consumer portfolio)\b|\b(pay my (bill|debt|ticket) (with|to) you|traffic ticket|parking ticket|referred to you guys.*ticket|you'?re on my credit report)\b/i.test(
+    /\b(are you|is this|trying to reach|looking for|calling for|thought (this|you) (was|were)|affiliated with)\s+(lvnv|midland|portfolio recovery|portfolio|mandarich|hunt\s*(&|and)?\s*henriques|gurstel|suttell|patenaude|winn law|jefferson capital|scott\s*(&|and)?\s*associates|moore law|cavalry|qualia|cps|consumer portfolio|velocity investments|zwicker|mcdowell|macdowell|best service company|global debt consolidation)\b|\b(pay my (bill|debt|ticket) (with|to) you|traffic ticket|parking ticket|referred to you guys.*ticket|you'?re on my credit report)\b/i.test(
       lower
     )
   ) {
@@ -707,7 +727,7 @@ function detectFrontDeskTriage(
 
   // Other clear out-of-scope affirmative plaintiff / real-estate / SBA / credit-repair matters
   if (
-    /\b(i want to sue|can i sue|sue my bank|sue (venmo|chase|amex|contractor|dealer|dentist|landlord)|solar panel|paneles solares|restraining order|defamation|dog bite|personal injury|mortgage (loan )?(modification|history|error)|foreclosure|quiet title|heloc|mechanic'?s? lien|ucc lien|sba loan|credit repair|remove.*from my credit report|seal (my|the|an old) (court )?record|rule 3\.740|debt validation letter)\b/i.test(
+    /\b(i want to sue|can i sue|sue my bank|sue (venmo|chase|amex|contractor|dealer|dentist|landlord)|solar panel|paneles solares|restraining order|defamation|dog bite|personal injury|wrongful tow|wrongful termination|fastrak|beyond finance|mortgage (loan )?(modification|history|error)|foreclosure|quiet title|heloc|mechanic'?s? lien|ucc lien|sba loan|credit repair|remove.*from my credit report|seal (my|the|an old) (court )?record|rule 3\.740|debt validation letter)\b/i.test(
       lower
     ) &&
     !mentionsActiveDefenseMatter
@@ -726,6 +746,10 @@ function buildFrontDeskTriageReply(kind: FrontDeskTriageKind, locale: Locale): s
         return '¡Bienvenido de nuevo a The Fullman Firm! Como soy la asistente virtual de admisión para casos nuevos, no tengo acceso a expedientes activos, mensajes de MyCase ni fechas de pago. La forma más rápida de comunicarse con su abogado o administrador de caso es enviar un mensaje en su portal de MyCase o llamar a nuestra oficina principal al 877-227-2872 (lunes a viernes de 9:00 AM a 5:00 PM hora del Pacífico).';
       case 'irs_ftb_tax':
         return 'Nuestro despacho defiende demandas y sentencias de acreedores privados y comerciales en California, por lo que no manejamos embargos ni gravámenes fiscales del IRS ni del Franchise Tax Board (FTB). Le recomendamos contactar al colegio de abogados de su condado para conectarse con un abogado fiscal en California.';
+      case 'family_law':
+        return 'Nuestro despacho se especializa exclusivamente en defensa contra demandas y sentencias de cobro de deudas en California, por lo que no manejamos casos de derecho familiar como divorcio, custodia o manutención. Le recomendamos contactar al colegio de abogados de su condado para conectarse con un abogado de derecho familiar.';
+      case 'pro_bono_free':
+        return 'Para ser totalmente transparentes, The Fullman Firm es un despacho privado de abogados en California y no ofrecemos representación gratuita ni pro bono. Ofrecemos tarifas fijas accesibles con planes de pago y LawPay Pay Later (además de nuestros programas de $199 y $299 para casos menores de $7,000 que califiquen). Si necesita asistencia legal civil gratuita, le recomendamos contactar a la sociedad de asistencia legal local o al colegio de abogados de su condado.';
       case 'plaintiff_collecting':
         return 'Somos abogados estrictamente del lado de la defensa: representamos a personas y negocios que están siendo demandados por acreedores o enfrentan una sentencia, por lo que no cobramos deudas ni colocamos gravámenes para demandantes. Le recomendamos comunicarse con el colegio de abogados de su condado para que le refieran con un abogado de cobros o litigio civil.';
       case 'bankruptcy_only':
@@ -750,6 +774,10 @@ function buildFrontDeskTriageReply(kind: FrontDeskTriageKind, locale: Locale): s
       return 'Welcome back to The Fullman Firm! Because I am the new-client intake assistant, I do not have access to active client files, MyCase messages, billing dates, or DocuSign agreements. The fastest way to reach your assigned attorney and case manager is to message your team inside your MyCase client portal or call our main office at 877-227-2872 (Monday through Friday, 9:00 AM to 5:00 PM Pacific).';
     case 'irs_ftb_tax':
       return 'Our firm defends private consumer and commercial creditor lawsuits and judgments in California, so we do not handle IRS or California Franchise Tax Board (FTB) tax levies, tax liens, or tax wage garnishments. We recommend contacting your local County Bar Association to connect with a California tax attorney.';
+    case 'family_law':
+      return 'Our firm specializes specifically in defending California debt collection lawsuits and judgments, so we do not handle family law matters such as divorce, custody, or child or spousal support. We recommend contacting your local County Bar Association to connect with a family law attorney.';
+    case 'pro_bono_free':
+      return 'To be transparent upfront, The Fullman Firm is a private California law firm and we do not provide pro bono or free legal representation. We do offer clear flat fees with payment plans and LawPay Pay Later monthly options (as well as $199 and $299 programs for qualifying under-$7,000 cases). If you need free civil legal assistance, we recommend reaching out to your local legal aid society or local County Bar Association.';
     case 'plaintiff_collecting':
       return 'We are strictly on the defense side: we represent consumers and businesses who are being sued by creditors or facing a judgment, so we do not collect debts, sue borrowers, or place liens on behalf of plaintiffs. Your local County Bar Association can refer you to a creditor-side collections or civil litigation attorney.';
     case 'bankruptcy_only':
@@ -1441,7 +1469,7 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
       case 'declinedPreLitPersonal':
         return 'Nos enfocamos en asuntos de deudas personales que ya están en demanda judicial o tienen una sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.';
       case 'outsideCalifornia':
-        return 'Gracias por avisarme. Nuestra práctica está enfocada en casos en California. Puede llamar al 877-227-2872 si no está seguro en qué estado se presentó su caso.';
+        return 'Gracias por avisarme. Nuestra práctica maneja casos presentados en California o sentencias de otro estado que hayan sido formalmente domesticadas (registradas) en California. Si su caso no está en California, le recomendamos contactar a un abogado con licencia en ese estado, o llame al 877-227-2872 si no está seguro dónde se presentó.';
       case 'staffReviewCsdBoundary':
         return 'Gracias por compartir esa información. Como el caso está justo en el límite de los 30 días para un saldo menor a $7,000, nuestro equipo revisará su elegibilidad directamente y se comunicará con usted.';
       case 'attorneyReviewM2v':
@@ -1482,7 +1510,7 @@ function deterministicFallbackReply(locale: Locale, stage: ConversationStage, in
     case 'declinedPreLitPersonal':
       return 'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.';
     case 'outsideCalifornia':
-      return "Thanks for letting me know. Our practice is California-focused, though feel free to call 877-227-2872 if you're not sure where your case was filed.";
+      return "Thanks for letting me know. Our firm handles cases filed in California as well as out-of-state judgments formally domesticated (registered) in California. If your case is only in another state, we recommend contacting an attorney licensed there, or feel free to call 877-227-2872 if you're not sure where your case was filed.";
     case 'staffReviewCsdBoundary':
       return 'Thanks for sharing those details. Because your under-$7,000 lawsuit is right on the 30-day mark, our team will confirm eligibility for you and follow up shortly.';
     case 'attorneyReviewM2v':
@@ -1608,7 +1636,7 @@ export async function runHybridSignupChat(
   if (triageKind) {
     const looksSpanish =
       locale === 'es' ||
-      /\b(bancarrota|cap[ií]tulo|ya soy cliente|cliente actual|me debe|le prest[eé]|desalojo|reclamos menores|paneles solares|impuestos|quiero informaci[oó]n|habla espa[nñ]ol)\b/i.test(
+      /\b(bancarrota|cap[ií]tulo|ya soy cliente|cliente actual|me debe|le prest[eé]|desalojo|reclamos menores|paneles solares|impuestos|quiero informaci[oó]n|habla espa[nñ]ol|divorcio|manutenci[oó]n|derecho familiar|abogado gratis|abogado gratuito)\b/i.test(
         message
       );
     const effectiveLocale: Locale = looksSpanish ? 'es' : locale;
@@ -1616,6 +1644,8 @@ export async function runHybridSignupChat(
       triageKind === 'bankruptcy_only' || triageKind === 'wrong_firm' || triageKind === 'legal_insurance';
     const isHardOutOfScope =
       triageKind === 'irs_ftb_tax' ||
+      triageKind === 'family_law' ||
+      triageKind === 'pro_bono_free' ||
       triageKind === 'plaintiff_collecting' ||
       triageKind === 'small_claims' ||
       triageKind === 'eviction_ud' ||
