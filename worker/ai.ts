@@ -286,7 +286,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   // Branch C: Existing Judgment (Wage Garnishment, Bank Levy, Property Lien, or Motion to Vacate)
   if (!hasAmount) return 'amount';
   if (!hasCreditor) return 'creditor';
-  if (!hasDetails) return 'papers';
+  if (!hasDetails && priorNotice === 'unknown') return 'papers';
 
   // If no prior notice or explicit Motion to Vacate -> collect contact info for mandatory Attorney Review (NO fee quoted!)
   if (action.toLowerCase().includes('vacate') || priorNotice === 'no') {
@@ -543,6 +543,14 @@ function extractDeterministicFields(
   }
 
   // 4. Issue type detection
+  const hasPreLitNegation =
+    /\b(no lawsuit|not (been )?sued|haven'?t (been )?sued|hasn'?t (been )?sued|before (they |a )?sue|before a lawsuit|not in court|no court papers|sin demanda|no me han demandado|antes de que demanden)\b/i.test(
+      lower
+    );
+  const mentionsBusiness =
+    /\b(business|llc|corp|corporation|company debt|commercial|mca|merchant cash|equipment loan|comercial|empresa|negocio)\b/i.test(
+      lower
+    );
   if (!intake.debtCollectorAction) {
     if (/\b(vacate|set aside|never knew about the lawsuit|never served.*judgment|anular.*sentencia|nunca supe.*demanda)\b/i.test(lower)) {
       out.debtCollectorAction = 'Vacate a default judgment (Motion to Vacate)';
@@ -553,6 +561,14 @@ function extractDeterministicFields(
       out.debtCollectorAction = 'Taking money from my bank account (Bank Levy)';
     } else if (/\b(lien|abstract of judgment|refinanc|escrow|sale of dwelling|gravamen|propiedad)\b/i.test(lower)) {
       out.debtCollectorAction = 'Put a lien on my property (Abstract of Judgment)';
+    } else if (hasPreLitNegation) {
+      if (mentionsBusiness) {
+        out.debtCollectorAction = 'Business debt negotiation (Pre-Litigation)';
+        out.debtType = 'Business (LLC, Corp, Trust)';
+        out.userGoal = 'I need help to Negotiate my debt & settle';
+      } else {
+        out.debtCollectorAction = 'Receiving collection phone calls or letters';
+      }
     } else if (/\b(summons|complaint|served|sued|lawsuit|court papers|legal papers|handed me|demanda|citaci[oó]n|demandando|demandaron|papeles legales)\b/i.test(lower)) {
       out.debtCollectorAction = 'Sent me a new lawsuit (Summons)';
     } else if (/\b(business.*(settle|negotiat|debt|amex|mca|merchant cash|default)|deuda comercial|negociar.*negocio)\b/i.test(lower)) {
@@ -620,12 +636,14 @@ function extractDeterministicFields(
     }
   }
 
-  // 9. Non-California state detection
-  for (const st of NON_CA_STATES) {
-    const re = new RegExp(`\\b(in|from|filed in|live in)\\s+${st}\\b`, 'i');
-    if (re.test(lower)) {
-      out.lawsuitState = st.replace(/\b\w/g, (ch) => ch.toUpperCase());
-      break;
+  // 9. Non-California state detection (ignore if user also explicitly says it's a California case/judgment)
+  if (!/\bcalifornia\b/i.test(lower)) {
+    for (const st of NON_CA_STATES) {
+      const re = new RegExp(`\\b(in|from|filed in|live in)\\s+${st}\\b`, 'i');
+      if (re.test(lower)) {
+        out.lawsuitState = st.replace(/\b\w/g, (ch) => ch.toUpperCase());
+        break;
+      }
     }
   }
 
@@ -993,7 +1011,7 @@ function stageInstructionForPrompt(stage: ConversationStage, intake: SignupIntak
       if (serviceHint === 'CSD_COE_299') {
         return 'NEXT GOAL: Briefly tell them that based on the judgment balance they may qualify for our $299 Claim of Exemption paperwork service (client remains self-represented, attorney hearing appearance not included, and submission does not automatically stop deductions), and write ONE warm transition sentence as the app displays the summary and contact form below.';
       }
-      return 'NEXT GOAL: Write ONE short, warm transition sentence saying you are reviewing their California defense options and pricing right now (do NOT ask for name/email/phone in this message, because the app will play the review animation and display the qualification card and contact form below).';
+      return 'NEXT GOAL: If the visitor asked a question in this message (for example about monthly payments, LawPay Pay Later, bad credit, or the Savings Bonus), answer their question first in 1 to 2 short sentences using the Retrieved Firm Knowledge, then end with ONE short, warm transition sentence saying you are reviewing their California defense options and pricing right now (do NOT ask any question or ask for name/email/phone, because the app will display the qualification card and contact form below).';
     case 'readyForQuote':
       return 'NEXT GOAL: All info is collected! Write ONE short, warm transition line (no questions) because the app will immediately display their exact quote.';
   }
