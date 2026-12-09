@@ -91,20 +91,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     </div>
   </header>
 
-  <div class="ff-bot-progress-wrap" data-ff-progress>
-    <div class="ff-progress-steps" data-ff-progress-steps>
-      <span class="ff-pstep is-active" data-pstep="1">{lang === 'es' ? '1. Su Caso' : '1. Case Check'}</span>
-      <span class="ff-pstep" data-pstep="2">{lang === 'es' ? '2. Cotización' : '2. Instant Quote'}</span>
-      <span class="ff-pstep" data-pstep="3">{lang === 'es' ? '3. Protección' : '3. Lock In'}</span>
-    </div>
-    <div class="ff-progress-bar-row">
-      <div class="ff-bot-progress-track">
-        <div class="ff-bot-progress-fill" data-ff-progress-fill style="width:14%;"></div>
-      </div>
-      <span class="ff-bot-progress-label" data-ff-progress-label hidden></span>
-    </div>
-  </div>
-
   <div class="ff-bot-body" data-ff-scroll>
     <div class="ff-bot-messages" data-ff-messages></div>
     <div class="ff-inline-helpers" data-ff-helpers hidden></div>
@@ -443,9 +429,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const subtitleEl = root.querySelector('[data-ff-subtitle]');
     const talkEl = root.querySelector('[data-ff-footer-talk]');
     const secureEl = root.querySelector('[data-ff-footer-secure]');
-    const progressFillEl = root.querySelector('[data-ff-progress-fill]');
-    const progressLabelEl = root.querySelector('[data-ff-progress-label]');
-    const progressStepEls = root.querySelectorAll('[data-pstep]');
 
     function isKnownDebtBuyer(name) {
       const n = String(name || '').toLowerCase();
@@ -453,64 +436,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       return /(midland|portfolio recovery|pra group|lvnv|cavalry|jefferson capital|unifund|crown asset|velocity|resurgent|jh portfolio|absolute resolutions|achievable solutions|encore|persolve|cascade capital|galaxy|crown|credit corp)/.test(
         n
       );
-    }
-
-    function updateProgressBar() {
-      const isEs = state.lang === 'es';
-      let pct = 14;
-      let stepNum = 1;
-      let badgeText = '';
-
-      if (state.accepted) {
-        pct = 100;
-        stepNum = 3;
-        badgeText = isEs ? 'Acuerdo listo ✓' : 'Agreement saved ✓';
-      } else if (state.quote && state.quote.qualified) {
-        pct = 92;
-        stepNum = 3;
-        badgeText = isEs ? 'Cotización lista' : 'Quote ready';
-      } else if (state.stage === 'contactInfo') {
-        pct = 86;
-        stepNum = 2;
-      } else if (state.stage === 'feeFraming') {
-        pct = 78;
-        stepNum = 2;
-      } else if (state.stage === 'solutionPitch') {
-        pct = 70;
-        stepNum = 2;
-      } else if (state.stage === 'firmIntro') {
-        pct = 62;
-        stepNum = 2;
-      } else if (state.stage === 'debtType') {
-        pct = 58;
-        stepNum = 1;
-      } else if (state.stage === 'papers' || state.stage === 'caseDetails') {
-        pct = 46;
-        stepNum = 1;
-      } else if (state.stage === 'creditor') {
-        pct = 36;
-        stepNum = 1;
-      } else if (state.stage === 'amount' || state.stage === 'debtAndCreditor') {
-        pct = 26;
-        stepNum = 1;
-      } else if (state.stage === 'permission') {
-        pct = 18;
-        stepNum = 1;
-      }
-
-      if (progressFillEl) progressFillEl.style.width = `${pct}%`;
-      if (progressLabelEl) {
-        progressLabelEl.textContent = badgeText;
-        progressLabelEl.hidden = !badgeText;
-      }
-      progressStepEls.forEach((el) => {
-        const n = Number(el.getAttribute('data-pstep'));
-        el.classList.toggle('is-active', n === stepNum);
-        el.classList.toggle('is-done', n < stepNum || Boolean(state.accepted));
-        if (n === 1) el.textContent = isEs ? '1. Su Caso' : '1. Case Check';
-        if (n === 2) el.textContent = isEs ? '2. Cotización' : '2. Instant Quote';
-        if (n === 3) el.textContent = isEs ? '3. Protección' : '3. Lock In';
-      });
     }
 
     function defaultState(lang) {
@@ -826,7 +751,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         Boolean(state.quote) ||
         Boolean(state.scalesIntermission);
       root.setAttribute('data-started', hasStarted ? 'true' : 'false');
-      updateProgressBar();
       renderQuickChips();
     }
 
