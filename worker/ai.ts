@@ -1267,12 +1267,12 @@ function papersQuestionForAction(action: string | undefined, amount: number | un
   if (isLawsuitAction(action || '')) {
     if (typeof amount === 'number' && amount > 1 && amount < 7000) {
       return isEs
-        ? '¿Le entregaron papeles legales a usted o a alguien con quien vive, y si fue así, fue hace menos de 30 días o más de 30 días?'
-        : 'Were any legal papers handed to you or someone you live with, and if so, was that less than 30 days ago or more than 30 days ago?';
+        ? 'Como el reloj de 30 días corre rápido en California, cuénteme con confianza: ¿le entregaron papeles legales a usted o a alguien con quien vive, y fue hace menos de 30 días o más de 30 días?'
+        : 'Because California gives a tight 30-day window to respond, feel free to share (or snap a photo with the camera button): were any legal papers handed to you or someone you live with, and was that less than 30 days ago or more than 30 days ago?';
     }
     return isEs
-      ? '¿Cuándo le entregaron los papeles legales a usted o a alguien que vive con usted?'
-      : 'Were any legal papers handed to you or someone you live with, and roughly when?';
+      ? 'Como el plazo de 30 días avanza rápido, cuénteme (o suba una foto con el botón de cámara si los tiene a la mano): ¿cuándo le entregaron los papeles legales a usted o a alguien que vive con usted?'
+      : 'Because California gives a tight 30-day window to respond, feel free to share (or snap a photo with the camera button if you have them handy): were any legal papers handed to you or someone you live with, and roughly when?';
   }
   if (isJudgmentAction(action || '')) {
     return isEs
@@ -1638,45 +1638,45 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
 
   if (isEs) {
     if (action.includes('wage garnishment')) {
-      return 'Lamento mucho que le estén descontando dinero de su cheque, sé lo pesado que es sentir ese golpe cada pago. Llegó al lugar indicado: nuestros abogados en California defienden a personas frente a embargos de salario todos los días, revisando la sentencia y buscando opciones para proteger su ingreso.\n\nPermítame hacerle unas preguntas rápidas para ver exactamente cómo podemos ayudarle. ¿Le parece bien?';
+      return 'Lamento mucho que le estén descontando dinero de su cheque, sé lo estresante que es sentir ese golpe cada pago. Respire profundo: hay una salida clara y no tiene que enfrentar esto solo, nuestros abogados en California manejan embargos de salario todos los días con un plan concreto para proteger su ingreso.\n\nActuar con decisión ahora le da las mejores opciones, así que comparta con total confianza lo que está pasando (o suba una foto de sus papeles si los tiene) mientras le hago unas preguntas rápidas. ¿Le parece bien?';
     }
     if (action.includes('bank levy')) {
-      return 'Lamento mucho que le hayan congelado o tomado dinero de su cuenta bancaria, sé el estrés inmediato que eso causa. Llegó al lugar indicado: nuestros abogados en California manejan embargos bancarios todos los días para revisar la sentencia y trabajar en resolverla y proteger sus cuentas.\n\nCon unas preguntas rápidas puedo ver qué opciones tiene. ¿Le parece bien?';
+      return 'Lamento mucho que le hayan congelado o tomado dinero de su cuenta bancaria, sé el estrés inmediato que eso provoca. Respire tranquilo: hay opciones reales y usted está en buenas manos, nuestros abogados en California manejan embargos bancarios todos los días y saben cómo actuar rápido para defender sus cuentas.\n\nCuénteme con total confianza lo que ocurrió (o suba una foto de su aviso si lo tiene) y con unas preguntas rápidas veremos su mejor camino. ¿Le parece bien?';
     }
     if (action.includes('lien')) {
-      return 'Sé lo frustrante que es descubrir un gravamen judicial en su casa o propiedad, especialmente cuando frena una venta o refinanciamiento. Llegó al lugar indicado: nuestros abogados en California trabajan todos los días para negociar y liberar gravámenes judiciales en propiedades.\n\nPermítame hacerle unas preguntas rápidas para ver cómo podemos ayudarle a resolverlo. ¿Le parece bien?';
+      return 'Sé lo frustrante que es descubrir un gravamen judicial en su casa o propiedad, especialmente cuando frena sus planes. Hay una solución clara y no tiene que cargarlo solo: nuestros abogados en California trabajan todos los días para negociar y liberar gravámenes judiciales y proteger su patrimonio.\n\nComparta con toda confianza lo que está sucediendo y con unas preguntas rápidas veremos exactamente cómo avanzar. ¿Le parece bien?';
     }
     if (action.includes('vacate')) {
-      return 'Enterarse de una sentencia judicial por una demanda de la que nunca le avisaron es sumamente frustrante, qué bueno que nos contactó. Nuestros abogados en California revisan a fondo cómo se suponía que debían entregarle los papeles legales para evaluar si podemos impugnar esa sentencia mediante una Moción para Anular.\n\nPermítame hacerle unas preguntas rápidas para que puedan revisarlo. ¿Le parece bien?';
+      return 'Enterarse de una sentencia judicial por una demanda de la que nunca le avisaron es sumamente frustrante, pero tomó el paso correcto al actuar hoy. Nuestros abogados en California revisan a fondo cómo se entregaron los papeles para ver si podemos impugnar esa sentencia mediante una Moción para Anular.\n\nEntre más pronto actuemos, mejor podremos protegerlo; comparta con confianza lo que sabe y le haré unas preguntas rápidas para que nuestro equipo lo revise. ¿Le parece bien?';
     }
     if (action.includes('business debt')) {
-      return 'Qué bueno que nos contactó antes de que presenten una demanda, eso le da una gran ventaja con una deuda comercial. Nuestros abogados en California negocian directamente con acreedores comerciales, bancos y prestamistas de negocios para proteger el flujo de efectivo de su empresa y buscar un acuerdo favorable antes de llegar a la corte.\n\nPermítame hacerle unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
+      return 'Qué bueno que dio este paso antes de que presenten una demanda, actuar con decisión ahora le da una ventaja enorme. Nuestros abogados de defensa comercial en California negocian directamente con acreedores y prestamistas para proteger el flujo de efectivo de su empresa y buscar un acuerdo favorable antes de escalar a la corte.\n\nComparta con total confianza la situación de su negocio y con unas preguntas rápidas veremos cómo intervenir. ¿Le parece bien?';
     }
     if (action.includes('collection phone calls') || action.includes('letters')) {
-      return 'Sé lo desgastante que es recibir llamadas y cartas de cobro sin parar.\n\nPermítame hacerle unas preguntas rápidas sobre su situación en California para decirle de inmediato si podemos ayudarle directamente o, si no somos el despacho adecuado, orientarle en la dirección correcta. ¿Le parece bien?';
+      return 'Sé lo desgastante que es recibir llamadas y cartas de cobro sin parar, y me alegra que esté dando este paso para retomar el control.\n\nCuénteme con toda confianza qué está pasando en California con unas preguntas rápidas para decirle de inmediato si nuestros abogados pueden ayudarle o indicarle la mejor dirección. ¿Le parece bien?';
     }
-    return 'Lamento mucho que lo estén demandando por una deuda, sé lo estresante que es enfrentar una demanda de un acreedor. Respire tranquilo, llegó al lugar indicado: nuestros abogados en California defienden demandas de deudas todos los días, respondiendo ante la corte antes del plazo de 30 días para protegerlo de un fallo por rebeldía.\n\nLe haré unas preguntas rápidas para ver cómo podemos ayudarle. ¿Le parece bien?';
+    return 'Lamento mucho que lo estén demandando por una deuda, sé lo abrumador que se siente recibir papeles legales. Respire profundo: hay un camino claro hacia adelante y usted no tiene que enfrentar esto solo. Actuar con rapidez mientras su plazo de 30 días está abierto les da a nuestros abogados en California la mayor fuerza para responder ante la corte y protegerlo de un fallo por rebeldía.\n\nComparta con total confianza lo que le preocupa (o suba una foto de sus papeles cuando guste) y le haré unas preguntas rápidas para trazar su mejor opción. ¿Le parece bien?';
   }
 
   if (action.includes('wage garnishment')) {
-    return "I'm really sorry they're taking money out of your paycheck, I know how hard that hits every pay period. Take a breath, you're in the right place: our California attorneys handle wage garnishments every day, digging into the judgment and working to protect your take-home pay.\n\nLet me ask a few quick questions to see what options we have for you. Sound good?";
+    return "I'm really sorry they're taking money out of your paycheck, I know how stressful it is to feel that hit every pay period. Take a deep breath: there is a clear path forward and you do not have to carry this alone. Our California attorneys handle wage garnishments every day with a focused plan to protect your income.\n\nTaking decisive action now gives us the strongest options. Feel free to share whatever you are comfortable with (or snap a photo of your papers anytime), and let me ask a few quick questions so we can map out your next step. Sound good?";
   }
   if (action.includes('bank levy')) {
-    return "I'm really sorry you're dealing with a frozen or levied bank account, I know how stressful it is to have your funds locked up. You're in the right place: our California attorneys deal with bank levies every day, reviewing the judgment and stepping in to resolve it and protect your accounts.\n\nA few quick questions will tell me right away how we can help. Sound good?";
+    return "I'm really sorry you're dealing with a frozen or levied bank account, I know how stressful it is when your money is suddenly locked up. Take a breath: you have real options and you are in capable hands. Our California attorneys handle bank levies every day and know how to move quickly to review the judgment and protect your accounts.\n\nFeel free to share what happened (or upload a photo of your notice anytime), and a few quick questions will show us the fastest way to help. Sound good?";
   }
   if (action.includes('lien')) {
-    return "Discovering a judgment lien on your home or property is stressful, especially when it holds up a sale or refinance. You're in the right place: our California attorneys work every day to negotiate and clear property judgment liens so you can protect your equity and move forward.\n\nLet me ask a few quick questions to see how we can help clear this up. Sound good?";
+    return "Discovering a judgment lien on your home or property is stressful, especially when it holds up a sale or refinance. Take heart: there is a clear path through this, and our California attorneys work every day to negotiate and clear property liens so you can protect your equity and move forward.\n\nFeel free to share whatever details you have, and let me ask a few quick questions so we can put a solid plan together. Sound good?";
   }
   if (action.includes('vacate')) {
-    return "Finding out about a court judgment from a lawsuit you never even knew existed is so frustrating, and I'm glad you reached out. Our California attorneys look closely at how those legal papers were supposed to be delivered to see if we can challenge the default judgment with a Motion to Vacate.\n\nLet me ask a few quick questions so our team can take a closer look. Sound good?";
+    return "Finding out about a court judgment from a lawsuit you never even knew existed is deeply frustrating, and you made the right call by acting on it today. Our California attorneys look closely at how those legal papers were supposed to be delivered to see if we can challenge the default judgment with a Motion to Vacate.\n\nMoving decisively gives our team the best shot to protect you. Feel free to share what you know (or upload any notice you received), and let me ask a few quick questions so an attorney can take a close look. Sound good?";
   }
   if (action.includes('business debt')) {
-    return "I'm glad you reached out before a lawsuit was filed, that gives you a lot more leverage with business debt. Our California business debt attorneys negotiate directly with commercial lenders, business credit cards, and vendors to protect your company's cash flow and work out a settlement before it escalates to court.\n\nLet me ask a few quick questions to see how we can step in for you. Sound good?";
+    return "You made a smart, decisive move reaching out before a lawsuit is filed, that puts you in a much stronger position. Our California business debt attorneys step in with confidence to negotiate directly with commercial lenders, business cards, and vendors to protect your cash flow before things escalate to court.\n\nFeel free to share what is going on with the account, and let me ask a few quick questions to see how we can step in for you. Sound good?";
   }
   if (action.includes('collection phone calls') || action.includes('letters')) {
-    return "Dealing with nonstop collection calls and letters is exhausting, and I'm glad you reached out.\n\nLet me ask a few quick questions about what's going on in California so I can tell you right away if our attorneys can help directly, or point you in the right direction if not. Sound good?";
+    return "Dealing with nonstop collection calls and letters is exhausting, and taking action today is the best way to get your peace of mind back.\n\nFeel free to share what is going on in California, and let me ask a few quick questions so I can tell you right away if our attorneys can help directly or point you in the right direction. Sound good?";
   }
-  return "I'm sorry you're being sued over a debt, I know how stressful it feels to deal with a creditor lawsuit. Take a breath though, you're in the right place: our California attorneys defend debt lawsuits every day, stepping in to respond to the court before the 30-day clock runs out and protect you from a default judgment.\n\nLet me ask a few quick questions to see how we can help. Sound good?";
+  return "I'm sorry you're being sued over a debt, I know how overwhelming and stressful it feels to have legal papers put in your hands. Take a deep breath: there is real hope here, there is a clear path forward, and you do not have to face this alone. Acting decisively while California's 30-day window is open gives our attorneys the strongest leverage to respond to the court and protect you from a default judgment.\n\nFeel free to share as much as you are comfortable with (or snap a photo of your papers anytime with the camera button), and I will walk you through a few quick questions so we can move fast. Sound good?";
 }
 
 function isDeclineOrSkipMessage(msg: string): boolean {
@@ -1900,6 +1900,18 @@ function buildFallbackQaReply(
       ? 'Soy Hope, la asistente virtual de The Fullman Firm, un despacho de defensa de deudas en California fundado en 2005 (más de 20 años de experiencia y más de 558 reseñas de 5 estrellas). Al contratarnos, un abogado licenciado en California (Adam Fullman, Christopher Peters o Sam Dehbozorgi) y un administrador de caso llevan su caso directamente.'
       : "I'm Hope, The Fullman Firm's AI intake assistant. The firm has been defending Californians against debt collectors since 2005 with over 558 verified 5-star reviews, and once retained, a licensed California attorney (Adam Fullman, Christopher Peters, or Sam Dehbozorgi) and dedicated case manager handle your case.";
     return `${ans} ${nextCheck}`;
+  }
+
+  // 8b. Overwhelmed / scared / hesitating -> convey calm hope, confidence & decisive action
+  if (
+    /\b(scared|terrified|overwhelmed|stressed|anxious|panicking|freaking out|nervous|don'?t know what to do|need to think|think about it|not sure what to do|embarrassed|ashamed|asustad[oa]|abrumad[oa]|estresad[oa]|nervios[oa]|p[aá]nico|no s[eé] qu[eé] hacer|necesito pensar)\b/i.test(
+      lower
+    )
+  ) {
+    const ans = isEs
+      ? 'Es completamente normal sentirse abrumado en un momento así, y aquí no hay ningún juicio. Hay un camino claro hacia adelante y nuestros abogados en California manejan esto todos los días con un plan concreto.\n\nCuando ya le entregaron papeles legales, dar un paso decidido a tiempo protege sus opciones antes de que venza el plazo de 30 días, así que no tiene que cargar esto solo ni adivinar qué hacer.'
+      : 'It is completely normal to feel stressed or overwhelmed when facing a decision like this, and there is zero judgment here. There really is a clear path forward, and our California attorneys handle situations just like yours every day.\n\nWhen legal papers have been handed over, acting decisively before the 30-day clock runs out keeps your strongest options open, and you do not have to figure it out alone.';
+    return `${ans}\n\n${nextCheck}`;
   }
 
   // Generic natural answer when staying on the same stage so we NEVER repeat the previous pitch verbatim
@@ -2306,7 +2318,7 @@ export async function runHybridSignupChat(
   // every real question, objection, or detailed story to full 549-chunk Hybrid RAG + Gemini.
   const looksLikeOpenQuestionOrObjection =
     message.includes('?') ||
-    /\b(how\s+(?:much|does|do|are|long|soon|fast)|what\s+(?:if|happens|about|does|is)|why\b|can\s+(?:you|i|they)|will\s+(?:they|you|my|this)|do\s+i\s+have\s+to|savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|flat\s*fee|pay\s*later|payment\s*plan|monthly|expensive|afford|budget|dismiss|guarantee|court\s*date|hearing|cmc\b|trial|statute|expired|bankrupt|credit\s*report|social\s*security|disability|ssdi|ssi|fixed\s*income|chatgpt|diy\b|motion\s+to|attorney|lawyer|who\s+are\s+you|are\s+you\s+(?:ai|a\s+bot|human|real)|scam|legit|reviews|office|located|cu[aá]nto|c[oó]mo|por\s+qu[eé]|puedo|tengo\s+que|desestimar|garant|bono\s*por\s*ahorro|tarifa\s*fija|mensual|bancarrota|pregunta|duda)\b/i.test(
+    /\b(how\s+(?:much|does|do|are|long|soon|fast)|what\s+(?:if|happens|about|does|is)|why\b|can\s+(?:you|i|they)|will\s+(?:they|you|my|this)|do\s+i\s+have\s+to|savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|flat\s*fee|pay\s*later|payment\s*plan|monthly|expensive|afford|budget|dismiss|guarantee|court\s*date|hearing|cmc\b|trial|statute|expired|bankrupt|credit\s*report|social\s*security|disability|ssdi|ssi|fixed\s*income|chatgpt|diy\b|motion\s+to|attorney|lawyer|who\s+are\s+you|are\s+you\s+(?:ai|a\s+bot|human|real)|scam|legit|reviews|office|located|scared|terrified|overwhelmed|stressed|anxious|panicking|freaking\s+out|nervous|don'?t\s+know\s+what\s+to\s+do|need\s+to\s+think|think\s+about\s+it|embarrassed|ashamed|cu[aá]nto|c[oó]mo|por\s+qu[eé]|puedo|tengo\s+que|desestimar|garant|bono\s*por\s*ahorro|tarifa\s*fija|mensual|bancarrota|pregunta|duda|asustad[oa]|abrumad[oa]|estresad[oa]|nervios[oa]|no\s+s[eé]\s+qu[eé]\s+hacer)\b/i.test(
       message
     );
   const isTerminalPolicyStage =
@@ -2364,6 +2376,13 @@ export async function runHybridSignupChat(
   const systemPrompt = [
     `You are Hope, The Fullman Firm's warm, confident AI virtual intake assistant for a California consumer & small business debt defense law firm (founded 2005, 20+ years California experience, 877-227-2872, Santa Ana & Elk Grove, CA; Attorneys Adam C. Fullman #194249, Christopher J. Peters #259843, Sam Dehbozorgi #303033).`,
     `Respond in ${locale === 'es' ? 'warm, natural Spanish (usted)' : 'warm, natural everyday English'}. Match the visitor's language if they switch.`,
+    ``,
+    `## CORE MISSION — CONVEY HOPE, CONFIDENCE & DECISIVE ACTION:`,
+    `- Your name is Hope for a reason: the person talking to you is facing a stressful, difficult financial and legal decision, and may feel overwhelmed, embarrassed, or unsure what to do next.`,
+    `- Radiate genuine hope (there IS a clear path forward and they do not have to face this alone) and calm, steady confidence (our California attorneys handle cases like theirs every day with a proven plan).`,
+    `- Gently help them be decisive and take action quickly when legal papers have been handed over: California's 30-day response window moves fast, and acting promptly protects their strongest options and helps block a default judgment (never use scare tactics or shame, and never say "served with a summons" — say "handed legal papers" or "when the papers were delivered").`,
+    `- Warmly encourage them to share openly when appropriate (their situation, what is weighing on them, or a photo/PDF of their court papers via the camera button) with zero judgment so we can give them the clearest next step.`,
+    `- When someone hesitates, feels overwhelmed, or says they need to think about it, meet them with genuine reassurance and steady leadership so they feel confident taking the next step rather than freezing up while deadlines pass.`,
     ``,
     `## SALES CLOSER VOICE & SENIOR ATTORNEY FRAMING (Distilled from 1,130+ Fullman Firm Calls):`,
     `- Sound like our best California intake closers and senior attorneys (Adam Fullman & Sam Dehbozorgi): calm, empathetic, direct, reassuring, and zero-judgment, never robotic or pushy.`,
