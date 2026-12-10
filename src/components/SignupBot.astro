@@ -2387,6 +2387,20 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quickReplies = (INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en).slice();
         return;
       }
+      if (!i.californiaConfirmed) {
+        state.stage = 'california';
+        state.quickReplies =
+          state.lang === 'es'
+            ? [
+                { label: 'Sí', value: 'Sí', patch: { californiaConfirmed: true, lawsuitState: 'California' } },
+                { label: 'No', value: 'No', patch: { lawsuitState: 'Outside California' } },
+              ]
+            : [
+                { label: 'Yes', value: 'Yes', patch: { californiaConfirmed: true, lawsuitState: 'California' } },
+                { label: 'No', value: 'No', patch: { lawsuitState: 'Outside California' } },
+              ];
+        return;
+      }
       const hasAmt = amt >= 7000;
       if (!hasAmt) {
         state.stage = 'amount';
@@ -2402,7 +2416,50 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 4);
       if (!hasInfo) {
         state.stage = 'papers';
-        state.quickReplies = [];
+        const actLower = String(i.debtCollectorAction || '').toLowerCase();
+        const isJudgment =
+          actLower.includes('garnish') ||
+          actLower.includes('bank levy') ||
+          actLower.includes('lien') ||
+          actLower.includes('judgment') ||
+          actLower.includes('vacate');
+        state.quickReplies = isJudgment
+          ? state.lang === 'es'
+            ? [
+                {
+                  label: 'Sí',
+                  value: 'Sí, sabía de la demanda',
+                  patch: { priorNotice: 'yes', additionalInfo: 'Knew about the lawsuit before judgment was entered' },
+                },
+                {
+                  label: 'No',
+                  value: 'No, nunca supe de la demanda',
+                  patch: { priorNotice: 'no', additionalInfo: 'Did not know about the lawsuit before judgment was entered' },
+                },
+                {
+                  label: 'No estoy seguro/a',
+                  value: 'No estoy seguro/a',
+                  patch: { priorNotice: 'unknown', additionalInfo: 'Not sure if notified before judgment was entered' },
+                },
+              ]
+            : [
+                {
+                  label: 'Yes',
+                  value: 'Yes, I knew about the lawsuit',
+                  patch: { priorNotice: 'yes', additionalInfo: 'Knew about the lawsuit before judgment was entered' },
+                },
+                {
+                  label: 'No',
+                  value: 'No, I never knew about the lawsuit',
+                  patch: { priorNotice: 'no', additionalInfo: 'Did not know about the lawsuit before judgment was entered' },
+                },
+                {
+                  label: 'Not sure',
+                  value: 'I am not sure',
+                  patch: { priorNotice: 'unknown', additionalInfo: 'Not sure if notified before judgment was entered' },
+                },
+              ]
+          : [];
         return;
       }
       if (!i.debtType) {

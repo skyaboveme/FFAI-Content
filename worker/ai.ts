@@ -374,11 +374,12 @@ export function getNextIncompleteStep(intake: SignupIntake): string {
   return stage === 'readyForQuote' ? 'quote' : stage;
 }
 
-export function getQuickRepliesForStage(stage: ConversationStage, _intake: SignupIntake, locale: Locale): QuickReplyChip[] {
+export function getQuickRepliesForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): QuickReplyChip[] {
   const isEs = locale === 'es';
 
-  // Only show quick-reply boxes on the initial Turn 1 entry screen (not mid-conversation).
-  // During the chat, visitors talk naturally with Hope; structured cards only appear at the end.
+  // Show quick-reply buttons where structured choices genuinely speed up intake:
+  // Turn 1 issue cards, Yes/No questions (California eligibility, prior notice on judgments),
+  // and Personal vs. Business debt. Keep conversational pitch stages free of extra boxes.
   if (stage === 'issue') {
     return [
       {
@@ -416,6 +417,50 @@ export function getQuickRepliesForStage(stage: ConversationStage, _intake: Signu
           debtCollectorAction: 'Business debt negotiation (Pre-Litigation)',
           debtType: 'Business (LLC, Corp, Trust)',
           userGoal: 'I need help to Negotiate my debt & settle',
+        },
+      },
+    ];
+  }
+
+  if (stage === 'california') {
+    return [
+      {
+        label: isEs ? 'Sí' : 'Yes',
+        value: isEs ? 'Sí' : 'Yes',
+        patch: { californiaConfirmed: true, lawsuitState: 'California' },
+      },
+      {
+        label: 'No',
+        value: 'No',
+        patch: { lawsuitState: 'Outside California' },
+      },
+    ];
+  }
+
+  if (stage === 'papers' && isJudgmentAction(intake.debtCollectorAction || '')) {
+    return [
+      {
+        label: isEs ? 'Sí' : 'Yes',
+        value: isEs ? 'Sí, sabía de la demanda' : 'Yes, I knew about the lawsuit',
+        patch: {
+          priorNotice: 'yes',
+          additionalInfo: 'Knew about the lawsuit before judgment was entered',
+        },
+      },
+      {
+        label: 'No',
+        value: isEs ? 'No, nunca supe de la demanda' : 'No, I never knew about the lawsuit',
+        patch: {
+          priorNotice: 'no',
+          additionalInfo: 'Did not know about the lawsuit before judgment was entered',
+        },
+      },
+      {
+        label: isEs ? 'No estoy seguro/a' : 'Not sure',
+        value: isEs ? 'No estoy seguro/a' : 'I am not sure',
+        patch: {
+          priorNotice: 'unknown',
+          additionalInfo: 'Not sure if notified before judgment was entered',
         },
       },
     ];
