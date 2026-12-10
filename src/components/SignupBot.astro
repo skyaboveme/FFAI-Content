@@ -2207,7 +2207,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       }
       if (!i.debtType) {
         state.stage = 'debtType';
-        state.quickReplies = [];
+        state.quickReplies =
+          state.lang === 'es'
+            ? [
+                { label: 'Deuda personal', value: 'Es una deuda personal', patch: { debtType: 'PERSONAL' } },
+                { label: 'Deuda de negocio (LLC / Corp)', value: 'Es una deuda de negocio', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ]
+            : [
+                { label: 'Personal debt', value: 'It is a personal debt', patch: { debtType: 'PERSONAL' } },
+                { label: 'Business debt (LLC / Corp)', value: 'It is a business debt', patch: { debtType: 'Business (LLC, Corp, Trust)' } },
+              ];
         return;
       }
       state.stage = 'contactInfo';

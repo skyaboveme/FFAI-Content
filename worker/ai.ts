@@ -420,6 +420,21 @@ export function getQuickRepliesForStage(stage: ConversationStage, _intake: Signu
     ];
   }
 
+  if (stage === 'debtType') {
+    return [
+      {
+        label: isEs ? 'Deuda personal' : 'Personal debt',
+        value: isEs ? 'Es una deuda personal' : 'It is a personal debt',
+        patch: { debtType: 'PERSONAL' },
+      },
+      {
+        label: isEs ? 'Deuda de negocio (LLC / Corp)' : 'Business debt (LLC / Corp)',
+        value: isEs ? 'Es una deuda de negocio' : 'It is a business debt',
+        patch: { debtType: 'Business (LLC, Corp, Trust)' },
+      },
+    ];
+  }
+
   return [];
 }
 
