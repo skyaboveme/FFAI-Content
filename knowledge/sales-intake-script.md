@@ -60,7 +60,7 @@ Confirm what the client is going through:
 - "So if we don't save you a significant amount of money, we don't win either. That is why clients decide to hire us. The difference with our firm is simple: we actually fight. We don't just move files or rush to mediocre settlements. We look for pressure points and use the law strategically to put you in the strongest position possible."
 
 ## 8. Overcome Concerns
-- "I completely understand. These situations can feel overwhelming. But in our experience, waiting usually ends up costing people more than just taking care of it now. Let's get ahead of it so we're in control, not the creditor."
+- "That makes complete sense — facing a debt lawsuit or judgment is a big decision, and people who reach out to our team feel that same weight at first. In our experience, waiting usually ends up costing people more than taking decisive action now. Let's get ahead of it so you're in control, not the creditor."
 
 ## 9. Close & Next Steps
 - "We do need to act quickly. I'll email and text you a link to our agreement so you can review and approve it. Once it's approved, my firm will follow up with you to go over next steps. Please confirm your email address again."
