@@ -41,7 +41,7 @@ export const FIRM_SERVICES: FirmService[] = [
     importantNote:
       'Every case is different. Dismissal and settlement savings are never guaranteed. For pending lawsuits under $7,000 served more than 30 days ago, we are unable to offer lawsuit defense services.',
     botAction: 'Sent me a new lawsuit (Summons)',
-    botAutoSend: 'Someone handed me legal papers for a debt lawsuit',
+    botAutoSend: "I'm being sued over a debt",
     fullmanUrl: 'https://www.fullmanfirm.com/sued-by-a-debt-collector/',
     faqs: [
       {

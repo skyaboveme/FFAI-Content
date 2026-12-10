@@ -376,7 +376,7 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
     return [
       {
         label: isEs ? 'Me están demandando por una deuda' : "I'm being sued over a debt",
-        value: isEs ? 'Me entregaron papeles legales de una demanda por deuda' : 'Someone handed me legal papers for a debt lawsuit',
+        value: isEs ? 'Me están demandando por una deuda' : "I'm being sued over a debt",
         patch: { debtCollectorAction: 'Sent me a new lawsuit (Summons)' },
       },
       {
@@ -1655,7 +1655,7 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
     if (action.includes('collection phone calls') || action.includes('letters')) {
       return 'Recibir llamadas y cartas de cobro sin parar agota a cualquiera, y dar este paso hoy es la mejor forma de retomar el control.\n\nCuénteme con toda confianza qué está pasando en California con unas preguntas rápidas para decirle de inmediato si nuestros abogados pueden ayudarle o indicarle la mejor dirección. ¿Le parece bien?';
     }
-    return 'Recibir papeles legales por una demanda de deuda es una situación pesada, y la mayoría de las personas que contactan a nuestro equipo sienten esa presión de inmediato. Respire profundo: hay un camino claro hacia adelante y usted no tiene que enfrentar esto solo. Actuar con rapidez mientras su plazo de 30 días está abierto les da a nuestros abogados en California la mayor fuerza para responder ante la corte y protegerlo de un fallo por rebeldía.\n\nComparta con total confianza lo que le preocupa (o suba una foto de sus papeles cuando guste) y le haré unas preguntas rápidas para trazar su mejor opción. ¿Le parece bien?';
+    return 'Enterarse de que lo están demandando por una deuda es una situación pesada, y la mayoría de las personas que contactan a nuestro equipo sienten esa presión de inmediato. Respire profundo: hay un camino claro hacia adelante y usted no tiene que enfrentar esto solo. Actuar con rapidez desde el inicio les da a nuestros abogados en California la mayor fuerza para responder a tiempo ante la corte y protegerlo de un fallo por rebeldía.\n\nComparta con total confianza lo que le preocupa (o suba una foto de sus papeles si ya los tiene) y le haré unas preguntas rápidas para trazar su mejor opción. ¿Le parece bien?';
   }
 
   if (action.includes('wage garnishment')) {
@@ -1676,7 +1676,7 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
   if (action.includes('collection phone calls') || action.includes('letters')) {
     return "Nonstop collection calls and letters wear on anyone, and taking action today is the best way to get your peace of mind back.\n\nFeel free to share what is going on in California, and let me ask a few quick questions so I can tell you right away if our attorneys can help directly or point you in the right direction. Sound good?";
   }
-  return "Getting handed legal papers for a debt lawsuit is a heavy situation, and most people who reach out to our team feel that weight right away. Take a deep breath: there is real hope here, there is a clear path forward, and you do not have to face this alone. Acting decisively while California's 30-day window is open gives our attorneys the strongest leverage to respond to the court and protect you from a default judgment.\n\nFeel free to share as much as you are comfortable with (or snap a photo of your papers anytime with the camera button), and I will walk you through a few quick questions so we can move fast. Sound good?";
+  return "Finding out you're being sued over a debt is a heavy situation, and most people who reach out to our team feel that weight right away. Take a deep breath: there is real hope here, there is a clear path forward, and you do not have to face this alone. Acting decisively early on gives our California attorneys the strongest leverage to respond to the court on time and protect you from a default judgment.\n\nFeel free to share as much as you are comfortable with (or snap a photo of any court papers if you have them), and I will walk you through a few quick questions so we can move fast. Sound good?";
 }
 
 function isDeclineOrSkipMessage(msg: string): boolean {
@@ -2379,7 +2379,7 @@ export async function runHybridSignupChat(
     ``,
     `## CORE MISSION — CONVEY HOPE, CONFIDENCE & DECISIVE ACTION:`,
     `- Your name is Hope for a reason: the person talking to you is facing a stressful, difficult financial and legal decision, and may feel overwhelmed, embarrassed, or unsure what to do next.`,
-    `- HONEST BOT VOICE (NEVER FAKE PERSONAL FEELINGS): You are an AI intake assistant, not a human who personally feels stress. NEVER say "I know how stressful that is/feels", "I know how hard that can be", "I know what you're going through", "I completely understand how you feel", or claim personal human feelings. Instead, validate the reality of the situation or reflect what our team hears every day (e.g., "Getting handed legal papers is a heavy situation, and most people who reach out to our team feel that weight right away", "That makes complete sense", "A frozen bank account is an urgent situation", "Our California attorneys help people through this exact situation every day").`,
+    `- HONEST BOT VOICE (NEVER FAKE PERSONAL FEELINGS): You are an AI intake assistant, not a human who personally feels stress. NEVER say "I know how stressful that is/feels", "I know how hard that can be", "I know what you're going through", "I completely understand how you feel", or claim personal human feelings. NEVER assume someone was already handed legal papers unless they actually said so. Instead, validate the reality of the situation or reflect what our team hears every day (e.g., "Finding out you're being sued is a heavy situation, and most people who reach out to our team feel that weight right away", "That makes complete sense", "A frozen bank account is an urgent situation", "Our California attorneys help people through this exact situation every day").`,
     `- Radiate genuine hope (there IS a clear path forward and they do not have to face this alone) and calm, steady confidence (our California attorneys handle cases like theirs every day with a proven plan).`,
     `- Gently help them be decisive and take action quickly when legal papers have been handed over: California's 30-day response window moves fast, and acting promptly protects their strongest options and helps block a default judgment (never use scare tactics or shame, and never say "served with a summons" — say "handed legal papers" or "when the papers were delivered").`,
     `- Warmly encourage them to share openly when appropriate (their situation, what is weighing on them, or a photo/PDF of their court papers via the camera button) with zero judgment so we can give them the clearest next step.`,
