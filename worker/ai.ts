@@ -292,7 +292,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     }
     if (!hasAmount) return 'amount';
     if (!hasCreditor) return 'creditor';
-    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
@@ -308,13 +307,11 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       if (!hasDetails || servedBucket === 'unknown') return 'papers';
       if (servedBucket === 'over_30') return 'declinedCsdLate';
       if (servedBucket === 'exact_30') {
-        if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
         if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
         return hasContact ? 'staffReviewCsdBoundary' : 'contactInfo';
       }
       if (!hasCreditor) return 'creditor';
       if (!intake.debtType) return 'debtType';
-      if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
       if (!hasContact) return 'contactInfo';
@@ -325,7 +322,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!hasCreditor) return 'creditor';
     if (!hasDetails && servedBucket === 'unknown') return 'papers';
     if (!intake.debtType) return 'debtType';
-    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
@@ -337,9 +333,8 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   if (!hasCreditor) return 'creditor';
   if (!hasDetails && priorNotice === 'unknown') return 'papers';
 
-  // If no prior notice or explicit Motion to Vacate -> introduce the firm, educate on default judgment/service rules, then collect contact for mandatory Attorney Review (NO fee framing!)
+  // If no prior notice or explicit Motion to Vacate -> walk straight through creditor experience & M2V process, then collect contact for mandatory Attorney Review (NO fee framing!)
   if (action.toLowerCase().includes('vacate') || priorNotice === 'no') {
-    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!hasContact) return 'contactInfo';
     return 'attorneyReviewM2v';
@@ -349,20 +344,17 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   if (amount < minAmount && !intake.wantsFullJudgmentSettlement) {
     const al = action.toLowerCase();
     if (al.includes('wage garnishment') || al.includes('bank levy')) {
-      if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
       if (!hasContact) return 'contactInfo';
       return 'readyForQuote';
     }
     // Under-$7,000 property lien or other judgment -> Collection Self-Defense low-balance review
-    if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     return hasContact ? 'staffReviewCsdBoundary' : 'contactInfo';
   }
 
   if (!intake.debtType) return 'debtType';
-  if (!intake.firmIntroShown && !hasContact) return 'firmIntro';
   if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
   if (!intake.feeExplained && !hasContact) return 'feeFraming';
   if (!hasContact) return 'contactInfo';
@@ -1423,6 +1415,45 @@ function buildFirmIntroText(intake: SignupIntake, locale: Locale): string {
   return `Thank you for sharing all of that, it looks like you qualify for us to help. ${creditorExpEn}${reviewClauseEn} We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Would you like me to walk you through how our ${isCsdProgram ? 'Collection Self-Defense program handles' : 'attorneys handle'} ${askTargetEn} while we review everything?`;
 }
 
+function buildCreditorExperienceLead(intake: SignupIntake, locale: Locale): string {
+  const isEs = locale === 'es';
+  const rawCreditor = (intake.creditor || '').trim();
+  const hasNamedCreditor = Boolean(rawCreditor && rawCreditor !== "Don't know");
+  const isDebtBuyer = hasNamedCreditor && isDebtBuyerCreditor(rawCreditor);
+  const isLawFirm = hasNamedCreditor && isCollectionLawFirm(rawCreditor);
+  const isMajorBank = hasNamedCreditor && isMajorOriginalCreditor(rawCreditor);
+
+  if (isEs) {
+    if (isDebtBuyer) {
+      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Hemos enfrentado a ${rawCreditor} muchas veces en los tribunales de California: como son un comprador de deudas que adquiere cuentas antiguas en lugar del prestamista original, nuestros abogados conocen su estrategia, los despachos de cobro que contratan y dónde buscar fallas en su documentación.`;
+    }
+    if (isLawFirm) {
+      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Nuestros abogados han litigado contra ${rawCreditor} en los tribunales de California muchas veces y conocen bien cómo persiguen sus demandas, sentencias y negociaciones.`;
+    }
+    if (isMajorBank) {
+      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Hemos manejado muchísimos casos contra ${rawCreditor} y los despachos de cobro que los representan en California, y conocemos muy bien cómo trabajan sus casos y negociaciones.`;
+    }
+    if (hasNamedCreditor) {
+      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Nuestros abogados defienden todos los días casos en California contra acreedores y empresas de cobro como ${rawCreditor}.`;
+    }
+    return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Aunque todavía no tenga el nombre exacto de la empresa, nuestros abogados enfrentan todos los días a los principales compradores de deudas, bancos y despachos de cobro en California y pueden revisar el expediente judicial.`;
+  }
+
+  if (isDebtBuyer) {
+    return `Thank you for sharing all of that, it looks like you qualify for us to help. We have dealt with ${rawCreditor} many times across California courts: because they are a debt buyer that purchases older accounts rather than the original lender, our attorneys know their playbook, the collection law firms they hire, and where to look for gaps in their paperwork.`;
+  }
+  if (isLawFirm) {
+    return `Thank you for sharing all of that, it looks like you qualify for us to help. Our attorneys have gone up against ${rawCreditor} in California courts many times, so we know how they pursue lawsuits, judgments, and negotiations.`;
+  }
+  if (isMajorBank) {
+    return `Thank you for sharing all of that, it looks like you qualify for us to help. We have dealt with ${rawCreditor} and the California collection law firms that represent them many times, and we know how they handle lawsuits, judgments, and settlement negotiations.`;
+  }
+  if (hasNamedCreditor) {
+    return `Thank you for sharing all of that, it looks like you qualify for us to help. Our attorneys handle California cases against creditors and collectors like ${rawCreditor} every day.`;
+  }
+  return `Thank you for sharing all of that, it looks like you qualify for us to help. Even if you are not sure of the exact company name yet, our attorneys deal with the major California debt buyers, banks, and collection law firms every day and can look up the court record.`;
+}
+
 function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
@@ -1433,66 +1464,69 @@ function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
         ? 'este acreedor'
         : 'this creditor';
   const isDebtBuyer = isDebtBuyerCreditor(intake.creditor);
+  const lead = buildCreditorExperienceLead(intake, locale);
 
   if (isEs) {
+    const reviewTailEs = 'Estamos revisando todo lo que nos compartió y pronto tendremos un resultado, o posiblemente algunas preguntas adicionales, para usted. ¿Tiene sentido cómo funciona esto hasta ahora?';
     if (serviceHint === 'M2V_REVIEW') {
-      return `En la mayoría de los casos como este, se trata de un fallo por rebeldía dictado sin que el tribunal haya escuchado su versión. La ley de California exige reglas estrictas sobre cómo deben entregarse los papeles legales para obtener una sentencia, y nuestros abogados revisan a fondo si ${creditorName} incumplió esas reglas para evaluar si podemos impugnar la sentencia mediante una Moción para Anular Sentencia y proteger su salario, cuenta bancaria y propiedad. Contratar al despacho no detiene un embargo de la noche a la mañana y primero un abogado debe revisar el caso antes de confirmar elegibilidad u honorarios. ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      return `${lead} En la mayoría de los casos donde nunca supo de la demanda, se trata de un fallo por rebeldía dictado sin que el tribunal haya escuchado su versión. California exige reglas estrictas sobre cómo deben entregarse los papeles legales, así que nuestros abogados revisan el expediente de ${creditorName} para evaluar si podemos impugnar la sentencia mediante una Moción para Anular Sentencia y proteger su salario, cuenta bancaria y propiedad (contratar al despacho no detiene un embargo de la noche a la mañana y primero un abogado debe revisar el caso antes de confirmar elegibilidad u honorarios). ${reviewTailEs}`;
     }
     if (serviceHint === 'CSD_BOUNDARY_30') {
       const isLawsuitCase = isLawsuitAction(intake.debtCollectorAction || '');
       return isLawsuitCase
-        ? `Como su demanda es por menos de $7,000 y está justo en el límite de los 30 días, nuestro equipo necesita confirmar primero su elegibilidad exacta para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense), donde le preparamos su respuesta formal para protegerse de un fallo por rebeldía. ¿Tiene sentido cómo funciona esto hasta ahora?`
-        : `Como su sentencia es por menos de $7,000, lo estamos canalizando por nuestra vía interna de Autodefensa de Cobros (Collection Self-Defense) para que nuestro equipo confirme la opción más económica y práctica para su situación en lugar de pagar representación completa. ¿Tiene sentido cómo funciona esto hasta ahora?`;
+        ? `${lead} Como su demanda es por menos de $7,000 y está justo en el límite de los 30 días, nuestro equipo necesita confirmar primero su elegibilidad exacta para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense), donde le preparamos su respuesta formal para protegerse de un fallo por rebeldía. ${reviewTailEs}`
+        : `${lead} Como su sentencia es por menos de $7,000, lo estamos canalizando por nuestra vía accesible de Autodefensa de Cobros (Collection Self-Defense) para confirmar la opción más práctica en lugar de pagar representación completa. ${reviewTailEs}`;
     }
     if (serviceHint === 'CSD_199') {
-      return `La buena noticia es que por el monto y el tiempo transcurrido, usted puede calificar para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense). Responder a tiempo evita que ${creditorName} obtenga un fallo por rebeldía para embargar su salario o cuenta bancaria, y nuestro equipo le prepara su respuesta judicial correctamente mientras usted permanece autorrepresentado. ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      return `${lead} Por el monto menor a $7,000 y el tiempo transcurrido, puede calificar para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense): responder a tiempo evita que ${creditorName} obtenga un fallo por rebeldía para embargar su salario o cuenta bancaria, y nuestro equipo le prepara su respuesta judicial correctamente mientras usted permanece autorrepresentado. ${reviewTailEs}`;
     }
     if (serviceHint === 'CSD_COE_299') {
       const isBankLevyCase = (intake.debtCollectorAction || '').toLowerCase().includes('bank levy');
       return isBankLevyCase
-        ? `La buena noticia es que como su sentencia es menor a $7,000, puede calificar para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención para embargo bancario. Nuestro equipo le prepara la documentación financiera de California para solicitar la protección de sus fondos exentos mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no garantiza devolución automática). ¿Tiene sentido cómo funciona esto hasta ahora?`
-        : `La buena noticia es que por el monto de su sentencia menor a $7,000, puede calificar para nuestro programa interno de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención. Nuestro equipo le prepara la documentación de California para solicitar alivio del embargo salarial mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no detiene los descuentos automáticamente). ¿Tiene sentido cómo funciona esto hasta ahora?`;
+        ? `${lead} Como su sentencia es menor a $7,000, puede calificar para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención para embargo bancario: nuestro equipo le prepara la documentación financiera de California para solicitar la protección de sus fondos exentos mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no garantiza devolución automática). ${reviewTailEs}`
+        : `${lead} Como su sentencia es menor a $7,000, puede calificar para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención: nuestro equipo le prepara la documentación de California para solicitar alivio del embargo salarial mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no detiene los descuentos automáticamente). ${reviewTailEs}`;
     }
     if (serviceHint === 'ANJS') {
-      return `En la mayoría de los casos donde ya existe una sentencia, se trata de un fallo por rebeldía dictado porque nadie respondió a tiempo. Aun con una sentencia, California exige procedimientos estrictos y nuestros abogados con más de 20 años de experiencia revisan el expediente de ${creditorName} en busca de fallas y usan toda la palanca legal disponible para proteger su salario, cuenta bancaria y hogar y negociar el mayor ahorro posible (aunque contratar al despacho no detiene un embargo automáticamente de la noche a la mañana). ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      return `${lead} En la mayoría de los casos donde ya existe una sentencia, se trata de un fallo por rebeldía dictado porque nadie respondió a tiempo. Aun con una sentencia, nuestros abogados revisan el expediente de ${creditorName} en busca de fallas y usan toda la palanca legal disponible para proteger su salario, cuenta bancaria y hogar y negociar el mayor ahorro posible (aunque contratar al despacho no detiene un embargo automáticamente de la noche a la mañana y cada caso es diferente). ${reviewTailEs}`;
     }
     if (serviceHint === 'ANDS') {
-      return `La buena noticia es que actuar antes de que presenten una demanda le da una gran ventaja. Nuestros abogados de defensa comercial en California toman la comunicación con ${creditorName}, protegen el flujo de efectivo de su negocio y negocian estratégicamente una reducción y términos manejables antes de que el asunto escale a la corte. ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      return `${lead} Actuar antes de que presenten una demanda le da una gran ventaja: nuestros abogados de defensa comercial toman la comunicación con ${creditorName}, protegen el flujo de efectivo de su negocio y negocian estratégicamente una reducción y términos manejables antes de que el asunto escale a la corte (cada caso es diferente y nunca garantizamos un resultado específico). ${reviewTailEs}`;
     }
     if (isDebtBuyer) {
-      return `La buena noticia es que podemos ayudarle. Es importante que sepa que ${creditorName} es un comprador de deudas, no el prestamista original: compraron cuentas vencidas por centavos de dólar y su documentación suele estar incompleta o con errores, apostando a que las personas no se defiendan. En más de 20 años enfrentando a compradores de deudas en California, hemos perfeccionado nuestra estrategia: presentamos su Respuesta para bloquear un fallo por rebeldía y exigimos pruebas mediante Descubrimiento legal para presionarlos por el mejor acuerdo posible o una desestimación (cada caso es diferente y nunca garantizamos un resultado específico). ¿Tiene sentido cómo funciona esto hasta ahora?`;
+      return `${lead} Nuestros abogados intervienen presentando su Respuesta formal para bloquear un fallo por rebeldía y exigen pruebas de propiedad y documentación mediante Descubrimiento legal para presionarlos por el mejor acuerdo posible o una desestimación (cada caso es diferente y nunca garantizamos un resultado específico). ${reviewTailEs}`;
     }
-    return `La buena noticia es que podemos ayudarle. Si no responde a tiempo, ${creditorName} puede obtener un fallo por rebeldía que les permite embargar su salario, congelar su cuenta bancaria o poner un gravamen sobre su propiedad. Al intervenir rápido, nuestros abogados en California presentan su Respuesta para bloquear el fallo, defienden la demanda y suelen ganarle de 6 a 18 meses de respiro mientras negociamos para ahorrarle lo más posible. ¿Tiene sentido cómo funciona esto hasta ahora?`;
+    return `${lead} Si no se responde a tiempo, ${creditorName} puede obtener un fallo por rebeldía para embargar su salario, congelar su cuenta bancaria o poner un gravamen sobre su propiedad. Al intervenir rápido, nuestros abogados presentan su Respuesta para bloquear el fallo, defienden la demanda y suelen ganarle de 6 a 18 meses de respiro mientras negociamos para ahorrarle lo más posible (cada caso es diferente y nunca garantizamos un resultado específico). ${reviewTailEs}`;
   }
 
+  const reviewTailEn = 'We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Does that make sense so far?';
   if (serviceHint === 'M2V_REVIEW') {
-    return `In most cases like this, it is a default judgment entered without the court ever hearing your side of the story. Even after a judgment is entered, California enforces strict rules on how legal papers must be delivered, and our attorneys look closely for where ${creditorName} may have broken those rules to see if we can challenge the judgment with a Motion to Vacate and use that leverage to protect your paycheck, bank account, and home. Retaining us does not automatically stop a garnishment or levy overnight, and an attorney has to review the record first before confirming eligibility or quoting any fee. Does that make sense so far?`;
+    return `${lead} In most cases where you never knew about the lawsuit, it is a default judgment entered without the court hearing your side. California enforces strict rules on how legal papers must be delivered, so our attorneys review ${creditorName}'s record closely to see if we can challenge the judgment with a Motion to Vacate and use that leverage to protect your paycheck, bank account, and home (retaining us does not automatically stop a garnishment or levy overnight, and an attorney must review your record first before confirming eligibility or quoting any fee). ${reviewTailEn}`;
   }
   if (serviceHint === 'CSD_BOUNDARY_30') {
     const isLawsuitCase = isLawsuitAction(intake.debtCollectorAction || '');
     return isLawsuitCase
-      ? `Because your lawsuit is under $7,000 and right on the 30-day mark, our team needs to confirm your exact eligibility for our internal Collection Self-Defense program, where we prepare your court response to help protect you from a default judgment. Does that make sense so far?`
-      : `Because your judgment balance is under $7,000, we are routing you down The Fullman Firm's internal Collection Self-Defense track so our team can confirm the most practical, affordable option for your situation rather than putting you into full-representation fees. Does that make sense so far?`;
+      ? `${lead} Because your lawsuit is under $7,000 and right on the 30-day mark, our team will confirm your exact eligibility for our affordable Collection Self-Defense program, where we prepare your court response to help protect you from a default judgment. ${reviewTailEn}`
+      : `${lead} Because your judgment balance is under $7,000, we are routing you down our affordable Collection Self-Defense track so our team can confirm the most practical option rather than putting you into full-representation fees. ${reviewTailEn}`;
   }
   if (serviceHint === 'CSD_199') {
-    return `The good news is that based on the amount and timing, you may qualify for The Fullman Firm's internal Collection Self-Defense program. Filing a timely response stops ${creditorName} from getting an automatic default judgment to garnish your paycheck or freeze your bank account, and our team prepares the California court paperwork properly while you remain self-represented. Does that make sense so far?`;
+    return `${lead} Based on the balance under $7,000 and timing, you may qualify for our affordable Collection Self-Defense program: filing a timely response stops ${creditorName} from getting an automatic default judgment to garnish your paycheck or freeze your bank account, and our team prepares the California court paperwork properly while you remain self-represented. ${reviewTailEn}`;
   }
   if (serviceHint === 'CSD_COE_299') {
     const isBankLevyCase = (intake.debtCollectorAction || '').toLowerCase().includes('bank levy');
     return isBankLevyCase
-      ? `The good news is that because your judgment balance is under $7,000, you may qualify for The Fullman Firm's internal Collection Self-Defense Claim of Exemption program. Our team prepares the California Claim of Exemption paperwork to request protection of your exempt bank funds while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not guarantee automatic return of funds). Does that make sense so far?`
-      : `The good news is that because your judgment balance is under $7,000, you may qualify for The Fullman Firm's internal Collection Self-Defense Claim of Exemption paperwork service. Our team prepares the California paperwork to request relief from the wage garnishment while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not automatically stop deductions). Does that make sense so far?`;
+      ? `${lead} Because your judgment balance is under $7,000, you may qualify for our affordable Collection Self-Defense Claim of Exemption program: our team prepares the California paperwork to request protection of your exempt bank funds while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not guarantee automatic return of funds). ${reviewTailEn}`
+      : `${lead} Because your judgment balance is under $7,000, you may qualify for our affordable Collection Self-Defense Claim of Exemption paperwork service: our team prepares the California paperwork to request relief from the wage garnishment while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not automatically stop deductions). ${reviewTailEn}`;
   }
   if (serviceHint === 'ANJS') {
-    return `In most cases where there is already a judgment, it is a default judgment entered because nobody responded in time. Even with a judgment on file, California requires strict procedures for delivering legal papers and obtaining judgments, and our attorneys with over 20 years of California experience audit ${creditorName}'s record for leverage while negotiating to protect your paycheck, bank account, and home and save you as much money as we can (while being upfront that hiring us does not automatically stop an active garnishment or levy overnight). Does that make sense so far?`;
+    return `${lead} In most cases where there is already a judgment, it is a default judgment entered because nobody responded in time. Even with a judgment on file, our attorneys audit ${creditorName}'s record for leverage while negotiating to protect your paycheck, bank account, and home and save you as much money as we can (while being upfront that hiring us does not automatically stop an active garnishment or levy overnight, and every case is different). ${reviewTailEn}`;
   }
   if (serviceHint === 'ANDS') {
-    return `The good news is you reached out at a smart time. Stepping in before a lawsuit is filed lets our California business debt attorneys take over communication with ${creditorName}, protect your business cash flow and accounts, and negotiate strategically for reduced terms before the creditor escalates to court. Does that make sense so far?`;
+    return `${lead} Stepping in before a lawsuit is filed gives you real leverage: our California business debt attorneys take over communication with ${creditorName}, protect your business cash flow and accounts, and negotiate strategically for reduced terms before the creditor escalates to court (every case is different and we never guarantee a specific outcome). ${reviewTailEn}`;
   }
   if (isDebtBuyer) {
-    return `The good news is we can help. Just so you know, ${creditorName} is a debt buyer, not the original lender: they bought old charged-off accounts for pennies on the dollar, and their paperwork is often incomplete or unreliable. They rely on people not fighting back, and over 20+ years fighting California debt buyers we have built a proven playbook: we step in, file a formal Answer to block a default judgment, and demand their proof through Discovery to put real legal pressure on them. Every case is different and we can never guarantee a dismissal or specific outcome, but our job is to defend the lawsuit, buy you time, and push for the lowest possible settlement or dismissal. Does that make sense so far?`;
+    return `${lead} Here is how we handle it: our attorneys step in to file a formal court Answer to block a default judgment and demand their proof through Discovery to put real legal pressure on them for the lowest possible settlement or dismissal (every case is different and we never guarantee a specific outcome). ${reviewTailEn}`;
   }
-  return `The good news is we can help. If you do nothing after legal papers are handed over, ${creditorName} can get a default judgment against you, which lets them garnish your paycheck, take money from your bank account, or put a lien on your home. When you act quickly, our California attorneys step in to file your court response, defend the lawsuit, and buy you breathing room (often 6 to 18 months) while we negotiate to settle for as little as we can and protect your paycheck and bank account. Does that make sense so far?`;
+  return `${lead} Here is how we handle it: if you do nothing after legal papers are handed over, ${creditorName} can get a default judgment to garnish your paycheck, freeze your bank account, or put a lien on your home. When we step in, our attorneys file your court response to block default judgment, defend the lawsuit, and buy you breathing room (often 6 to 18 months) while we negotiate to settle for as little as we can (every case is different and we never guarantee a specific outcome). ${reviewTailEn}`;
 }
 
 function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
@@ -2115,7 +2149,7 @@ function stageInstructionForPrompt(
         return `NEXT GOAL (SALES SCRIPT STEP 6 Q&A, ONE QUESTION ONLY): The visitor asked a question or wants to ask something before moving to pricing. Answer their question accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (or invite them warmly to ask if they just said "I have a question first"), stay 100% compliant (NO M2V fees, NO Savings Bonus on non-SB services, NO guarantees), then ask ONLY: "${nextAsk}"`;
       }
       const scriptGuide = buildSolutionPitchText(intake, locale);
-      return `NEXT GOAL (SALES SCRIPT STEP 6 - EXPLAIN THE PROBLEM & TFF SOLUTION + AUTHORITY MOMENT, ONE QUESTION ONLY): Do NOT ask for contact info or pitch the quote yet! If the visitor asked a question in this message, answer it briefly in 1 sentence first. Then deliver The Fullman Firm Sales Script Step 6 tailored to their case (use this exact substance and compliance framing in natural warm prose, 3 to 4 crisp sentences): "${scriptGuide}" End with ONLY ONE check-in question: "Does that make sense so far?" NEVER guarantee dismissal or "under one-third", NEVER quote an M2V fee, NEVER mention Savings Bonus on AFS/CSD/COE/M2V, and NEVER say "served with a summons".`;
+      return `NEXT GOAL (QUALIFIED - CREDITOR EXPERIENCE + DIRECT CASE WALKTHROUGH, ONE QUESTION ONLY): Do NOT ask "Would you like me to walk you through..." — jump STRAIGHT into walking them through our California experience with their creditor (${intake.creditor || 'this creditor'}) and how our attorneys handle a case like theirs! Save the general Fullman Firm bio (founded 2005, Adam Fullman / Christopher Peters / Sam Dehbozorgi, 558+ reviews) for later. Do NOT ask for contact info or pitch fees yet. If the visitor asked a question in this message, answer it briefly in 1 sentence first. Follow this exact substance and compliance framing in natural warm prose: "${scriptGuide}" End with ONLY ONE check-in question: "Does that make sense so far?" NEVER guarantee dismissal or "under one-third", NEVER quote an M2V fee, NEVER mention Savings Bonus on AFS/CSD/COE/M2V, and NEVER say "served with a summons".`;
     }
     case 'feeFraming': {
       if (stageBefore === 'feeFraming') {
