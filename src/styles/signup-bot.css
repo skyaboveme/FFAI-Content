@@ -416,6 +416,11 @@
   color: #222222;
 }
 
+.ff-msg-assistant .ff-msg-para-break {
+  display: block;
+  height: 0.72em;
+}
+
 .ff-msg-user {
   align-self: flex-end;
   max-width: 82%;

@@ -404,13 +404,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           : ` (más un Bono por Ahorro del ${bonusPct}% únicamente sobre lo que logremos ahorrarle)`
         : '';
       return [
-        `Excelente${firstName}, es importante actuar con rapidez. Su cotización exacta de tarifa fija de $${totalPayable}${sbClauseEs} está lista abajo para que revise y apruebe nuestro acuerdo, con opción de pago único o pagos mensuales con Pay Later en LawPay. Está en buenas manos con The Fullman Firm: desde 2005 nuestros abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi defienden a consumidores y pequeños negocios, respaldados por más de 558 reseñas verificadas de 5 estrellas.`,
+        `Excelente${firstName}, es importante actuar con rapidez. Su cotización exacta de tarifa fija de $${totalPayable}${sbClauseEs} está lista abajo para que revise y apruebe nuestro acuerdo, con opción de pago único o pagos mensuales con Pay Later en LawPay.\n\nEstá en buenas manos con The Fullman Firm: desde 2005 nuestros abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi defienden a consumidores y pequeños negocios, respaldados por más de 558 reseñas verificadas de 5 estrellas.`,
       ];
     }
 
     if (isSelfRep) {
       return [
-        `Great${firstName}, your summary and flat fee of $${totalPayable} are ready below. As a quick reminder, this is a limited-scope self-represented program through The Fullman Firm (defending California consumers since 2005 with over 558 verified 5-star reviews). Review and approve the terms below whenever you are ready, and feel free to ask me any questions.`,
+        `Great${firstName}, your summary and flat fee of $${totalPayable} are ready below.\n\nAs a quick reminder, this is a limited-scope self-represented program through The Fullman Firm (defending California consumers since 2005 with over 558 verified 5-star reviews). Review and approve the terms below whenever you are ready, and feel free to ask me any questions.`,
       ];
     }
 
@@ -421,7 +421,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       : '';
 
     return [
-      `Great${firstName}, we do need to act quickly. Your exact flat-fee quote of $${totalPayable}${sbClauseEn} is ready below so you can review and approve our agreement, with upfront payment or monthly Pay Later options on LawPay. You are in great hands with The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.`,
+      `Great${firstName}, we do need to act quickly. Your exact flat-fee quote of $${totalPayable}${sbClauseEn} is ready below so you can review and approve our agreement, with upfront payment or monthly Pay Later options on LawPay.\n\nYou are in great hands with The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.`,
     ];
   }
 
@@ -814,34 +814,86 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       renderQuickChips();
     }
 
+    function splitLineIntoSentences(line) {
+      const sentences = [];
+      let start = 0;
+      const re = /([.!?]+["”'’)]*)(\s+)/g;
+      let m;
+      while ((m = re.exec(line)) !== null) {
+        const endOfPunct = m.index + m[1].length;
+        const before = line.slice(start, endOfPunct);
+        const isDotOnly = m[1] === '.';
+        const isAbbrev =
+          isDotOnly &&
+          /(?:^|[\s(])(?:mr|mrs|ms|dr|jr|sr|st|ext|vs|inc|llc|ltd|co|no|n\.a|u\.s|e\.g|i\.e)\.$/i.test(before);
+        if (isAbbrev) continue;
+        sentences.push({ text: before, sep: m[2] });
+        start = endOfPunct + m[2].length;
+      }
+      if (start < line.length) {
+        sentences.push({ text: line.slice(start), sep: '' });
+      }
+      return sentences;
+    }
+
+    function paragraphizeAssistantText(text) {
+      const normalized = String(text || '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (!normalized) return '';
+      if (normalized.includes('\n')) return normalized;
+      if (normalized.length < 220) return normalized;
+
+      const sentences = splitLineIntoSentences(normalized).map((s) => s.text.trim()).filter(Boolean);
+      if (sentences.length < 3) return normalized;
+
+      const paragraphs = [];
+      let bucket = [];
+      let bucketLen = 0;
+
+      sentences.forEach((sentence, idx) => {
+        const isLast = idx === sentences.length - 1;
+        const isQuestion = /\?["”'’)]*$/.test(sentence);
+        const shouldStartNew =
+          bucket.length > 0 &&
+          (bucket.length >= 2 ||
+            bucketLen >= 190 ||
+            (bucketLen + sentence.length > 260) ||
+            (isLast && isQuestion && bucketLen >= 110));
+        if (shouldStartNew) {
+          paragraphs.push(bucket.join(' '));
+          bucket = [sentence];
+          bucketLen = sentence.length;
+        } else {
+          bucket.push(sentence);
+          bucketLen += sentence.length + 1;
+        }
+      });
+      if (bucket.length > 0) {
+        paragraphs.push(bucket.join(' '));
+      }
+      return paragraphs.join('\n\n');
+    }
+
     function splitAssistantSegments(text) {
-      const raw = String(text || '');
+      const raw = paragraphizeAssistantText(text);
       if (!raw) return [];
       const segments = [];
-      const lines = raw.split('\n');
-      lines.forEach((line, lineIdx) => {
-        if (lineIdx > 0) segments.push({ text: '\n', isQuestion: false, isBreak: true });
-        let start = 0;
-        const re = /([.!?]+)(\s+)/g;
-        let m;
-        while ((m = re.exec(line)) !== null) {
-          const endOfPunct = m.index + m[1].length;
-          const before = line.slice(start, endOfPunct);
-          const isDotOnly = m[1] === '.';
-          const isAbbrev =
-            isDotOnly &&
-            /(?:^|[\s(])(?:mr|mrs|ms|dr|jr|sr|st|ext|vs|inc|llc|ltd|co|no|e\.g|i\.e)\.$/i.test(before);
-          if (isAbbrev) continue;
-          const isQuestion = /\?["”'’)]*$/.test(before.trim());
-          segments.push({ text: before, isQuestion, isBreak: false });
-          segments.push({ text: m[2], isQuestion: false, isBreak: false });
-          start = endOfPunct + m[2].length;
+      const paragraphs = raw.split(/\n{2,}/);
+      paragraphs.forEach((para, paraIdx) => {
+        if (paraIdx > 0) {
+          segments.push({ text: '\n\n', isQuestion: false, isBreak: false, isParaBreak: true });
         }
-        if (start < line.length) {
-          const tail = line.slice(start);
-          const isQuestion = /\?["”'’)]*$/.test(tail.trim());
-          segments.push({ text: tail, isQuestion, isBreak: false });
-        }
+        const lines = para.split('\n');
+        lines.forEach((line, lineIdx) => {
+          if (lineIdx > 0) segments.push({ text: '\n', isQuestion: false, isBreak: true, isParaBreak: false });
+          const sentences = splitLineIntoSentences(line);
+          sentences.forEach((s) => {
+            const isQuestion = /\?["”'’)]*$/.test(s.text.trim());
+            segments.push({ text: s.text, isQuestion, isBreak: false, isParaBreak: false });
+            if (s.sep) {
+              segments.push({ text: s.sep, isQuestion: false, isBreak: false, isParaBreak: false });
+            }
+          });
+        });
       });
       return segments;
     }
@@ -849,6 +901,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function formatAssistantHtml(text) {
       return splitAssistantSegments(text)
         .map((seg) => {
+          if (seg.isParaBreak) return '<span class="ff-msg-para-break" aria-hidden="true"></span>';
           if (seg.isBreak) return '<br />';
           const safe = esc(seg.text);
           return seg.isQuestion ? `<strong class="ff-msg-question">${safe}</strong>` : safe;
@@ -960,13 +1013,17 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const segments = splitAssistantSegments(text);
           const tokens = [];
           segments.forEach((seg) => {
+            if (seg.isParaBreak) {
+              tokens.push({ text: '\n\n', isQuestion: false, isBreak: false, isParaBreak: true });
+              return;
+            }
             if (seg.isBreak) {
-              tokens.push({ text: '\n', isQuestion: false, isBreak: true });
+              tokens.push({ text: '\n', isQuestion: false, isBreak: true, isParaBreak: false });
               return;
             }
             const words = seg.text.match(/\S+\s*/g) || [];
             words.forEach((w) => {
-              if (w) tokens.push({ text: w, isQuestion: seg.isQuestion, isBreak: false });
+              if (w) tokens.push({ text: w, isQuestion: seg.isQuestion, isBreak: false, isParaBreak: false });
             });
           });
           // Length-based streaming duration driven smoothly via requestAnimationFrame:
@@ -980,6 +1037,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             let inQ = false;
             for (let i = 0; i < count; i++) {
               const tok = tokens[i];
+              if (tok.isParaBreak) {
+                if (inQ) {
+                  html += '</strong>';
+                  inQ = false;
+                }
+                html += '<span class="ff-msg-para-break" aria-hidden="true"></span>';
+                continue;
+              }
               if (tok.isBreak) {
                 if (inQ) {
                   html += '</strong>';
