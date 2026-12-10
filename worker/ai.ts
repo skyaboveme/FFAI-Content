@@ -2305,7 +2305,10 @@ export async function runHybridSignupChat(
     readyForQuote: nextStage === 'readyForQuote',
     underMinimum: false,
     outsideCalifornia: nextStage === 'outsideCalifornia',
-    isDeclined: nextStage === 'declinedCsdLate' || nextStage === 'declinedPreLitPersonal',
+    isDeclined:
+      nextStage === 'declinedCsdLate' ||
+      nextStage === 'declinedPreLitPersonal' ||
+      nextStage === 'outsideCalifornia',
     requiresAttorneyReview: nextStage === 'attorneyReviewM2v' || serviceHint === 'M2V_REVIEW',
     isDebtBuyer: isDebtBuyerCreditor(fallbackMerged.creditor),
     quickReplies: getQuickRepliesForStage(nextStage, fallbackMerged, locale),
