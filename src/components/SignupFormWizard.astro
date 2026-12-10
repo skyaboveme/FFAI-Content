@@ -1942,6 +1942,7 @@ const isEs = lang === 'es';
       if (!q.qualified) {
         const isDeclined = q.status === 'declined';
         const isM2v = q.serviceCode === 'M2V_REVIEW';
+        const isCollectionDefenseRoute = q.serviceCode === 'DECLINED_CSD_LATE';
         bodyEl.innerHTML = `
           <div class="ff-wiz-step-panel ff-referral-card">
             <div class="ff-referral-title">${esc(
@@ -1958,9 +1959,18 @@ const isEs = lang === 'es';
                     ? 'Un miembro de nuestro equipo revisará sus datos y confirmará elegibilidad directamente con usted. También puede llamarnos al 877-227-2872.'
                     : 'Our team received your details and will confirm eligibility and reach out directly. You can also call us right now at 877-227-2872.'
             )}</p>
-            <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">
-              ${isEs ? 'Llamar al 877-227-2872' : 'Call 877-227-2872 Now'}
-            </a>
+            ${
+              isCollectionDefenseRoute
+                ? `<a class="ff-btn-primary" style="width:100%;" href="https://collectiondefense.com" target="_blank" rel="noopener noreferrer">
+                    ${isEs ? 'Continuar en CollectionDefense.com →' : 'Continue to CollectionDefense.com →'}
+                  </a>
+                  <a class="ff-btn-secondary" style="width:100%;margin-top:8px;" href="tel:+18772272872">
+                    ${isEs ? 'Preguntas: 877-227-2872' : 'Questions: 877-227-2872'}
+                  </a>`
+                : `<a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">
+                    ${isEs ? 'Llamar al 877-227-2872' : 'Call 877-227-2872 Now'}
+                  </a>`
+            }
           </div>
         `;
         return;

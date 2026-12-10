@@ -1136,29 +1136,46 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const c = t();
       const errHtml = state.error ? `<div class="ff-field-error">${esc(state.error)}</div>` : '';
 
-      // Terminal decline / attorney screening / staff boundary cards
-      if (state.stage === 'declinedCsdLate' || state.stage === 'declinedPreLitPersonal') {
-        const isLate = state.stage === 'declinedCsdLate';
+      // Terminal decline / collectiondefense.com / attorney screening / staff boundary cards
+      if (state.stage === 'declinedCsdLate') {
+        const isEs = state.lang === 'es';
         cardEl.hidden = false;
         cardEl.innerHTML = `
           <div class="ff-referral-card">
             <div class="ff-referral-title">${
-              isLate
-                ? state.lang === 'es'
-                  ? 'Fuera de Elegibilidad (Demanda Menor a $7,000, Más de 30 Días)'
-                  : 'Outside Eligibility (Under $7,000, Served Over 30 Days Ago)'
-                : state.lang === 'es'
-                  ? 'Fuera de Alcance (Deuda Personal Sin Demanda)'
-                  : 'Outside Scope (Pre-Litigation Personal Debt)'
+              isEs
+                ? 'Ruta Recomendada: CollectionDefense.com (Menor a $7,000)'
+                : 'Recommended Route: CollectionDefense.com (Under $7,000)'
             }</div>
             <p class="ff-referral-sub">${
-              isLate
-                ? state.lang === 'es'
-                  ? 'Debido a que su demanda es por menos de $7,000 y fue notificado hace más de 30 días, no podemos ofrecer nuestros servicios de defensa judicial para este caso. Si tiene una fecha límite próxima, busque asistencia legal de inmediato.'
-                  : 'Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly.'
-                : state.lang === 'es'
-                  ? 'Nos enfocamos en deudas personales que ya están en demanda judicial o tienen sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.'
-                  : 'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.'
+              isEs
+                ? 'Para demandas menores a $7,000 donde los papeles se entregaron hace más de 30 días, la mejor ruta es CollectionDefense.com — un servicio de preparación de documentos de autoayuda afiliado a los socios de The Fullman Firm. Si tiene una fecha límite próxima, continúe de inmediato.'
+                : 'For lawsuits under $7,000 where papers were delivered more than 30 days ago, the best route is CollectionDefense.com — a non-lawyer self-help document preparation service affiliated with the owners of The Fullman Firm. If you have an upcoming deadline, get started right away.'
+            }</p>
+            <a class="ff-btn-primary" style="width:100%;" href="https://collectiondefense.com" target="_blank" rel="noopener noreferrer">${
+              isEs ? 'Continuar en CollectionDefense.com →' : 'Continue to CollectionDefense.com →'
+            }</a>
+            <a class="ff-btn-secondary" style="width:100%;margin-top:8px;" href="tel:+18772272872">${
+              isEs ? 'Preguntas: 877-227-2872' : 'Questions: 877-227-2872'
+            }</a>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.stage === 'declinedPreLitPersonal') {
+        cardEl.hidden = false;
+        cardEl.innerHTML = `
+          <div class="ff-referral-card">
+            <div class="ff-referral-title">${
+              state.lang === 'es'
+                ? 'Fuera de Alcance (Deuda Personal Sin Demanda)'
+                : 'Outside Scope (Pre-Litigation Personal Debt)'
+            }</div>
+            <p class="ff-referral-sub">${
+              state.lang === 'es'
+                ? 'Nos enfocamos en deudas personales que ya están en demanda judicial o tienen sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.'
+                : 'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.'
             }</p>
             <a class="ff-btn-secondary" style="width:100%;" href="tel:+18772272872">${
               state.lang === 'es' ? 'Preguntas: 877-227-2872' : 'Questions: 877-227-2872'

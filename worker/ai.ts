@@ -1748,7 +1748,7 @@ function deterministicFallbackReply(
       case 'feeFraming':
         return buildFeeFramingText(intake, 'es');
       case 'declinedCsdLate':
-        return 'Debido a que su demanda es por menos de $7,000 y fue notificado hace más de 30 días, no podemos ofrecer nuestros servicios de defensa judicial para este caso. Si tiene una fecha límite próxima, busque asistencia legal de inmediato.';
+        return 'Como su demanda es por menos de $7,000 y los papeles se entregaron hace más de 30 días, la mejor ruta para su caso es CollectionDefense.com, nuestra opción afiliada de preparación de documentos de autoayuda para demandas menores en California. Haga clic abajo para continuar en CollectionDefense.com de inmediato, especialmente si tiene una fecha límite próxima.';
       case 'declinedPreLitPersonal':
         return 'Nos enfocamos en asuntos de deudas personales que ya están en demanda judicial o tienen una sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.';
       case 'outsideCalifornia':
@@ -1805,7 +1805,7 @@ function deterministicFallbackReply(
     case 'feeFraming':
       return buildFeeFramingText(intake, 'en');
     case 'declinedCsdLate':
-      return 'Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly.';
+      return 'Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline.';
     case 'declinedPreLitPersonal':
       return 'We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer.';
     case 'outsideCalifornia':
@@ -1894,7 +1894,7 @@ function stageInstructionForPrompt(
       return `NEXT GOAL (SALES SCRIPT STEP 7 - FEE STRUCTURE & VALUE FRAMING, ONE QUESTION ONLY): Do NOT ask for contact info yet! Explain how our pricing works and why clients choose The Fullman Firm ("we actually fight, we don't just move files or rush to mediocre settlements") following this exact compliant framing in warm conversational prose (2 to 3 crisp sentences): "${feeGuide}" End with ONLY ONE question inviting any concerns or asking if they are ready to see their exact quote.`;
     }
     case 'declinedCsdLate':
-      return 'MANDATORY DECLINE: The lawsuit is under $7,000 and papers were handed over more than 30 days ago. Explicitly decline lawsuit defense using this exact policy: "Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly." NEVER offer AFS or any workaround, and NEVER refer to an outside company or Extension 735.';
+      return 'COLLECTIONDEFENSE.COM ROUTE: The lawsuit is under $7,000 and papers were delivered more than 30 days ago. Direct them warmly to CollectionDefense.com: "Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline."';
     case 'declinedPreLitPersonal':
       return 'MANDATORY SCOPE DECLINE: This is a pre-litigation personal/consumer debt (no lawsuit or judgment). Politely explain: "We focus on consumer debt matters that are already in litigation or have resulted in a judgment. We do offer pre-litigation negotiation for business debts, but standalone pre-litigation consumer debt settlement is not a service we offer." NEVER suggest waiting to be sued.';
     case 'outsideCalifornia':
