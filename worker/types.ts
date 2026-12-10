@@ -59,6 +59,8 @@ export interface Env {
   MYCASE_TOKEN_URL: string;
   MYCASE_API_BASE: string;
   // Optional Cloudflare Secrets (set via `wrangler secret put`)
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
   MYCASE_CLIENT_ID?: string;
   MYCASE_CLIENT_SECRET?: string;
   MYCASE_REDIRECT_URI?: string;

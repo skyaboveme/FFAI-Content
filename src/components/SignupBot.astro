@@ -99,6 +99,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
   <form class="ff-bot-composer" data-ff-chat-form>
     <input
+      type="file"
+      accept="image/*,application/pdf"
+      data-ff-doc-input
+      hidden
+    />
+    <button
+      type="button"
+      class="ff-bot-upload-btn"
+      data-ff-doc-btn
+      title={lang === 'es' ? 'Subir foto o PDF de sus papeles legales' : 'Upload photo or PDF of your court papers'}
+      aria-label={lang === 'es' ? 'Subir foto o PDF de sus papeles legales' : 'Upload photo or PDF of your court papers'}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+        <circle cx="12" cy="13" r="4" />
+      </svg>
+    </button>
+    <input
       type="text"
       id={`${instanceId}-chat-input`}
       name="chatMessage"
@@ -451,6 +469,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const chatForm = root.querySelector('[data-ff-chat-form]');
     const chatInput = root.querySelector('[data-ff-chat-input]');
     const chatSend = root.querySelector('[data-ff-chat-send]');
+    const docInput = root.querySelector('[data-ff-doc-input]');
+    const docBtn = root.querySelector('[data-ff-doc-btn]');
     const chipsEl = root.querySelector('[data-ff-chips]');
     const langToggle = root.querySelector('[data-ff-lang-toggle]');
     const resetBtn = root.querySelector('[data-ff-reset]');
@@ -468,10 +488,20 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       );
     }
 
+    function makeSessionId() {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return 'chat_' + window.crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+        }
+      } catch {}
+      return 'chat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    }
+
     function defaultState(lang) {
       const initialIntake = { lawsuitState: 'California' };
       if (defaultCreditor) initialIntake.creditor = defaultCreditor;
       return {
+        sessionId: makeSessionId(),
         lang,
         stage: 'issue',
         intake: initialIntake,
@@ -523,6 +553,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         sessionStorage.setItem(
           instanceStorageKey,
           JSON.stringify({
+            sessionId: state.sessionId || makeSessionId(),
             lang: state.lang,
             stage: state.stage,
             intake: state.intake,
@@ -761,6 +792,15 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (chatSend) {
         chatSend.textContent = c.ask;
         chatSend.disabled = state.busy;
+      }
+      if (docBtn) {
+        docBtn.disabled = state.busy;
+        const tip =
+          state.lang === 'es'
+            ? 'Subir foto o PDF de sus papeles legales'
+            : 'Upload photo or PDF of your court papers';
+        docBtn.setAttribute('title', tip);
+        docBtn.setAttribute('aria-label', tip);
       }
       if (langToggle) langToggle.textContent = state.lang === 'es' ? 'EN' : 'ES';
       const launcherLabel = document.querySelector('[data-ff-launcher-label]');
@@ -2005,6 +2045,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            sessionId: state.sessionId || (state.sessionId = makeSessionId()),
+            sourcePage: window.location.pathname,
             message: text,
             history: state.messages.slice(-10),
             intake: state.intake,
@@ -2103,6 +2145,164 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         scrollBottom();
       }
     }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('read_failed'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImageToDataUrl(file, maxDim = 1400, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const objectUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx2d = canvas.getContext('2d');
+          if (!ctx2d) {
+            reject(new Error('canvas_unavailable'));
+            return;
+          }
+          ctx2d.fillStyle = '#ffffff';
+          ctx2d.fillRect(0, 0, w, h);
+          ctx2d.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('image_load_failed'));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function handleCourtDocumentUpload(file) {
+      if (!file || state.busy) return;
+      const isEs = state.lang === 'es';
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+      const isImage = /^image\//i.test(file.type || '');
+      if (!isPdf && !isImage) {
+        pushMessage(
+          'assistant',
+          isEs
+            ? 'Por favor suba una foto (JPG, PNG) o un archivo PDF de sus papeles legales.'
+            : 'Please upload a photo (JPG, PNG) or PDF of your court papers.'
+        );
+        return;
+      }
+      if (isPdf && file.size > 4 * 1024 * 1024) {
+        pushMessage(
+          'assistant',
+          isEs
+            ? 'Ese PDF supera 4 MB. Puede tomarle una foto a la primera página y subirla aquí.'
+            : 'That PDF is over 4 MB. You can snap a quick photo of the first page and upload it here instead.'
+        );
+        return;
+      }
+
+      const shortName = String(file.name || (isPdf ? 'document.pdf' : 'court-paper.jpg')).slice(0, 48);
+      pushMessage(
+        'user',
+        isEs ? `📎 Subió papeles legales (${shortName})` : `📎 Uploaded court papers (${shortName})`
+      );
+
+      state.busy = true;
+      chipsExpanded = false;
+      state.quickReplies = [];
+      renderHelpers();
+      updateChrome();
+
+      const thinkingEl = createTypingIndicator();
+      const labelSpan = thinkingEl.querySelector('.ff-typing-bubble span:last-child');
+      if (labelSpan) {
+        labelSpan.textContent = isEs ? 'Hope está leyendo su documento' : 'Hope is reading your papers';
+      }
+      messagesEl?.appendChild(thinkingEl);
+      scrollBottom();
+
+      try {
+        const dataUrl = isImage ? await compressImageToDataUrl(file) : await readFileAsDataUrl(file);
+        const res = await fetch('/api/signup/upload-doc', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId: state.sessionId || (state.sessionId = makeSessionId()),
+            sourcePage: window.location.pathname,
+            dataUrl,
+            mimeType: isImage ? 'image/jpeg' : 'application/pdf',
+            fileName: shortName,
+            intake: state.intake,
+            locale: state.lang,
+            fromStage: state.stage,
+          }),
+        });
+        const data = await res.json();
+        if (data.extracted && typeof data.extracted === 'object') {
+          state.intake = { ...state.intake, ...data.extracted };
+        }
+        if (data.stage) state.stage = data.stage;
+        state.quickReplies = Array.isArray(data.quickReplies) ? data.quickReplies : [];
+
+        if (data.readyForQuote && !state.quote) {
+          thinkingEl.remove();
+          await generateQuoteAndPitch();
+          return;
+        }
+
+        const replyText =
+          data.reply ||
+          (isEs
+            ? 'Recibí su documento. ¿Puede confirmarme el monto aproximado y quién es la empresa?'
+            : "I received your document. Could you confirm the approximate balance and company name?");
+
+        await streamAssistantMessage(replyText, {
+          thinkingMs: 0,
+          indicatorEl: thinkingEl,
+        });
+
+        state.busy = false;
+        persist();
+        render();
+        if (state.stage === 'contactInfo') {
+          scrollCardIntoView('smooth');
+        } else {
+          scrollBottom();
+          if (!state.quote) chatInput?.focus({ preventScroll: true });
+        }
+      } catch {
+        thinkingEl.remove();
+        pushMessage(
+          'assistant',
+          isEs
+            ? 'No pude procesar ese archivo en este momento. Puede intentar con otra foto o escribirme el monto y el nombre del acreedor aquí.'
+            : "I couldn't process that file right now. Feel free to try another photo or just type the balance and creditor name here."
+        );
+        state.busy = false;
+        persist();
+        render();
+        scrollBottom();
+      }
+    }
+
+    docBtn?.addEventListener('click', () => {
+      if (state.busy) return;
+      docInput?.click();
+    });
+
+    docInput?.addEventListener('change', () => {
+      const f = docInput.files && docInput.files[0];
+      docInput.value = '';
+      if (f) handleCourtDocumentUpload(f);
+    });
 
     chatForm?.addEventListener('submit', (e) => {
       e.preventDefault();

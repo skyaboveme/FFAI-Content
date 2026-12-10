@@ -140,23 +140,23 @@ Next action: [intake or attorney review]
 
 This knowledge base is based on the firm's service descriptions provided by its partner. Routing, sample dialogue, intake fields, urgency flags, and safeguards are proposed operational defaults for review before deployment. Pricing in sections 9 and 10 is supplied by the partner and the Pricing Cheatsheet UPDATED (05.28.2026). No independent service-level commitments, legal eligibility tests, or integration capabilities have been assumed. Configure actual intake destinations, engagement process, secure upload method, and escalation response expectations separately. Attorney review is required for motion to vacate eligibility and individualized legal questions.
 
-## 9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening
+## 9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)
 
-Collection Self-Defense (CSD) is The Fullman Firm’s internal low-balance service program: $199 for qualifying pending lawsuits and $299 for qualifying wage garnishment Claim of Exemption (COE) assistance. Both require a balance strictly below $7,000. The 30-day service-date gate applies only to pending lawsuits, not wage garnishments. All enrollment is through The Fullman Firm.
+Collection Self-Defense (CSD) is The Fullman Firm’s internal low-balance program: $199 for qualifying pending lawsuits (within 30 days) and $299 for qualifying wage garnishment or bank levy Claim of Exemption (COE) assistance. Both apply to balances strictly below $7,000. For under-$7,000 property liens or other judgments, route to Collection Self-Defense low-balance review rather than full-representation ANJS. For under-$7,000 pending lawsuits where papers were delivered more than 30 days ago, route directly to CollectionDefense.com (an affiliated non-lawyer self-help document preparation service owned by The Fullman Firm's owners).
 
 Apply these gates in order to a pending collection lawsuit without an existing judgment:
 
 1. Ask the amount claimed in the lawsuit first. If it is less than $7,000, continue to the service-date question. If it is $7,000 or more, use standard AFS screening instead.
-2. Ask: "When were you served with the summons?"
-3. If service was less than 30 days ago, offer CSD at a $199 flat fee, subject to confirming the case is otherwise within scope.
-4. If service was more than 30 days ago, explicitly decline lawsuit defense services for this under-$7,000 case. Do not offer AFS or another lawsuit defense product as a workaround.
-5. If service was exactly 30 days ago, do not offer CSD automatically: the stated eligibility is strictly less than 30 days, but the explicit rejection instruction addresses more than 30 days. Route this boundary to staff for confirmation. If the date or amount is unknown, ask for clarification; do not guess. If judgment exists, apply judgment defense or motion to vacate screening instead.
+2. Ask in plain language: "Were any legal papers handed to you or someone you live with, and if so, was that less than 30 days ago or more than 30 days ago?"
+3. If service was less than 30 days ago (or no papers handed over yet), offer CSD at a $199 flat fee, subject to confirming the case is otherwise within scope.
+4. If service was more than 30 days ago, route the visitor to CollectionDefense.com (`https://collectiondefense.com`) with transparent affiliate/non-lawyer document preparation disclosure. Do not offer AFS as a workaround.
+5. If service was exactly 30 days ago, do not offer CSD automatically: route this boundary to staff for confirmation. If judgment exists, apply under-$7,000 CSD/COE ($299 for wage garnishment or bank levy) or Motion to Vacate screening (if no prior notice) instead.
 
-Suggested eligible response: "Based on the amount of your lawsuit and when you were served, you may qualify for our Collection Self-Defense service for a flat fee of $199."
+Suggested eligible response: "Based on the amount of your lawsuit and when the papers were delivered, you may qualify for our Collection Self-Defense service for a flat fee of $199."
 
-Suggested rejection: "Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly."
+Suggested over-30-days CollectionDefense.com response: "Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline."
 
-Do not represent the 30-day screening rule as a determination of a legal deadline. Do not promise that purchasing CSD extends deadlines. Do not quote an installment plan, Savings Bonus, or additional CSD fee; none was supplied for this product.
+Do not represent the 30-day screening rule as a determination of a legal deadline. Do not promise that purchasing CSD extends deadlines. Do not quote a Savings Bonus for CSD or COE.
 
 ## 10. Pricing and payment plans
 
@@ -317,8 +317,11 @@ I’m going to schedule a follow-up appointment with you tomorrow to review your
 ## 15. General sales intake script: operational guidance (V5)
 
 ### Precedence and unresolved conflicts
-- The owner’s current rules control: for pending lawsuits below $7,000, ask amount first, then service date; under 30 days offer $199 CSD, over 30 days explicitly decline lawsuit defense, exactly 30 days refer to staff. Do not substitute AFS. For wage garnishments on judgments below $7,000, screen for $299 CSD/COE. All services are offered directly by The Fullman Firm. Never refer to an outside company or use the obsolete transfer extension. Other low-balance categories remain subject to their own service rules; route unresolved eligibility to staff.
-- The general script describes a flat fee plus savings bonus; apply only the confirmed service-specific pricing rules in section 10. Do not infer an AFS bonus rate or a bonus for CSD, COE or M2V. Confirm any unresolved fee terms against the engagement agreement. Do not promise no additional charges when scope or agreement terms are unknown.
+- The owner’s current rules control:
+  - **California-only jurisdiction:** The client must be in California OR the debt/lawsuit must have originated in California. If neither applies, politely decline and refer them to a licensed debt defense attorney or County Bar Association in their state.
+  - **Pending lawsuits below $7,000:** Ask amount first, then when legal papers were delivered; under 30 days offer $199 Collection Self-Defense (CSD), over 30 days route directly to **CollectionDefense.com** (affiliated non-lawyer self-help document preparation service; do not substitute AFS), exactly 30 days refer to staff confirmation.
+  - **Judgments below $7,000 (when prior notice existed):** Route wage garnishments and bank levies to $299 CSD Claim of Exemption (COE), and property liens/other judgments under $7,000 to Collection Self-Defense low-balance review. Never use obsolete Extension 735.
+- The general script describes a flat fee plus savings bonus; apply only the confirmed service-specific pricing rules in section 10 (Savings Bonus applies ONLY to ANJS and ANDS: 15% under $25,000, 9% over $25,000, staff confirms at $25,000). Do not infer a Savings Bonus for AFS, Business AFS, CSD, COE, or M2V. Confirm any unresolved fee terms against the engagement agreement. Do not promise no additional charges when scope or agreement terms are unknown.
 - The source script references historical results (up to a year, settlements below one-third, dismissals, more than a decade of experience). Treat these as source talking points, not guarantees or verified statistics; use qualitative language unless firm approves substantiation and wording. Do not characterize every debt buyer's records as defective, assume a judgment is a default, or claim every garnishment is 20%.
 
 ### Conversation sequence

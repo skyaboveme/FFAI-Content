@@ -136,6 +136,18 @@ function main() {
     );
   }
 
+  const feesPlaybookMd = path.join(KB_DIR, 'collectiondefense-and-fees-playbook.md');
+  if (fs.existsSync(feesPlaybookMd)) {
+    chunks.push(
+      ...chunkMarkdownDoc(
+        feesPlaybookMd,
+        'collectiondefense-and-fees-playbook.md',
+        'The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook',
+        1
+      )
+    );
+  }
+
   const crawledJson = path.join(KB_DIR, 'fullmanfirm-pages.json');
   if (fs.existsSync(crawledJson)) {
     chunks.push(...chunkCrawledPages(crawledJson));

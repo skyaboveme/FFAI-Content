@@ -1662,8 +1662,9 @@
   border-top: none;
 }
 
-.ff-bot-composer input {
+.ff-bot-composer input[type="text"] {
   flex: 1;
+  min-width: 0;
   height: 50px;
   padding: 0 16px;
   border-radius: 8px;
@@ -1674,13 +1675,39 @@
   transition: border-color 0.15s ease;
 }
 
-.ff-bot-composer input::placeholder {
+.ff-bot-composer input[type="text"]::placeholder {
   color: #949494;
 }
 
-.ff-bot-composer input:focus {
+.ff-bot-composer input[type="text"]:focus {
   outline: none;
   border-color: #084b52;
+}
+
+.ff-bot-upload-btn {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  border: 1px solid #b7b7b7;
+  background: #ffffff;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.ff-bot-upload-btn:hover:not(:disabled) {
+  border-color: #084b52;
+  color: #084b52;
+  background: #f0fdfa;
+}
+
+.ff-bot-upload-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .ff-bot-send {

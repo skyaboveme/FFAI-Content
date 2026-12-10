@@ -610,6 +610,97 @@ export const prerender = true;
         z-index: 100;
       }
 
+      .chat-analytics-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .chat-funnel-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+
+      .chat-funnel-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .chat-funnel-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0;
+        color: var(--ink);
+      }
+
+      .chat-pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chat-stage-pill {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .chat-stage-pill.is-active {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #ffffff;
+      }
+
+      .chat-transcript-box {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .chat-turn-row {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .chat-turn-meta {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 4px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chat-turn-user {
+        color: #0f172a;
+        margin-bottom: 4px;
+      }
+
+      .chat-turn-hope {
+        color: #084b52;
+      }
+
       @media (max-width: 900px) {
         .kpi-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -701,6 +792,7 @@ export const prerender = true;
             <button type="button" class="tab-btn" data-filter="paid">Paid on LawPay</button>
             <button type="button" class="tab-btn" data-filter="under_min">Under $7k</button>
             <button type="button" class="tab-btn" data-filter="all">All Leads</button>
+            <button type="button" class="tab-btn" data-filter="hope_chats">Hope Chat Analytics</button>
           </div>
           <input
             type="search"
@@ -711,6 +803,7 @@ export const prerender = true;
         </div>
 
         <div id="leads-list" class="leads-list"></div>
+        <div id="chat-analytics-view" class="chat-analytics-panel" hidden></div>
       </main>
     </section>
 
@@ -725,6 +818,7 @@ export const prerender = true;
         const tokenInput = document.getElementById('admin-token-input');
         const loginError = document.getElementById('login-error');
         const leadsListEl = document.getElementById('leads-list');
+        const chatAnalyticsEl = document.getElementById('chat-analytics-view');
         const statusStripEl = document.getElementById('status-strip');
         const searchInput = document.getElementById('search-input');
         const lastUpdatedEl = document.getElementById('last-updated');
@@ -736,6 +830,10 @@ export const prerender = true;
         let searchTerm = '';
         let openNotesId = null;
         let toastTimer = null;
+        let chatData = null;
+        let chatStageFilter = '';
+        let openTranscriptId = null;
+        let transcriptCache = {};
 
         function showToast(msg) {
           if (!toastEl) return;
@@ -1111,9 +1209,183 @@ export const prerender = true;
           }
         });
 
+        async function loadChatAnalytics(stageFilter = '') {
+          if (!adminToken || !chatAnalyticsEl) return;
+          chatStageFilter = stageFilter;
+          chatAnalyticsEl.innerHTML = '<div class="empty-state">Loading Hope chat analytics &amp; transcripts...</div>';
+          try {
+            const qs = stageFilter ? `?stage=${encodeURIComponent(stageFilter)}` : '';
+            const res = await fetch(`/api/admin/chats${qs}`, {
+              headers: { Authorization: `Bearer ${adminToken}` },
+            });
+            if (!res.ok) {
+              chatAnalyticsEl.innerHTML = '<div class="empty-state">Could not load chat analytics.</div>';
+              return;
+            }
+            chatData = await res.json();
+            renderChatAnalytics();
+          } catch {
+            chatAnalyticsEl.innerHTML = '<div class="empty-state">Network error loading chat analytics.</div>';
+          }
+        }
+
+        async function toggleTranscript(sessionId) {
+          if (openTranscriptId === sessionId) {
+            openTranscriptId = null;
+            renderChatAnalytics();
+            return;
+          }
+          openTranscriptId = sessionId;
+          if (!transcriptCache[sessionId]) {
+            try {
+              const res = await fetch(`/api/admin/chats/${encodeURIComponent(sessionId)}`, {
+                headers: { Authorization: `Bearer ${adminToken}` },
+              });
+              if (res.ok) {
+                transcriptCache[sessionId] = await res.json();
+              }
+            } catch {}
+          }
+          renderChatAnalytics();
+        }
+
+        function renderChatAnalytics() {
+          if (!chatAnalyticsEl || !chatData) return;
+          const s = chatData.summary || {};
+          const convRate = s.totalSessions ? Math.round((s.reachedContact / s.totalSessions) * 100) : 0;
+          const fallbackRate = s.totalTurns ? Math.round((s.fallbackTurns / s.totalTurns) * 100) : 0;
+          const dropOffs = Array.isArray(chatData.dropOffByStage) ? chatData.dropOffByStage : [];
+          const models = Array.isArray(chatData.modelBreakdown) ? chatData.modelBreakdown : [];
+          const sessions = Array.isArray(chatData.sessions) ? chatData.sessions : [];
+
+          const funnelHtml = `
+            <div class="chat-funnel-card">
+              <div class="chat-funnel-header">
+                <h3 class="chat-funnel-title">Hope AI Chat Funnel &amp; Model Health</h3>
+                <span class="badge ${s.geminiConfigured ? 'badge-paid' : 'badge-amber'}">
+                  ${s.geminiConfigured ? 'Gemini 4 API Active' : 'Workers AI Only (Add GEMINI_API_KEY secret for Gemini 4)'}
+                </span>
+              </div>
+              <div class="lead-grid" style="margin-bottom:14px;">
+                <div><div class="kv-label">Chat Sessions</div><div class="kv-val">${esc(s.totalSessions || 0)}</div></div>
+                <div><div class="kv-label">Reached Contact / Quote</div><div class="kv-val">${esc(s.reachedContact || 0)} (${convRate}%)</div></div>
+                <div><div class="kv-label">Doc Photo Uploads</div><div class="kv-val">${esc(s.docUploadSessions || 0)}</div></div>
+                <div><div class="kv-label">Fallback Rate</div><div class="kv-val">${fallbackRate}% (${esc(s.fallbackTurns || 0)}/${esc(s.totalTurns || 0)} turns)</div></div>
+              </div>
+              <div class="kv-label" style="margin-bottom:6px;">Filter Sessions by Drop-Off / Ending Stage</div>
+              <div class="chat-pill-row" style="margin-bottom:12px;">
+                <button type="button" class="chat-stage-pill ${!chatStageFilter ? 'is-active' : ''}" data-chat-stage="">All (${esc(s.totalSessions || 0)})</button>
+                ${dropOffs
+                  .map(
+                    (d) =>
+                      `<button type="button" class="chat-stage-pill ${chatStageFilter === d.stage ? 'is-active' : ''}" data-chat-stage="${esc(d.stage)}">${esc(d.stage)} (${esc(d.count)})</button>`
+                  )
+                  .join('')}
+              </div>
+              <div class="kv-label" style="margin-bottom:4px;">Model Usage</div>
+              <div class="lead-meta">${
+                models.length
+                  ? models.map((m) => `${esc(m.model)}: ${esc(m.turns)} turns`).join(' · ')
+                  : 'No chat turns recorded yet.'
+              }</div>
+            </div>
+          `;
+
+          if (!sessions.length) {
+            chatAnalyticsEl.innerHTML =
+              funnelHtml +
+              '<div class="empty-state">No Hope chat sessions recorded yet for this filter. Start a conversation on the homepage to see live transcripts and drop-off analytics here.</div>';
+          } else {
+            const listHtml = sessions
+              .map((sess) => {
+                const sid = String(sess.session_id || '');
+                const isOpen = openTranscriptId === sid;
+                const tr = transcriptCache[sid];
+                const turnsHtml = isOpen
+                  ? `<div class="chat-transcript-box">
+                      ${
+                        tr && Array.isArray(tr.turns) && tr.turns.length
+                          ? tr.turns
+                              .map(
+                                (t) => `
+                                <div class="chat-turn-row">
+                                  <div class="chat-turn-meta">
+                                    <span>Turn #${esc(t.turn_index)}</span>
+                                    <span>${esc(t.stage_before)} → ${esc(t.stage_after)}</span>
+                                    <span>Model: ${esc(t.model_used || 'unknown')}</span>
+                                    ${t.extracted_keys ? `<span>Extracted: ${esc(t.extracted_keys)}</span>` : ''}
+                                    ${t.had_document ? '<span>📎 Document Upload</span>' : ''}
+                                  </div>
+                                  <div class="chat-turn-user"><strong>Visitor:</strong> ${esc(t.user_message)}</div>
+                                  <div class="chat-turn-hope"><strong>Hope:</strong> ${esc(t.assistant_reply)}</div>
+                                </div>`
+                              )
+                              .join('')
+                          : '<div class="lead-meta">Loading transcript...</div>'
+                      }
+                    </div>`
+                  : '';
+
+                return `
+                  <article class="lead-card">
+                    <div class="lead-head">
+                      <div>
+                        <div class="lead-name">${esc(sess.debt_collector_action || 'Started Chat')} ${
+                          sess.debt_amount ? `· $${Number(sess.debt_amount).toLocaleString('en-US')}` : ''
+                        }</div>
+                        <div class="lead-meta">
+                          Session ${esc(sid)} · ${esc(sess.turns_count || 0)} turns · Last updated ${esc(sess.updated_at || '')}
+                          ${sess.source_page ? ` · Page: ${esc(sess.source_page)}` : ''}
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <span class="badge ${sess.reached_contact ? 'badge-paid' : sess.is_declined ? 'badge-under' : 'badge-amber'}">
+                          Ended: ${esc(sess.last_stage || 'issue')}
+                        </span>
+                        ${sess.service_code_hint ? `<span class="badge badge-contacted">${esc(sess.service_code_hint)}</span>` : ''}
+                        ${sess.had_document ? '<span class="badge badge-contacted">📎 Paper Upload</span>' : ''}
+                      </div>
+                    </div>
+                    <div class="lead-grid">
+                      <div><div class="kv-label">Creditor</div><div class="kv-val">${esc(sess.creditor || '—')}</div></div>
+                      <div><div class="kv-label">Furthest Stage</div><div class="kv-val">${esc(sess.furthest_stage || '—')}</div></div>
+                      <div><div class="kv-label">Last Model</div><div class="kv-val">${esc(sess.model_last_used || '—')}</div></div>
+                      <div><div class="kv-label">Fallback Turns</div><div class="kv-val">${esc(sess.fallback_turns || 0)} / ${esc(sess.turns_count || 0)}</div></div>
+                    </div>
+                    <div class="lead-actions">
+                      <button type="button" class="btn btn-teal" data-view-transcript="${esc(sid)}">
+                        ${isOpen ? 'Hide Transcript' : 'View Transcript'}
+                      </button>
+                    </div>
+                    ${turnsHtml}
+                  </article>
+                `;
+              })
+              .join('');
+            chatAnalyticsEl.innerHTML = funnelHtml + listHtml;
+          }
+
+          chatAnalyticsEl.querySelectorAll('[data-chat-stage]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              loadChatAnalytics(btn.getAttribute('data-chat-stage') || '');
+            });
+          });
+
+          chatAnalyticsEl.querySelectorAll('[data-view-transcript]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sid = btn.getAttribute('data-view-transcript');
+              if (sid) toggleTranscript(sid);
+            });
+          });
+        }
+
         document.getElementById('btn-refresh')?.addEventListener('click', async () => {
           await loadDashboard(adminToken);
-          showToast('Leads refreshed.');
+          if (activeFilter === 'hope_chats') {
+            transcriptCache = {};
+            await loadChatAnalytics(chatStageFilter);
+          }
+          showToast('Dashboard refreshed.');
         });
 
         document.getElementById('btn-csv')?.addEventListener('click', exportCsv);
@@ -1130,11 +1402,30 @@ export const prerender = true;
         });
 
         document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => setFilter(btn.getAttribute('data-filter') || 'unpaid_all'));
+          btn.addEventListener('click', () => {
+            const nextF = btn.getAttribute('data-filter') || 'unpaid_all';
+            if (nextF === 'hope_chats') {
+              activeFilter = 'hope_chats';
+              document.querySelectorAll('#filter-tabs .tab-btn').forEach((b) =>
+                b.classList.toggle('is-active', b.getAttribute('data-filter') === 'hope_chats')
+              );
+              if (leadsListEl) leadsListEl.hidden = true;
+              if (chatAnalyticsEl) chatAnalyticsEl.hidden = false;
+              loadChatAnalytics(chatStageFilter);
+              return;
+            }
+            if (leadsListEl) leadsListEl.hidden = false;
+            if (chatAnalyticsEl) chatAnalyticsEl.hidden = true;
+            setFilter(nextF);
+          });
         });
 
         document.querySelectorAll('[data-kpi-filter]').forEach((btn) => {
-          btn.addEventListener('click', () => setFilter(btn.getAttribute('data-kpi-filter') || 'unpaid_all'));
+          btn.addEventListener('click', () => {
+            if (leadsListEl) leadsListEl.hidden = false;
+            if (chatAnalyticsEl) chatAnalyticsEl.hidden = true;
+            setFilter(btn.getAttribute('data-kpi-filter') || 'unpaid_all');
+          });
         });
 
         searchInput?.addEventListener('input', () => {

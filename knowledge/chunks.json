@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-09T20:56:47.621Z",
-  "totalChunks": 542,
-  "firmDocsCount": 158,
+  "generatedAt": "2026-12-10T16:42:45.558Z",
+  "totalChunks": 549,
+  "firmDocsCount": 165,
   "coreWebCount": 159,
   "otherWebCount": 225,
   "chunks": [
@@ -226,34 +226,34 @@
       "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 8. Source and configuration notes]\n## 8. Source and configuration notes\n\nThis knowledge base is based on the firm's service descriptions provided by its partner. Routing, sample dialogue, intake fields, urgency flags, and safeguards are proposed operational defaults for review before deployment. Pricing in sections 9 and 10 is supplied by the partner and the Pricing Cheatsheet UPDATED (05.28.2026). No independent service-level commitments, legal eligibility tests, or integration capabilities have been assumed. Configure actual intake destinations, engagement process, secure upload method, and escalation response expectations separately. Attorney review is required for motion to vacate eligibility and individualized legal questions."
     },
     {
-      "id": "doc_e1cba4859598c5",
+      "id": "doc_149a9b368dd8c1",
       "source_type": "firm_doc",
       "source_name": "sales-bot-knowledge-base.md",
       "source_url": "",
       "title": "The Fullman Firm Sales Bot Knowledge Base",
-      "section": "9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening",
+      "section": "9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)",
       "priority": 1,
-      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening]\n## 9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening\n\nCollection Self-Defense (CSD) is The Fullman Firm’s internal low-balance service program: $199 for qualifying pending lawsuits and $299 for qualifying wage garnishment Claim of Exemption (COE) assistance. Both require a balance strictly below $7,000. The 30-day service-date gate applies only to pending lawsuits, not wage garnishments. All enrollment is through The Fullman Firm.\n\nApply these gates in order to a pending collection lawsuit without an existing judgment:"
+      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)]\n## 9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)\n\nCollection Self-Defense (CSD) is The Fullman Firm’s internal low-balance program: $199 for qualifying pending lawsuits (within 30 days) and $299 for qualifying wage garnishment or bank levy Claim of Exemption (COE) assistance. Both apply to balances strictly below $7,000. For under-$7,000 property liens or other judgments, route to Collection Self-Defense low-balance review rather than full-representation ANJS. For under-$7,000 pending lawsuits where papers were delivered more than 30 days ago, route directly to CollectionDefense.com (an affiliated non-lawyer self-help document preparation service owned by The Fullman Firm's owners).\n\nApply these gates in order to a pending collection lawsuit without an existing judgment:"
     },
     {
-      "id": "doc_0c6ac8c3fc4ff4",
+      "id": "doc_45a939c52a5126",
       "source_type": "firm_doc",
       "source_name": "sales-bot-knowledge-base.md",
       "source_url": "",
       "title": "The Fullman Firm Sales Bot Knowledge Base",
-      "section": "9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening",
+      "section": "9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)",
       "priority": 1,
-      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening]\nments. All enrollment is through The Fullman Firm.\n\nApply these gates in order to a pending collection lawsuit without an existing judgment:\n\n1. Ask the amount claimed in the lawsuit first. If it is less than $7,000, continue to the service-date question. If it is $7,000 or more, use standard AFS screening instead.\n2. Ask: \"When were you served with the summons?\"\n3. If service was less than 30 days ago, offer CSD at a $199 flat fee, subject to confirming the case is otherwise within scope.\n4. If service was more than 30 days ago, explicitly decline lawsuit defense services for this under-$7,000 case. Do not offer AFS or another lawsuit defense product as a workaround.\n5. If service was exactly 30 days ago, do not offer CSD automatically: the stated eligibility is strictly less than 30 days, but the explicit rejection instruction addresses more than 30 days. Route this boundary to staff for confirmation. If the date or amount is unknown, ask for clarification; do not guess. If judgment exists, apply judgment defense or motion to vacate screening instead.\n\nSuggested eligible response: \"Based on the amount of your lawsuit and when you were served, you may qualify for our Collection Self-Defense service for a flat fee of $199.\""
+      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)]\nation service owned by The Fullman Firm's owners).\n\nApply these gates in order to a pending collection lawsuit without an existing judgment:\n\n1. Ask the amount claimed in the lawsuit first. If it is less than $7,000, continue to the service-date question. If it is $7,000 or more, use standard AFS screening instead.\n2. Ask in plain language: \"Were any legal papers handed to you or someone you live with, and if so, was that less than 30 days ago or more than 30 days ago?\"\n3. If service was less than 30 days ago (or no papers handed over yet), offer CSD at a $199 flat fee, subject to confirming the case is otherwise within scope.\n4. If service was more than 30 days ago, route the visitor to CollectionDefense.com (`https://collectiondefense.com`) with transparent affiliate/non-lawyer document preparation disclosure. Do not offer AFS as a workaround.\n5. If service was exactly 30 days ago, do not offer CSD automatically: route this boundary to staff for confirmation. If judgment exists, apply under-$7,000 CSD/COE ($299 for wage garnishment or bank levy) or Motion to Vacate screening (if no prior notice) instead."
     },
     {
-      "id": "doc_ab65519aec23b7",
+      "id": "doc_43c2911da3ae95",
       "source_type": "firm_doc",
       "source_name": "sales-bot-knowledge-base.md",
       "source_url": "",
       "title": "The Fullman Firm Sales Bot Knowledge Base",
-      "section": "9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening",
+      "section": "9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)",
       "priority": 1,
-      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 9. Collection Self-Defense (CSD): mandatory low-balance lawsuit screening]\nsed on the amount of your lawsuit and when you were served, you may qualify for our Collection Self-Defense service for a flat fee of $199.\"\n\nSuggested rejection: \"Because your lawsuit is for less than $7,000 and you were served more than 30 days ago, we are unable to offer our lawsuit defense services for this case. If you have an upcoming deadline, please seek legal assistance promptly.\"\n\nDo not represent the 30-day screening rule as a determination of a legal deadline. Do not promise that purchasing CSD extends deadlines. Do not quote an installment plan, Savings Bonus, or additional CSD fee; none was supplied for this product."
+      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 9. Collection Self-Defense (CSD) & CollectionDefense.com: mandatory low-balance screening (< $7,000)]\nment exists, apply under-$7,000 CSD/COE ($299 for wage garnishment or bank levy) or Motion to Vacate screening (if no prior notice) instead.\n\nSuggested eligible response: \"Based on the amount of your lawsuit and when the papers were delivered, you may qualify for our Collection Self-Defense service for a flat fee of $199.\"\n\nSuggested over-30-days CollectionDefense.com response: \"Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline.\"\n\nDo not represent the 30-day screening rule as a determination of a legal deadline. Do not promise that purchasing CSD extends deadlines. Do not quote a Savings Bonus for CSD or COE."
     },
     {
       "id": "doc_eb24d9e508be32",
@@ -443,7 +443,7 @@
       "title": "The Fullman Firm Sales Bot Knowledge Base",
       "section": "15. General sales intake script: operational guidance (V5) > Precedence and unresolved conflicts",
       "priority": 1,
-      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 15. General sales intake script: operational guidance (V5) > Precedence and unresolved conflicts]\n### Precedence and unresolved conflicts\n- The owner’s current rules control: for pending lawsuits below $7,000, ask amount first, then service date; under 30 days offer $199 CSD, over 30 days explicitly decline lawsuit defense, exactly 30 days refer to staff. Do not substitute AFS. For wage garnishments on judgments below $7,000, screen for $299 CSD/COE. All services are offered directly by The Fullman Firm. Never refer to an outside company or use the obsolete transfer extension. Other low-balance categories remain subject to their own service rules; route unresolved eligibility to staff.\n- The general script describes a flat fee plus savings bonus; apply only the confirmed service-specific pricing rules in section 10. Do not infer an AFS bonus rate or a bonus for CSD, COE or M2V. Confirm any unresolved fee terms against the engagement agreement. Do not promise no additional charges when scope or agreement terms are unknown.\n- The source script references historical results (up to a year, settlements below one-third, dismissals, more than a decade of experience). Treat these as source talking points, not guarantees or verified statistics; use qualitative language unless firm approves substantiation and wording. Do not characteriz"
+      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 15. General sales intake script: operational guidance (V5) > Precedence and unresolved conflicts]\n### Precedence and unresolved conflicts\n- The owner’s current rules control:\n  - **California-only jurisdiction:** The client must be in California OR the debt/lawsuit must have originated in California. If neither applies, politely decline and refer them to a licensed debt defense attorney or County Bar Association in their state.\n  - **Pending lawsuits below $7,000:** Ask amount first, then when legal papers were delivered; under 30 days offer $199 Collection Self-Defense (CSD), over 30 days route directly to **CollectionDefense.com** (affiliated non-lawyer self-help document preparation service; do not substitute AFS), exactly 30 days refer to staff confirmation.\n  - **Judgments below $7,000 (when prior notice existed):** Route wage garnishments and bank levies to $299 CSD Claim of Exemption (COE), and property liens/other judgments under $7,000 to Collection Self-Defense low-balance review. Never use obsolete Extension 735.\n- The general script describes a flat fee plus savings bonus; apply only the confirmed service-specific pricing rules in section 10 (Savings Bonus applies ONLY to ANJS and ANDS: 15% under $25,000, 9% over $25,000, staff confirms at $25,000). Do not infer a Savings Bonus for AFS, Business AFS, CSD, COE, or M"
     },
     {
       "id": "doc_96cbb5e4018190",
@@ -453,7 +453,7 @@
       "title": "The Fullman Firm Sales Bot Knowledge Base",
       "section": "15. General sales intake script: operational guidance (V5) > Precedence and unresolved conflicts",
       "priority": 1,
-      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 15. General sales intake script: operational guidance (V5) > Precedence and unresolved conflicts]\npoints, not guarantees or verified statistics; use qualitative language unless firm approves substantiation and wording. Do not characterize every debt buyer's records as defective, assume a judgment is a default, or claim every garnishment is 20%."
+      "content": "[Firm Policy - The Fullman Firm Sales Bot Knowledge Base | 15. General sales intake script: operational guidance (V5) > Precedence and unresolved conflicts]\nand ANDS: 15% under $25,000, 9% over $25,000, staff confirms at $25,000). Do not infer a Savings Bonus for AFS, Business AFS, CSD, COE, or M2V. Confirm any unresolved fee terms against the engagement agreement. Do not promise no additional charges when scope or agreement terms are unknown.\n- The source script references historical results (up to a year, settlements below one-third, dismissals, more than a decade of experience). Treat these as source talking points, not guarantees or verified statistics; use qualitative language unless firm approves substantiation and wording. Do not characterize every debt buyer's records as defective, assume a judgment is a default, or claim every garnishment is 20%."
     },
     {
       "id": "doc_ef435f1d20b8e5",
@@ -1584,6 +1584,76 @@
       "section": "3. Golden Conversational Micro-Examples (Natural Closer Cadence, Strictly 1 Question Per Turn)",
       "priority": 1,
       "content": "[Firm Policy - The Fullman Firm Closer Playbook & Objection Bank | 3. Golden Conversational Micro-Examples (Natural Closer Cadence, Strictly 1 Question Per Turn)]\n## 3. Golden Conversational Micro-Examples (Natural Closer Cadence, Strictly 1 Question Per Turn)\n\n- **Caller:** \"I got a summons for $11,500 from Wells Fargo, and I'm panicking because it has a court date in 2028 on it.\"\n  **Closer style:** \"Take a breath, you're in the right place and we handle Wells Fargo cases every day. That 2028 court date is just a future conference date, while the real window to respond is 30 days from when the papers were handed over. Roughly when were any legal papers handed to you or someone you live with?\"\n- **Caller:** \"Midland is suing me for $9,400, can't I just call them and work it out myself?\"\n  **Closer style:** \"You always can, though Midland is a debt buyer that buys old accounts for pennies on the dollar and counts on people not pushing back in court. When our attorneys step in, we file your Answer, demand their proof through Discovery, and put real pressure on them instead of just asking for a discount. Were any legal papers handed to you or someone you live with, and roughly when?\"\n- **Caller:** \"My wages are being garnished for $17,000 and I never even knew I was sued.\"\n  **Closer style:** \"I'm really sorry you're getting hit with that out of nowhere. If you never knew about the lawsuit before the judgment was entered, our attorneys will want to review your case for a Motion to Vacate in addition to looking at judgment defense. Who is the creditor or debt collector listed on the paperwork?\"\n- **Caller:** \"It's a $4,600 lawsuit and they handed me papers 3 days ago.\"\n  **Closer style:** \"Because it's under $7,000 and within 30 days, it wouldn't make sense to spend thousands on full litigation, so you may qualify for our $199 Collection Self-Defense program where we prepare your Answer, serve the other side, and give you our Settlement Playbook. Who is the company suing you?\"\n- **Caller (Spanish):** \"Me llegó una demanda de Midland por $12,000 y tengo miedo de tener que ir a la corte.\"\n  **Closer style:** \"Lamento mucho que esté pasando por esto, llegó al lugar indicado. Conocemos muy bien a Midland, y con nuestra representación completa nuestros abogados se encargan de responder ante la corte y asistir a las audiencias de rutina por usted. ¿Le entregaron papeles legales a usted o a alguien con quien vive, y aproximadamente hace cuánto?\"\n- **Caller (Spanish, under $7k):** \"Me llegó una demanda de Capital One por $2,800 y solo trae uno de mis apellidos. ¿Debo llamarles primero para hacer un arreglo?\"\n  **Closer style:** \"No se preocupe, llegó al lugar indicado. Es muy común que los acreedores pongan solo uno de sus apellidos, y lo más importante es presentar su Respuesta ante la corte antes de llamarlos para evitar un fallo por defecto; como es menor de $7,000, podría calificar para nuestro programa de $199 con instrucciones paso a paso en español. ¿Aproximadamente cuándo le entregaron o dejaron esos papeles legales?\""
+    },
+    {
+      "id": "doc_acfde1d5e9dc00",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook > The Fullman Firm | Salesperson Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook > The Fullman Firm | Salesperson Fee, Savings Bonus, California & CollectionDefense.com Playbook]\n# The Fullman Firm | Salesperson Fee, Savings Bonus, California & CollectionDefense.com Playbook"
+    },
+    {
+      "id": "doc_1ce37d7ef9a156",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "1. California Eligibility Rule (Strict)",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | 1. California Eligibility Rule (Strict)]\n## 1. California Eligibility Rule (Strict)\n- The Fullman Firm can ONLY work with clients who are currently in California OR whose debt or lawsuit originated in California.\n- If the visitor is outside California AND the debt did not originate in California, politely decline right away and recommend contacting a licensed debt defense attorney or County Bar Association in their state.\n- If the visitor moved out of California (e.g., to Nevada, Arizona, or Texas) BUT the debt or California lawsuit originated in California, they DO qualify."
+    },
+    {
+      "id": "doc_8fa2509014a15a",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "2. How Our Flat Fee Works (Salesperson Explanation)",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | 2. How Our Flat Fee Works (Salesperson Explanation)]\n## 2. How Our Flat Fee Works (Salesperson Explanation)\n- Traditional litigation attorneys bill $300 to $500+ per hour with an open-ended meter: every email, phone call, court filing, Discovery request, or negotiation session adds up unpredictably.\n- The Fullman Firm charges one clear, transparent **flat fee** tiered strictly by the balance at issue:\n  - **Standard Personal Debt Lawsuit Defense (AFS, $7,000+):** $1,295 up to $10k; $1,495 ($10k–$15k); $1,695 ($15k–$20k); $1,995 ($20k–$25k); $2,495 ($25k–$35k); $2,995 ($35k–$45k); $3,495 (above $45k).\n  - **Business Debt Lawsuit Defense (Business AFS):** Same AFS tier plus $500 business surcharge.\n  - **Judgment Defense (ANJS, $7,000+) & Pre-Litigation Business Debt Negotiation (ANDS):** $1,295 up to $15k; $1,495 ($15k–$20k); $1,595 ($20k–$25k); $1,795 ($25k–$30k); $1,995 ($30k–$50k); $2,995 (above $50k).\n- Flexible payment options: pay upfront, use a firm payment plan (up to 3 monthly payments on AFS/Biz AFS; 2 payments spaced 14 days apart on ANJS/ANDS), or spread payments monthly with **LawPay Pay Later**."
+    },
+    {
+      "id": "doc_0cb5f01491e292",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "3. How the 15% / 9% Savings Bonus Works & Why We Are Incentivized to Save You Money",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | 3. How the 15% / 9% Savings Bonus Works & Why We Are Incentivized to Save You Money]\n## 3. How the 15% / 9% Savings Bonus Works & Why We Are Incentivized to Save You Money\n- Applies ONLY to **Judgment Defense (ANJS)** and **Pre-Litigation Business Debt Negotiation (ANDS)** (NOT AFS, Business AFS, CSD, COE, or M2V).\n- **Rates (selected by the original debt/judgment balance, NOT the savings amount):**\n  - Balances **below $25,000:** **15%** of the dollars saved.\n  - Balances **above $25,000:** **9%** of the dollars saved.\n  - Balances of **exactly $25,000:** our team confirms the exact bonus rate.\n- **How Savings Are Calculated:** `Savings = Original Balance minus Final Settlement Amount`. Never calculated on the full balance or on what the client ends up paying.\n- **Concrete Illustrative Examples (always clarify results are examples, never guaranteed):**\n  - At **9%** (over $25k): If a $40,000 balance is negotiated down to $20,000, the savings are $20,000. The 9% Savings Bonus is **$1,800** — the client keeps the other **91% ($18,200)** of the savings.\n  - At **15%** (under $25k): If a $20,000 balance is negotiated down to $10,000, the savings are $10,000. The 15% Savings Bonus is **$1,500** — the client keeps the other **85% ($8,500)** of the savings.\n- **Incentive Alignment:** Unlike hourly lawyers who earn more"
+    },
+    {
+      "id": "doc_f8849ab47dea30",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "3. How the 15% / 9% Savings Bonus Works & Why We Are Incentivized to Save You Money",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | 3. How the 15% / 9% Savings Bonus Works & Why We Are Incentivized to Save You Money]\nis **$1,500** — the client keeps the other **85% ($8,500)** of the savings.\n- **Incentive Alignment:** Unlike hourly lawyers who earn more the longer a case drags on whether they save a dime or not, our affordable upfront flat fee covers the legal work while our Savings Bonus rewards us ONLY for real dollars knocked off the balance. If we save $0, we earn $0 bonus.\n- If a client on an **AFS lawsuit** asks about the 9%/15% Savings Bonus, be 100% transparent: explain that the 15%/9% Savings Bonus applies to Judgment Defense (ANJS) and Pre-Litigation Business Debt Negotiation (ANDS), while pending lawsuit defense (AFS) is strictly a flat fee with no hourly charges and no Savings Bonus."
+    },
+    {
+      "id": "doc_fbcb2341162567",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "4. Under-$7,000 Collection Self-Defense & CollectionDefense.com Routing",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | 4. Under-$7,000 Collection Self-Defense & CollectionDefense.com Routing]\n## 4. Under-$7,000 Collection Self-Defense & CollectionDefense.com Routing\n- **Pending Lawsuit < $7,000 (papers delivered < 30 days ago, or not yet handed over):** **$199 Collection Self-Defense (`CSD_199`)** — limited-scope self-represented program where our team prepares the California court Answer paperwork and step-by-step filing instructions.\n- **Pending Lawsuit < $7,000 (papers delivered > 30 days ago):** Direct the visitor to **CollectionDefense.com (`https://collectiondefense.com`)**, a non-lawyer self-help document preparation service affiliated with the owners of The Fullman Firm. Always include clear affiliate/non-lawyer disclosure and urge prompt action if a deadline is approaching.\n- **Pending Lawsuit < $7,000 (exactly 30 days ago):** Route to staff confirmation (`CSD_BOUNDARY_30`).\n- **Wage Garnishment or Bank Levy < $7,000 (knew about lawsuit):** **$299 Collection Self-Defense Claim of Exemption (`CSD_COE_299`)** — limited-scope self-represented California Claim of Exemption paperwork preparation (attorney hearing appearance not included; LawPay Pay Later available).\n- **Property Lien or Other Judgment < $7,000 (knew about lawsuit):** Route to **Collection Self-Defense low-balance review** rather than pitching $1,29"
+    },
+    {
+      "id": "doc_11fa376f19c96b",
+      "source_type": "firm_doc",
+      "source_name": "collectiondefense-and-fees-playbook.md",
+      "source_url": "",
+      "title": "The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook",
+      "section": "4. Under-$7,000 Collection Self-Defense & CollectionDefense.com Routing",
+      "priority": 1,
+      "content": "[Firm Policy - The Fullman Firm Fee, Savings Bonus, California & CollectionDefense.com Playbook | 4. Under-$7,000 Collection Self-Defense & CollectionDefense.com Routing]\ny Lien or Other Judgment < $7,000 (knew about lawsuit):** Route to **Collection Self-Defense low-balance review** rather than pitching $1,295 + 15% Savings Bonus ANJS.\n- **Any Judgment where the visitor NEVER knew about the lawsuit beforehand (regardless of balance):** Always flag for **Motion to Vacate (`M2V_REVIEW`)** mandatory attorney review first (never quote a motion fee upfront)."
     },
     {
       "id": "web_07ee9511e941a6",

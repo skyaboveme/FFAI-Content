@@ -20,7 +20,18 @@ import {
   isMyCaseConfigured,
   syncLeadToMyCase,
 } from './mycase';
-import { isDebtBuyerCreditor, runHybridSignupChat, type ChatTurn, type ConversationStage } from './ai';
+import {
+  buildPostDocumentReply,
+  getConversationStage,
+  getQuickRepliesForStage,
+  inferServiceHint,
+  isDebtBuyerCreditor,
+  runHybridSignupChat,
+  type ChatTurn,
+  type ConversationStage,
+} from './ai';
+import { analyzeCourtPaperDocument } from './gemini';
+import { getChatAnalytics, getChatSessionTranscript, recordChatTurn } from './chatLog';
 import { getKnowledgeStats, syncBundledKnowledgeBatch, upsertKnowledgeChunks, type KnowledgeChunk } from './rag';
 import { renderQuoteSummaryHtml } from './summaryHtml';
 import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
@@ -85,7 +96,7 @@ export default {
       });
     }
 
-    // 2. POST /api/signup/chat — Cloudflare Workers AI hybrid conversational assistant
+    // 2. POST /api/signup/chat — Hybrid conversational assistant (Gemini primary -> Workers AI -> Closer fallback)
     if (pathname === '/api/signup/chat' && request.method === 'POST') {
       const body = await parseJsonBody<{
         message?: string;
@@ -93,6 +104,8 @@ export default {
         intake?: SignupIntake;
         locale?: Locale;
         fromStage?: ConversationStage;
+        sessionId?: string;
+        sourcePage?: string;
       }>(request);
 
       if (!body || typeof body.message !== 'string' || !body.message.trim()) {
@@ -101,17 +114,48 @@ export default {
 
       const config = await loadPricingConfig(env);
       const locale = normalizeLocale(body.locale);
+      const intakeIn = body.intake && typeof body.intake === 'object' ? body.intake : {};
+      const stageBefore = body.fromStage || getConversationStage(intakeIn);
       const result = await runHybridSignupChat(env, {
         message: body.message.trim(),
         history: Array.isArray(body.history) ? body.history : [],
-        intake: body.intake && typeof body.intake === 'object' ? body.intake : {},
+        intake: intakeIn,
         locale,
         creditors: config.creditors,
-        fromStage: body.fromStage,
+        fromStage: stageBefore,
       });
 
-      // Progressively hydrate D1 + Vectorize in background until all bundled chunks are indexed
-      ctx.waitUntil(syncBundledKnowledgeBatch(env, 25).catch(() => {}));
+      const mergedForLog: SignupIntake = { ...intakeIn, ...result.extracted };
+      const sessionId =
+        typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4
+          ? body.sessionId.trim().slice(0, 80)
+          : '';
+
+      // Progressively hydrate D1 + Vectorize AND log anonymized chat analytics in background
+      ctx.waitUntil(
+        Promise.all([
+          syncBundledKnowledgeBatch(env, 25).catch(() => {}),
+          sessionId
+            ? recordChatTurn(env, {
+                sessionId,
+                locale,
+                sourcePage: typeof body.sourcePage === 'string' ? body.sourcePage : null,
+                stageBefore,
+                stageAfter: result.stage,
+                userMessage: body.message.trim(),
+                assistantReply: result.reply,
+                modelUsed: result.modelUsed,
+                serviceCodeHint: result.serviceCodeHint,
+                intake: mergedForLog,
+                extractedKeys: Object.keys(result.extracted),
+                outsideCalifornia: result.outsideCalifornia,
+                isDeclined: result.isDeclined,
+                readyForQuote: result.readyForQuote,
+                hadDocument: false,
+              })
+            : Promise.resolve(),
+        ])
+      );
 
       console.log(
         JSON.stringify({
@@ -126,6 +170,111 @@ export default {
       );
 
       return jsonResponse(result);
+    }
+
+    // 2a. POST /api/signup/upload-doc — Multimodal court paper photo/PDF extraction (Gemini Vision -> Workers AI Vision)
+    if (pathname === '/api/signup/upload-doc' && request.method === 'POST') {
+      const body = await parseJsonBody<{
+        dataUrl?: string;
+        base64Data?: string;
+        mimeType?: string;
+        fileName?: string;
+        intake?: SignupIntake;
+        locale?: Locale;
+        fromStage?: ConversationStage;
+        sessionId?: string;
+        sourcePage?: string;
+      }>(request, 6 * 1024 * 1024);
+
+      if (!body) {
+        return jsonResponse({ error: 'File is too large or invalid payload (max 4 MB).' }, 400);
+      }
+
+      let mimeType = (body.mimeType || '').trim().toLowerCase();
+      let base64Data = (body.base64Data || '').trim();
+      if (typeof body.dataUrl === 'string' && body.dataUrl.startsWith('data:')) {
+        const m = body.dataUrl.match(/^data:([^;]+);base64,(.+)$/s);
+        if (m) {
+          mimeType = m[1].trim().toLowerCase();
+          base64Data = m[2].trim();
+        }
+      }
+
+      const ALLOWED_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf']);
+      if (!ALLOWED_MIMES.has(mimeType) || !base64Data) {
+        return jsonResponse({ error: 'Please upload a JPG, PNG, WebP photo, or PDF document.' }, 400);
+      }
+      if (mimeType === 'image/jpg') mimeType = 'image/jpeg';
+
+      const config = await loadPricingConfig(env);
+      const locale = normalizeLocale(body.locale);
+      const intakeIn = body.intake && typeof body.intake === 'object' ? body.intake : {};
+      const stageBefore = body.fromStage || getConversationStage(intakeIn);
+
+      const doc = await analyzeCourtPaperDocument(env, {
+        base64Data,
+        mimeType,
+        locale,
+        creditors: config.creditors,
+      });
+
+      const merged: SignupIntake = { lawsuitState: 'California', ...intakeIn, ...doc.extracted };
+      const nextStage = getConversationStage(merged);
+      const serviceHint = inferServiceHint(merged);
+      const reply = doc.ok
+        ? buildPostDocumentReply(doc.summary, nextStage, merged, locale)
+        : doc.summary;
+
+      const sessionId =
+        typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4
+          ? body.sessionId.trim().slice(0, 80)
+          : '';
+      if (sessionId) {
+        ctx.waitUntil(
+          recordChatTurn(env, {
+            sessionId,
+            locale,
+            sourcePage: typeof body.sourcePage === 'string' ? body.sourcePage : null,
+            stageBefore,
+            stageAfter: nextStage,
+            userMessage: `[Uploaded court document: ${doc.documentType}${body.fileName ? ` (${body.fileName.slice(0, 60)})` : ''}]`,
+            assistantReply: reply,
+            modelUsed: doc.modelUsed,
+            serviceCodeHint: serviceHint,
+            intake: merged,
+            extractedKeys: Object.keys(doc.extracted),
+            outsideCalifornia: nextStage === 'outsideCalifornia',
+            isDeclined:
+              nextStage === 'declinedCsdLate' ||
+              nextStage === 'declinedPreLitPersonal' ||
+              nextStage === 'outsideCalifornia',
+            readyForQuote: nextStage === 'readyForQuote',
+            hadDocument: true,
+          })
+        );
+      }
+
+      return jsonResponse({
+        ok: doc.ok,
+        documentType: doc.documentType,
+        reply,
+        extracted: doc.extracted,
+        stage: nextStage,
+        nextStep: nextStage === 'readyForQuote' ? 'quote' : nextStage,
+        serviceCodeHint: serviceHint,
+        readyForQuote: nextStage === 'readyForQuote',
+        underMinimum: false,
+        outsideCalifornia: nextStage === 'outsideCalifornia',
+        isDeclined:
+          nextStage === 'declinedCsdLate' ||
+          nextStage === 'declinedPreLitPersonal' ||
+          nextStage === 'outsideCalifornia',
+        requiresAttorneyReview: nextStage === 'attorneyReviewM2v' || serviceHint === 'M2V_REVIEW',
+        isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
+        quickReplies: getQuickRepliesForStage(nextStage, merged, locale),
+        showCreditorHelper: false,
+        modelUsed: doc.modelUsed,
+      });
     }
 
     // 2b. POST /api/signup/partial — early lead capture right after Step 2 (name/phone/email)
@@ -749,7 +898,27 @@ export default {
       return jsonResponse({ ok: true, deletedId: leadId });
     }
 
-    // 6f. Admin Knowledge Base endpoints (stats, progressive reindex, custom document upsert)
+    // 6f. Admin Chat Transcripts & Drop-Off Funnel Analytics
+    if (pathname === '/api/admin/chats' && request.method === 'GET') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const limit = Number(url.searchParams.get('limit') || '80');
+      const stageFilter = url.searchParams.get('stage') || '';
+      const analytics = await getChatAnalytics(env, { limit, stageFilter });
+      return jsonResponse(analytics);
+    }
+
+    const adminChatMatch = pathname.match(/^\/api\/admin\/chats\/([a-zA-Z0-9_-]{4,80})$/);
+    if (adminChatMatch && request.method === 'GET') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const transcript = await getChatSessionTranscript(env, adminChatMatch[1]);
+      return jsonResponse(transcript);
+    }
+
+    // 6g. Admin Knowledge Base endpoints (stats, progressive reindex, custom document upsert)
     if (pathname === '/api/admin/knowledge/stats' && request.method === 'GET') {
       if (!(await isAdminAuthorized(request, env))) {
         return jsonResponse({ error: 'Unauthorized' }, 401);

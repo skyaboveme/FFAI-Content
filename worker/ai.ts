@@ -13,6 +13,7 @@ import {
   normalizePhone,
 } from './pricing';
 import { formatRagContextForPrompt, searchKnowledge } from './rag';
+import { callGeminiInteractionsJson } from './gemini';
 
 export interface ChatTurn {
   role: 'user' | 'assistant';
@@ -1940,6 +1941,35 @@ function stageInstructionForPrompt(
   }
 }
 
+export function buildPostDocumentReply(
+  docSummary: string,
+  nextStage: ConversationStage,
+  intake: SignupIntake,
+  locale: Locale
+): string {
+  const cleanSummary = humanizeReply(docSummary).replace(/[.!?\s]+$/, '');
+  if (
+    nextStage === 'outsideCalifornia' ||
+    nextStage === 'declinedCsdLate' ||
+    nextStage === 'declinedPreLitPersonal' ||
+    nextStage === 'attorneyReviewM2v' ||
+    nextStage === 'staffReviewCsdBoundary' ||
+    nextStage === 'contactInfo' ||
+    nextStage === 'readyForQuote' ||
+    nextStage === 'firmIntro' ||
+    nextStage === 'solutionPitch' ||
+    nextStage === 'feeFraming'
+  ) {
+    const stageReply = deterministicFallbackReply(locale, nextStage, intake);
+    return cleanSummary ? `${cleanSummary}. ${stageReply}` : stageReply;
+  }
+  const nextQ = canonicalQuestionForStage(nextStage, intake, locale);
+  if (nextQ) {
+    return cleanSummary ? `${cleanSummary}. ${nextQ}` : nextQ;
+  }
+  return cleanSummary || deterministicFallbackReply(locale, nextStage, intake);
+}
+
 export async function runHybridSignupChat(
   env: Env,
   params: {
@@ -2099,22 +2129,53 @@ export async function runHybridSignupChat(
     { role: 'user', content: message.slice(0, 1200) },
   ];
 
-  const models = [
-    '@cf/meta/llama-3.1-8b-instruct-fast',
-    '@cf/meta/llama-3.2-3b-instruct',
-    '@cf/meta/llama-3.1-8b-instruct',
-  ];
+  // 1. Try Gemini Interactions API (gemini-4-hydrogen -> gemini-3.5-flash-lite) FIRST when configured,
+  //    then fall back seamlessly to Cloudflare Workers AI models -> deterministic closer engine.
+  let llmParsed: { reply?: string; extracted?: Record<string, unknown> } | null = null;
+  let llmModelUsed = '';
 
-  for (const model of models) {
-    try {
-      const raw = await env.AI.run(model, {
-        messages,
-        max_tokens: 650,
-        temperature: 0.4,
-        response_format: { type: 'json_object' },
-      });
-      const parsed = parseJsonFromAiOutput(raw);
-      if (parsed && typeof parsed.reply === 'string' && parsed.reply.trim()) {
+  const geminiResult = await callGeminiInteractionsJson(env, {
+    systemInstruction: systemPrompt,
+    history: trimmedHistory,
+    userMessage: message.slice(0, 1200),
+  });
+  if (geminiResult) {
+    llmParsed = geminiResult.parsed;
+    llmModelUsed = geminiResult.modelUsed;
+  }
+
+  if (!llmParsed) {
+    const models = [
+      '@cf/meta/llama-3.1-8b-instruct-fast',
+      '@cf/meta/llama-3.2-3b-instruct',
+      '@cf/meta/llama-3.1-8b-instruct',
+    ];
+
+    for (const model of models) {
+      try {
+        const raw = await env.AI.run(model, {
+          messages,
+          max_tokens: 650,
+          temperature: 0.4,
+          response_format: { type: 'json_object' },
+        });
+        const parsed = parseJsonFromAiOutput(raw);
+        if (parsed && typeof parsed.reply === 'string' && parsed.reply.trim()) {
+          llmParsed = parsed;
+          llmModelUsed = model;
+          break;
+        }
+      } catch (err) {
+        console.error(JSON.stringify({ event: 'workers_ai_error', model, error: String(err) }));
+      }
+    }
+  }
+
+  if (llmParsed && typeof llmParsed.reply === 'string' && llmParsed.reply.trim()) {
+    const parsed = llmParsed;
+    const model = llmModelUsed;
+    {
+      {
         const aiExtracted = sanitizeExtracted(parsed.extracted ?? {}, creditors);
 
         // Guard against jumping ahead into future stages from a short single-step answer
@@ -2303,8 +2364,6 @@ export async function runHybridSignupChat(
           modelUsed: model,
         };
       }
-    } catch (err) {
-      console.error(JSON.stringify({ event: 'workers_ai_error', model, error: String(err) }));
     }
   }
 
