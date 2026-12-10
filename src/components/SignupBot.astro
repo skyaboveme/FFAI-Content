@@ -404,13 +404,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           : ` (más un Bono por Ahorro del ${bonusPct}% únicamente sobre lo que logremos ahorrarle)`
         : '';
       return [
-        `Excelente${firstName}, es importante actuar con rapidez. Su cotización exacta de tarifa fija de $${totalPayable}${sbClauseEs} está lista abajo para que revise y apruebe nuestro acuerdo, con opción de pago único o pagos mensuales con Pay Later en LawPay. Está en buenas manos y nos emociona darle la bienvenida a The Fullman Firm.`,
+        `Excelente${firstName}, es importante actuar con rapidez. Su cotización exacta de tarifa fija de $${totalPayable}${sbClauseEs} está lista abajo para que revise y apruebe nuestro acuerdo, con opción de pago único o pagos mensuales con Pay Later en LawPay. Está en buenas manos con The Fullman Firm: desde 2005 nuestros abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi defienden a consumidores y pequeños negocios, respaldados por más de 558 reseñas verificadas de 5 estrellas.`,
       ];
     }
 
     if (isSelfRep) {
       return [
-        `Great${firstName}, your summary and flat fee of $${totalPayable} are ready below. As a quick reminder, this is a limited-scope self-represented program through The Fullman Firm. Review and approve the terms below whenever you are ready, and feel free to ask me any questions.`,
+        `Great${firstName}, your summary and flat fee of $${totalPayable} are ready below. As a quick reminder, this is a limited-scope self-represented program through The Fullman Firm (defending California consumers since 2005 with over 558 verified 5-star reviews). Review and approve the terms below whenever you are ready, and feel free to ask me any questions.`,
       ];
     }
 
@@ -421,7 +421,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       : '';
 
     return [
-      `Great${firstName}, we do need to act quickly. Your exact flat-fee quote of $${totalPayable}${sbClauseEn} is ready below so you can review and approve our agreement, with upfront payment or monthly Pay Later options on LawPay. You are in good hands, and we are excited to welcome you to The Fullman Firm.`,
+      `Great${firstName}, we do need to act quickly. Your exact flat-fee quote of $${totalPayable}${sbClauseEn} is ready below so you can review and approve our agreement, with upfront payment or monthly Pay Later options on LawPay. You are in great hands with The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.`,
     ];
   }
 

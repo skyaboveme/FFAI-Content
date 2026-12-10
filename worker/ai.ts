@@ -1290,28 +1290,137 @@ function papersQuestionForAction(action: string | undefined, amount: number | un
     : 'Were any legal papers handed to you or someone you live with?';
 }
 
+const COLLECTION_LAW_FIRM_KEYWORDS = [
+  'hunt & henriques',
+  'hunt and henriques',
+  'mandarich',
+  'suttell',
+  'zwicker',
+  'moore law group',
+  'patenaude',
+  'gurstel',
+  'harris & zide',
+  'harris and zide',
+  'cir law',
+  'winn law',
+  'scott & associates',
+  'scott and associates',
+  'rory clark',
+  'nelson & kennard',
+  'nelson and kennard',
+  'stenger',
+  'kohn law',
+  'gordon ayling',
+  'johnson mark',
+  'aldridge pite',
+];
+
+const MAJOR_ORIGINAL_CREDITOR_KEYWORDS = [
+  'capital one',
+  'citibank',
+  'citi ',
+  'american express',
+  'amex',
+  'discover',
+  'chase',
+  'jpmorgan',
+  'synchrony',
+  'bank of america',
+  'wells fargo',
+  'barclays',
+  'u.s. bank',
+  'us bank',
+  'navy federal',
+  'sofi',
+  'upstart',
+  'lendingclub',
+  'lending club',
+  'marcus',
+  'goldman sachs',
+  'affirm',
+  'klarna',
+  'paypal',
+  'avant',
+  'best egg',
+  'prosper',
+  'ally',
+  'santander',
+  'westlake',
+  'credit acceptance',
+  'amica',
+  'state farm',
+  'geico',
+  'progressive',
+  'allstate',
+];
+
+function isCollectionLawFirm(creditor?: string): boolean {
+  if (!creditor) return false;
+  const lower = creditor.toLowerCase();
+  return COLLECTION_LAW_FIRM_KEYWORDS.some((k) => lower.includes(k));
+}
+
+function isMajorOriginalCreditor(creditor?: string): boolean {
+  if (!creditor) return false;
+  const lower = creditor.toLowerCase();
+  return MAJOR_ORIGINAL_CREDITOR_KEYWORDS.some((k) => lower.includes(k));
+}
+
 function buildFirmIntroText(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
   const isM2v = serviceHint === 'M2V_REVIEW';
   const isBoundary = serviceHint === 'CSD_BOUNDARY_30';
   const isCsdProgram = serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299' || isBoundary;
+  const rawCreditor = (intake.creditor || '').trim();
+  const hasNamedCreditor = Boolean(rawCreditor && rawCreditor !== "Don't know");
+  const isDebtBuyer = hasNamedCreditor && isDebtBuyerCreditor(rawCreditor);
+  const isLawFirm = hasNamedCreditor && isCollectionLawFirm(rawCreditor);
+  const isMajorBank = hasNamedCreditor && isMajorOriginalCreditor(rawCreditor);
 
   if (isEs) {
+    let creditorExpEs: string;
+    if (isDebtBuyer) {
+      creditorExpEs = `Hemos enfrentado a ${rawCreditor} muchas veces en los tribunales de California. Como son un comprador de deudas que adquiere cuentas antiguas en lugar del prestamista original, nuestros abogados conocen muy bien su forma de operar, los despachos de cobro que contratan y exactamente dónde buscar fallas en su documentación, pruebas de propiedad y entrega de papeles legales (cada caso es diferente y nunca garantizamos un resultado específico).`;
+    } else if (isLawFirm) {
+      creditorExpEs = `Nuestros abogados han litigado contra ${rawCreditor} en los tribunales de California en muchísimos casos. Conocemos cómo presentan sus demandas y cobranzas, cómo negocian y cómo intervenir para defenderlo y generar palanca real a su favor (cada caso es diferente y nunca garantizamos un resultado específico).`;
+    } else if (isMajorBank) {
+      creditorExpEs = `Hemos manejado muchísimos casos contra ${rawCreditor} y los despachos de cobro que los representan en California. Conocemos cómo trabajan sus demandas, sentencias y negociaciones en el estado, y cómo responder estratégicamente para protegerlo (cada caso es diferente y nunca garantizamos un resultado específico).`;
+    } else if (hasNamedCreditor) {
+      creditorExpEs = `Nuestros abogados defienden todos los días casos en California contra acreedores y empresas de cobro como ${rawCreditor}. Sabemos exactamente cómo revisar sus documentos ante la corte, verificar si cumplieron con las estrictas reglas de California y negociar desde una posición de fuerza (cada caso es diferente y nunca garantizamos un resultado específico).`;
+    } else {
+      creditorExpEs = `Aunque todavía no tenga el nombre exacto de la empresa a la mano, nuestros abogados enfrentan todos los días a los principales compradores de deudas, bancos y despachos de cobro en California y pueden revisar el expediente judicial para ver exactamente con quién estamos tratando.`;
+    }
     const reviewClauseEs = isM2v
       ? ' Como usted no sabía de la demanda antes de la sentencia, un abogado revisará primero su expediente para confirmar elegibilidad antes de hablar de honorarios.'
       : isCsdProgram
-        ? ' Como su saldo es menor a $7,000, su caso entra en nuestra vía de Autodefensa de Cobros (Collection Self-Defense), el programa accesible de alcance limitado creado por The Fullman Firm para que no tenga que pagar representación completa.'
+        ? ' Como su saldo es menor a $7,000, su caso entra en nuestra vía accesible de Autodefensa de Cobros (Collection Self-Defense) para que no tenga que pagar representación completa.'
         : '';
-    return `Gracias por compartir todos esos detalles, parece que sí podemos ayudarle. Antes de entrar en estrategia y opciones, permítame contarle un poco sobre The Fullman Firm: somos un despacho de abogados de defensa de deudas en California fundado en 2005, con más de 20 años defendiendo a consumidores y pequeños negocios contra cobradores y compradores de deudas, liderado por los abogados licenciados en California Adam Fullman, Christopher Peters y Sam Dehbozorgi, y respaldado por más de 558 reseñas verificadas de 5 estrellas.${reviewClauseEs} Estamos revisando todo lo que nos compartió y pronto tendremos un resultado o posiblemente algunas preguntas adicionales para usted. ¿Le gustaría que mientras tanto le explique cómo funciona nuestra ayuda para un caso como el suyo?`;
+    const askTargetEs = hasNamedCreditor ? `casos contra ${rawCreditor}` : 'un caso como el suyo';
+    return `Gracias por compartir todos esos detalles, parece que sí podemos ayudarle. ${creditorExpEs}${reviewClauseEs} Estamos revisando todo lo que nos compartió y pronto tendremos un resultado o posiblemente algunas preguntas adicionales para usted. ¿Le gustaría que mientras tanto le explique cómo manejan nuestros abogados ${askTargetEs}?`;
   }
 
+  let creditorExpEn: string;
+  if (isDebtBuyer) {
+    creditorExpEn = `We have dealt with ${rawCreditor} many times across California courts. Because they are a debt buyer that purchases older accounts rather than the original lender, our attorneys know their playbook, the collection law firms they hire, and where to look for gaps in their paperwork, proof of ownership, and court filings (every case is different and we never guarantee a specific outcome).`;
+  } else if (isLawFirm) {
+    creditorExpEn = `Our attorneys have gone up against ${rawCreditor} in California courts many times. We know how they file and pursue lawsuits and judgments, how they negotiate, and how to step in and push back effectively on your side (every case is different and we never guarantee a specific outcome).`;
+  } else if (isMajorBank) {
+    creditorExpEn = `We have dealt with ${rawCreditor} and the California collection law firms that represent them many times. We know how they handle lawsuits, judgments, and settlement negotiations in California, and how to put real legal leverage behind your side of the case (every case is different and we never guarantee a specific outcome).`;
+  } else if (hasNamedCreditor) {
+    creditorExpEn = `Our attorneys handle California cases against creditors and collectors like ${rawCreditor} every day. We know how to dig into their filings, check whether they followed California's strict court and notice rules, and step in to protect you and negotiate from a position of strength (every case is different and we never guarantee a specific outcome).`;
+  } else {
+    creditorExpEn = `Even if you are not sure of the exact company name yet, our attorneys deal with the major California debt buyers, banks, and collection law firms every day and can look up the court record to see exactly who is behind this and how to handle them.`;
+  }
   const reviewClauseEn = isM2v
     ? ' Because you did not know about the lawsuit beforehand, one of our attorneys will need to review your case record first before confirming eligibility or quoting any fee.'
     : isCsdProgram
-      ? ' Because your balance is under $7,000, you are on our Collection Self-Defense track, The Fullman Firm\'s affordable limited-scope program built specifically so you do not have to overpay for full representation on a smaller balance.'
+      ? ' Because your balance is under $7,000, you are on our affordable Collection Self-Defense track built so you do not have to overpay for full representation on a smaller balance.'
       : '';
-  return `Thank you for sharing all of that, it looks like you qualify for us to help. Before we go into strategy and options, let me tell you a little about The Fullman Firm: we have been defending California consumers and small businesses against debt collectors, banks, and debt buyers since 2005, led by our licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, with over 558 verified 5-star reviews across the state.${reviewClauseEn} We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Would you like me to walk you through how our ${isCsdProgram ? 'Collection Self-Defense program handles' : 'attorneys handle'} cases like yours while we review everything?`;
+  const askTargetEn = hasNamedCreditor
+    ? `cases against ${rawCreditor}`
+    : 'cases like yours';
+  return `Thank you for sharing all of that, it looks like you qualify for us to help. ${creditorExpEn}${reviewClauseEn} We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Would you like me to walk you through how our ${isCsdProgram ? 'Collection Self-Defense program handles' : 'attorneys handle'} ${askTargetEn} while we review everything?`;
 }
 
 function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
@@ -1992,10 +2101,10 @@ function stageInstructionForPrompt(
     }
     case 'firmIntro': {
       if (stageBefore === 'firmIntro') {
-        return `NEXT GOAL (POST-QUALIFICATION ABOUT THE FULLMAN FIRM Q&A, ONE QUESTION ONLY): The visitor asked a question or said they have a question about The Fullman Firm or their situation before moving into strategy. Answer their question warmly and accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (founded 2005, 20+ years California debt defense, licensed CA attorneys Adam C. Fullman #194249, Christopher J. Peters #259843, Sam Dehbozorgi #303033, offices in Santa Ana & Elk Grove serving all of California 100% virtually, 558+ 5-star reviews; stay 100% compliant: NO M2V fee quotes, NO Savings Bonus on non-SB services, NO guarantees), remind them briefly that we are going over everything and will have an outcome or possibly a couple more questions soon, then ask ONLY: "Would you like me to walk you through how our attorneys handle cases like yours?"`;
+        return `NEXT GOAL (POST-QUALIFICATION CREDITOR & CASE Q&A, ONE QUESTION ONLY): The visitor asked a question before moving into strategy. Answer their question warmly and accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (stay 100% compliant: NO M2V fee quotes, NO Savings Bonus on non-SB services, NO guarantees), remind them briefly that we are going over everything and will have an outcome or possibly a couple more questions soon, then ask ONLY: "Would you like me to walk you through how our attorneys handle cases like yours?"`;
       }
       const firmGuide = buildFirmIntroText(intake, locale);
-      return `NEXT GOAL (QUALIFIED - INTRODUCE THE FULLMAN FIRM + GOING OVER EVERYTHING, ONE QUESTION ONLY): Do NOT pitch fees or ask for contact info yet! If the visitor asked a question in this message (for example about monthly payments, bad credit, M2V fees, or stopping a garnishment), answer their question first in 1 to 2 short compliant sentences (NO M2V fees, NO Savings Bonus on non-SB services, upfront that hiring does not automatically stop a garnishment overnight). Then tell them they look qualified, share a warm brief introduction to The Fullman Firm (founded 2005, 20+ years California debt defense, licensed California attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi, 558+ 5-star reviews), AND clearly tell them we are going over everything they shared and will have an outcome, or possibly a few more questions, for them soon. Follow this exact substance in natural warm prose: "${firmGuide}" End with ONLY ONE question: "Would you like me to walk you through how our attorneys handle cases like yours while we review everything?"`;
+      return `NEXT GOAL (QUALIFIED - CREDITOR EXPERIENCE + GOING OVER EVERYTHING, ONE QUESTION ONLY): Do NOT pitch fees or ask for contact info yet, and SAVE the general Fullman Firm bio (founded 2005, attorney names Adam Fullman / Christopher Peters / Sam Dehbozorgi, 558+ 5-star reviews) for LATER in the conversation! Right here, focus on our hands-on California experience dealing with their specific creditor/debt buyer/collector (${intake.creditor || 'the creditor'}) and clearly tell them we are going over everything they shared and will have an outcome, or possibly a few more questions, for them soon. If they asked a question in this message, answer it first in 1 to 2 short compliant sentences. Follow this exact substance in natural warm prose: "${firmGuide}" End with ONLY ONE question asking if they would like you to walk them through how our attorneys handle cases like theirs while we review everything.`;
     }
     case 'solutionPitch': {
       if (stageBefore === 'solutionPitch') {
