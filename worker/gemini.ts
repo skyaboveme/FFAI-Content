@@ -84,8 +84,8 @@ export async function callGeminiInteractionsJson(
   const apiKey = (env.GEMINI_API_KEY || '').trim();
   if (!apiKey) return null;
 
-  const primaryModel = (env.GEMINI_MODEL || '').trim() || 'gemini-4-hydrogen';
-  const models = Array.from(new Set([primaryModel, 'gemini-3.5-flash-lite']));
+  const primaryModel = (env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash-lite';
+  const models = Array.from(new Set([primaryModel, 'gemini-4-hydrogen']));
 
   const historyLines = params.history
     .slice(-10)
@@ -112,7 +112,7 @@ export async function callGeminiInteractionsJson(
           store: false,
           system_instruction: params.systemInstruction,
           generation_config: {
-            thinking_level: 'low',
+            thinking_level: 'minimal',
           },
           input: [{ type: 'text', text: promptText }],
         }),
@@ -226,8 +226,8 @@ export async function analyzeCourtPaperDocument(
   // 1. Primary: Gemini Interactions API (handles both images AND PDFs with high OCR accuracy)
   const apiKey = (env.GEMINI_API_KEY || '').trim();
   if (apiKey) {
-    const primaryModel = (env.GEMINI_MODEL || '').trim() || 'gemini-4-hydrogen';
-    const models = Array.from(new Set([primaryModel, 'gemini-3.5-flash-lite']));
+    const primaryModel = (env.GEMINI_MODEL || '').trim() || 'gemini-3.5-flash-lite';
+    const models = Array.from(new Set([primaryModel, 'gemini-4-hydrogen']));
     for (const model of models) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 18000);
