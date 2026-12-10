@@ -1001,6 +1001,7 @@ function extractDeterministicFields(
     /\b(yes|yeah|yea|yep|yup|sure|ok|okay|alright|all right|of course|absolutely|definitely|please|cool|no problem|for sure|sounds good|makes sense|got it|understand|go ahead|let'?s (do|go|start|get started|proceed|see)|fine|great|perfect|good|ready|proceed|next|show me|see my|si|sí|claro|por supuesto|adelante|empecemos|est[aá] bien|me parece|tiene sentido|entiendo|perfecto|listo|lista|dale|bueno|va|sale|sin problema)\b/i.test(
       lower
     );
+  const isDeclineOrSkip = isDeclineOrSkipMessage(lower);
 
   if (currentStage === 'issue' && (out.debtAmount || hasAnyContact)) {
     out.permissionConfirmed = true;
@@ -1019,7 +1020,12 @@ function extractDeterministicFields(
         lower
       );
     const asksFirmQuestion = qMarkCount > 0 || asksSpecificFirmQuestion;
-    if (
+    if (isDeclineOrSkip && !asksFirmQuestion) {
+      // Respect "no" / "no thanks" / "skip": skip the optional walkthrough and move straight to contact/next step
+      out.firmIntroShown = true;
+      out.solutionExplained = true;
+      out.feeExplained = true;
+    } else if (
       hasAnyContact ||
       (wantsToMoveOn && !asksSpecificFirmQuestion) ||
       (isAffirmative && !asksFirmQuestion)
@@ -1030,15 +1036,24 @@ function extractDeterministicFields(
     const previewHint = inferServiceHint({ ...intake, ...out });
     const isM2vOrBoundary = previewHint === 'M2V_REVIEW' || previewHint === 'CSD_BOUNDARY_30';
     const qMarkCount = (trimmed.match(/\?/g) || []).length;
+    const expressesConfusion =
+      /\b(don'?t understand|dont understand|confused|confusing|doesn'?t make sense|doesnt make sense|not clear|unclear|no entiendo|confuso|no me queda claro)\b/i.test(
+        lower
+      );
     const asksSubstantiveQuestion =
       qMarkCount > 1 ||
       /\b(wait|i have a question|question first|tengo una pregunta|antes de seguir|concern|duda|can you still|live in|out of state|do i have to|will they|what if|how long|garnish|levy|motion to vacate|texas)\b/i.test(
         lower
       ) ||
       (isM2vOrBoundary && /\b(how much|cost|fee|fees|price|cu[aá]nto cuesta|tarifa)\b/i.test(lower));
-    if (
+    if (isDeclineOrSkip && !asksSubstantiveQuestion && !expressesConfusion) {
+      out.solutionExplained = true;
+      if (/\b(skip|pass|no thanks|no thank you|just (?:give|show|send|get)|no gracias|saltar|omitir)\b/i.test(lower)) {
+        out.feeExplained = true;
+      }
+    } else if (
       hasAnyContact ||
-      (!asksSubstantiveQuestion && (asksAboutPricingOrNext || (isAffirmative && !asksQuestion)))
+      (!asksSubstantiveQuestion && !expressesConfusion && (asksAboutPricingOrNext || (isAffirmative && !asksQuestion)))
     ) {
       out.solutionExplained = true;
     }
@@ -1521,6 +1536,19 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
   return "I'm sorry you're being sued over a debt, I know how stressful it feels to deal with a creditor lawsuit. Take a breath though, you're in the right place: our California attorneys defend debt lawsuits every day, stepping in to respond to the court before the 30-day clock runs out and protect you from a default judgment. Let me ask a few quick questions to see how we can help. Sound good?";
 }
 
+function isDeclineOrSkipMessage(msg: string): boolean {
+  const lower = (msg || '').toLowerCase().trim();
+  if (!lower) return false;
+  return (
+    /^(no|nope|nah|not really|not right now|no thanks|no thank you|skip|pass|i'?m good|im good|all good|no need|don'?t need|dont need|rather not|just (?:give|show|send|get)|no gracias|ahora no|no hace falta|saltar|omitir)\b/i.test(
+      lower
+    ) ||
+    /\b(no thanks|no thank you|skip (?:this|ahead|it)|just (?:show|give|send) me (?:the|my) (?:quote|price|cost|options)|just have (?:an? )?(?:attorney|someone) (?:call|contact|reach)|no quiero|no gracias)\b/i.test(
+      lower
+    )
+  );
+}
+
 function isInvitingToAskQuestion(message: string): boolean {
   const lower = message.trim().toLowerCase();
   if (!lower || lower.includes('?')) return false;
@@ -1748,6 +1776,27 @@ function deterministicFallbackReply(
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
 
+  const userDeclined = Boolean(userMessage) && isDeclineOrSkipMessage(userMessage!);
+
+  if (stageBefore === 'permission' && stage === 'permission' && userDeclined) {
+    return isEs
+      ? 'No hay ningún problema, aquí no hay ninguna presión. Si tiene alguna pregunta general sobre defensa de deudas en California o prefiere hablar directamente con nuestro equipo al 877-227-2872, aquí estoy cuando guste.'
+      : 'No problem at all, there is zero pressure here. If you have any general questions about California debt defense or would rather speak directly with our team at 877-227-2872, just let me know whenever you are ready.';
+  }
+
+  if (
+    stageBefore === 'solutionPitch' &&
+    stage === 'solutionPitch' &&
+    userMessage &&
+    /\b(don'?t understand|dont understand|confused|confusing|doesn'?t make sense|doesnt make sense|not clear|unclear|no entiendo|confuso|no me queda claro)\b/i.test(
+      userMessage
+    )
+  ) {
+    return isEs
+      ? 'Con gusto se lo explico de forma más sencilla. ¿Qué parte le gustaría que le aclare?'
+      : 'No problem at all, I am glad to break that down more simply. Which part would you like me to clear up?';
+  }
+
   // Never repeat a stage pitch verbatim or ignore a visitor's question on ANY active stage!
   const looksLikeSalesQuestion =
     Boolean(userMessage) &&
@@ -1819,6 +1868,12 @@ function deterministicFallbackReply(
       case 'attorneyReviewM2v':
         return 'Si no supo de la demanda antes de la sentencia, puede haber opciones para impugnarla mediante una Moción para Anular Sentencia. Un abogado revisará su caso y se comunicará con usted para confirmarle si podemos ofrecer ese servicio.';
       case 'contactInfo':
+        if (stageBefore === 'firmIntro' && userDeclined) {
+          if (serviceHint === 'M2V_REVIEW') {
+            return 'No hay ningún problema, pasemos directo al siguiente paso. Comparta sus datos de contacto abajo para que un abogado de California revise su expediente y se comunique con usted directamente (no se cotiza tarifa hasta completar la revisión del abogado).';
+          }
+          return 'No hay ningún problema, pasemos directo al siguiente paso. Deme un segundo mientras preparo su resumen de defensa en California abajo.';
+        }
         if (serviceHint === 'M2V_REVIEW') {
           return 'Excelente. Déjeme tomar sus datos de contacto abajo para que un abogado de California revise su caso y se comunique con usted directamente (no se cotiza tarifa hasta completar la revisión del abogado).';
         }
@@ -1876,6 +1931,12 @@ function deterministicFallbackReply(
     case 'attorneyReviewM2v':
       return 'If you did not know about the lawsuit before the judgment was entered, there may be options to challenge the judgment itself. An attorney will review your case and follow up to advise whether we can offer our Motion to Vacate service.';
     case 'contactInfo':
+      if (stageBefore === 'firmIntro' && userDeclined) {
+        if (serviceHint === 'M2V_REVIEW') {
+          return 'No problem at all, we will skip straight ahead. Please share your contact details below so a California attorney can review your case record and follow up directly (no fee is quoted until attorney review is complete).';
+        }
+        return 'No problem at all, we will skip straight ahead. Give me just a second while I pull up your California defense summary and next step below.';
+      }
       if (serviceHint === 'M2V_REVIEW') {
         return 'Great, let us get your case in front of an attorney right away. Please share your contact details below so an attorney can review your record and follow up directly (no fee is quoted until attorney review is complete).';
       }
@@ -2314,10 +2375,12 @@ export async function runHybridSignupChat(
             replyText = answerOnly && !replyText.includes('?') ? replyText : deterministicFallbackReply(locale, 'readyForQuote', merged);
           }
         } else if (nextStage === 'contactInfo') {
-          if (stageBefore === 'contactInfo') {
+          if (stageBefore === 'firmIntro' && isDeclineOrSkipMessage(message)) {
+            replyText = deterministicFallbackReply(locale, 'contactInfo', merged, stageBefore, message);
+          } else if (stageBefore === 'contactInfo') {
             replyText = questionCount <= 1 ? replyText : deterministicFallbackReply(locale, 'contactInfo', merged, stageBefore, message);
           } else if (serviceHint === 'M2V_REVIEW') {
-            const m2vClose = deterministicFallbackReply(locale, 'contactInfo', merged);
+            const m2vClose = deterministicFallbackReply(locale, 'contactInfo', merged, stageBefore, message);
             if (message.includes('?') && answerOnly.length >= 25 && !/\$\s*\d/.test(answerOnly) && !/attorney will need to review/i.test(answerOnly)) {
               replyText = `${answerOnly.replace(/[.!?\s]+$/, '')}. ${m2vClose}`;
             } else {
@@ -2325,8 +2388,8 @@ export async function runHybridSignupChat(
             }
           } else if (replyText.includes('?')) {
             replyText = answerOnly
-              ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${deterministicFallbackReply(locale, 'contactInfo', merged)}`
-              : deterministicFallbackReply(locale, 'contactInfo', merged);
+              ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${deterministicFallbackReply(locale, 'contactInfo', merged, stageBefore, message)}`
+              : deterministicFallbackReply(locale, 'contactInfo', merged, stageBefore, message);
           }
         } else if (nextStage === 'firmIntro' || nextStage === 'solutionPitch' || nextStage === 'feeFraming') {
           const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
@@ -2346,13 +2409,17 @@ export async function runHybridSignupChat(
               : deterministicFallbackReply(locale, nextStage, merged, stageBefore, message);
           }
         } else if (nextStage === 'permission') {
-          const requiredQ = canonicalQuestionForStage('permission', merged, locale);
-          if (nextStage !== nextStagePreview) {
+          if (stageBefore === 'permission' && isDeclineOrSkipMessage(message)) {
             replyText = deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
-          } else if (questionCount !== 1) {
-            replyText = answerOnly
-              ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
-              : deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
+          } else {
+            const requiredQ = canonicalQuestionForStage('permission', merged, locale);
+            if (nextStage !== nextStagePreview) {
+              replyText = deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
+            } else if (questionCount !== 1) {
+              replyText = answerOnly
+                ? `${answerOnly.replace(/[.!?\s]+$/, '')}. ${requiredQ}`
+                : deterministicFallbackReply(locale, 'permission', merged, stageBefore, message);
+            }
           }
         } else if (['california', 'amount', 'creditor', 'papers', 'debtType'].includes(nextStage)) {
           const requiredQ = canonicalQuestionForStage(nextStage, merged, locale);
