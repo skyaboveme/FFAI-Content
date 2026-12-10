@@ -2158,6 +2158,53 @@ export async function runHybridSignupChat(
   const nextStagePreview = getConversationStage(preMerged);
   const serviceHintPreview = inferServiceHint(preMerged);
 
+  // Fast-path for crisp initial startup & clean structured intake turns (no question/objection/long story):
+  // Delivers tailored policy/closer copy in ~15ms instead of waiting ~2s for RAG + LLM, while routing
+  // every real question, objection, or detailed story to full 549-chunk Hybrid RAG + Gemini.
+  const looksLikeOpenQuestionOrObjection =
+    message.includes('?') ||
+    /\b(how\s+(?:much|does|do|are|long|soon|fast)|what\s+(?:if|happens|about|does|is)|why\b|can\s+(?:you|i|they)|will\s+(?:they|you|my|this)|do\s+i\s+have\s+to|savings?\s*bonus|9\s*%|15\s*%|incentiv\w*|flat\s*fee|pay\s*later|payment\s*plan|monthly|expensive|afford|budget|dismiss|guarantee|court\s*date|hearing|cmc\b|trial|statute|expired|bankrupt|credit\s*report|social\s*security|disability|ssdi|ssi|fixed\s*income|chatgpt|diy\b|motion\s+to|attorney|lawyer|who\s+are\s+you|are\s+you\s+(?:ai|a\s+bot|human|real)|scam|legit|reviews|office|located|cu[aá]nto|c[oó]mo|por\s+qu[eé]|puedo|tengo\s+que|desestimar|garant|bono\s*por\s*ahorro|tarifa\s*fija|mensual|bancarrota|pregunta|duda)\b/i.test(
+      message
+    );
+  const isTerminalPolicyStage =
+    nextStagePreview === 'outsideCalifornia' ||
+    nextStagePreview === 'declinedCsdLate' ||
+    nextStagePreview === 'declinedPreLitPersonal';
+  const isCleanStageAdvance =
+    nextStagePreview !== stageBefore &&
+    stageBefore !== 'readyForQuote' &&
+    !looksLikeOpenQuestionOrObjection &&
+    message.trim().length <= 95;
+  const isCleanPermissionDecline =
+    stageBefore === 'permission' &&
+    nextStagePreview === 'permission' &&
+    isDeclineOrSkipMessage(message) &&
+    !looksLikeOpenQuestionOrObjection;
+
+  if (isTerminalPolicyStage || isCleanStageAdvance || isCleanPermissionDecline) {
+    const fastReply = humanizeReply(
+      deterministicFallbackReply(locale, nextStagePreview, preMerged, stageBefore, message)
+    );
+    return {
+      reply: fastReply,
+      extracted: preExtracted,
+      stage: nextStagePreview,
+      nextStep: nextStagePreview === 'readyForQuote' ? 'quote' : nextStagePreview,
+      serviceCodeHint: serviceHintPreview,
+      readyForQuote: nextStagePreview === 'readyForQuote',
+      underMinimum: false,
+      outsideCalifornia: nextStagePreview === 'outsideCalifornia',
+      isDeclined: isTerminalPolicyStage,
+      requiresAttorneyReview:
+        nextStagePreview === 'attorneyReviewM2v' || serviceHintPreview === 'M2V_REVIEW',
+      isDebtBuyer: isDebtBuyerCreditor(preMerged.creditor),
+      quickReplies: getQuickRepliesForStage(nextStagePreview, preMerged, locale),
+      showCreditorHelper: false,
+      ragSources: [],
+      modelUsed: 'fast-intake',
+    };
+  }
+
   // Hybrid RAG lookup across fullmanfirm.com + Sales Bot Knowledge Base + Closer Playbook
   const ragQuery = [
     message,

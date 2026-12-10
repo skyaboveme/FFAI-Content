@@ -903,10 +903,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       return row;
     }
 
+    function computeReplyPauseMs(text, elapsedMs) {
+      const len = String(text || '').trim().length;
+      // Scale Hope's brief thinking pause to the length of the answer:
+      // Short (~45 chars): ~200ms | Medium (~240 chars): ~380ms | Long (~500+ chars): ~620ms
+      const targetMs = Math.min(640, Math.max(180, Math.round(145 + len * 0.95)));
+      return Math.max(0, targetMs - (typeof elapsedMs === 'number' ? elapsedMs : 0));
+    }
+
     function streamAssistantMessage(text, opts) {
       return new Promise((resolve) => {
         const options = opts && typeof opts === 'object' ? opts : {};
-        const thinkingMs = typeof options.thinkingMs === 'number' ? options.thinkingMs : 460;
+        const thinkingMs = typeof options.thinkingMs === 'number' ? options.thinkingMs : computeReplyPauseMs(text, 0);
         const existingIndicator = options.indicatorEl || null;
         const seq = ++typingSeq;
 
@@ -956,13 +964,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               tokens.push({ text: '\n', isQuestion: false, isBreak: true });
               return;
             }
-            seg.text.split(/(\s+)/).forEach((w) => {
+            const words = seg.text.match(/\S+\s*/g) || [];
+            words.forEach((w) => {
               if (w) tokens.push({ text: w, isQuestion: seg.isQuestion, isBreak: false });
             });
           });
-          const totalDuration = Math.min(1150, Math.max(320, text.length * 9));
-          const stepMs = Math.max(14, Math.floor(totalDuration / Math.max(1, tokens.length)));
-          let idx = 0;
+          // Length-based streaming duration driven smoothly via requestAnimationFrame:
+          // Short (~45 chars): ~180ms | Medium (~240 chars): ~540ms | Long (~520+ chars): ~920ms
+          const totalDuration = Math.min(920, Math.max(170, Math.round(100 + text.length * 1.85)));
+          const startedAt = performance.now();
+          let lastCount = 0;
 
           const renderTokens = (count) => {
             let html = '';
@@ -990,17 +1001,21 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             return html;
           };
 
-          const tick = () => {
+          const tick = (now) => {
             if (seq !== typingSeq) {
               row.remove();
               resolve(false);
               return;
             }
-            idx += 1;
-            textSpan.innerHTML = renderTokens(idx);
-            scrollBottom();
-            if (idx < tokens.length) {
-              setTimeout(tick, stepMs);
+            const progress = totalDuration > 0 ? Math.min(1, (now - startedAt) / totalDuration) : 1;
+            const targetCount = Math.max(1, Math.ceil(progress * tokens.length));
+            if (targetCount !== lastCount) {
+              lastCount = targetCount;
+              textSpan.innerHTML = renderTokens(targetCount);
+              scrollBottom();
+            }
+            if (targetCount < tokens.length) {
+              requestAnimationFrame(tick);
             } else {
               cursor.remove();
               const last = state.messages[state.messages.length - 1];
@@ -1011,7 +1026,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               resolve(true);
             }
           };
-          tick();
+          requestAnimationFrame(tick);
         };
 
         if (thinkingMs > 0) {
@@ -1110,7 +1125,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const pitchBubbles = buildSalesPitchMessages(state.intake, data, state.lang);
           for (let i = 0; i < pitchBubbles.length; i++) {
             const ok = await streamAssistantMessage(pitchBubbles[i], {
-              thinkingMs: i === 0 ? 0 : 520,
+              thinkingMs: i === 0 ? 0 : computeReplyPauseMs(pitchBubbles[i], 0),
               indicatorEl: i === 0 ? indicator : null,
             });
             if (!ok) {
@@ -2039,6 +2054,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const thinkingEl = createTypingIndicator();
       messagesEl?.appendChild(thinkingEl);
       scrollBottom();
+      const reqStart = Date.now();
 
       try {
         const res = await fetch('/api/signup/chat', {
@@ -2055,6 +2071,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           }),
         });
         const data = await res.json();
+        const elapsedMs = Date.now() - reqStart;
         if (data.extracted && typeof data.extracted === 'object') {
           state.intake = { ...state.intake, ...data.extracted };
         }
@@ -2080,7 +2097,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : 'Tell me a little more so I can help right away.');
 
         await streamAssistantMessage(replyText, {
-          thinkingMs: 0,
+          thinkingMs: computeReplyPauseMs(replyText, elapsedMs),
           indicatorEl: thinkingEl,
         });
 
