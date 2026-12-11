@@ -170,6 +170,7 @@ export interface SignupIntake {
   permissionConfirmed?: boolean;
   firmIntroShown?: boolean;
   solutionExplained?: boolean;
+  painPoint?: string;
   feeExplained?: boolean;
 }
 

@@ -36,6 +36,7 @@ export type ConversationStage =
   | 'papers'
   | 'firmIntro'
   | 'solutionPitch'
+  | 'painPoints'
   | 'feeFraming'
   | 'contactInfo'
   | 'readyForQuote'
@@ -269,7 +270,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
 
   // Mandatory California eligibility gate: client must be in California or the debt/case must originate in California
   const hasLaterProgress = Boolean(
-    hasCreditor || hasDetails || intake.firmIntroShown || intake.solutionExplained || intake.feeExplained || hasContact
+    hasCreditor || hasDetails || intake.firmIntroShown || intake.solutionExplained || intake.painPoint || intake.feeExplained || hasContact
   );
   if (!intake.californiaConfirmed && !hasLaterProgress) {
     return 'california';
@@ -293,6 +294,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!hasAmount) return 'amount';
     if (!hasCreditor) return 'creditor';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
+    if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
     return 'readyForQuote';
@@ -313,6 +315,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       if (!hasCreditor) return 'creditor';
       if (!intake.debtType) return 'debtType';
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
+      if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
       if (!hasContact) return 'contactInfo';
       return 'readyForQuote';
@@ -323,6 +326,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!hasDetails && servedBucket === 'unknown') return 'papers';
     if (!intake.debtType) return 'debtType';
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
+    if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
     if (!hasContact) return 'contactInfo';
     return 'readyForQuote';
@@ -345,6 +349,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     const al = action.toLowerCase();
     if (al.includes('wage garnishment') || al.includes('bank levy')) {
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
+      if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
       if (!hasContact) return 'contactInfo';
       return 'readyForQuote';
@@ -356,6 +361,7 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
 
   if (!intake.debtType) return 'debtType';
   if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
+  if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
   if (!intake.feeExplained && !hasContact) return 'feeFraming';
   if (!hasContact) return 'contactInfo';
   return 'readyForQuote';
@@ -582,6 +588,40 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
       {
         label: isEs ? 'No, tengo una pregunta' : 'No, I have a question',
         value: isEs ? 'Tengo una pregunta' : 'I have a quick question',
+      },
+    ];
+  }
+
+  if (stage === 'painPoints') {
+    return [
+      {
+        label: isEs ? 'Que embarguen mi cheque de pago' : 'My paychecks being garnished',
+        value: isEs ? 'Que embarguen mi cheque de pago' : 'My paychecks being garnished',
+        patch: { painPoint: 'Wage garnishment (paycheck protection)' },
+      },
+      {
+        label: isEs ? 'Un gravamen en mi casa' : 'A lien on my home',
+        value: isEs ? 'Un gravamen en mi casa' : 'A lien on my home',
+        patch: { painPoint: 'Property lien (protecting my home)' },
+      },
+      {
+        label: isEs ? 'Que tomen dinero de mi cuenta bancaria' : 'Money taken out of my bank account',
+        value: isEs ? 'Que tomen dinero de mi cuenta bancaria' : 'Money taken out of my bank account',
+        patch: { painPoint: 'Bank levy (protecting my bank account)' },
+      },
+      {
+        label: isEs
+          ? 'El estrés, tiempo y energía de lidiar con una demanda'
+          : 'The stress, time, and energy of dealing with a lawsuit',
+        value: isEs
+          ? 'El estrés, tiempo y energía de lidiar con una demanda'
+          : 'The stress, time, and energy of dealing with a lawsuit',
+        patch: { painPoint: 'Stress, time, and energy of dealing with a lawsuit' },
+      },
+      {
+        label: isEs ? 'Todas las anteriores' : 'All of the above',
+        value: isEs ? 'Todas las anteriores' : 'All of the above',
+        patch: { painPoint: 'All of the above (paycheck, home, bank account, and lawsuit stress)' },
       },
     ];
   }
@@ -1190,6 +1230,28 @@ function extractDeterministicFields(
     ) {
       out.solutionExplained = true;
     }
+  } else if (currentStage === 'painPoints') {
+    if (!asksQuestion && trimmed.length >= 2) {
+      if (/\b(all|everything|all of|all 3|all 4|todas|todo)\b/i.test(lower)) {
+        out.painPoint = 'All of the above (paycheck, home, bank account, and lawsuit stress)';
+      } else if (/\b(garnish|paycheck|check|wages|cheque|salario|sueldo)\b/i.test(lower)) {
+        out.painPoint = 'Wage garnishment (paycheck protection)';
+      } else if (/\b(lien|home|house|property|casa|propiedad|gravamen)\b/i.test(lower)) {
+        out.painPoint = 'Property lien (protecting my home)';
+      } else if (/\b(bank|levy|account|frozen|banco|cuenta)\b/i.test(lower)) {
+        out.painPoint = 'Bank levy (protecting my bank account)';
+      } else if (/\b(stress|time|energy|lawsuit|headache|estr[eé]s|tiempo|energ[ií]a)\b/i.test(lower)) {
+        out.painPoint = 'Stress, time, and energy of dealing with a lawsuit';
+      } else {
+        out.painPoint = trimmed.slice(0, 140);
+      }
+      const existingInfo = (intake.additionalInfo || '').trim();
+      if (!existingInfo.toLowerCase().includes('top concern:')) {
+        out.additionalInfo = existingInfo
+          ? `${existingInfo} | Top concern: ${out.painPoint}`
+          : `Top concern: ${out.painPoint}`;
+      }
+    }
   } else if (currentStage === 'feeFraming') {
     const saysNoQuestions =
       /^(no|nope|nah|none|nothing|no thanks|no questions|no concerns|i'?m good|im good|all good|all set|none right now|ninguna|no tengo preguntas|no tengo dudas|todo claro)\b/i.test(
@@ -1672,60 +1734,93 @@ function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
   return `${lead}\n\nOur attorneys file your court Answer to block default judgment, buy you breathing room (often 6 to 18 months), and negotiate to save you as much as we can (every case is different and no outcome is guaranteed).\n\n${reviewTailEn}`;
 }
 
+function buildPainPointLead(intake: SignupIntake, locale: Locale): string {
+  const isEs = locale === 'es';
+  const p = (intake.painPoint || '').toLowerCase();
+  if (!p) return '';
+  if (p.includes('all of the above')) {
+    return isEs
+      ? 'Proteger su salario, cuenta bancaria y hogar mientras le quitamos este peso de encima es exactamente para lo que entramos nosotros. '
+      : 'Protecting your paycheck, bank account, and home while taking this legal weight off your shoulders is exactly why we step in. ';
+  }
+  if (p.includes('garnish') || p.includes('paycheck')) {
+    return isEs
+      ? 'Proteger su cheque de pago es exactamente para lo que entramos nosotros. '
+      : 'Protecting your paycheck is exactly why we step in. ';
+  }
+  if (p.includes('lien') || p.includes('home')) {
+    return isEs
+      ? 'Proteger su casa y su patrimonio es exactamente para lo que entramos nosotros. '
+      : 'Protecting your home and equity is exactly why we step in. ';
+  }
+  if (p.includes('bank') || p.includes('levy')) {
+    return isEs
+      ? 'Proteger su cuenta bancaria es exactamente para lo que entramos nosotros. '
+      : 'Protecting your bank account is exactly why we step in. ';
+  }
+  if (p.includes('stress') || p.includes('time') || p.includes('energy')) {
+    return isEs
+      ? 'Quitarle el estrés, tiempo y desgaste de enfrentar una demanda es exactamente para lo que entran nuestros abogados. '
+      : 'Taking the stress, time, and energy of a lawsuit off your plate is exactly why our attorneys step in. ';
+  }
+  return '';
+}
+
 function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
   const amt = Number(intake.debtAmount || 0);
+  const painLead = buildPainPointLead(intake, locale);
 
   if (isEs) {
     if (serviceHint === 'CSD_199') {
-      return `Es una tarifa fija única de $199, sin cargos por hora. Usted permanece autorrepresentado mientras nuestro equipo prepara su respuesta para la corte de California. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
+      return `${painLead}Es una tarifa fija única de $199, sin cargos por hora. Usted permanece autorrepresentado mientras nuestro equipo prepara su respuesta para la corte de California. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
     }
     if (serviceHint === 'CSD_COE_299') {
-      return `Es una tarifa fija única de $299, sin cargos por hora. Usted permanece autorrepresentado y no incluye comparecencia de abogado en audiencia. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
+      return `${painLead}Es una tarifa fija única de $299, sin cargos por hora. Usted permanece autorrepresentado y no incluye comparecencia de abogado en audiencia. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
     }
     if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
       const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
       const flatFeePhrase = flatFeeEst ? `de $${flatFeeEst.toLocaleString('en-US')}` : 'según su saldo';
       if (amt === 25000) {
-        return `Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; nuestro equipo confirma la tasa exacta en $25,000).\n\nSi no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
+        return `${painLead}Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; nuestro equipo confirma la tasa exacta en $25,000).\n\nSi no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
       }
       const isOver25k = amt > 25000;
       const pct = isOver25k ? 9 : 15;
       const exampleText = isOver25k
         ? 'Ejemplo ilustrativo (sin garantía): $40,000 bajados a $20,000 = $20,000 ahorrados -> bono del 9% ($1,800) y usted conserva el 91% ($18,200).'
         : 'Ejemplo ilustrativo (sin garantía): $20,000 bajados a $10,000 = $10,000 ahorrados -> bono del 15% ($1,500) y usted conserva el 85% ($8,500).';
-      return `Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados, nunca sobre el saldo total.\n\n${exampleText} Si no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
+      return `${painLead}Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados, nunca sobre el saldo total.\n\n${exampleText} Si no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
     }
     const isBiz = serviceHint === 'BIZ_AFS';
     const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
     const afsFeePhrase = afsFeeEst ? `de $${afsFeeEst.toLocaleString('en-US')}` : 'según el monto';
-    return `Cobramos una tarifa fija única ${afsFeePhrase} sin cargos por hora, cubriendo su Respuesta judicial, Descubrimiento y negociaciones (pago único, plan a 3 meses o LawPay Pay Later).\n\nA diferencia de abogados por hora, usted tiene certeza total de costos mientras peleamos por el mejor resultado (cada caso es diferente y no garantizamos un resultado). ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
+    return `${painLead}Cobramos una tarifa fija única ${afsFeePhrase} sin cargos por hora, cubriendo su Respuesta judicial, Descubrimiento y negociaciones (pago único, plan a 3 meses o LawPay Pay Later).\n\nA diferencia de abogados por hora, usted tiene certeza total de costos mientras peleamos por el mejor resultado (cada caso es diferente y no garantizamos un resultado). ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
   }
 
   if (serviceHint === 'CSD_199') {
-    return `It is a single $199 flat fee with zero hourly charges. You remain self-represented while our team prepares your California court response. Ready to review your summary, or have any questions?`;
+    return `${painLead}It is a single $199 flat fee with zero hourly charges. You remain self-represented while our team prepares your California court response. Ready to review your summary, or have any questions?`;
   }
   if (serviceHint === 'CSD_COE_299') {
-    return `It is a single $299 flat fee with zero hourly charges. You remain self-represented and attorney hearing appearance is not included. Ready to review your summary, or have any questions?`;
+    return `${painLead}It is a single $299 flat fee with zero hourly charges. You remain self-represented and attorney hearing appearance is not included. Ready to review your summary, or have any questions?`;
   }
   if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
     const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
     const flatFeePhrase = flatFeeEst ? `of $${flatFeeEst.toLocaleString('en-US')}` : 'based on your balance';
     if (amt === 25000) {
-      return `You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed by our team at $25,000).\n\nIf we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
+      return `${painLead}You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed by our team at $25,000).\n\nIf we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
     }
     const isOver25k = amt > 25000;
     const pct = isOver25k ? 9 : 15;
     const exampleText = isOver25k
       ? 'Example (illustrative, never guaranteed): $40,000 settled for $20,000 = $20,000 saved -> $1,800 bonus (you keep 91%, or $18,200).'
       : 'Example (illustrative, never guaranteed): $20,000 settled for $10,000 = $10,000 saved -> $1,500 bonus (you keep 85%, or $8,500).';
-    return `You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you, never on the full balance.\n\n${exampleText} If we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
+    return `${painLead}You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you, never on the full balance.\n\n${exampleText} If we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
   }
   const isBiz = serviceHint === 'BIZ_AFS';
   const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
   const afsFeePhrase = afsFeeEst ? `of $${afsFeeEst.toLocaleString('en-US')}` : 'based on the balance';
-  return `You pay one clear flat fee ${afsFeePhrase} with zero hourly billing, covering your court Answer, Discovery, and negotiations (upfront, 3-month plan, or monthly via LawPay Pay Later).\n\nUnlike hourly lawyers who bill more the longer a case drags on, our flat fee keeps us focused on leverage and saving you money (every case is different and no outcome is guaranteed). Ready to see your exact quote, or have any questions?`;
+  return `${painLead}You pay one clear flat fee ${afsFeePhrase} with zero hourly billing, covering your court Answer, Discovery, and negotiations (upfront, 3-month plan, or monthly via LawPay Pay Later).\n\nUnlike hourly lawyers who bill more the longer a case drags on, our flat fee keeps us focused on leverage and saving you money (every case is different and no outcome is guaranteed). Ready to see your exact quote, or have any questions?`;
 }
 
 function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
@@ -1760,6 +1855,10 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
       return isEs
         ? '¿Tiene sentido cómo funciona esto hasta ahora?'
         : 'Does that make sense so far?';
+    case 'painPoints':
+      return isEs
+        ? 'Antes de mostrarle la tarifa, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?'
+        : 'Before I share the fee, tell me about your pain points. Which are you most concerned about?';
     case 'feeFraming':
       return serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299'
         ? isEs
@@ -2151,6 +2250,8 @@ function deterministicFallbackReply(
         return buildFirmIntroText(intake, 'es');
       case 'solutionPitch':
         return buildSolutionPitchText(intake, 'es');
+      case 'painPoints':
+        return 'Antes de mostrarle la tarifa, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?';
       case 'feeFraming':
         return buildFeeFramingText(intake, 'es');
       case 'declinedCsdLate':
@@ -2214,6 +2315,8 @@ function deterministicFallbackReply(
       return buildFirmIntroText(intake, 'en');
     case 'solutionPitch':
       return buildSolutionPitchText(intake, 'en');
+    case 'painPoints':
+      return 'Before I share the fee, tell me about your pain points. Which are you most concerned about?';
     case 'feeFraming':
       return buildFeeFramingText(intake, 'en');
     case 'declinedCsdLate':
@@ -2304,6 +2407,8 @@ function stageInstructionForPrompt(
       const scriptGuide = buildSolutionPitchText(intake, locale);
       return `NEXT GOAL (QUALIFIED - CREDITOR EXPERIENCE + DIRECT CASE WALKTHROUGH, ONE QUESTION ONLY): Do NOT ask "Would you like me to walk you through..." — jump STRAIGHT into walking them through our California experience with their creditor (${intake.creditor || 'this creditor'}) and how our attorneys handle a case like theirs! Save the general Fullman Firm bio (founded 2005, Adam Fullman / Christopher Peters / Sam Dehbozorgi, 558+ reviews) for later. Do NOT ask for contact info or pitch fees yet. If the visitor asked a question in this message, answer it briefly in 1 sentence first. Follow this exact substance and compliance framing in natural warm prose: "${scriptGuide}" End with ONLY ONE check-in question: "Does that make sense so far?" NEVER guarantee dismissal or "under one-third", NEVER quote an M2V fee, NEVER mention Savings Bonus on AFS/CSD/COE/M2V, and NEVER say "served with a summons".`;
     }
+    case 'painPoints':
+      return 'NEXT GOAL (PAIN POINTS DISCOVERY BEFORE FEE, ONE QUESTION ONLY): Do NOT show fees yet. Ask ONLY: "Before I share the fee, tell me about your pain points. Which are you most concerned about?" (the app displays tappable buttons for paycheck garnishment, home lien, bank levy, lawsuit stress/time/energy, and all of the above).';
     case 'feeFraming': {
       if (stageBefore === 'feeFraming') {
         return `NEXT GOAL (SALES SCRIPT STEP 8 - OVERCOME CONCERNS & ANSWER QUESTIONS, ONE QUESTION ONLY): The visitor raised a question or concern about pricing, monthly payments, waiting, or hiring. First validate honestly WITHOUT claiming personal bot feelings (never say "I completely understand" or "I know how stressful that is" — instead say things like "That makes total sense, dealing with a debt case is a big decision, and waiting usually ends up costing more than taking care of it now"), then answer their specific question accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (LawPay Pay Later monthly options, flat fee with no hourly charges, 20+ years California attorneys, etc.; NEVER mention "zero credit impact", NEVER mention Savings Bonus unless serviceHint is ANJS or ANDS). End with ONLY ONE soft question: "Would you like to see your exact flat-fee quote and monthly options so you have the real numbers in front of you?"`;
@@ -2360,6 +2465,7 @@ export function buildPostDocumentReply(
     nextStage === 'readyForQuote' ||
     nextStage === 'firmIntro' ||
     nextStage === 'solutionPitch' ||
+    nextStage === 'painPoints' ||
     nextStage === 'feeFraming'
   ) {
     const stageReply = deterministicFallbackReply(locale, nextStage, intake);
@@ -2426,7 +2532,7 @@ export async function runHybridSignupChat(
 
   // Instant warm human handoff when visitor says "I have a quick question first" / "I have a question first"
   if (
-    ['permission', 'firmIntro', 'solutionPitch', 'feeFraming'].includes(stageBefore) &&
+    ['permission', 'firmIntro', 'solutionPitch', 'painPoints', 'feeFraming'].includes(stageBefore) &&
     isInvitingToAskQuestion(message)
   ) {
     return {
