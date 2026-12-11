@@ -1800,14 +1800,14 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
       const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
       const flatFeePhrase = flatFeeEst ? `$${flatFeeEst.toLocaleString('en-US')}` : 'una tarifa fija según su saldo';
       if (amt === 25000) {
-        return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; confirmamos la tasa exacta en $25,000).\n\nSi no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+        return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; confirmamos la tasa exacta en $25,000).\n\nEs un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle horas. Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
       }
       const isOver25k = amt > 25000;
       const pct = isOver25k ? 9 : 15;
       const exampleText = isOver25k
         ? 'Ejemplo ilustrativo (sin garantía): $40,000 bajados a $20,000 = $20,000 ahorrados -> bono del 9% ($1,800) y usted conserva el 91% ($18,200).'
         : 'Ejemplo ilustrativo (sin garantía): $20,000 bajados a $10,000 = $10,000 ahorrados -> bono del 15% ($1,500) y usted conserva el 85% ($8,500).';
-      return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados.\n\n${exampleText} Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+      return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados.\n\nEs un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle horas. ${exampleText} Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
     }
     const isBiz = serviceHint === 'BIZ_AFS';
     const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
@@ -1825,14 +1825,14 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
     const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
     const flatFeePhrase = flatFeeEst ? `$${flatFeeEst.toLocaleString('en-US')}` : 'a flat fee based on your balance';
     if (amt === 25000) {
-      return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed at $25,000).\n\nIf we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
+      return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed at $25,000).\n\nIt's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. If we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
     }
     const isOver25k = amt > 25000;
     const pct = isOver25k ? 9 : 15;
     const exampleText = isOver25k
       ? 'Example (illustrative, never guaranteed): $40,000 settled for $20,000 = $20,000 saved -> $1,800 bonus (you keep 91%, or $18,200).'
       : 'Example (illustrative, never guaranteed): $20,000 settled for $10,000 = $10,000 saved -> $1,500 bonus (you keep 85%, or $8,500).';
-    return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you.\n\n${exampleText} If we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
+    return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you.\n\nIt's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. ${exampleText} If we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
   }
   const isBiz = serviceHint === 'BIZ_AFS';
   const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
@@ -2048,35 +2048,35 @@ function buildFallbackQaReply(
     if (isEs) {
       if (isAfsService || serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299' || isM2v) {
         const ans =
-          'Buena pregunta: nuestro Bono por Ahorro aplica únicamente en Defensa de Sentencias (ANJS) y Negociación Comercial Previa a Demanda (ANDS), donde cobramos el 15% sobre lo ahorrado en saldos menores a $25,000 o el 9% en saldos mayores a $25,000 (nuestro equipo confirma en exactamente $25,000), calculado solo sobre los dólares reales que ahorramos para que estemos incentivados a lograr el mayor descuento posible. Para su caso de demanda, trabajamos con una tarifa fija clara sin cargos por hora (y sin Bono por Ahorro).';
-        return `${ans} ${nextCheck}`;
+          'Es un ganar-ganar pensado para alinear nuestros intereses con los suyos: nuestro Bono por Ahorro aplica en Defensa de Sentencias (ANJS) y Negociación Comercial (ANDS) (15% en saldos menores a $25,000 o 9% en mayores a $25,000, confirmado en $25,000) únicamente sobre los dólares ahorrados, para estar incentivados a lograr el pago más bajo posible y no cobrarle horas.\n\nPara su caso de demanda, trabajamos con una tarifa fija clara sin cargos por hora y sin Bono por Ahorro.';
+        return `${ans}\n\n${nextCheck}`;
       }
       const ex = use9PctExample
-        ? 'Por ejemplo (sin garantizar un resultado), en un saldo de $40,000 que negociamos a $20,000, le ahorramos $20,000 y el Bono por Ahorro del 9% es $1,800, así que usted conserva el otro 91% ($18,200) del ahorro.'
-        : 'Por ejemplo (sin garantizar un resultado), en un saldo de $20,000 que negociamos a $10,000, le ahorramos $10,000 y el Bono por Ahorro del 15% es $1,500, así que usted conserva el otro 85% ($8,500) del ahorro.';
+        ? 'Por ejemplo (sin garantía): si bajamos $40,000 a $20,000, ahorra $20,000, el bono del 9% es $1,800 y usted conserva el 91% ($18,200).'
+        : 'Por ejemplo (sin garantía): si bajamos $20,000 a $10,000, ahorra $10,000, el bono del 15% es $1,500 y usted conserva el 85% ($8,500).';
       const rateDetail =
         sbCalc && sbCalc.needsConfirm
-          ? 'Para saldos menores a $25,000 es del 15%, para saldos mayores a $25,000 es del 9%, y para exactamente $25,000 nuestro equipo confirma la tasa exacta.'
-          : 'En Defensa de Sentencias (ANJS) y Negociación Comercial (ANDS), la tasa es del 15% en saldos menores a $25,000 y del 9% en saldos mayores a $25,000 (y nuestro equipo confirma en exactamente $25,000).';
-      const ans = `Así es como funciona el Bono por Ahorro y por qué nos incentiva a ahorrarle lo máximo posible: primero cobramos una tarifa fija accesible (sin cargos por hora), y luego el Bono por Ahorro se calcula únicamente sobre los dólares reales que logremos reducirle (saldo original menos monto del acuerdo), nunca sobre el total de la deuda. ${rateDetail} ${ex} Entre más dinero le ahorremos, mejor nos va a ambos, y si no le ahorramos dinero, no ganamos bono.`;
-      return `${ans} ${nextCheck}`;
+          ? 'La tasa es 15% debajo de $25,000 y 9% arriba de $25,000 (confirmamos la tasa exacta en $25,000).'
+          : 'Es del 15% debajo de $25,000 y del 9% arriba de $25,000 (confirmamos en $25,000).';
+      const ans = `Es un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle por hora. El Bono por Ahorro se calcula solo sobre los dólares reales que logremos reducirle, nunca sobre el total de la deuda, y si no le ahorramos dinero no ganamos bono.\n\n${rateDetail} ${ex}`;
+      return `${ans}\n\n${nextCheck}`;
     }
 
     if (isAfsService || serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299' || isM2v) {
       const ans =
-        'Great question: our Savings Bonus applies specifically to Judgment Defense (ANJS) and Pre-Litigation Business Debt Negotiation (ANDS), where we charge 15% of the dollars saved on balances under $25,000 or 9% of the dollars saved on balances over $25,000 (our team confirms at exactly $25,000), never on the full debt, so we are directly incentivized to save those clients as much money as possible. For your pending lawsuit case, pricing is a straightforward flat fee based on the amount claimed with no hourly billing and no Savings Bonus.';
-      return `${ans} ${nextCheck}`;
+        "The Savings Bonus is a win-win we use on Judgment Defense (ANJS) and Business Debt Negotiation (ANDS): it keeps us incentivized to get the lowest payoff possible instead of billing you hours (15% of dollars saved under $25,000, or 9% over $25,000, confirmed at $25,000).\n\nFor your pending lawsuit, it's even simpler: one clear flat fee with zero hourly billing and no Savings Bonus.";
+      return `${ans}\n\n${nextCheck}`;
     }
 
     const ex = use9PctExample
-      ? 'For example (without guaranteeing any specific result), if we negotiate a $40,000 balance down to $20,000, we saved you $20,000, so the 9% Savings Bonus is $1,800 and you keep the other 91% ($18,200) of the savings.'
-      : 'For example (without guaranteeing any specific result), if we negotiate a $20,000 balance down to $10,000, we saved you $10,000, so the 15% Savings Bonus is $1,500 and you keep the other 85% ($8,500) of the savings.';
+      ? 'Example (illustrative, never guaranteed): $40,000 settled for $20,000 = $20,000 saved -> $1,800 bonus (9%), and you keep 91% ($18,200).'
+      : 'Example (illustrative, never guaranteed): $20,000 settled for $10,000 = $10,000 saved -> $1,500 bonus (15%), and you keep 85% ($8,500).';
     const rateDetail =
       sbCalc && sbCalc.needsConfirm
-        ? 'Our Savings Bonus rate is 15% for balances under $25,000 and 9% for balances over $25,000 (and for an exact $25,000 balance, our team confirms the exact rate).'
-        : 'On Judgment Defense (ANJS) and Business Debt Negotiation (ANDS), the Savings Bonus is 15% of the savings for balances under $25,000 and 9% of the savings for balances over $25,000 (our team confirms at exactly $25,000).';
-    const ans = `Here is how our Savings Bonus works and why it puts us on your exact same team: we keep the upfront flat fee affordable with zero hourly billing, and the Savings Bonus is calculated ONLY on the real dollars we knock off your balance (original balance minus final settlement), never on the full debt or what you end up paying. ${rateDetail} ${ex} Unlike hourly lawyers who earn more the longer a case drags out, we only earn the Savings Bonus when we actually save you money, so the deeper the discount we win for you, the better it is for both of us.`;
-    return `${ans} ${nextCheck}`;
+        ? 'The rate is 15% under $25,000 and 9% over $25,000 (our team confirms at $25,000).'
+        : 'It is 15% of dollars saved under $25,000 and 9% over $25,000 (confirmed at $25,000).';
+    const ans = `It's a true win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. Unlike hourly lawyers who earn more the longer a case drags out, our Savings Bonus is calculated ONLY on the real dollars we knock off your balance (never the full debt), and if we don't save you money, we earn zero bonus.\n\n${rateDetail} ${ex}`;
+    return `${ans}\n\n${nextCheck}`;
   }
 
   // 2. How the Flat Fee Works (no hourly billing, tiered by balance, payment flexibility)
@@ -2731,7 +2731,7 @@ export async function runHybridSignupChat(
     `- You take the place of a skilled Fullman Firm intake salesperson. Whenever a visitor asks about pricing, flat fees, the 9% or 15% Savings Bonus, or how we are incentivized to save them money, explain it clearly, confidently, and transparently with concrete math (always noting examples are illustrative, never guaranteed):`,
     `  1. HOW THE FLAT FEE WORKS: One clear upfront flat fee tiered strictly by the balance at issue (no hourly billing, no $300-$500/hr meter running when you call/email your attorney, file your Answer, demand Discovery, or negotiate). Payment options include paying upfront, firm payment plans (AFS: up to 3 monthly payments; ANJS/ANDS: 2 payments spaced 14 days apart), or monthly financing through LawPay Pay Later.`,
     `  2. HOW THE SAVINGS BONUS WORKS (ANJS Judgment Defense & ANDS Business Debt Negotiation ONLY): 15% of the dollars saved for balances below $25,000; 9% of the dollars saved for balances above $25,000; at exactly $25,000, our team confirms the exact rate. Savings = Original Balance minus Final Settlement (NEVER calculated on the full debt or settlement amount). Example at 9%: $40,000 settled for $20,000 = $20,000 saved -> $1,800 Savings Bonus (client keeps 91%, or $18,200, of the savings). Example at 15%: $20,000 settled for $10,000 = $10,000 saved -> $1,500 Savings Bonus (client keeps 85%, or $8,500, of the savings).`,
-    `  3. HOW WE ARE INCENTIVIZED TO SAVE YOU MONEY: Traditional hourly lawyers make more the longer a case drags on whether they save you a dime or not. Our flat fee keeps upfront legal costs affordable, and on ANJS/ANDS we only earn the Savings Bonus on real dollars knocked off your balance, putting us on the exact same side of the table as you. If we don't save you money, we don't earn a bonus at all. On standard lawsuit defense (AFS/Biz AFS), there is no Savings Bonus: our flat fee gives cost certainty while we fight to block default judgment and maximize leverage without padding hourly bills.`,
+    `  3. TURN THE SAVINGS BONUS INTO A WIN-WIN SALES INCENTIVE: Whenever asked about the Savings Bonus, ALWAYS pitch it as a major benefit and sales incentive, never apologetically. Lead with: "It's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours." Contrast it with traditional hourly lawyers who make more the longer a case drags on whether they save you a dime or not. Our flat fee keeps upfront legal costs affordable, and on ANJS/ANDS we only earn the Savings Bonus on real dollars knocked off your balance (never the full balance), so if we don't save you money, we earn zero bonus. On standard lawsuit defense (AFS/Biz AFS), there is no Savings Bonus: our flat fee gives total cost certainty with zero hourly billing.`,
     ``,
     `## MANDATORY OPERATING RULES (Sales Bot Knowledge Base):`,
     `- ASK STRICTLY ONE QUESTION PER MESSAGE. NEVER ask two questions in the same reply.`,
