@@ -1878,6 +1878,49 @@
   cursor: not-allowed;
 }
 
+/* Live creditor typeahead suggestions above SMS composer */
+.ff-cred-typeahead {
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 224px;
+  overflow-y: auto;
+}
+
+.ff-cred-typeahead[hidden] {
+  display: none;
+}
+
+.ff-cred-suggest-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ff-cred-suggest-item:hover,
+.ff-cred-suggest-item.is-active {
+  background: #eef6f7;
+  color: #084b52;
+}
+
+.ff-cred-mark {
+  background: transparent;
+  color: #084b52;
+  font-weight: 800;
+}
+
 /* SMS-style rounded pill chat input bar */
 .ff-bot-composer {
   padding: 10px 14px 12px;

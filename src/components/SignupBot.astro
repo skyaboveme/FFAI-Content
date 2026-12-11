@@ -115,6 +115,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     <div class="ff-step-card" data-ff-card hidden></div>
   </div>
 
+  <div
+    class="ff-cred-typeahead"
+    data-ff-cred-suggest
+    hidden
+    role="listbox"
+    aria-label={lang === 'es' ? 'Sugerencias de acreedores' : 'Matching creditors'}
+  ></div>
+
   <form class="ff-bot-composer" data-ff-chat-form>
     <input
       type="file"
@@ -492,6 +500,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const chatSend = root.querySelector('[data-ff-chat-send]');
     const docInput = root.querySelector('[data-ff-doc-input]');
     const docBtn = root.querySelector('[data-ff-doc-btn]');
+    const credSuggestEl = root.querySelector('[data-ff-cred-suggest]');
     const chipsEl = root.querySelector('[data-ff-chips]');
     const langToggle = root.querySelector('[data-ff-lang-toggle]');
     const resetBtn = root.querySelector('[data-ff-reset]');
@@ -2543,8 +2552,183 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (f) handleCourtDocumentUpload(f);
     });
 
+    const BUILTIN_CREDITORS = [
+      'Midland Credit Management, Inc.',
+      'Midland Funding, LLC',
+      'Portfolio Recovery Associates, LLC',
+      'LVNV Funding, LLC',
+      'Capital One Bank (USA), N.A.',
+      'Citibank, N.A.',
+      'Cavalry SPV I, LLC',
+      'American Express',
+      'Discover Bank',
+      'JPMorgan Chase Bank',
+      'Synchrony Bank',
+      'Bank of America, N.A.',
+      'Wells Fargo Bank, N.A.',
+      'Jefferson Capital Systems, LLC',
+      'Crown Asset Management, LLC',
+      'Velocity Investments, LLC',
+      'Unifund CCR, LLC',
+      'National Collegiate Student Loan Trust',
+      'Hunt & Henriques',
+      'Mandarich Law Group',
+      'Zwicker & Associates',
+      'The Moore Law Group',
+      'Patenaude & Felix',
+      'Suttell & Hammer',
+      'Gurstel Law Firm',
+      'Harris & Zide',
+      'CIR Law Offices',
+      'Rory Clark',
+      'Winn Law Group',
+      'Scott & Associates',
+      'Barclays Bank Delaware',
+      'Goldman Sachs Bank USA',
+      'SoFi Lending Corp',
+      'LendingClub',
+      'OneMain Financial',
+      'Avant',
+      'Upgrade',
+      'U.S. Bank',
+      'Navy Federal Credit Union',
+      'SchoolsFirst Federal Credit Union',
+      'Mission Federal Credit Union',
+      'Ally Financial',
+      'Santander Consumer USA',
+      'Credit Acceptance',
+      'Westlake Financial',
+      'Exeter Finance',
+    ];
+    let credSuggestMatches = [];
+    let credSuggestActiveIdx = -1;
+
+    function getAllCreditorPool() {
+      const seen = new Set();
+      const pool = [];
+      for (const name of [...creditors, ...BUILTIN_CREDITORS]) {
+        const clean = String(name || '').trim();
+        const key = clean.toLowerCase();
+        if (!clean || seen.has(key)) continue;
+        seen.add(key);
+        pool.push(clean);
+      }
+      return pool;
+    }
+
+    function hideCreditorSuggestions() {
+      credSuggestMatches = [];
+      credSuggestActiveIdx = -1;
+      if (credSuggestEl) {
+        credSuggestEl.hidden = true;
+        credSuggestEl.innerHTML = '';
+      }
+    }
+
+    function highlightCreditorMatch(name, query) {
+      const idx = name.toLowerCase().indexOf(query.toLowerCase());
+      if (idx < 0) return esc(name);
+      const before = name.slice(0, idx);
+      const match = name.slice(idx, idx + query.length);
+      const after = name.slice(idx + query.length);
+      return `${esc(before)}<mark class="ff-cred-mark">${esc(match)}</mark>${esc(after)}`;
+    }
+
+    function renderCreditorSuggestions(rawQuery) {
+      if (!credSuggestEl) return;
+      const query = String(rawQuery || '').trim();
+      if (state.stage !== 'creditor' || state.busy || state.quote || query.length < 1) {
+        hideCreditorSuggestions();
+        return;
+      }
+      const qLower = query.toLowerCase();
+      const pool = getAllCreditorPool();
+      const starts = [];
+      const wordStarts = [];
+      const contains = [];
+      for (const name of pool) {
+        const lower = name.toLowerCase();
+        if (lower.startsWith(qLower)) {
+          starts.push(name);
+        } else if (lower.split(/[\s,(&/-]+/).some((w) => w.startsWith(qLower))) {
+          wordStarts.push(name);
+        } else if (lower.includes(qLower)) {
+          contains.push(name);
+        }
+      }
+      const matches = [...starts, ...wordStarts, ...contains].slice(0, 6);
+      if (!matches.length) {
+        hideCreditorSuggestions();
+        return;
+      }
+      credSuggestMatches = matches;
+      if (credSuggestActiveIdx >= matches.length) credSuggestActiveIdx = -1;
+
+      credSuggestEl.innerHTML = matches
+        .map(
+          (name, idx) =>
+            `<button type="button" class="ff-cred-suggest-item ${idx === credSuggestActiveIdx ? 'is-active' : ''}" role="option" aria-selected="${idx === credSuggestActiveIdx ? 'true' : 'false'}" data-cred-idx="${idx}">${highlightCreditorMatch(name, query)}</button>`
+        )
+        .join('');
+      credSuggestEl.hidden = false;
+
+      credSuggestEl.querySelectorAll('[data-cred-idx]').forEach((btn) => {
+        btn.addEventListener('mousedown', (ev) => {
+          ev.preventDefault();
+          const idx = Number(btn.getAttribute('data-cred-idx'));
+          const chosen = credSuggestMatches[idx];
+          if (!chosen || state.busy) return;
+          if (chatInput) chatInput.value = '';
+          hideCreditorSuggestions();
+          state.intake = { ...state.intake, creditor: chosen };
+          sendChatMessage(chosen);
+        });
+      });
+    }
+
+    chatInput?.addEventListener('input', () => {
+      credSuggestActiveIdx = -1;
+      renderCreditorSuggestions(chatInput.value);
+    });
+
+    chatInput?.addEventListener('focus', () => {
+      if (state.stage === 'creditor' && chatInput.value.trim()) {
+        renderCreditorSuggestions(chatInput.value);
+      }
+    });
+
+    chatInput?.addEventListener('blur', () => {
+      setTimeout(() => hideCreditorSuggestions(), 140);
+    });
+
+    chatInput?.addEventListener('keydown', (e) => {
+      if (!credSuggestMatches.length || !credSuggestEl || credSuggestEl.hidden) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        credSuggestActiveIdx = (credSuggestActiveIdx + 1) % credSuggestMatches.length;
+        renderCreditorSuggestions(chatInput.value);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        credSuggestActiveIdx =
+          credSuggestActiveIdx <= 0 ? credSuggestMatches.length - 1 : credSuggestActiveIdx - 1;
+        renderCreditorSuggestions(chatInput.value);
+      } else if (e.key === 'Escape') {
+        hideCreditorSuggestions();
+      } else if (e.key === 'Enter' && credSuggestActiveIdx >= 0) {
+        e.preventDefault();
+        const chosen = credSuggestMatches[credSuggestActiveIdx];
+        if (chosen && !state.busy) {
+          chatInput.value = '';
+          hideCreditorSuggestions();
+          state.intake = { ...state.intake, creditor: chosen };
+          sendChatMessage(chosen);
+        }
+      }
+    });
+
     chatForm?.addEventListener('submit', (e) => {
       e.preventDefault();
+      hideCreditorSuggestions();
       const text = String(chatInput?.value || '').trim();
       if (!text || state.busy) return;
       chatInput.value = '';
