@@ -2258,18 +2258,6 @@ const isEs = lang === 'es';
                   : 'Tip: On LawPay you can pay the flat fee upfront or select <strong>Pay Later</strong> for monthly payments.'
               }
             </div>
-            <div class="ff-quote-share-row">
-              <button type="button" class="ff-share-btn" data-wiz-send-quote>
-                ${isEs ? 'Enviarme un Acuerdo' : 'Send Me an Agreement'}
-              </button>
-              <button type="button" class="ff-share-btn" data-wiz-copy-quote>
-                ${isEs ? 'Copiar Enlace del Acuerdo' : 'Copy Agreement Link'}
-              </button>
-              <a class="ff-share-btn" href="tel:+18772272872">
-                ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
-              </a>
-              <div class="ff-share-feedback" data-wiz-share-feedback hidden></div>
-            </div>
           </form>
 
           <details class="ff-scope-details">
@@ -2296,58 +2284,6 @@ const isEs = lang === 'es';
           </details>
         </div>
       `;
-
-      const shareFeedback = bodyEl.querySelector('[data-wiz-share-feedback]');
-      const copyBtn = bodyEl.querySelector('[data-wiz-copy-quote]');
-      const sendBtn = bodyEl.querySelector('[data-wiz-send-quote]');
-
-      copyBtn?.addEventListener('click', async () => {
-        const fullUrl = `${window.location.origin}${q.summaryUrl}`;
-        try {
-          await navigator.clipboard.writeText(fullUrl);
-        } catch {}
-        const orig = copyBtn.textContent;
-        copyBtn.textContent = isEs ? '¡Copiado! ✓' : 'Copied ✓';
-        setTimeout(() => {
-          copyBtn.textContent = orig;
-        }, 2200);
-      });
-
-      sendBtn?.addEventListener('click', async () => {
-        sendBtn.disabled = true;
-        try {
-          const res = await fetch('/api/signup/send-quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ quoteNumber: q.quoteNumber, accessToken: q.accessToken }),
-          });
-          const data = await res.json();
-          if (shareFeedback) {
-            shareFeedback.hidden = false;
-            if (data.emailSent || data.smsSent) {
-              shareFeedback.textContent = isEs
-                ? 'Enviamos su cotización con enlace directo de LawPay.'
-                : 'Sent your quote with direct LawPay checkout link!';
-            } else {
-              try {
-                await navigator.clipboard.writeText(data.summaryUrl || `${window.location.origin}${q.summaryUrl}`);
-              } catch {}
-              shareFeedback.textContent = isEs
-                ? 'Copiamos el enlace de su cotización. También puede abrir el PDF abajo o llamar al 877-227-2872.'
-                : 'Copied your direct quote link! You can also open the PDF below or call 877-227-2872.';
-            }
-          }
-        } catch {
-          if (shareFeedback) {
-            shareFeedback.hidden = false;
-            shareFeedback.textContent = isEs
-              ? 'Puede abrir su PDF abajo o llamar al 877-227-2872.'
-              : 'You can open your PDF below or call 877-227-2872.';
-          }
-        } finally {
-          sendBtn.disabled = false;
-        }
-      });
 
       bodyEl.querySelector('[data-wiz-accept-form]')?.addEventListener('submit', async (ev) => {
         ev.preventDefault();

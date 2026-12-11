@@ -2028,18 +2028,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                   : 'Tip: On LawPay you can pay upfront or select <strong>Pay Later</strong> for monthly payments.'
             }
           </div>
-          <div class="ff-quote-share-row">
-            <button type="button" class="ff-share-btn" data-send-quote>
-              ${isEs ? 'Enviarme un Acuerdo' : 'Send Me an Agreement'}
-            </button>
-            <button type="button" class="ff-share-btn" data-copy-quote>
-              ${isEs ? 'Copiar Enlace del Acuerdo' : 'Copy Agreement Link'}
-            </button>
-            <a class="ff-share-btn" href="tel:+18772272872">
-              ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
-            </a>
-            <div class="ff-share-feedback" data-share-feedback hidden></div>
-          </div>
         </form>
 
         <div class="ff-next-steps-box">
@@ -2098,78 +2086,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           </div>
         </details>
       `;
-
-      const shareFeedback = cardEl.querySelector('[data-share-feedback]');
-      const sendQuoteBtn = cardEl.querySelector('[data-send-quote]');
-      const copyQuoteBtn = cardEl.querySelector('[data-copy-quote]');
-
-      copyQuoteBtn?.addEventListener('click', async () => {
-        const fullSummaryUrl = `${window.location.origin}${q.summaryUrl}`;
-        try {
-          await navigator.clipboard.writeText(fullSummaryUrl);
-        } catch {}
-        if (copyQuoteBtn) {
-          const orig = copyQuoteBtn.textContent;
-          copyQuoteBtn.textContent = state.lang === 'es' ? '¡Enlace copiado! ✓' : 'Sign-Up Link Copied ✓';
-          setTimeout(() => {
-            copyQuoteBtn.textContent = orig;
-          }, 2400);
-        }
-      });
-
-      sendQuoteBtn?.addEventListener('click', async () => {
-        if (!sendQuoteBtn) return;
-        sendQuoteBtn.disabled = true;
-        try {
-          const res = await fetch('/api/signup/send-quote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              quoteNumber: q.quoteNumber,
-              accessToken: q.accessToken,
-            }),
-          });
-          const data = await res.json();
-          if (shareFeedback) {
-            shareFeedback.hidden = false;
-            if (data.emailSent && data.smsSent) {
-              shareFeedback.textContent =
-                state.lang === 'es'
-                  ? `Enviamos su enlace de inscripción por correo (${state.intake.email}) y mensaje de texto.`
-                  : `Sent your sign-up link to ${state.intake.email} and via text message!`;
-            } else if (data.emailSent) {
-              shareFeedback.textContent =
-                state.lang === 'es'
-                  ? `Enviamos su enlace de inscripción a ${state.intake.email}.`
-                  : `Sent your sign-up link to ${state.intake.email}!`;
-            } else if (data.smsSent) {
-              shareFeedback.textContent =
-                state.lang === 'es'
-                  ? 'Enviamos su enlace de inscripción por mensaje de texto.'
-                  : 'Sent your sign-up link via text message!';
-            } else {
-              const fullSummaryUrl = data.summaryUrl || `${window.location.origin}${q.summaryUrl}`;
-              try {
-                await navigator.clipboard.writeText(fullSummaryUrl);
-              } catch {}
-              shareFeedback.textContent =
-                state.lang === 'es'
-                  ? 'Copiamos su enlace de inscripción. También puede abrir el PDF abajo o llamar al 877-227-2872.'
-                  : 'Copied your sign-up link! You can also open the printable PDF below or call 877-227-2872.';
-            }
-          }
-        } catch {
-          if (shareFeedback) {
-            shareFeedback.hidden = false;
-            shareFeedback.textContent =
-              state.lang === 'es'
-                ? 'Puede abrir y guardar su PDF abajo o llamarnos al 877-227-2872.'
-                : 'You can open and save your PDF below or call us at 877-227-2872.';
-          }
-        } finally {
-          sendQuoteBtn.disabled = false;
-        }
-      });
 
       cardEl.querySelector('[data-accept-form]')?.addEventListener('submit', async (e) => {
         e.preventDefault();
