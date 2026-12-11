@@ -1427,33 +1427,33 @@ function buildCreditorExperienceLead(intake: SignupIntake, locale: Locale): stri
 
   if (isEs) {
     if (isDebtBuyer) {
-      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Hemos enfrentado a ${rawCreditor} muchas veces en los tribunales de California: como son un comprador de deudas que adquiere cuentas antiguas en lugar del prestamista original, nuestros abogados conocen su estrategia, los despachos de cobro que contratan y dónde buscar fallas en su documentación.`;
+      return `Buenas noticias: parece que podemos ayudarle. Hemos enfrentado a ${rawCreditor} muchas veces en California y conocemos su estrategia y dónde buscar fallas en sus papeles.`;
     }
     if (isLawFirm) {
-      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Nuestros abogados han litigado contra ${rawCreditor} en los tribunales de California muchas veces y conocen bien cómo persiguen sus demandas, sentencias y negociaciones.`;
+      return `Buenas noticias: parece que podemos ayudarle. Nuestros abogados han litigado muchas veces contra ${rawCreditor} en California y conocen cómo negocian y litigan.`;
     }
     if (isMajorBank) {
-      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Hemos manejado muchísimos casos contra ${rawCreditor} y los despachos de cobro que los representan en California, y conocemos muy bien cómo trabajan sus casos y negociaciones.`;
+      return `Buenas noticias: parece que podemos ayudarle. Hemos manejado muchos casos en California contra ${rawCreditor} y sus despachos de cobro.`;
     }
     if (hasNamedCreditor) {
-      return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Nuestros abogados defienden todos los días casos en California contra acreedores y empresas de cobro como ${rawCreditor}.`;
+      return `Buenas noticias: parece que podemos ayudarle. Nuestros abogados defienden casos contra acreedores como ${rawCreditor} en California todos los días.`;
     }
-    return `Gracias por compartir todo eso, parece que sí podemos ayudarle. Aunque todavía no tenga el nombre exacto de la empresa, nuestros abogados enfrentan todos los días a los principales compradores de deudas, bancos y despachos de cobro en California y pueden revisar el expediente judicial.`;
+    return `Buenas noticias: parece que podemos ayudarle. Aunque aún no tenga el nombre exacto, nuestros abogados pueden revisar su expediente en California.`;
   }
 
   if (isDebtBuyer) {
-    return `Thank you for sharing all of that, it looks like you qualify for us to help. We have dealt with ${rawCreditor} many times across California courts: because they are a debt buyer that purchases older accounts rather than the original lender, our attorneys know their playbook, the collection law firms they hire, and where to look for gaps in their paperwork.`;
+    return `Good news: it looks like you qualify. We have fought ${rawCreditor} across California courts many times and know their playbook and where to spot gaps in their paperwork.`;
   }
   if (isLawFirm) {
-    return `Thank you for sharing all of that, it looks like you qualify for us to help. Our attorneys have gone up against ${rawCreditor} in California courts many times, so we know how they pursue lawsuits, judgments, and negotiations.`;
+    return `Good news: it looks like you qualify. Our attorneys have gone up against ${rawCreditor} in California courts many times and know how they litigate and settle.`;
   }
   if (isMajorBank) {
-    return `Thank you for sharing all of that, it looks like you qualify for us to help. We have dealt with ${rawCreditor} and the California collection law firms that represent them many times, and we know how they handle lawsuits, judgments, and settlement negotiations.`;
+    return `Good news: it looks like you qualify. We have handled many California cases against ${rawCreditor} and their collection firms.`;
   }
   if (hasNamedCreditor) {
-    return `Thank you for sharing all of that, it looks like you qualify for us to help. Our attorneys handle California cases against creditors and collectors like ${rawCreditor} every day.`;
+    return `Good news: it looks like you qualify. Our California attorneys handle cases against creditors like ${rawCreditor} every day.`;
   }
-  return `Thank you for sharing all of that, it looks like you qualify for us to help. Even if you are not sure of the exact company name yet, our attorneys deal with the major California debt buyers, banks, and collection law firms every day and can look up the court record.`;
+  return `Good news: it looks like you qualify. Even without the exact company name yet, our California attorneys can look up the court record.`;
 }
 
 function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
@@ -1469,66 +1469,66 @@ function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
   const lead = buildCreditorExperienceLead(intake, locale);
 
   if (isEs) {
-    const reviewTailEs = 'Estamos revisando todo lo que nos compartió y pronto tendremos un resultado, o posiblemente algunas preguntas adicionales, para usted. ¿Tiene sentido cómo funciona esto hasta ahora?';
+    const reviewTailEs = 'Estamos revisando todo ahora y pronto tendrá sus opciones. ¿Tiene sentido hasta aquí?';
     if (serviceHint === 'M2V_REVIEW') {
-      return `${lead}\n\nEn la mayoría de los casos donde nunca supo de la demanda, se trata de un fallo por rebeldía dictado sin que el tribunal haya escuchado su versión. California exige reglas estrictas sobre cómo deben entregarse los papeles legales, así que nuestros abogados revisan el expediente de ${creditorName} para evaluar si podemos impugnar la sentencia mediante una Moción para Anular Sentencia y proteger su salario, cuenta bancaria y propiedad (contratar al despacho no detiene un embargo de la noche a la mañana y primero un abogado debe revisar el caso antes de confirmar elegibilidad u honorarios).\n\n${reviewTailEs}`;
+      return `${lead}\n\nNuestros abogados revisan el expediente de ${creditorName} para ver si podemos impugnar el fallo con una Moción para Anular (contratarnos no detiene un embargo automáticamente y un abogado debe revisar primero antes de confirmar elegibilidad u honorarios).\n\n${reviewTailEs}`;
     }
     if (serviceHint === 'CSD_BOUNDARY_30') {
       const isLawsuitCase = isLawsuitAction(intake.debtCollectorAction || '');
       return isLawsuitCase
-        ? `${lead}\n\nComo su demanda es por menos de $7,000 y está justo en el límite de los 30 días, nuestro equipo necesita confirmar primero su elegibilidad exacta para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense), donde le preparamos su respuesta formal para protegerse de un fallo por rebeldía.\n\n${reviewTailEs}`
-        : `${lead}\n\nComo su sentencia es por menos de $7,000, lo estamos canalizando por nuestra vía accesible de Autodefensa de Cobros (Collection Self-Defense) para confirmar la opción más práctica en lugar de pagar representación completa.\n\n${reviewTailEs}`;
+        ? `${lead}\n\nComo la demanda es menor a $7,000 y está en el día 30, nuestro equipo confirmará su elegibilidad para nuestro programa de Autodefensa de Cobros (Collection Self-Defense).\n\n${reviewTailEs}`
+        : `${lead}\n\nComo la sentencia es menor a $7,000, nuestro equipo confirmará la opción más práctica dentro de Autodefensa de Cobros.\n\n${reviewTailEs}`;
     }
     if (serviceHint === 'CSD_199') {
-      return `${lead}\n\nPor el monto menor a $7,000 y el tiempo transcurrido, puede calificar para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense): responder a tiempo evita que ${creditorName} obtenga un fallo por rebeldía para embargar su salario o cuenta bancaria, y nuestro equipo le prepara su respuesta judicial correctamente mientras usted permanece autorrepresentado.\n\n${reviewTailEs}`;
+      return `${lead}\n\nPara demandas menores a $7,000, nuestro programa de Autodefensa de Cobros prepara su Respuesta formal en California para ayudar a bloquear un fallo por rebeldía mientras usted permanece autorrepresentado.\n\n${reviewTailEs}`;
     }
     if (serviceHint === 'CSD_COE_299') {
       const isBankLevyCase = (intake.debtCollectorAction || '').toLowerCase().includes('bank levy');
       return isBankLevyCase
-        ? `${lead}\n\nComo su sentencia es menor a $7,000, puede calificar para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención para embargo bancario: nuestro equipo le prepara la documentación financiera de California para solicitar la protección de sus fondos exentos mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no garantiza devolución automática).\n\n${reviewTailEs}`
-        : `${lead}\n\nComo su sentencia es menor a $7,000, puede calificar para nuestro programa accesible de Autodefensa de Cobros (Collection Self-Defense) de Reclamo de Exención: nuestro equipo le prepara la documentación de California para solicitar alivio del embargo salarial mientras usted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia y presentarlo no detiene los descuentos automáticamente).\n\n${reviewTailEs}`;
+        ? `${lead}\n\nPara sentencias menores a $7,000, nuestro servicio de Reclamo de Exención prepara su documentación en California para pedir la protección de fondos exentos (usted permanece autorrepresentado, sin abogado en audiencia y sin devolución automática garantizada).\n\n${reviewTailEs}`
+        : `${lead}\n\nPara sentencias menores a $7,000, nuestro servicio de Reclamo de Exención prepara su documentación en California para pedir alivio del embargo salarial (usted permanece autorrepresentado, sin abogado en audiencia y sin freno automático a los descuentos).\n\n${reviewTailEs}`;
     }
     if (serviceHint === 'ANJS') {
-      return `${lead}\n\nEn la mayoría de los casos donde ya existe una sentencia, se trata de un fallo por rebeldía dictado porque nadie respondió a tiempo. Aun con una sentencia, nuestros abogados revisan el expediente de ${creditorName} en busca de fallas y usan toda la palanca legal disponible para proteger su salario, cuenta bancaria y hogar y negociar el mayor ahorro posible (aunque contratar al despacho no detiene un embargo automáticamente de la noche a la mañana y cada caso es diferente).\n\n${reviewTailEs}`;
+      return `${lead}\n\nNuestros abogados revisan el expediente de ${creditorName} en busca de fallas y negocian para proteger su salario, cuenta bancaria y hogar (contratarnos no detiene un embargo de la noche a la mañana y cada caso es diferente).\n\n${reviewTailEs}`;
     }
     if (serviceHint === 'ANDS') {
-      return `${lead}\n\nActuar antes de que presenten una demanda le da una gran ventaja: nuestros abogados de defensa comercial toman la comunicación con ${creditorName}, protegen el flujo de efectivo de su negocio y negocian estratégicamente una reducción y términos manejables antes de que el asunto escale a la corte (cada caso es diferente y nunca garantizamos un resultado específico).\n\n${reviewTailEs}`;
+      return `${lead}\n\nNuestros abogados de defensa comercial toman la comunicación con ${creditorName}, protegen su flujo de efectivo y negocian una reducción antes de llegar a la corte (cada caso es diferente y no garantizamos un resultado específico).\n\n${reviewTailEs}`;
     }
     if (isDebtBuyer) {
-      return `${lead}\n\nNuestros abogados intervienen presentando su Respuesta formal para bloquear un fallo por rebeldía y exigen pruebas de propiedad y documentación mediante Descubrimiento legal para presionarlos por el mejor acuerdo posible o una desestimación (cada caso es diferente y nunca garantizamos un resultado específico).\n\n${reviewTailEs}`;
+      return `${lead}\n\nPresentamos su Respuesta formal para bloquear un fallo por rebeldía y exigimos pruebas mediante Descubrimiento para presionar por el mejor acuerdo o desestimación (cada caso es diferente y no garantizamos un resultado específico).\n\n${reviewTailEs}`;
     }
-    return `${lead}\n\nSi no se responde a tiempo, ${creditorName} puede obtener un fallo por rebeldía para embargar su salario, congelar su cuenta bancaria o poner un gravamen sobre su propiedad. Al intervenir rápido, nuestros abogados presentan su Respuesta para bloquear el fallo, defienden la demanda y suelen ganarle de 6 a 18 meses de respiro mientras negociamos para ahorrarle lo más posible (cada caso es diferente y nunca garantizamos un resultado específico).\n\n${reviewTailEs}`;
+    return `${lead}\n\nPresentamos su Respuesta formal para bloquear un fallo por rebeldía, ganarle respiro (a menudo de 6 a 18 meses) y negociar para ahorrarle lo más posible (cada caso es diferente y no garantizamos un resultado específico).\n\n${reviewTailEs}`;
   }
 
-  const reviewTailEn = 'We are going over everything you shared right now and will have an outcome, or possibly a few more questions, for you soon. Does that make sense so far?';
+  const reviewTailEn = "We're reviewing everything now and will have your options shortly. Does that make sense so far?";
   if (serviceHint === 'M2V_REVIEW') {
-    return `${lead}\n\nIn most cases where you never knew about the lawsuit, it is a default judgment entered without the court hearing your side. California enforces strict rules on how legal papers must be delivered, so our attorneys review ${creditorName}'s record closely to see if we can challenge the judgment with a Motion to Vacate and use that leverage to protect your paycheck, bank account, and home (retaining us does not automatically stop a garnishment or levy overnight, and an attorney must review your record first before confirming eligibility or quoting any fee).\n\n${reviewTailEn}`;
+    return `${lead}\n\nOur attorneys review ${creditorName}'s court record to see if we can challenge the default judgment with a Motion to Vacate (hiring us does not automatically stop a garnishment overnight, and an attorney must review first before confirming eligibility or fees).\n\n${reviewTailEn}`;
   }
   if (serviceHint === 'CSD_BOUNDARY_30') {
     const isLawsuitCase = isLawsuitAction(intake.debtCollectorAction || '');
     return isLawsuitCase
-      ? `${lead}\n\nBecause your lawsuit is under $7,000 and right on the 30-day mark, our team will confirm your exact eligibility for our affordable Collection Self-Defense program, where we prepare your court response to help protect you from a default judgment.\n\n${reviewTailEn}`
-      : `${lead}\n\nBecause your judgment balance is under $7,000, we are routing you down our affordable Collection Self-Defense track so our team can confirm the most practical option rather than putting you into full-representation fees.\n\n${reviewTailEn}`;
+      ? `${lead}\n\nBecause your lawsuit is under $7,000 and right on day 30, our team will confirm eligibility for our affordable Collection Self-Defense program.\n\n${reviewTailEn}`
+      : `${lead}\n\nBecause your judgment is under $7,000, our team will confirm the most practical option under Collection Self-Defense.\n\n${reviewTailEn}`;
   }
   if (serviceHint === 'CSD_199') {
-    return `${lead}\n\nBased on the balance under $7,000 and timing, you may qualify for our affordable Collection Self-Defense program: filing a timely response stops ${creditorName} from getting an automatic default judgment to garnish your paycheck or freeze your bank account, and our team prepares the California court paperwork properly while you remain self-represented.\n\n${reviewTailEn}`;
+    return `${lead}\n\nFor lawsuits under $7,000, our Collection Self-Defense program prepares your California court Answer properly to help block a default judgment while you remain self-represented.\n\n${reviewTailEn}`;
   }
   if (serviceHint === 'CSD_COE_299') {
     const isBankLevyCase = (intake.debtCollectorAction || '').toLowerCase().includes('bank levy');
     return isBankLevyCase
-      ? `${lead}\n\nBecause your judgment balance is under $7,000, you may qualify for our affordable Collection Self-Defense Claim of Exemption program: our team prepares the California paperwork to request protection of your exempt bank funds while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not guarantee automatic return of funds).\n\n${reviewTailEn}`
-      : `${lead}\n\nBecause your judgment balance is under $7,000, you may qualify for our affordable Collection Self-Defense Claim of Exemption paperwork service: our team prepares the California paperwork to request relief from the wage garnishment while you remain self-represented (attorney hearing appearance is not included, and submitting paperwork does not automatically stop deductions).\n\n${reviewTailEn}`;
+      ? `${lead}\n\nFor judgments under $7,000, our Claim of Exemption service prepares your California paperwork to request protection of exempt bank funds (you remain self-represented, attorney hearing appearance is not included, and return of funds is not guaranteed).\n\n${reviewTailEn}`
+      : `${lead}\n\nFor judgments under $7,000, our Claim of Exemption service prepares your California paperwork to request wage garnishment relief (you remain self-represented, attorney hearing appearance is not included, and filing does not automatically stop deductions).\n\n${reviewTailEn}`;
   }
   if (serviceHint === 'ANJS') {
-    return `${lead}\n\nIn most cases where there is already a judgment, it is a default judgment entered because nobody responded in time. Even with a judgment on file, our attorneys audit ${creditorName}'s record for leverage while negotiating to protect your paycheck, bank account, and home and save you as much money as we can (while being upfront that hiring us does not automatically stop an active garnishment or levy overnight, and every case is different).\n\n${reviewTailEn}`;
+    return `${lead}\n\nOur attorneys audit ${creditorName}'s judgment record for leverage and negotiate to protect your paycheck, bank account, and home (hiring us does not automatically stop a garnishment or levy overnight, and every case is different).\n\n${reviewTailEn}`;
   }
   if (serviceHint === 'ANDS') {
-    return `${lead}\n\nStepping in before a lawsuit is filed gives you real leverage: our California business debt attorneys take over communication with ${creditorName}, protect your business cash flow and accounts, and negotiate strategically for reduced terms before the creditor escalates to court (every case is different and we never guarantee a specific outcome).\n\n${reviewTailEn}`;
+    return `${lead}\n\nOur business debt attorneys take over talks with ${creditorName} to protect your cash flow and negotiate reduced terms before court (every case is different and no outcome is guaranteed).\n\n${reviewTailEn}`;
   }
   if (isDebtBuyer) {
-    return `${lead}\n\nHere is how we handle it: our attorneys step in to file a formal court Answer to block a default judgment and demand their proof through Discovery to put real legal pressure on them for the lowest possible settlement or dismissal (every case is different and we never guarantee a specific outcome).\n\n${reviewTailEn}`;
+    return `${lead}\n\nOur attorneys file your court Answer to block a default judgment and demand proof through Discovery to push for the lowest possible settlement or dismissal (every case is different and no outcome is guaranteed).\n\n${reviewTailEn}`;
   }
-  return `${lead}\n\nHere is how we handle it: if you do nothing after legal papers are handed over, ${creditorName} can get a default judgment to garnish your paycheck, freeze your bank account, or put a lien on your home. When we step in, our attorneys file your court response to block default judgment, defend the lawsuit, and buy you breathing room (often 6 to 18 months) while we negotiate to settle for as little as we can (every case is different and we never guarantee a specific outcome).\n\n${reviewTailEn}`;
+  return `${lead}\n\nOur attorneys file your court Answer to block default judgment, buy you breathing room (often 6 to 18 months), and negotiate to save you as much as we can (every case is different and no outcome is guaranteed).\n\n${reviewTailEn}`;
 }
 
 function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
@@ -1538,53 +1538,53 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
 
   if (isEs) {
     if (serviceHint === 'CSD_199') {
-      return `Así es como funciona nuestro precio: es una tarifa fija única de $199 para nuestro programa de Autodefensa de Cobros, sin cargos por hora ni facturas sorpresa.\n\nUsted permanece autorrepresentado y nuestro equipo le prepara su respuesta formal para la corte de California. ¿Tiene alguna pregunta o duda, o está listo para ver el resumen y comenzar?`;
+      return `Es una tarifa fija única de $199, sin cargos por hora. Usted permanece autorrepresentado mientras nuestro equipo prepara su respuesta para la corte de California. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
     }
     if (serviceHint === 'CSD_COE_299') {
-      return `Así es como funciona nuestro precio: es una tarifa fija única de $299 para nuestro servicio de documentación de Reclamo de Exención, sin cargos por hora ni sorpresas.\n\nUsted permanece autorrepresentado (no incluye comparecencia de abogado en audiencia). ¿Tiene alguna pregunta o duda, o está listo para ver el resumen y comenzar?`;
+      return `Es una tarifa fija única de $299, sin cargos por hora. Usted permanece autorrepresentado y no incluye comparecencia de abogado en audiencia. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
     }
     if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
       const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
-      const flatFeePhrase = flatFeeEst ? `de $${flatFeeEst.toLocaleString('en-US')}` : 'según el saldo de su caso';
+      const flatFeePhrase = flatFeeEst ? `de $${flatFeeEst.toLocaleString('en-US')}` : 'según su saldo';
       if (amt === 25000) {
-        return `Así es como funciona nuestro precio y por qué estamos completamente alineados para ahorrarle lo más posible: primero, cobramos una tarifa fija transparente ${flatFeePhrase} (sin cargos por hora cada vez que llama o negociamos, con opción de pago único, plan del despacho en 2 pagos quincenales o pagos mensuales con LawPay Pay Later).\n\nAdemás, cobramos un Bono por Ahorro calculado únicamente sobre los dólares reales que logremos descontarle al saldo (nuestro equipo confirmará la tasa exacta para un saldo de $25,000, ya que es 15% por debajo de $25,000 y 9% por encima de $25,000). Nunca se cobra sobre el total de la deuda ni sobre lo que usted termina pagando: entre más dinero le ahorremos, mejor nos va a ambos, y si no le ahorramos dinero, no ganamos ningún bono.\n\n¿Tiene alguna pregunta o duda sobre esto, o está listo para ver su cotización exacta?`;
+        return `Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; nuestro equipo confirma la tasa exacta en $25,000).\n\nSi no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
       }
       const isOver25k = amt > 25000;
       const pct = isOver25k ? 9 : 15;
       const exampleText = isOver25k
-        ? 'Por ejemplo, sin garantizar un resultado específico, si negociamos un saldo de $40,000 y lo bajamos a $20,000, le ahorramos $20,000 y el Bono por Ahorro del 9% sería $1,800, así que usted se queda con el otro 91% ($18,200) del ahorro.'
-        : 'Por ejemplo, sin garantizar un resultado específico, si negociamos un saldo de $20,000 y lo bajamos a $10,000, le ahorramos $10,000 y el Bono por Ahorro del 15% sería $1,500, así que usted se queda con el otro 85% ($8,500) del ahorro.';
-      return `Así es como funciona nuestro precio y por qué nuestros intereses están 100% alineados con los suyos: primero, cobramos una tarifa fija clara ${flatFeePhrase} para cubrir todo el trabajo legal, sin cargos por hora ni facturas sorpresa (con pago único, plan del despacho en 2 pagos quincenales o pagos mensuales mediante LawPay Pay Later).\n\nSegundo, cobramos un Bono por Ahorro del ${pct}% calculado únicamente sobre los dólares reales que logremos reducirle, nunca sobre la deuda total. ${exampleText} Eso significa que estamos directamente incentivados a pelear duro y ahorrarle lo máximo posible, y si no le ahorramos dinero real, tampoco ganamos bono.\n\n¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?`;
+        ? 'Ejemplo ilustrativo (sin garantía): $40,000 bajados a $20,000 = $20,000 ahorrados -> bono del 9% ($1,800) y usted conserva el 91% ($18,200).'
+        : 'Ejemplo ilustrativo (sin garantía): $20,000 bajados a $10,000 = $10,000 ahorrados -> bono del 15% ($1,500) y usted conserva el 85% ($8,500).';
+      return `Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados, nunca sobre el saldo total.\n\n${exampleText} Si no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
     }
     const isBiz = serviceHint === 'BIZ_AFS';
     const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
-    const afsFeePhrase = afsFeeEst ? `de $${afsFeeEst.toLocaleString('en-US')}` : 'según el monto reclamado';
-    return `Así es como funciona nuestra tarifa fija: cobramos una tarifa fija única y clara ${afsFeePhrase}, sin cargos por hora ni sorpresas cada vez que presentamos escritos, exigimos pruebas en Descubrimiento o negociamos con el abogado contrario (con opción de pago único, plan del despacho a 3 meses o pagos mensuales con LawPay Pay Later).\n\nA diferencia de abogados que cobran por hora y ganan más entre más se alarga el pleito, nuestra tarifa fija le da certeza total de costos mientras peleamos estratégicamente para bloquear un fallo por rebeldía y buscar el mejor acuerdo o resultado posible.\n\n¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?`;
+    const afsFeePhrase = afsFeeEst ? `de $${afsFeeEst.toLocaleString('en-US')}` : 'según el monto';
+    return `Cobramos una tarifa fija única ${afsFeePhrase} sin cargos por hora, cubriendo su Respuesta judicial, Descubrimiento y negociaciones (pago único, plan a 3 meses o LawPay Pay Later).\n\nA diferencia de abogados por hora, usted tiene certeza total de costos mientras peleamos por el mejor resultado (cada caso es diferente y no garantizamos un resultado). ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
   }
 
   if (serviceHint === 'CSD_199') {
-    return `Here is how our pricing works: it is a single flat fee of $199 for our Collection Self-Defense program, with no hourly charges or surprise bills.\n\nYou remain self-represented under this limited-scope program while our team prepares your California court response properly. Do you have any questions or concerns, or are you ready to review your summary and get started?`;
+    return `It is a single $199 flat fee with zero hourly charges. You remain self-represented while our team prepares your California court response. Ready to review your summary, or have any questions?`;
   }
   if (serviceHint === 'CSD_COE_299') {
-    return `Here is how our pricing works: it is a single flat fee of $299 for our Claim of Exemption paperwork service, with no hourly charges or surprise bills.\n\nYou remain self-represented and attorney hearing appearance is not included. Do you have any questions or concerns, or are you ready to review your summary and get started?`;
+    return `It is a single $299 flat fee with zero hourly charges. You remain self-represented and attorney hearing appearance is not included. Ready to review your summary, or have any questions?`;
   }
   if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
     const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
     const flatFeePhrase = flatFeeEst ? `of $${flatFeeEst.toLocaleString('en-US')}` : 'based on your balance';
     if (amt === 25000) {
-      return `Here is how our pricing works and why our payment structure puts us on the exact same side of the table as you: first, you pay one clear upfront flat fee ${flatFeePhrase} to cover our attorneys stepping in and doing the legal work, with zero hourly billing (and you can pay upfront, split it over 2 biweekly payments, or use monthly Pay Later options on LawPay).\n\nSecond, we charge a Savings Bonus strictly on the real dollars we knock off your balance (our team will confirm the exact bonus rate at $25,000, since it is 15% below $25,000 and 9% above $25,000), never on the full debt or what you end up paying. That means we are directly incentivized to fight hard and save you as much money as possible, and if we do not save you real money, we do not earn a bonus at all.\n\nDo you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
+      return `You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed by our team at $25,000).\n\nIf we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
     }
     const isOver25k = amt > 25000;
     const pct = isOver25k ? 9 : 15;
     const exampleText = isOver25k
-      ? 'For example (without guaranteeing any specific result), if we negotiate a $40,000 balance down to $20,000, we saved you $20,000, so the 9% Savings Bonus is $1,800 and you keep the other 91% ($18,200) of those savings.'
-      : 'For example (without guaranteeing any specific result), if we negotiate a $20,000 balance down to $10,000, we saved you $10,000, so the 15% Savings Bonus is $1,500 and you keep the other 85% ($8,500) of those savings.';
-    return `Here is how our pricing works and why we are directly incentivized to save you as much money as possible: first, we charge one affordable flat fee ${flatFeePhrase} to cover our attorneys stepping in, auditing the record, and negotiating for you, with zero hourly billing or surprise invoices (available upfront, in 2 biweekly payments, or monthly through LawPay Pay Later).\n\nSecond, we charge a ${pct}% Savings Bonus strictly on the dollars we actually save you (original balance minus final settlement), never on the full balance. ${exampleText} That puts us on the exact same team: the more money we save you, the better we do, and if we do not save you money, we do not earn a bonus at all.\n\nDo you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
+      ? 'Example (illustrative, never guaranteed): $40,000 settled for $20,000 = $20,000 saved -> $1,800 bonus (you keep 91%, or $18,200).'
+      : 'Example (illustrative, never guaranteed): $20,000 settled for $10,000 = $10,000 saved -> $1,500 bonus (you keep 85%, or $8,500).';
+    return `You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you, never on the full balance.\n\n${exampleText} If we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
   }
   const isBiz = serviceHint === 'BIZ_AFS';
   const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
-  const afsFeePhrase = afsFeeEst ? `of $${afsFeeEst.toLocaleString('en-US')}` : 'based on the amount claimed';
-  return `Here is how our flat fee works: you pay one clear upfront flat fee ${afsFeePhrase} with zero hourly billing, so you never get hit with surprise bills every time you call your attorney, we file your court Answer, demand proof through Discovery, or negotiate with opposing counsel (and you can pay upfront, use our 3-month payment plan, or choose monthly Pay Later options on LawPay).\n\nUnlike hourly defense lawyers who make more money the longer your lawsuit drags out, our flat fee keeps our attorneys focused on fighting for leverage and getting you the lowest possible settlement or dismissal (every case is different and we never guarantee an outcome).\n\nDo you have any questions or concerns, or are you ready to see your exact flat-fee quote?`;
+  const afsFeePhrase = afsFeeEst ? `of $${afsFeeEst.toLocaleString('en-US')}` : 'based on the balance';
+  return `You pay one clear flat fee ${afsFeePhrase} with zero hourly billing, covering your court Answer, Discovery, and negotiations (upfront, 3-month plan, or monthly via LawPay Pay Later).\n\nUnlike hourly lawyers who bill more the longer a case drags on, our flat fee keeps us focused on leverage and saving you money (every case is different and no outcome is guaranteed). Ready to see your exact quote, or have any questions?`;
 }
 
 function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
@@ -1638,45 +1638,45 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
 
   if (isEs) {
     if (action.includes('wage garnishment')) {
-      return 'Podemos ayudarle con eso. Ver que le descuentan dinero directamente de su cheque es una situación muy difícil, y las personas que contactan a nuestro equipo suelen sentir ese golpe en cada pago. Respire profundo: hay una salida clara y no tiene que enfrentar esto solo, nuestros abogados en California manejan embargos de salario todos los días con un plan concreto para proteger su ingreso.\n\nActuar con decisión ahora le da las mejores opciones, así que comparta con total confianza lo que está pasando (o suba una foto de sus papeles si los tiene) mientras le hago unas preguntas rápidas. ¿Le parece bien?';
+      return 'Podemos ayudarle con eso. Hay una salida clara y nuestros abogados en California manejan embargos de salario todos los días para proteger su ingreso.\n\nComparta lo que pueda (o suba una foto de su aviso) y le haré unas preguntas rápidas. ¿Le parece bien?';
     }
     if (action.includes('bank levy')) {
-      return 'Podemos ayudarle con eso. Que le congelen o tomen dinero de su cuenta bancaria es una situación urgente y de mucha presión. Respire tranquilo: hay opciones reales y usted está en buenas manos, nuestros abogados en California manejan embargos bancarios todos los días y saben cómo actuar rápido para defender sus cuentas.\n\nCuénteme con total confianza lo que ocurrió (o suba una foto de su aviso si lo tiene) y con unas preguntas rápidas veremos su mejor camino. ¿Le parece bien?';
+      return 'Podemos ayudarle con eso. Una cuenta congelada es urgente, y nuestros abogados en California manejan embargos bancarios todos los días para proteger sus fondos.\n\nComparta lo ocurrido (o suba una foto de su aviso) y con unas preguntas rápidas veremos su mejor camino. ¿Le parece bien?';
     }
     if (action.includes('lien')) {
-      return 'Podemos ayudarle con eso. Descubrir un gravamen judicial en su casa o propiedad es un obstáculo muy frustrante, especialmente cuando frena sus planes. Hay una solución clara y no tiene que cargarlo solo: nuestros abogados en California trabajan todos los días para negociar y liberar gravámenes judiciales y proteger su patrimonio.\n\nComparta con toda confianza lo que está sucediendo y con unas preguntas rápidas veremos exactamente cómo avanzar. ¿Le parece bien?';
+      return 'Podemos ayudarle con eso. Nuestros abogados en California negocian y liberan gravámenes de propiedad todos los días para proteger su patrimonio.\n\nLe haré unas preguntas rápidas para trazar un plan. ¿Le parece bien?';
     }
     if (action.includes('vacate')) {
-      return 'Podemos ayudarle con eso. Enterarse de una sentencia judicial por una demanda de la que nunca le avisaron es sumamente frustrante, pero tomó el paso correcto al actuar hoy. Nuestros abogados en California revisan a fondo cómo se entregaron los papeles para ver si podemos impugnar esa sentencia mediante una Moción para Anular.\n\nEntre más pronto actuemos, mejor podremos protegerlo; comparta con confianza lo que sabe y le haré unas preguntas rápidas para que nuestro equipo lo revise. ¿Le parece bien?';
+      return 'Podemos ayudarle con eso. Nuestros abogados en California revisan cómo se entregaron los papeles para ver si podemos impugnar la sentencia con una Moción para Anular.\n\nComparta lo que sabe (o suba su aviso) y le haré unas preguntas rápidas. ¿Le parece bien?';
     }
     if (action.includes('business debt')) {
-      return 'Podemos ayudarle con eso. Qué bueno que dio este paso antes de que presenten una demanda, actuar con decisión ahora le da una ventaja enorme. Nuestros abogados de defensa comercial en California negocian directamente con acreedores y prestamistas para proteger el flujo de efectivo de su empresa y buscar un acuerdo favorable antes de escalar a la corte.\n\nComparta con total confianza la situación de su negocio y con unas preguntas rápidas veremos cómo intervenir. ¿Le parece bien?';
+      return 'Podemos ayudarle con eso. Actuar antes de una demanda le da ventaja, y nuestros abogados negocian directamente con acreedores comerciales para proteger su flujo de efectivo.\n\nLe haré unas preguntas rápidas para ver cómo intervenir. ¿Le parece bien?';
     }
     if (action.includes('collection phone calls') || action.includes('letters')) {
-      return 'Recibir llamadas y cartas de cobro sin parar agota a cualquiera, y dar este paso hoy es la mejor forma de retomar el control.\n\nCuénteme con toda confianza qué está pasando en California con unas preguntas rápidas para decirle de inmediato si nuestros abogados pueden ayudarle o indicarle la mejor dirección. ¿Le parece bien?';
+      return 'Veamos de inmediato si nuestros abogados en California pueden ayudarle. Le haré unas preguntas rápidas para indicarle el mejor camino. ¿Le parece bien?';
     }
-    return 'Podemos ayudarle con eso. Enterarse de que lo están demandando por una deuda es una situación pesada, y la mayoría de las personas que contactan a nuestro equipo sienten esa presión de inmediato. Respire profundo: hay un camino claro hacia adelante y usted no tiene que enfrentar esto solo. Actuar con rapidez desde el inicio les da a nuestros abogados en California la mayor fuerza para responder a tiempo ante la corte y protegerlo de un fallo por rebeldía.\n\nComparta con total confianza lo que le preocupa (o suba una foto de sus papeles si ya los tiene) y le haré unas preguntas rápidas para trazar su mejor opción. ¿Le parece bien?';
+    return 'Podemos ayudarle con eso. Hay un camino claro y actuar rápido les da a nuestros abogados en California la mayor fuerza para responder a tiempo y bloquear un fallo por rebeldía.\n\nComparta lo que guste (o suba una foto de sus papeles si los tiene) y le haré unas preguntas rápidas. ¿Le parece bien?';
   }
 
   if (action.includes('wage garnishment')) {
-    return "We can help with that. Seeing money taken straight out of your paycheck is a tough situation, and people who call our team tell us how heavy that hit is every pay period. Take a deep breath: there is a clear path forward and you do not have to carry this alone. Our California attorneys handle wage garnishments every day with a focused plan to protect your income.\n\nTaking decisive action now gives us the strongest options. Feel free to share whatever you are comfortable with (or snap a photo of your papers anytime), and let me ask a few quick questions so we can map out your next step. Sound good?";
+    return "We can help with that. There is a clear path forward, and our California attorneys handle wage garnishments every day to protect your income.\n\nShare what you can (or snap a photo of your notice), and I'll ask a few quick questions to get started. Sound good?";
   }
   if (action.includes('bank levy')) {
-    return "We can help with that. Having your bank account frozen or levied is an urgent, high-stress situation. Take a breath: you have real options and you are in capable hands. Our California attorneys handle bank levies every day and know how to move quickly to review the judgment and protect your accounts.\n\nFeel free to share what happened (or upload a photo of your notice anytime), and a few quick questions will show us the fastest way to help. Sound good?";
+    return "We can help with that. A frozen bank account is urgent, and our California attorneys handle bank levies every day to protect your accounts.\n\nShare what happened (or upload a photo of your notice), and I'll ask a few quick questions to find the fastest path forward. Sound good?";
   }
   if (action.includes('lien')) {
-    return "We can help with that. Discovering a judgment lien on your home or property is a frustrating roadblock, especially when it holds up a sale or refinance. Take heart: there is a clear path through this, and our California attorneys work every day to negotiate and clear property liens so you can protect your equity and move forward.\n\nFeel free to share whatever details you have, and let me ask a few quick questions so we can put a solid plan together. Sound good?";
+    return "We can help with that. Our California attorneys negotiate and clear property liens every day to protect your equity.\n\nI'll ask a few quick questions so we can put a plan together. Sound good?";
   }
   if (action.includes('vacate')) {
-    return "We can help with that. Finding out about a court judgment from a lawsuit you never even knew existed is deeply frustrating, and you made the right call by acting on it today. Our California attorneys look closely at how those legal papers were supposed to be delivered to see if we can challenge the default judgment with a Motion to Vacate.\n\nMoving decisively gives our team the best shot to protect you. Feel free to share what you know (or upload any notice you received), and let me ask a few quick questions so an attorney can take a close look. Sound good?";
+    return "We can help with that. Our California attorneys check how those papers were delivered to see if we can challenge the default judgment with a Motion to Vacate.\n\nShare what you know (or upload any notice), and I'll ask a few quick questions for an attorney review. Sound good?";
   }
   if (action.includes('business debt')) {
-    return "We can help with that. You made a smart, decisive move reaching out before a lawsuit is filed, that puts you in a much stronger position. Our California business debt attorneys step in with confidence to negotiate directly with commercial lenders, business cards, and vendors to protect your cash flow before things escalate to court.\n\nFeel free to share what is going on with the account, and let me ask a few quick questions to see how we can step in for you. Sound good?";
+    return "We can help with that. Reaching out before a lawsuit is filed puts you in a stronger position, and our California attorneys negotiate directly with commercial creditors to protect your cash flow.\n\nI'll ask a few quick questions to see how we can step in. Sound good?";
   }
   if (action.includes('collection phone calls') || action.includes('letters')) {
-    return "Nonstop collection calls and letters wear on anyone, and taking action today is the best way to get your peace of mind back.\n\nFeel free to share what is going on in California, and let me ask a few quick questions so I can tell you right away if our attorneys can help directly or point you in the right direction. Sound good?";
+    return "Let's check right away if our California attorneys can help. I'll ask a few quick questions and point you in the right direction. Sound good?";
   }
-  return "We can help with that. Finding out you're being sued over a debt is a heavy situation, and most people who reach out to our team feel that weight right away. Take a deep breath: there is real hope here, there is a clear path forward, and you do not have to face this alone. Acting decisively early on gives our California attorneys the strongest leverage to respond to the court on time and protect you from a default judgment.\n\nFeel free to share as much as you are comfortable with (or snap a photo of any court papers if you have them), and I will walk you through a few quick questions so we can move fast. Sound good?";
+  return "We can help with that. There is real hope here and a clear path forward, and acting early gives our California attorneys the strongest leverage to respond on time and block a default judgment.\n\nShare whatever you're comfortable with (or snap a photo of your papers anytime), and I'll ask a few quick questions to get started. Sound good?";
 }
 
 function isDeclineOrSkipMessage(msg: string): boolean {
@@ -2409,7 +2409,7 @@ export async function runHybridSignupChat(
     `- NEVER invent fees, deadlines, or installment totals. Never quote a fee for Motion to Vacate (M2V/M2VR), because attorney screening is mandatory first. Never mention a Savings Bonus on AFS, Business AFS, CSD, COE, or M2V (Savings Bonus applies ONLY to ANJS and ANDS).`,
     `- NEVER use em-dashes or en-dashes. Use normal commas, periods, and question marks.`,
     `- Be transparent if asked whether you are AI or an attorney: confirm you are The Fullman Firm's AI virtual intake assistant, and once retained a licensed California attorney handles their case.`,
-    `- Keep normal intake replies crisp (1 to 2 short sentences), objection/Q&A replies focused (2 to 3 short sentences), and Sales Script Step 6 (Problem & Solution + Authority Moment) / Step 7 (Fee Structure & Value Framing) clear and consultative (3 to 4 crisp sentences), always ending with STRICTLY ONE question when still guiding the conversation. Whenever a reply has more than 2 sentences, separate it into short, scannable paragraphs using blank lines (\\n\\n) so it never looks like a wall of text.`,
+    `- BREVITY FIRST: Keep EVERY reply short, warm, and easy to scan on mobile. Normal intake replies: 1 to 2 short sentences max (~20-45 words). Objection/Q&A replies: 2 to 3 crisp sentences max (~35-70 words), split into 2 short paragraphs with a blank line (\\n\\n) whenever longer than 2 sentences, ending with STRICTLY ONE short question. Never ramble or repeat facts already stated.`,
     ``,
     ragBlock,
     ``,
