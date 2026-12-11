@@ -30,6 +30,7 @@ export type ConversationStage =
   | 'issue'
   | 'permission'
   | 'california'
+  | 'askName'
   | 'debtType'
   | 'amount'
   | 'creditor'
@@ -38,6 +39,8 @@ export type ConversationStage =
   | 'solutionPitch'
   | 'painPoints'
   | 'feeFraming'
+  | 'askPhone'
+  | 'askEmail'
   | 'contactInfo'
   | 'readyForQuote'
   | 'outsideCalifornia'
@@ -247,7 +250,8 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   const hasDetails = Boolean(intake.additionalInfo && intake.additionalInfo.trim().length >= 4);
   const servedBucket = inferServedDaysBucket(intake.additionalInfo, intake.servedDaysBucket);
   const priorNotice = inferPriorNotice(intake.additionalInfo, intake.priorNotice);
-  const hasName = Boolean(intake.firstName && intake.lastName);
+  const hasFirstName = Boolean(intake.firstName && intake.firstName.trim().length >= 1);
+  const hasName = hasFirstName;
   const hasPhone = Boolean(intake.phone && isValidPhone(intake.phone));
   const hasEmail = Boolean(intake.email && isValidEmail(intake.email));
   const hasContact = hasName && hasPhone && hasEmail;
@@ -270,10 +274,15 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
 
   // Mandatory California eligibility gate: client must be in California or the debt/case must originate in California
   const hasLaterProgress = Boolean(
-    hasCreditor || hasDetails || intake.firmIntroShown || intake.solutionExplained || intake.painPoint || intake.feeExplained || hasContact
+    hasFirstName || hasCreditor || hasDetails || intake.firmIntroShown || intake.solutionExplained || intake.painPoint || intake.feeExplained || hasContact
   );
   if (!intake.californiaConfirmed && !hasLaterProgress) {
     return 'california';
+  }
+
+  // Ask their name early in the chat so we can talk with them personally throughout
+  if (!hasFirstName && !hasContact) {
+    return 'askName';
   }
 
   // Branch A: Pre-litigation (no lawsuit or judgment yet) -> ask personal vs business FIRST per §3.4
@@ -296,7 +305,8 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
-    if (!hasContact) return 'contactInfo';
+    if (!hasPhone) return 'askPhone';
+    if (!hasEmail) return 'askEmail';
     return 'readyForQuote';
   }
 
@@ -310,14 +320,17 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       if (servedBucket === 'over_30') return 'declinedCsdLate';
       if (servedBucket === 'exact_30') {
         if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
-        return hasContact ? 'staffReviewCsdBoundary' : 'contactInfo';
+        if (!hasPhone) return 'askPhone';
+        if (!hasEmail) return 'askEmail';
+        return 'staffReviewCsdBoundary';
       }
       if (!hasCreditor) return 'creditor';
       if (!intake.debtType) return 'debtType';
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
       if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
-      if (!hasContact) return 'contactInfo';
+      if (!hasPhone) return 'askPhone';
+      if (!hasEmail) return 'askEmail';
       return 'readyForQuote';
     }
 
@@ -328,7 +341,8 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
     if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
     if (!intake.feeExplained && !hasContact) return 'feeFraming';
-    if (!hasContact) return 'contactInfo';
+    if (!hasPhone) return 'askPhone';
+    if (!hasEmail) return 'askEmail';
     return 'readyForQuote';
   }
 
@@ -337,10 +351,11 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   if (!hasCreditor) return 'creditor';
   if (!hasDetails && priorNotice === 'unknown') return 'papers';
 
-  // If no prior notice or explicit Motion to Vacate -> walk straight through creditor experience & M2V process, then collect contact for mandatory Attorney Review (NO fee framing!)
+  // If no prior notice or explicit Motion to Vacate -> walk straight through creditor experience & M2V process, then collect phone & email in chat for mandatory Attorney Review (NO fee framing!)
   if (action.toLowerCase().includes('vacate') || priorNotice === 'no') {
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
-    if (!hasContact) return 'contactInfo';
+    if (!hasPhone) return 'askPhone';
+    if (!hasEmail) return 'askEmail';
     return 'attorneyReviewM2v';
   }
 
@@ -351,19 +366,23 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
       if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
       if (!intake.feeExplained && !hasContact) return 'feeFraming';
-      if (!hasContact) return 'contactInfo';
+      if (!hasPhone) return 'askPhone';
+      if (!hasEmail) return 'askEmail';
       return 'readyForQuote';
     }
     // Under-$7,000 property lien or other judgment -> Collection Self-Defense low-balance review
     if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
-    return hasContact ? 'staffReviewCsdBoundary' : 'contactInfo';
+    if (!hasPhone) return 'askPhone';
+    if (!hasEmail) return 'askEmail';
+    return 'staffReviewCsdBoundary';
   }
 
   if (!intake.debtType) return 'debtType';
   if (!intake.solutionExplained && !hasContact) return 'solutionPitch';
   if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
   if (!intake.feeExplained && !hasContact) return 'feeFraming';
-  if (!hasContact) return 'contactInfo';
+  if (!hasPhone) return 'askPhone';
+  if (!hasEmail) return 'askEmail';
   return 'readyForQuote';
 }
 
@@ -1255,20 +1274,31 @@ function extractDeterministicFields(
     }
   }
 
-  // 12. Full name extraction on contactInfo
-  if (currentStage === 'contactInfo' && (!intake.firstName || !intake.lastName)) {
+  // 12. Conversational name extraction on askName (accepts first name OR first + last name) and contactInfo
+  if ((currentStage === 'askName' || currentStage === 'contactInfo') && (!intake.firstName || !intake.lastName)) {
     const withoutEmailPhone = trimmed
       .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]{2,}\b/g, ' ')
       .replace(/(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, ' ')
-      .replace(/^(hi|hello|hey|hola|sure|yes|ok|okay)[,!.\s]*/i, '')
-      .replace(/^(my name is|i am|i'm|im|this is|name:?|me llamo|soy)\s+/i, '')
+      .replace(/^(hi|hello|hey|hola|sure|yes|ok|okay|thanks|thank you)[,!.\s]*/i, '')
+      .replace(/^(my name is|i am|i'm|im|this is|call me|it's|its|name:?|me llamo|mi nombre es|soy)\s+/i, '')
       .replace(/\b(phone|email|number|cell|call me at|reach me at|my|is|and)\b/gi, ',')
       .split(/[,.;!?]/)[0]
       .trim();
-    const parts = withoutEmailPhone.split(/\s+/).filter((p) => /^[a-zA-ZÀ-ÿ'-]{2,30}$/.test(p));
-    if (parts.length >= 2 && parts.length <= 4) {
-      out.firstName = parts[0];
-      out.lastName = parts.slice(1).join(' ');
+    const parts = withoutEmailPhone
+      .split(/\s+/)
+      .filter((p) => /^[a-zA-ZÀ-ÿ'-]{2,30}$/.test(p))
+      .map((p) => p.charAt(0).toUpperCase() + p.slice(1));
+    const isNonName =
+      trimmed.includes('?') ||
+      looksLikePricingOrProcessQuestion ||
+      /^(yes|no|nope|nah|why|skip|none|nothing|not sure|si|sí|no gracias)$/i.test(withoutEmailPhone);
+    if (!isNonName) {
+      if (parts.length >= 2 && parts.length <= 4) {
+        out.firstName = parts[0];
+        out.lastName = parts.slice(1).join(' ');
+      } else if (currentStage === 'askName' && parts.length === 1 && !intake.firstName) {
+        out.firstName = parts[0];
+      }
     }
   }
 
@@ -1608,6 +1638,7 @@ function buildFirmIntroText(intake: SignupIntake, locale: Locale): string {
 
 function buildCreditorExperienceLead(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
+  const fn = intake.firstName?.trim() ? `, ${intake.firstName.trim()}` : '';
   const rawCreditor = (intake.creditor || '').trim();
   const hasNamedCreditor = Boolean(rawCreditor && rawCreditor !== "Don't know");
   const isDebtBuyer = hasNamedCreditor && isDebtBuyerCreditor(rawCreditor);
@@ -1616,33 +1647,33 @@ function buildCreditorExperienceLead(intake: SignupIntake, locale: Locale): stri
 
   if (isEs) {
     if (isDebtBuyer) {
-      return `Buenas noticias: parece que podemos ayudarle. Hemos enfrentado a ${rawCreditor} muchas veces en California y conocemos su estrategia y dónde buscar fallas en sus papeles.`;
+      return `Buenas noticias${fn}: parece que podemos ayudarle. Hemos enfrentado a ${rawCreditor} muchas veces en California y conocemos su estrategia y dónde buscar fallas en sus papeles.`;
     }
     if (isLawFirm) {
-      return `Buenas noticias: parece que podemos ayudarle. Nuestros abogados han litigado muchas veces contra ${rawCreditor} en California y conocen cómo negocian y litigan.`;
+      return `Buenas noticias${fn}: parece que podemos ayudarle. Nuestros abogados han litigado muchas veces contra ${rawCreditor} en California y conocen cómo negocian y litigan.`;
     }
     if (isMajorBank) {
-      return `Buenas noticias: parece que podemos ayudarle. Hemos manejado muchos casos en California contra ${rawCreditor} y sus despachos de cobro.`;
+      return `Buenas noticias${fn}: parece que podemos ayudarle. Hemos manejado muchos casos en California contra ${rawCreditor} y sus despachos de cobro.`;
     }
     if (hasNamedCreditor) {
-      return `Buenas noticias: parece que podemos ayudarle. Nuestros abogados defienden casos contra acreedores como ${rawCreditor} en California todos los días.`;
+      return `Buenas noticias${fn}: parece que podemos ayudarle. Nuestros abogados defienden casos contra acreedores como ${rawCreditor} en California todos los días.`;
     }
-    return `Buenas noticias: parece que podemos ayudarle. Aunque aún no tenga el nombre exacto, nuestros abogados pueden revisar su expediente en California.`;
+    return `Buenas noticias${fn}: parece que podemos ayudarle. Aunque aún no tenga el nombre exacto, nuestros abogados pueden revisar su expediente en California.`;
   }
 
   if (isDebtBuyer) {
-    return `Good news: it looks like you qualify. We have fought ${rawCreditor} across California courts many times and know their playbook and where to spot gaps in their paperwork.`;
+    return `Good news${fn}: it looks like you qualify. We have fought ${rawCreditor} across California courts many times and know their playbook and where to spot gaps in their paperwork.`;
   }
   if (isLawFirm) {
-    return `Good news: it looks like you qualify. Our attorneys have gone up against ${rawCreditor} in California courts many times and know how they litigate and settle.`;
+    return `Good news${fn}: it looks like you qualify. Our attorneys have gone up against ${rawCreditor} in California courts many times and know how they litigate and settle.`;
   }
   if (isMajorBank) {
-    return `Good news: it looks like you qualify. We have handled many California cases against ${rawCreditor} and their collection firms.`;
+    return `Good news${fn}: it looks like you qualify. We have handled many California cases against ${rawCreditor} and their collection firms.`;
   }
   if (hasNamedCreditor) {
-    return `Good news: it looks like you qualify. Our California attorneys handle cases against creditors like ${rawCreditor} every day.`;
+    return `Good news${fn}: it looks like you qualify. Our California attorneys handle cases against creditors like ${rawCreditor} every day.`;
   }
-  return `Good news: it looks like you qualify. Even without the exact company name yet, our California attorneys can look up the court record.`;
+  return `Good news${fn}: it looks like you qualify. Even without the exact company name yet, our California attorneys can look up the court record.`;
 }
 
 function buildSolutionPitchText(intake: SignupIntake, locale: Locale): string {
@@ -1819,6 +1850,10 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
       return isEs
         ? '¿Se encuentra usted en California, o esta deuda o demanda se originó en California?'
         : 'Are you in California, or did this debt or lawsuit originate in California?';
+    case 'askName':
+      return isEs
+        ? '¿Cuál es su nombre para saber con quién hablo?'
+        : "What's your name so I know who I'm speaking with?";
     case 'amount':
       return isJudgmentAction(intake.debtCollectorAction || '')
         ? isEs
@@ -1849,6 +1884,14 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
       return isEs
         ? 'Vamos a inscribirle, ¿o tiene alguna pregunta?'
         : "Let's get you signed up, or do you have any questions?";
+    case 'askPhone':
+      return isEs
+        ? '¿Cuál es el mejor número de teléfono para enviarle su acuerdo?'
+        : "What's the best phone number to text your agreement?";
+    case 'askEmail':
+      return isEs
+        ? '¿Cuál es el mejor correo electrónico para enviarle su acuerdo?'
+        : "What's the best email address to send your agreement?";
     default:
       return '';
   }
@@ -2196,6 +2239,8 @@ function deterministicFallbackReply(
     if (qaReply) return qaReply;
   }
 
+  const fn = intake.firstName?.trim() ? `, ${intake.firstName.trim()}` : '';
+
   if (isEs) {
     switch (stage) {
       case 'issue':
@@ -2204,20 +2249,27 @@ function deterministicFallbackReply(
         return buildOrganicPermissionReply(intake, 'es');
       case 'california':
         if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-          return `Lamento que esté lidiando con este asunto de $${Math.round(intake.debtAmount).toLocaleString('en-US')}. Primera pregunta rápida para confirmar que podemos ayudarle: ¿se encuentra usted en California, o esta deuda o demanda se originó en California?`;
+          return `Podemos revisar su caso de $${Math.round(intake.debtAmount).toLocaleString('en-US')}. Primera pregunta rápida: ¿se encuentra usted en California, o esta deuda o demanda se originó en California?`;
         }
         return 'Primera pregunta rápida para confirmar que podemos ayudarle: ¿se encuentra usted en California, o esta deuda o demanda se originó en California?';
+      case 'askName':
+        return 'Excelente. ¿Cuál es su nombre para saber con quién hablo?';
       case 'debtType':
-        return 'Con gusto reviso si podemos ayudarle. ¿Esta deuda es personal o de un negocio?';
+        return `Con gusto reviso cómo ayudarle${fn}. ¿Esta deuda es personal o de un negocio?`;
       case 'amount':
+        if (stageBefore === 'askName' && intake.firstName?.trim()) {
+          return isJudgmentAction(intake.debtCollectorAction || '')
+            ? `Mucho gusto${fn}. ¿Más o menos cuál es el monto total de la sentencia?`
+            : `Mucho gusto${fn}. ¿Más o menos cuánto dicen que usted debe?`;
+        }
         return isJudgmentAction(intake.debtCollectorAction || '')
-          ? 'Perfecto. ¿Más o menos cuál es el monto total de la sentencia?'
-          : 'Perfecto. ¿Más o menos cuánto dicen que usted debe?';
+          ? `Perfecto${fn}. ¿Más o menos cuál es el monto total de la sentencia?`
+          : `Perfecto${fn}. ¿Más o menos cuánto dicen que usted debe?`;
       case 'creditor':
         if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
           return `Lamento que esté lidiando con una deuda de $${Math.round(intake.debtAmount).toLocaleString('en-US')}, llegó al lugar indicado y nuestros abogados en California manejan esto todos los días. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
         }
-        return `Gracias por ese dato. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
+        return `Gracias${fn}. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
       case 'papers':
         if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
           const amtText = `$${Math.round(intake.debtAmount).toLocaleString('en-US')}`;
@@ -2227,16 +2279,33 @@ function deterministicFallbackReply(
               : 'y nuestros abogados en California defienden demandas de deudas todos los días';
           return `Lamento que lo estén demandando por ${amtText}, llegó al lugar indicado ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
         }
-        return `Entiendo. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
+        return `Entiendo${fn}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
       case 'firmIntro':
         return buildFirmIntroText(intake, 'es');
       case 'solutionPitch':
         return buildSolutionPitchText(intake, 'es');
       case 'painPoints':
-        return 'Antes de mostrarle la tarifa, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?';
+        return `Antes de mostrarle la tarifa${fn}, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?`;
       case 'feeFraming':
         return buildFeeFramingText(intake, 'es');
-      case 'declinedCsdLate':
+      case 'askPhone':
+        if (stageBefore === 'askPhone') {
+          return `¿Me podría compartir un número de teléfono de 10 dígitos (ej. 714-555-0199) para enviarle su acuerdo${fn}?`;
+        }
+        if (serviceHint === 'M2V_REVIEW' || serviceHint === 'CSD_BOUNDARY_30') {
+          return `Excelente${fn}. ¿Cuál es el mejor número de teléfono para que un abogado se comunique con usted?`;
+        }
+        return `Excelente${fn}. ¿Cuál es el mejor número de teléfono para enviarle su acuerdo?`;
+      case 'askEmail':
+        if (stageBefore === 'askEmail') {
+          return `¿Me podría compartir un correo electrónico válido (ej. correo@ejemplo.com) para enviarle su acuerdo${fn}?`;
+        }
+        return `Perfecto, gracias${fn}. ¿Y cuál es el mejor correo electrónico para enviarle su acuerdo?`;
+      case 'askPhone':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly for the best 10-digit phone number to text their agreement (or for an attorney to reach them on M2V/staff review).';
+    case 'askEmail':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Thank them briefly and ask for the best email address to send their agreement.';
+    case 'declinedCsdLate':
         return 'Como su demanda es por menos de $7,000 y los papeles se entregaron hace más de 30 días, la mejor ruta para su caso es CollectionDefense.com, nuestra opción afiliada de preparación de documentos de autoayuda para demandas menores en California. Haga clic abajo para continuar en CollectionDefense.com de inmediato, especialmente si tiene una fecha límite próxima.';
       case 'declinedPreLitPersonal':
         return 'Nos enfocamos en asuntos de deudas personales que ya están en demanda judicial o tienen una sentencia. Ofrecemos negociación previa a demanda para deudas comerciales, pero no ofrecemos liquidación independiente de deudas personales sin demanda.';
@@ -2269,20 +2338,27 @@ function deterministicFallbackReply(
       return buildOrganicPermissionReply(intake, 'en');
     case 'california':
       if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-        return `I'm sorry you're dealing with a $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue. First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?`;
+        return `We can look into your $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue. First quick check: are you in California, or did this debt or lawsuit originate in California?`;
       }
       return 'First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?';
+    case 'askName':
+      return "Great. What's your name so I know who I'm speaking with?";
     case 'debtType':
-      return 'I would be glad to see how we can help. Is this a personal debt or a business debt?';
+      return `Got it${fn}. Is this a personal debt or a business debt?`;
     case 'amount':
+      if (stageBefore === 'askName' && intake.firstName?.trim()) {
+        return isJudgmentAction(intake.debtCollectorAction || '')
+          ? `Nice to meet you${fn}. About how much is the total judgment balance?`
+          : `Nice to meet you${fn}. About how much do they say you owe?`;
+      }
       return isJudgmentAction(intake.debtCollectorAction || '')
-        ? 'Got it. About how much is the total judgment balance?'
-        : 'Got it. About how much do they say you owe?';
+        ? `Got it${fn}. About how much is the total judgment balance?`
+        : `Got it${fn}. About how much do they say you owe?`;
     case 'creditor':
       if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-        return `I'm sorry you're dealing with a $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue, take a breath though, you're in the right place and our California attorneys handle this every day. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
+        return `We can help look at your $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
       }
-      return `Got it, thanks. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
+      return `Got it${fn}. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
     case 'papers':
       if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
         const amtText = `$${Math.round(intake.debtAmount).toLocaleString('en-US')}`;
@@ -2290,17 +2366,34 @@ function deterministicFallbackReply(
           intake.debtAmount < 7000
             ? 'and for balances under $7,000 we may have an affordable option for you'
             : 'and our California attorneys defend debt lawsuits every day';
-        return `I'm sorry you're being sued for ${amtText}, take a breath though, you're in the right place ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
+        return `We can help with your ${amtText} lawsuit, ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
       }
-      return `Thanks for sharing that. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
+      return `Thanks${fn}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
     case 'firmIntro':
       return buildFirmIntroText(intake, 'en');
     case 'solutionPitch':
       return buildSolutionPitchText(intake, 'en');
     case 'painPoints':
-      return 'Before I share the fee, tell me about your pain points. Which are you most concerned about?';
+      return `Before I share the fee${fn}, tell me about your pain points. Which are you most concerned about?`;
     case 'feeFraming':
       return buildFeeFramingText(intake, 'en');
+    case 'askPhone':
+      if (stageBefore === 'askPhone') {
+        return `Could you share a 10-digit phone number (like 714-555-0199) so we can text your agreement${fn}?`;
+      }
+      if (serviceHint === 'M2V_REVIEW' || serviceHint === 'CSD_BOUNDARY_30') {
+        return `Awesome${fn}. What's the best phone number for an attorney to reach you?`;
+      }
+      return `Awesome${fn}. What's the best phone number to text your agreement?`;
+    case 'askEmail':
+      if (stageBefore === 'askEmail') {
+        return `Could you share a valid email address (like you@example.com) so we can send your agreement${fn}?`;
+      }
+      return `Got it, thanks${fn}. And what's the best email address to send your agreement?`;
+    case 'askPhone':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly for the best 10-digit phone number to text their agreement (or for an attorney to reach them on M2V/staff review).';
+    case 'askEmail':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Thank them briefly and ask for the best email address to send their agreement.';
     case 'declinedCsdLate':
       return 'Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline.';
     case 'declinedPreLitPersonal':
@@ -2353,6 +2446,8 @@ function stageInstructionForPrompt(
       return `NEXT GOAL (SALES SCRIPT STEP 3 - REASSURANCE & PERMISSION TO QUALIFY, ONE QUESTION ONLY): Do NOT ask for the dollar amount or creditor yet! Speak like a warm, real human (NEVER use generic boilerplate like "helps people with exactly these kinds of issues"): speak specifically to the exact situation they selected (${intake.debtCollectorAction}) and how our California attorneys help with THAT exact problem (follow this tailored tone and substance: "${buildOrganicPermissionReply(intake, locale)}"), let them know you will ask a few quick questions to see how we can help, and end with ONE natural check-in like "Sound good?"`;
     case 'california':
       return 'NEXT GOAL (MANDATORY CALIFORNIA CHECK, ONE QUESTION ONLY): Ask ONLY: "First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?" (We can only work with clients who are in California or whose debt/lawsuit originated in California.)';
+    case 'askName':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly for their name so you can address them personally: "Great. What\'s your name so I know who I\'m speaking with?"';
     case 'debtType':
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Is this a personal debt or a business debt?" (Remember: pre-litigation business debt qualifies for ANDS; pre-litigation personal debt is outside scope).';
     case 'amount':
@@ -2398,6 +2493,10 @@ function stageInstructionForPrompt(
       const feeGuide = buildFeeFramingText(intake, locale);
       return `NEXT GOAL (DIRECT FEE & SIGN-UP CLOSE, ONE QUESTION ONLY): Do NOT use the word "quote"! Speak directly: we can do this for you and it costs this much, let's get you signed up. Follow this exact compliant framing in 2 crisp sentences: "${feeGuide}"`;
     }
+    case 'askPhone':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly for the best 10-digit phone number to text their agreement (or for an attorney to reach them on M2V/staff review).';
+    case 'askEmail':
+      return 'NEXT GOAL (ONE QUESTION ONLY): Thank them briefly and ask for the best email address to send their agreement.';
     case 'declinedCsdLate':
       return 'COLLECTIONDEFENSE.COM ROUTE: The lawsuit is under $7,000 and papers were delivered more than 30 days ago. Direct them warmly to CollectionDefense.com: "Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline."';
     case 'declinedPreLitPersonal':
@@ -2565,7 +2664,12 @@ export async function runHybridSignupChat(
     isDeclineOrSkipMessage(message) &&
     !looksLikeOpenQuestionOrObjection;
 
-  if (isTerminalPolicyStage || isCleanStageAdvance || isCleanPermissionDecline) {
+  const isReadyToGenerateAgreement =
+    nextStagePreview === 'readyForQuote' ||
+    nextStagePreview === 'attorneyReviewM2v' ||
+    nextStagePreview === 'staffReviewCsdBoundary';
+
+  if (isTerminalPolicyStage || isCleanStageAdvance || isCleanPermissionDecline || isReadyToGenerateAgreement) {
     const fastReply = humanizeReply(
       deterministicFallbackReply(locale, nextStagePreview, preMerged, stageBefore, message)
     );
@@ -2575,7 +2679,7 @@ export async function runHybridSignupChat(
       stage: nextStagePreview,
       nextStep: nextStagePreview === 'readyForQuote' ? 'quote' : nextStagePreview,
       serviceCodeHint: serviceHintPreview,
-      readyForQuote: nextStagePreview === 'readyForQuote',
+      readyForQuote: isReadyToGenerateAgreement,
       underMinimum: false,
       outsideCalifornia: nextStagePreview === 'outsideCalifornia',
       isDeclined: isTerminalPolicyStage,
@@ -2901,7 +3005,10 @@ export async function runHybridSignupChat(
           stage: nextStage,
           nextStep: nextStage === 'readyForQuote' ? 'quote' : nextStage,
           serviceCodeHint: serviceHint,
-          readyForQuote: nextStage === 'readyForQuote',
+          readyForQuote:
+            nextStage === 'readyForQuote' ||
+            nextStage === 'attorneyReviewM2v' ||
+            nextStage === 'staffReviewCsdBoundary',
           underMinimum: false,
           outsideCalifornia: nextStage === 'outsideCalifornia',
           isDeclined:
@@ -2928,7 +3035,10 @@ export async function runHybridSignupChat(
     stage: nextStage,
     nextStep: nextStage === 'readyForQuote' ? 'quote' : nextStage,
     serviceCodeHint: serviceHint,
-    readyForQuote: nextStage === 'readyForQuote',
+    readyForQuote:
+      nextStage === 'readyForQuote' ||
+      nextStage === 'attorneyReviewM2v' ||
+      nextStage === 'staffReviewCsdBoundary',
     underMinimum: false,
     outsideCalifornia: nextStage === 'outsideCalifornia',
     isDeclined:

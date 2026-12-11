@@ -310,7 +310,7 @@ export default {
           ? body.intake.debtAmount
           : 0;
 
-      if (!firstName || !lastName || !isValidPhone(rawPhone)) {
+      if (!firstName || !isValidPhone(rawPhone)) {
         return jsonResponse({ error: 'Valid name and 10-digit phone are required.' }, 422);
       }
 

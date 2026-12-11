@@ -2166,6 +2166,52 @@
   background: #059669;
 }
 
+/* Already-captured contact info card on the final agree panel */
+.ff-captured-contact-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+}
+
+.ff-captured-contact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #084b52;
+  margin-bottom: 8px;
+}
+
+.ff-captured-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px 14px;
+}
+
+.ff-captured-kv {
+  min-width: 0;
+}
+
+.ff-captured-k {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+.ff-captured-v {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-word;
+  margin-top: 2px;
+}
+
 /* Included Services Checklist inside Hope Qualification Card */
 .ff-bot-included-box {
   background: #ffffff;

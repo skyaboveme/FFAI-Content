@@ -676,7 +676,6 @@ export function validateCompleteIntake(raw: SignupIntake):
 
   if (!debtCollectorAction) errors.debtCollectorAction = 'Please share what is happening with your debt.';
   if (!firstName) errors.firstName = 'First name is required.';
-  if (!lastName) errors.lastName = 'Last name is required.';
   if (!isValidPhone(phone)) errors.phone = 'Please enter a valid 10-digit U.S. phone number.';
   if (!isValidEmail(email)) errors.email = 'Please enter a valid email address.';
   if (!Number.isFinite(debtAmount) || debtAmount <= 1) errors.debtAmount = 'Please enter a valid debt amount.';

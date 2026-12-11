@@ -624,7 +624,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     async function capturePartialLeadIfReady() {
       const i = state.intake;
       const phoneDigits = String(i.phone || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
-      if (!i.firstName || !i.lastName || !/^\d{10}$/.test(phoneDigits)) return;
+      if (!i.firstName || !/^\d{10}$/.test(phoneDigits)) return;
       try {
         const res = await fetch('/api/signup/partial', {
           method: 'POST',
@@ -761,6 +761,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return isEs
             ? 'Responda sí si está en California o si la deuda se originó en California...'
             : 'Reply yes if you or the debt is in California, or no if out of state...';
+        case 'askName':
+          return isEs
+            ? 'Escriba su nombre (ej. María López)...'
+            : 'Type your name (e.g. John Smith)...';
         case 'amount':
           return isEs
             ? 'Más o menos cuánto debe (ej. $12,500)...'
@@ -791,6 +795,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return isEs
             ? 'Pregunte cualquier duda o toque arriba para inscribirse...'
             : 'Ask any question, or tap above to get signed up...';
+        case 'askPhone':
+          return isEs
+            ? 'Escriba su teléfono de 10 dígitos (ej. 714-555-0199)...'
+            : 'Type your 10-digit phone (e.g. 714-555-0199)...';
+        case 'askEmail':
+          return isEs
+            ? 'Escriba su correo electrónico (ej. usted@ejemplo.com)...'
+            : 'Type your email (e.g. you@example.com)...';
         case 'contactInfo':
           return isEs
             ? 'Complete el formulario arriba o haga una pregunta...'
@@ -1678,6 +1690,29 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         return;
       }
 
+      function buildCapturedContactHtml(isEsLocal) {
+        const capName = `${state.intake.firstName || ''} ${state.intake.lastName || ''}`.trim();
+        const rawPh = String(state.intake.phone || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
+        const capPhone =
+          rawPh.length === 10
+            ? `(${rawPh.slice(0, 3)}) ${rawPh.slice(3, 6)}-${rawPh.slice(6)}`
+            : String(state.intake.phone || '').trim();
+        const capEmail = String(state.intake.email || '').trim();
+        if (!capName && !capPhone && !capEmail) return '';
+        return `
+          <div class="ff-captured-contact-card">
+            <div class="ff-captured-contact-head">
+              <span>${isEsLocal ? '✓ Sus datos registrados en el chat' : '✓ Your Info Captured from Chat'}</span>
+            </div>
+            <div class="ff-captured-contact-grid">
+              ${capName ? `<div class="ff-captured-kv"><div class="ff-captured-k">${isEsLocal ? 'Nombre' : 'Name'}</div><div class="ff-captured-v">${esc(capName)}</div></div>` : ''}
+              ${capPhone ? `<div class="ff-captured-kv"><div class="ff-captured-k">${isEsLocal ? 'Teléfono' : 'Phone'}</div><div class="ff-captured-v">${esc(capPhone)}</div></div>` : ''}
+              ${capEmail ? `<div class="ff-captured-kv"><div class="ff-captured-k">${isEsLocal ? 'Correo' : 'Email'}</div><div class="ff-captured-v">${esc(capEmail)}</div></div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
       if (state.quote && !state.quote.qualified) {
         const q = state.quote;
         const isEs = state.lang === 'es';
@@ -1685,6 +1720,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const isM2v = q.serviceCode === 'M2V_REVIEW';
         cardEl.hidden = false;
         cardEl.innerHTML = `
+          ${buildCapturedContactHtml(isEs)}
           <div class="ff-referral-card">
             <div class="ff-referral-title">${esc(
               isEs ? q.serviceLabelEs || 'Revisión de Caso' : q.serviceLabel || 'Case Review'
@@ -1834,15 +1870,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         </div>
       `;
 
+      const includedProtections =
+        q.serviceCode === 'CSD_199'
+          ? CSD_LAWSUIT_SERVICES[state.lang] || CSD_LAWSUIT_SERVICES.en
+          : q.serviceCode === 'CSD_COE_299'
+            ? CSD_COE_SERVICES[state.lang] || CSD_COE_SERVICES.en
+            : services;
+
       cardEl.innerHTML = `
         <div class="ff-quote-banner">
-          <h4>${isEs ? '¡Buenas noticias! Podemos ayudarle.' : 'Good news! We can help.'}</h4>
+          <h4>${isEs ? '¡Podemos encargarnos de esto por usted!' : 'We can do this for you.'}</h4>
           <p>${
             isEs
-              ? `Debe actuar con rapidez para proteger su salario y cuenta bancaria. Cotización #${esc(q.quoteNumber)} reservada hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
-              : `We do need to act quickly to protect your paycheck and bank account. Quote #${esc(q.quoteNumber)} is reserved through ${esc(formatExpiry(q.quoteExpiresAt))}.`
+              ? `Debe actuar con rapidez para proteger su salario y cuenta bancaria. Acuerdo #${esc(q.quoteNumber)} disponible hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
+              : `Acting early protects your paycheck and bank account. Agreement #${esc(q.quoteNumber)} is ready through ${esc(formatExpiry(q.quoteExpiresAt))}.`
           }</p>
         </div>
+
+        ${buildCapturedContactHtml(isEs)}
 
         <div class="ff-fee-cards">
           <div class="ff-fee-card ff-fee-card-highlight">
@@ -1919,6 +1964,26 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                   : 'Payment plans and LawPay Pay Later are subject to applicable terms. Retaining the firm does not automatically extend court deadlines or guarantee an outcome.'
           }
         </p>
+
+        <div class="ff-bot-included-box" style="margin-bottom:12px;">
+          <div class="ff-bot-included-title">${
+            q.isSelfRepresented
+              ? isEs
+                ? 'Qué incluye Collection Self-Defense:'
+                : "What's included in Collection Self-Defense:"
+              : isEs
+                ? 'Qué incluye su defensa legal:'
+                : "What's included in your defense:"
+          }</div>
+          <ul class="ff-bot-included-list">
+            ${includedProtections
+              .map(
+                (item) =>
+                  `<li><span class="ff-bot-included-check" aria-hidden="true">✓</span><span>${esc(item)}</span></li>`
+              )
+              .join('')}
+          </ul>
+        </div>
 
         <form class="ff-accept-box" data-accept-form>
           <p>${esc(c.acceptPrompt)}</p>
@@ -2201,10 +2266,40 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quickReplies = Array.isArray(data.quickReplies) ? data.quickReplies : [];
         state.showCreditorHelper = Boolean(data.showCreditorHelper);
 
-        // If all info is collected and we haven't generated the quote yet, go straight into
-        // the tailored human sales pitch + exact flat-fee quote card (skipping duplicate partial POST).
+        // If all info is collected (including name, phone & email captured in chat!), run the brief
+        // Scales of Justice intermission while generating the agreement and final agree panel.
         if (data.readyForQuote && !state.quote) {
           thinkingEl.remove();
+          if (!state.scalesShown) {
+            state.scalesIntermission = true;
+            render();
+            scrollCardIntoView('smooth');
+
+            const s1 = cardEl?.querySelector('[data-bot-scale-step="1"]');
+            const s2 = cardEl?.querySelector('[data-bot-scale-step="2"]');
+            const s3 = cardEl?.querySelector('[data-bot-scale-step="3"]');
+
+            await new Promise((resolve) => {
+              setTimeout(() => {
+                s1?.classList.remove('is-active');
+                s1?.classList.add('is-done');
+                const d1 = s1?.querySelector('.ff-bot-scales-dot');
+                if (d1) d1.textContent = '✓';
+                s2?.classList.add('is-active');
+              }, 700);
+              setTimeout(() => {
+                s2?.classList.remove('is-active');
+                s2?.classList.add('is-done');
+                const d2 = s2?.querySelector('.ff-bot-scales-dot');
+                if (d2) d2.textContent = '✓';
+                s3?.classList.add('is-active');
+              }, 1400);
+              setTimeout(resolve, 2000);
+            });
+
+            state.scalesIntermission = false;
+            state.scalesShown = true;
+          }
           await generateQuoteAndPitch();
           return;
         }
