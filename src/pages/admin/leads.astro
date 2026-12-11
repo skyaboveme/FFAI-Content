@@ -724,7 +724,7 @@ export const prerender = true;
         <div class="login-brand">The Fullman Firm</div>
         <h1 class="login-title">Lead &amp; LawPay Dashboard</h1>
         <p class="login-sub">
-          View everyone who filled out Hope's intake form, follow up with anyone who hasn't completed LawPay, and track
+          View everyone who filled out The Fullman Firm intake form, follow up with anyone who hasn't completed LawPay, and track
           paid sign-ups.
         </p>
         <form id="login-form">
@@ -792,7 +792,7 @@ export const prerender = true;
             <button type="button" class="tab-btn" data-filter="paid">Paid on LawPay</button>
             <button type="button" class="tab-btn" data-filter="under_min">Under $7k</button>
             <button type="button" class="tab-btn" data-filter="all">All Leads</button>
-            <button type="button" class="tab-btn" data-filter="hope_chats">Hope Chat Analytics</button>
+            <button type="button" class="tab-btn" data-filter="hope_chats">AI Chat Analytics</button>
           </div>
           <input
             type="search"
@@ -1212,7 +1212,7 @@ export const prerender = true;
         async function loadChatAnalytics(stageFilter = '') {
           if (!adminToken || !chatAnalyticsEl) return;
           chatStageFilter = stageFilter;
-          chatAnalyticsEl.innerHTML = '<div class="empty-state">Loading Hope chat analytics &amp; transcripts...</div>';
+          chatAnalyticsEl.innerHTML = '<div class="empty-state">Loading AI chat analytics &amp; transcripts...</div>';
           try {
             const qs = stageFilter ? `?stage=${encodeURIComponent(stageFilter)}` : '';
             const res = await fetch(`/api/admin/chats${qs}`, {
@@ -1261,7 +1261,7 @@ export const prerender = true;
           const funnelHtml = `
             <div class="chat-funnel-card">
               <div class="chat-funnel-header">
-                <h3 class="chat-funnel-title">Hope AI Chat Funnel &amp; Model Health</h3>
+                <h3 class="chat-funnel-title">The Fullman Firm AI Chat Funnel &amp; Model Health</h3>
                 <span class="badge ${s.geminiConfigured ? 'badge-paid' : 'badge-amber'}">
                   ${s.geminiConfigured ? 'Gemini 4 API Active' : 'Workers AI Only (Add GEMINI_API_KEY secret for Gemini 4)'}
                 </span>
@@ -1294,7 +1294,7 @@ export const prerender = true;
           if (!sessions.length) {
             chatAnalyticsEl.innerHTML =
               funnelHtml +
-              '<div class="empty-state">No Hope chat sessions recorded yet for this filter. Start a conversation on the homepage to see live transcripts and drop-off analytics here.</div>';
+              '<div class="empty-state">No AI chat sessions recorded yet for this filter. Start a conversation on the homepage to see live transcripts and drop-off analytics here.</div>';
           } else {
             const listHtml = sessions
               .map((sess) => {
@@ -1317,7 +1317,7 @@ export const prerender = true;
                                     ${t.had_document ? '<span>📎 Document Upload</span>' : ''}
                                   </div>
                                   <div class="chat-turn-user"><strong>Visitor:</strong> ${esc(t.user_message)}</div>
-                                  <div class="chat-turn-hope"><strong>Hope:</strong> ${esc(t.assistant_reply)}</div>
+                                  <div class="chat-turn-hope"><strong>The Fullman Firm:</strong> ${esc(t.assistant_reply)}</div>
                                 </div>`
                               )
                               .join('')

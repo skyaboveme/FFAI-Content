@@ -89,7 +89,7 @@ export async function callGeminiInteractionsJson(
 
   const historyLines = params.history
     .slice(-10)
-    .map((t) => `${t.role === 'assistant' ? 'Hope' : 'Visitor'}: ${t.content.slice(0, 600)}`)
+    .map((t) => `${t.role === 'assistant' ? 'The Fullman Firm' : 'Visitor'}: ${t.content.slice(0, 600)}`)
     .join('\n');
 
   const promptText = historyLines

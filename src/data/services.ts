@@ -370,7 +370,7 @@ export const FIRM_SERVICES: FirmService[] = [
       'Help clients evaluate strategic litigation defense and debt resolution as alternatives to bankruptcy.',
     ],
     feeSummary:
-      'Evaluated based on your case posture (Lawsuit Defense, Judgment Defense, or attorney review). Start a quick intake with Hope to see which service applies.',
+      'Evaluated based on your case posture (Lawsuit Defense, Judgment Defense, or attorney review). Start a quick intake with The Fullman Firm to see which service applies.',
     importantNote:
       'The Fullman Firm is a California consumer defense law firm — not a non-attorney debt settlement company or credit repair agency.',
     botAction: 'Sent me a new lawsuit (Summons)',

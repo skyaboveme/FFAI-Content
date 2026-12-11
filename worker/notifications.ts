@@ -32,7 +32,7 @@ async function sendResendEmail(
   params: { to: string; subject: string; html: string; text: string; replyTo?: string }
 ): Promise<boolean> {
   if (!env.RESEND_API_KEY) return false;
-  const from = env.EMAIL_FROM || 'Hope at The Fullman Firm <intake@fullmanfirm.ai>';
+  const from = env.EMAIL_FROM || 'The Fullman Firm <intake@fullmanfirm.ai>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -152,7 +152,7 @@ function buildClientQuoteEmail(
           : `Su cotización de defensa de The Fullman Firm (#${lead.quote_number})`;
     const intro =
       kind === 'followup_24h'
-        ? `Hola ${firstName}, soy Hope de The Fullman Firm. Solo quería verificar si tuvo alguna pregunta sobre su cotización de tarifa fija de $${total} para protegerle en su caso con ${lead.creditor}. Su cotización sigue vigente hasta el ${expiry}.`
+        ? `Hola ${firstName}, le saludamos de The Fullman Firm. Solo queríamos verificar si tuvo alguna pregunta sobre su cotización de tarifa fija de $${total} para protegerle en su caso con ${lead.creditor}. Su cotización sigue vigente hasta el ${expiry}.`
         : kind === 'accepted'
           ? `¡Gracias, ${firstName}! Registramos su aceptación digital bajo la Cotización #${lead.quote_number}. Aquí tiene su enlace directo a LawPay ($${total}, pago único o Pay Later) y su resumen en PDF.`
           : `¡Buenas noticias, ${firstName}! Aquí tiene su cotización personalizada de The Fullman Firm: tarifa fija de $${total} más un Bono por Ahorro del ${lead.savings_bonus_pct}% solo sobre lo que logremos ahorrarle.`;
@@ -169,7 +169,7 @@ function buildClientQuoteEmail(
       `Ver / Imprimir Resumen y Términos (PDF): ${summaryUrl}`,
       '',
       '¿Preguntas? Llámenos al 877-227-2872.',
-      'Hope, The Fullman Firm',
+      'The Fullman Firm',
     ].join('\n');
 
     const html = `
@@ -192,7 +192,7 @@ function buildClientQuoteEmail(
             <a href="${esc(summaryUrl)}" style="color:#084b52;font-weight:600;">Ver / Imprimir Resumen y Términos (PDF)</a>
           </p>
           <p style="font-size:13px;color:#64748b;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px;">
-            ¿Tiene preguntas? Llámenos al <strong>877-227-2872</strong>.<br/>Hope · The Fullman Firm
+            ¿Tiene preguntas? Llámenos al <strong>877-227-2872</strong>.<br/>The Fullman Firm
           </p>
         </div>
       </div>`;
@@ -208,7 +208,7 @@ function buildClientQuoteEmail(
 
   const intro =
     kind === 'followup_24h'
-      ? `Hi ${firstName}, it's Hope from The Fullman Firm. I wanted to check in and see if you had any questions about your $${total} flat-fee defense quote for ${lead.creditor}. Your quote is reserved through ${expiry}, and acting early protects your paycheck and bank account.`
+      ? `Hi ${firstName}, this is The Fullman Firm checking in to see if you had any questions about your $${total} flat-fee defense quote for ${lead.creditor}. Your quote is reserved through ${expiry}, and acting early protects your paycheck and bank account.`
       : kind === 'accepted'
         ? `Thank you, ${firstName}! We recorded your digital agreement under Quote #${lead.quote_number}. Here is your direct LawPay checkout link ($${total}, upfront or flexible Pay Later) and your printable Terms PDF.`
         : `Good news, ${firstName}! Here is your personalized defense quote from The Fullman Firm: one flat fee of $${total} plus a ${lead.savings_bonus_pct}% Savings Bonus based only on what we actually save you.`;
@@ -225,7 +225,7 @@ function buildClientQuoteEmail(
     `View / Print Quote & Terms PDF: ${summaryUrl}`,
     '',
     'Questions? Call us anytime at 877-227-2872.',
-    'Hope, The Fullman Firm',
+    'The Fullman Firm',
   ].join('\n');
 
   const html = `
@@ -248,7 +248,7 @@ function buildClientQuoteEmail(
           <a href="${esc(summaryUrl)}" style="color:#084b52;font-weight:600;">View / Print Quote &amp; Terms PDF</a>
         </p>
         <p style="font-size:13px;color:#64748b;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px;">
-          Have questions? Call our California team at <strong>877-227-2872</strong>.<br/>Hope · The Fullman Firm
+          Have questions? Call our California team at <strong>877-227-2872</strong>.<br/>The Fullman Firm
         </p>
       </div>
     </div>`;
@@ -260,14 +260,14 @@ function buildSmsText(lead: LeadRecord, kind: 'quote' | 'accepted' | 'followup_2
   const payUrl = lead.lawpay_url || '';
   if (lead.locale === 'es') {
     if (kind === 'followup_24h') {
-      return `Hola ${lead.first_name}, soy Hope de The Fullman Firm. Su cotizacion #${lead.quote_number} ($${total}, pago unico o Pay Later) sigue disponible aqui: ${payUrl} Preguntas? Llame al 877-227-2872. Responda STOP para cancelar.`;
+      return `Hola ${lead.first_name}, le escribimos de The Fullman Firm. Su cotizacion #${lead.quote_number} ($${total}, pago unico o Pay Later) sigue disponible aqui: ${payUrl} Preguntas? Llame al 877-227-2872. Responda STOP para cancelar.`;
     }
-    return `Hola ${lead.first_name}, soy Hope de The Fullman Firm. Su cotizacion #${lead.quote_number} esta lista ($${total} tarifa fija). Pague en LawPay (o elija Pay Later): ${payUrl} Responda STOP para cancelar.`;
+    return `Hola ${lead.first_name}, le escribimos de The Fullman Firm. Su cotizacion #${lead.quote_number} esta lista ($${total} tarifa fija). Pague en LawPay (o elija Pay Later): ${payUrl} Responda STOP para cancelar.`;
   }
   if (kind === 'followup_24h') {
-    return `Hi ${lead.first_name}, it's Hope at The Fullman Firm. Your quote #${lead.quote_number} ($${total}, upfront or Pay Later) is ready whenever you are: ${payUrl} Questions? Call 877-227-2872. Reply STOP to opt out.`;
+    return `Hi ${lead.first_name}, this is The Fullman Firm. Your quote #${lead.quote_number} ($${total}, upfront or Pay Later) is ready whenever you are: ${payUrl} Questions? Call 877-227-2872. Reply STOP to opt out.`;
   }
-  return `Hi ${lead.first_name}, it's Hope at The Fullman Firm! Your Quote #${lead.quote_number} is ready ($${total} flat fee, upfront or Pay Later on LawPay): ${payUrl} Reply STOP to opt out.`;
+  return `Hi ${lead.first_name}, this is The Fullman Firm! Your Quote #${lead.quote_number} is ready ($${total} flat fee, upfront or Pay Later on LawPay): ${payUrl} Reply STOP to opt out.`;
 }
 
 export async function sendQuoteNotifications(

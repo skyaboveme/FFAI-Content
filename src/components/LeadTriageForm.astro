@@ -305,7 +305,7 @@
             if (holdStatus) {
               holdStatus.hidden = false;
               holdStatus.className = 'triage-hold-status is-ok';
-              holdStatus.textContent = 'Quote held! Ready to finish now? Click "Lock In This Quote & Sign Up" above — Hope already has your answers.';
+              holdStatus.textContent = 'Quote held! Ready to finish now? Click "Lock In This Quote & Sign Up" above — The Fullman Firm already has your answers.';
             }
           })
           .catch(function () {
@@ -334,7 +334,7 @@
           : 'Who is suing you?';
 
         var intro =
-          "Hi, I'm Hope, The Fullman Firm's AI intake assistant. I already brought over your quote details" +
+          "Welcome to The Fullman Firm's AI intake assistant. I already brought over your quote details" +
           (summaryBits.length ? ' (' + summaryBits.join(', ') + ')' : '') +
           " so you won't have to repeat them. " + nextPrompt;
 
