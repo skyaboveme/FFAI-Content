@@ -190,6 +190,14 @@ const isEs = lang === 'es';
     color: #084b52;
   }
 
+  .ff-wiz-reassure {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #084b52;
+    letter-spacing: -0.01em;
+  }
+
   /* Centered Open White Question Column */
   .ff-wiz-stage {
     width: 100%;
@@ -1286,6 +1294,7 @@ const isEs = lang === 'es';
     if (state.step === 2) {
       bodyEl.innerHTML = `
         <div class="ff-wiz-step-panel">
+          <p class="ff-wiz-reassure">${isEs ? 'Podemos ayudarle con eso.' : 'We can help with that.'}</p>
           <h3 class="ff-wiz-step-h3">${
             isEs ? '¿A nombre de quién preparamos su cotización?' : 'Who should we prepare your flat-fee quote for?'
           }</h3>
