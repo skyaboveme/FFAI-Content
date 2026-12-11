@@ -92,6 +92,21 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   </header>
 
   <div class="ff-bot-body" data-ff-scroll>
+    {directStart && (
+      <div class="ff-upfront-upload" data-ff-upfront-upload>
+        <button type="button" class="ff-upfront-upload-btn" data-ff-doc-trigger>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>
+            {lang === 'es'
+              ? '¿Tiene papeles? Suba una foto de su documento, demanda o citatorio'
+              : 'Have papers? Upload a photo of your paper, lawsuit, or summons'}
+          </span>
+        </button>
+      </div>
+    )}
     <div class="ff-bot-messages" data-ff-messages></div>
     <div class="ff-inline-helpers" data-ff-helpers hidden></div>
     <div class="ff-step-card" data-ff-card hidden></div>
@@ -342,7 +357,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       resetTip: 'Start over',
       secure: 'Secure LawPay Checkout',
       welcome:
-        "Hi, welcome to The Fullman Firm's AI intake assistant. Our California attorneys review every case personally. How can our debt attorneys help you today?",
+        'Welcome to The Fullman Firm. Pick an option below, or tap the camera button to upload a photo of your paper, lawsuit, or summons.',
       underMinCallLabel: 'Call The Fullman Firm: 877-227-2872',
       acceptPrompt:
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
@@ -360,7 +375,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       resetTip: 'Reiniciar conversación',
       secure: 'Pago seguro con LawPay',
       welcome:
-        '¡Hola! Bienvenido al asistente de admisión IA de The Fullman Firm. Nuestros abogados en California revisan cada caso personalmente. ¿Cómo pueden ayudarle hoy nuestros abogados de deudas?',
+        'Bienvenido a The Fullman Firm. Elija una opción abajo o toque la cámara para subir una foto de su documento, demanda o citatorio.',
       underMinCallLabel: 'Llamar a The Fullman Firm: 877-227-2872',
       acceptPrompt:
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
@@ -2385,6 +2400,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     docBtn?.addEventListener('click', () => {
       if (state.busy) return;
       docInput?.click();
+    });
+
+    root.querySelectorAll('[data-ff-doc-trigger]').forEach((triggerBtn) => {
+      triggerBtn.addEventListener('click', () => {
+        if (state.busy) return;
+        docInput?.click();
+      });
     });
 
     docInput?.addEventListener('change', () => {

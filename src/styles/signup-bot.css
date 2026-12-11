@@ -158,6 +158,45 @@
   gap: 12px;
 }
 
+.ff-bot-direct-start[data-started="true"] .ff-upfront-upload {
+  display: none;
+}
+
+.ff-upfront-upload {
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.ff-upfront-upload-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px dashed #8cbec3;
+  background: #f2f8f8;
+  color: #084b52;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ff-upfront-upload-btn svg {
+  flex-shrink: 0;
+}
+
+.ff-upfront-upload-btn:hover {
+  background: #e6f3f4;
+  border-color: #084b52;
+  border-style: solid;
+  box-shadow: 0 4px 14px -4px rgba(8, 75, 82, 0.15);
+}
+
 .ff-bot-direct-start .ff-reply-pills {
   width: 100%;
   align-items: stretch;
