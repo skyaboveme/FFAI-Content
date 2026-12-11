@@ -648,8 +648,8 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
   if (stage === 'feeFraming') {
     return [
       {
-        label: isEs ? 'Sí, vamos a inscribirme' : "Yes, let's get signed up",
-        value: isEs ? 'Sí, vamos a inscribirme' : "Yes, let's get signed up",
+        label: isEs ? 'Sí, protéjanme' : 'Yes, protect me',
+        value: isEs ? 'Sí, protéjanme' : 'Yes, protect me',
         patch: { feeExplained: true },
       },
       {
@@ -1176,7 +1176,7 @@ function extractDeterministicFields(
       lower
     );
   const isAffirmative =
-    /\b(yes|yeah|yea|yep|yup|sure|ok|okay|alright|all right|of course|absolutely|definitely|please|cool|no problem|for sure|sounds good|makes sense|got it|understand|go ahead|let'?s (do|go|start|get started|proceed|see)|fine|great|perfect|good|ready|proceed|next|show me|see my|si|sí|claro|por supuesto|adelante|empecemos|est[aá] bien|me parece|tiene sentido|entiendo|perfecto|listo|lista|dale|bueno|va|sale|sin problema)\b/i.test(
+    /\b(yes|yeah|yea|yep|yup|sure|ok|okay|alright|all right|of course|absolutely|definitely|please|cool|no problem|for sure|sounds good|makes sense|got it|understand|go ahead|let'?s (do|go|start|get started|proceed|see)|protect me|sign me up|fine|great|perfect|good|ready|proceed|next|show me|see my|si|sí|claro|por supuesto|adelante|empecemos|est[aá] bien|me parece|tiene sentido|entiendo|perfecto|listo|lista|dale|bueno|va|sale|sin problema|prot[eé]janme)\b/i.test(
       lower
     );
   const isDeclineOrSkip = isDeclineOrSkipMessage(lower);
