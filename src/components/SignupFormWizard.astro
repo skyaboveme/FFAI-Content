@@ -1809,7 +1809,7 @@ const isEs = lang === 'es';
             <div class="ff-wiz-nav">
               <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
               <button type="submit" class="ff-btn-primary">
-                ${isEs ? 'Vamos a Inscribirme →' : "Let's Get Signed Up →"}
+                ${isEs ? 'Enviarme un Acuerdo →' : 'Send Me an Agreement →'}
               </button>
             </div>
           </form>
@@ -2260,10 +2260,10 @@ const isEs = lang === 'es';
             </div>
             <div class="ff-quote-share-row">
               <button type="button" class="ff-share-btn" data-wiz-send-quote>
-                ${isEs ? 'Enviarme Cotización' : 'Email / Text Quote'}
+                ${isEs ? 'Enviarme un Acuerdo' : 'Send Me an Agreement'}
               </button>
               <button type="button" class="ff-share-btn" data-wiz-copy-quote>
-                ${isEs ? 'Copiar Enlace' : 'Copy Quote Link'}
+                ${isEs ? 'Copiar Enlace del Acuerdo' : 'Copy Agreement Link'}
               </button>
               <a class="ff-share-btn" href="tel:+18772272872">
                 ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
@@ -2275,8 +2275,8 @@ const isEs = lang === 'es';
           <details class="ff-scope-details">
             <summary>${
               isEs
-                ? `Ver Resumen de Cotización #${esc(q.quoteNumber)} y PDF Imprimible`
-                : `View Quote #${esc(q.quoteNumber)} Summary & Printable PDF`
+                ? `Ver Acuerdo #${esc(q.quoteNumber)} y PDF Imprimible`
+                : `View Agreement #${esc(q.quoteNumber)} & Printable PDF`
             }</summary>
             <div class="ff-scope-details-body">
               <div class="ff-quote-meta">
@@ -2372,7 +2372,7 @@ const isEs = lang === 'es';
                 `<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#084b52;">` +
                 `<div style="text-align:center;padding:32px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #084b52;border-radius:14px;max-width:420px;box-shadow:0 12px 30px rgba(8,75,82,0.1);">` +
                 `<h2 style="margin:0 0 8px;font-size:20px;">Opening Secure LawPay Checkout</h2>` +
-                `<p style="margin:0;color:#475569;font-size:15px;">Pre-filling your $${esc(totalPayable)} flat-fee quote (#${esc(q.quoteNumber)})...</p>` +
+                `<p style="margin:0;color:#475569;font-size:15px;">Pre-filling your $${esc(totalPayable)} flat fee (#${esc(q.quoteNumber)})...</p>` +
                 `</div></body></html>`
             );
             lawpayWin.document.close();

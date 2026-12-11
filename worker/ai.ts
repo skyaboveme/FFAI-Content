@@ -2421,7 +2421,7 @@ function stageInstructionForPrompt(
       if (serviceHint === 'CSD_COE_299') {
         return 'NEXT GOAL (NO QUESTIONS): Write ONE short, warm transition sentence saying you are preparing their $299 Claim of Exemption paperwork summary and contact form below.';
       }
-      return 'NEXT GOAL (NO QUESTIONS): Write ONE short, warm transition sentence saying you are pulling together their California defense summary and exact flat-fee quote right now (do NOT ask any question or ask for name/email/phone, because the app will display the Scales of Justice intermission, 9 protections, and contact form below).';
+      return 'NEXT GOAL (NO QUESTIONS): Write ONE short, warm transition sentence saying we can handle this and let us get them signed up below (do NOT use the word "quote" and do NOT ask any question or ask for name/email/phone, because the app will display the Scales of Justice intermission, 9 protections, and agreement sign-up form below).';
     case 'readyForQuote':
       if (stageBefore === 'readyForQuote') {
         return 'NEXT GOAL (POST-QUOTE SALESPERSON CLOSER Q&A, AT MOST ONE QUESTION): The visitor ALREADY has their quote card on screen and is asking a follow-up sales question (for example about the 9% or 15% Savings Bonus, how the flat fee works, how we are incentivized to save them money, or LawPay Pay Later). Answer thoroughly, clearly, and persuasively like a senior closer in 2 to 4 crisp sentences with concrete math examples when discussing the Savings Bonus (without guaranteeing outcomes), and end with ONE soft closing question inviting any other questions or encouraging them to approve their quote below.';

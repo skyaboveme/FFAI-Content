@@ -1551,8 +1551,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                     ? `Como su saldo de ${esc(qualAmt || 'menos de $7,000')} con ${esc(qualCred)} es menor a $7,000, su caso entra en nuestro programa interno Collection Self-Defense. Ingrese sus datos para ver su tarifa fija y próximos pasos:`
                     : `Because your ${esc(qualAmt || 'under-$7,000')} case involving ${esc(qualCred)} is under $7,000, you qualify for The Fullman Firm's internal Collection Self-Defense program. Enter your contact info below to view your summary:`
                   : isEs
-                    ? `Podemos encargarnos de su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos abajo y vamos a inscribirle:`
-                    : `We can handle your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter your details below and let's get you signed up:`
+                    ? `Podemos encargarnos de su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos abajo para enviarle su acuerdo:`
+                    : `We can handle your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter your details below to receive your agreement:`
             }</p>
           </div>
           ${
@@ -1600,7 +1600,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             ${errHtml}
             <div class="ff-step-actions" style="margin-top:12px;">
               <button type="submit" class="ff-btn-primary" style="width:100%;">
-                ${isEs ? 'Vamos a Inscribirme →' : "Let's Get Signed Up →"}
+                ${isEs ? 'Enviarme un Acuerdo →' : 'Send Me an Agreement →'}
               </button>
             </div>
             <div class="ff-contact-trust-row">
@@ -1956,10 +1956,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           </div>
           <div class="ff-quote-share-row">
             <button type="button" class="ff-share-btn" data-send-quote>
-              ${isEs ? 'Enviarme Enlace' : 'Email / Text Sign-Up Link'}
+              ${isEs ? 'Enviarme un Acuerdo' : 'Send Me an Agreement'}
             </button>
             <button type="button" class="ff-share-btn" data-copy-quote>
-              ${isEs ? 'Copiar Enlace' : 'Copy Sign-Up Link'}
+              ${isEs ? 'Copiar Enlace del Acuerdo' : 'Copy Agreement Link'}
             </button>
             <a class="ff-share-btn" href="tel:+18772272872">
               ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
@@ -2121,7 +2121,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                 `<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#084b52;">` +
                 `<div style="text-align:center;padding:32px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #084b52;border-radius:14px;max-width:420px;box-shadow:0 12px 30px rgba(8,75,82,0.1);">` +
                 `<h2 style="margin:0 0 8px;font-size:20px;">Opening Secure LawPay Checkout</h2>` +
-                `<p style="margin:0;color:#475569;font-size:15px;">Pre-filling your $${esc(totalPayable)} flat-fee quote (#${esc(q.quoteNumber)})...</p>` +
+                `<p style="margin:0;color:#475569;font-size:15px;">Pre-filling your $${esc(totalPayable)} flat fee (#${esc(q.quoteNumber)})...</p>` +
                 `</div></body></html>`
             );
             lawpayWin.document.close();
