@@ -301,14 +301,14 @@ const jsonLdString = JSON.stringify({
     <!-- High-Fidelity Schema.org JSON-LD -->
     <script type="application/ld+json" set:html={jsonLdString} />
   </head>
-  <body class={activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? 'ff-flow-canvas' : ''}>
+  <body class={activePath === '/' || activePath === '/es' || activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? 'ff-flow-canvas' : ''}>
     <Header activePath={activePath} lang={lang} altHref={alternates.find((a) => a.lang === (lang === 'es' ? 'en' : 'es'))?.href} />
     
     <main id="main-content">
       <slot />
     </main>
 
-    {activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? (
+    {activePath === '/' || activePath === '/es' || activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? (
       <footer class="ff-flow-micro-footer">
         <p>
           {lang === 'es'
@@ -319,7 +319,7 @@ const jsonLdString = JSON.stringify({
     ) : (
       <Footer lang={lang} />
     )}
-    {activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && (
+    {activePath !== '/' && activePath !== '/es' && activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && (
       <StickyMobileBar lang={lang} />
     )}
     {!hideSignupDrawer && activePath !== '/signup' && activePath !== '/signup/form' && activePath !== '/es/registro' && activePath !== '/es/registro/formulario' && activePath !== '/' && activePath !== '/es' && (
