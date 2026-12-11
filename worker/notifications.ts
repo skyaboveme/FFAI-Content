@@ -1,5 +1,6 @@
 import type { Env, LeadRecord } from './types';
 import { formatDateMMDDYYYY } from './pricing';
+import { isSinchSmsConfigured, sendSinchSms } from './sinch';
 
 export type NotificationKind = 'partial' | 'quote' | 'accepted' | 'followup_24h';
 
@@ -55,11 +56,29 @@ async function sendResendEmail(
   return true;
 }
 
-async function sendSms(env: Env, phoneDigits: string, body: string): Promise<boolean> {
+async function sendSms(
+  env: Env,
+  phoneDigits: string,
+  body: string,
+  meta?: { leadId?: string; quoteNumber?: string; kind?: string }
+): Promise<boolean> {
   const to = toE164Us(phoneDigits);
   if (!to) return false;
 
-  // Option 1: Plivo (already used on the firm's existing backend)
+  // Option 1 (Primary): Sinch Conversation API (OAuth2 + TCPA opt-out check + D1 delivery log)
+  if (isSinchSmsConfigured(env)) {
+    const res = await sendSinchSms(env, {
+      toPhone: to,
+      text: body,
+      leadId: meta?.leadId,
+      quoteNumber: meta?.quoteNumber,
+      kind: meta?.kind,
+      maxParts: 3,
+    });
+    return res.ok;
+  }
+
+  // Option 2: Plivo (fallback)
   if (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) {
     const auth = btoa(`${env.PLIVO_AUTH_ID}:${env.PLIVO_AUTH_TOKEN}`);
     const res = await fetch(`https://api.plivo.com/v1/Account/${encodeURIComponent(env.PLIVO_AUTH_ID)}/Message/`, {
@@ -241,14 +260,14 @@ function buildSmsText(lead: LeadRecord, kind: 'quote' | 'accepted' | 'followup_2
   const payUrl = lead.lawpay_url || '';
   if (lead.locale === 'es') {
     if (kind === 'followup_24h') {
-      return `Hola ${lead.first_name}, soy Hope de The Fullman Firm. Su cotización #${lead.quote_number} ($${total}, pago único o Pay Later) sigue disponible aquí: ${payUrl} ¿Preguntas? Llame al 877-227-2872.`;
+      return `Hola ${lead.first_name}, soy Hope de The Fullman Firm. Su cotizacion #${lead.quote_number} ($${total}, pago unico o Pay Later) sigue disponible aqui: ${payUrl} Preguntas? Llame al 877-227-2872. Responda STOP para cancelar.`;
     }
-    return `Hola ${lead.first_name}, soy Hope de The Fullman Firm. Su cotización #${lead.quote_number} está lista ($${total} tarifa fija). Pague en LawPay (o elija Pay Later): ${payUrl}`;
+    return `Hola ${lead.first_name}, soy Hope de The Fullman Firm. Su cotizacion #${lead.quote_number} esta lista ($${total} tarifa fija). Pague en LawPay (o elija Pay Later): ${payUrl} Responda STOP para cancelar.`;
   }
   if (kind === 'followup_24h') {
-    return `Hi ${lead.first_name}, it's Hope at The Fullman Firm. Your quote #${lead.quote_number} ($${total}, upfront or Pay Later) is ready whenever you are: ${payUrl} Questions? Call 877-227-2872.`;
+    return `Hi ${lead.first_name}, it's Hope at The Fullman Firm. Your quote #${lead.quote_number} ($${total}, upfront or Pay Later) is ready whenever you are: ${payUrl} Questions? Call 877-227-2872. Reply STOP to opt out.`;
   }
-  return `Hi ${lead.first_name}, it's Hope at The Fullman Firm! Your Quote #${lead.quote_number} is ready ($${total} flat fee, upfront or Pay Later on LawPay): ${payUrl}`;
+  return `Hi ${lead.first_name}, it's Hope at The Fullman Firm! Your Quote #${lead.quote_number} is ready ($${total} flat fee, upfront or Pay Later on LawPay): ${payUrl} Reply STOP to opt out.`;
 }
 
 export async function sendQuoteNotifications(
@@ -259,7 +278,8 @@ export async function sendQuoteNotifications(
 ): Promise<NotificationResult> {
   const emailConfigured = Boolean(env.RESEND_API_KEY);
   const smsConfigured = Boolean(
-    (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
+    isSinchSmsConfigured(env) ||
+      (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
       (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER)
   );
 
@@ -280,7 +300,11 @@ export async function sendQuoteNotifications(
     }
 
     if (smsConfigured && lead.phone && (kind === 'quote' || kind === 'followup_24h')) {
-      smsSent = await sendSms(env, lead.phone, buildSmsText(lead, kind));
+      smsSent = await sendSms(env, lead.phone, buildSmsText(lead, kind), {
+        leadId: lead.id,
+        quoteNumber: lead.quote_number,
+        kind,
+      });
     }
   }
 

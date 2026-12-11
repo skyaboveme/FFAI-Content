@@ -69,6 +69,14 @@ export interface Env {
   NOTIFY_WEBHOOK_URL?: string;
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
+  // Sinch Conversation API (Primary SMS + Inbound Webhook)
+  SINCH_PROJECT_ID?: string;
+  SINCH_KEY_ID?: string;
+  SINCH_KEY_SECRET?: string;
+  SINCH_APP_ID?: string;
+  SINCH_REGION?: string; // 'us' | 'eu' | 'br' (default 'us')
+  SINCH_SMS_SENDER_ID?: string; // 10DLC / toll-free / short code E.164 sender
+  SINCH_WEBHOOK_SECRET?: string; // HMAC-SHA256 webhook verification secret
   PLIVO_AUTH_ID?: string;
   PLIVO_AUTH_TOKEN?: string;
   PLIVO_FROM_NUMBER?: string;

@@ -8,7 +8,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/api/signup/*", "/api/mycase/*", "/api/admin/*"]
+    "run_worker_first": ["/api/signup/*", "/api/mycase/*", "/api/admin/*", "/api/sinch/*"]
   },
   "ai": {
     "binding": "AI"

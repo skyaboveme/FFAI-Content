@@ -32,6 +32,13 @@ import {
 } from './ai';
 import { analyzeCourtPaperDocument } from './gemini';
 import { getChatAnalytics, getChatSessionTranscript, recordChatTurn } from './chatLog';
+import {
+  getSinchConfigStatus,
+  handleSinchWebhook,
+  isSinchSmsConfigured,
+  listRecentSmsLogs,
+  sendSinchSms,
+} from './sinch';
 import { getKnowledgeStats, syncBundledKnowledgeBatch, upsertKnowledgeChunks, type KnowledgeChunk } from './rag';
 import { renderQuoteSummaryHtml } from './summaryHtml';
 import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
@@ -815,9 +822,11 @@ export default {
         lawpayWebhookConfigured: Boolean(env.LAWPAY_WEBHOOK_SECRET),
         emailConfigured: Boolean(env.RESEND_API_KEY),
         smsConfigured: Boolean(
-          (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
+          isSinchSmsConfigured(env) ||
+            (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
             (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER)
         ),
+        sinchStatus: getSinchConfigStatus(env),
         mycaseConfigured: isMyCaseConfigured(env),
       });
     }
@@ -947,6 +956,62 @@ export default {
       }
       const res = await upsertKnowledgeChunks(env, body.chunks.slice(0, 80), { clearFirst: Boolean(body.clearFirst) });
       return jsonResponse({ ok: true, ...res });
+    }
+
+    // 6b. POST /api/sinch/webhook — Sinch Conversation API callbacks (MESSAGE_INBOUND opt-out/replies + MESSAGE_DELIVERY receipts)
+    if (pathname === '/api/sinch/webhook' && request.method === 'POST') {
+      const rawBody = await request.text();
+      if (rawBody.length > 256 * 1024) {
+        return jsonResponse({ error: 'Payload too large.' }, 413);
+      }
+      const result = await handleSinchWebhook(env, rawBody, request.headers);
+      return jsonResponse(result, result.httpStatus);
+    }
+
+    // 6c. GET /api/admin/sms — Sinch configuration status, opt-out count, and recent SMS log
+    if (pathname === '/api/admin/sms' && request.method === 'GET') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const limit = Number(url.searchParams.get('limit') || '50');
+      const data = await listRecentSmsLogs(env, Number.isFinite(limit) ? limit : 50);
+      return jsonResponse({ ok: true, ...data });
+    }
+
+    // 6d. POST /api/admin/sms/send — Send an admin-initiated Sinch SMS (enforces TCPA opt-out list)
+    if (pathname === '/api/admin/sms/send' && request.method === 'POST') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const body = await parseJsonBody<{
+        phone?: string;
+        text?: string;
+        leadId?: string;
+        quoteNumber?: string;
+      }>(request, 32 * 1024);
+      const phone = String(body?.phone || '').trim();
+      const text = String(body?.text || '').trim();
+      if (!phone || !text) {
+        return jsonResponse({ error: 'phone and text are required.' }, 400);
+      }
+      const res = await sendSinchSms(env, {
+        toPhone: phone,
+        text: text.slice(0, 480),
+        leadId: body?.leadId,
+        quoteNumber: body?.quoteNumber,
+        kind: 'admin_manual',
+        maxParts: 3,
+      });
+      const status = res.ok
+        ? 200
+        : res.state === 'unconfigured'
+          ? 503
+          : res.state === 'blocked_opt_out' || res.state === 'invalid_phone'
+            ? 422
+            : res.state === 'unknown_timeout'
+              ? 504
+              : 502;
+      return jsonResponse(res, status);
     }
 
     // 7. POST /api/webhooks/lawpay — optional LawPay payment confirmation webhook
