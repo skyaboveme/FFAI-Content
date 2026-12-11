@@ -23,8 +23,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       aria-haspopup="dialog"
       aria-controls={instanceId}
     >
-      <span class="ff-bot-launcher-avatar" aria-hidden="true">
-        <img src="/images/hope-avatar.jpg" alt="" width="34" height="34" />
+      <span class="ff-bot-launcher-group" aria-hidden="true">
+        <img src="/images/attorney-adam.jpg" alt="" width="28" height="28" />
+        <img src="/images/attorney-chris.jpg" alt="" width="28" height="28" />
+        <img src="/images/attorney-sam.jpg" alt="" width="28" height="28" />
         <span class="ff-launcher-online-dot"></span>
       </span>
       <span class="ff-launcher-text-wrap">
@@ -55,22 +57,23 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 >
   <header class="ff-bot-header">
     <div class="ff-bot-brand">
-      {!minimal && (
-        <div class="ff-bot-avatar" aria-hidden="true">
-          <img src="/images/hope-avatar.jpg" alt="The Fullman Firm" width="44" height="44" />
-          <span class="ff-avatar-online"></span>
-        </div>
-      )}
-      <div>
+      <div class="ff-group-avatars" aria-label={lang === 'es' ? 'Abogados de The Fullman Firm en el grupo' : 'The Fullman Firm attorneys in this group'}>
+        <img src="/images/attorney-adam.jpg" alt="Adam C. Fullman" title="Adam C. Fullman, Esq." width="32" height="32" />
+        <img src="/images/attorney-chris.jpg" alt="Christopher J. Peters" title="Christopher J. Peters, Esq." width="32" height="32" />
+        <img src="/images/attorney-sam.jpg" alt="Sam Dehbozorgi" title="Sam Dehbozorgi, Esq." width="32" height="32" />
+        <span class="ff-group-ai-badge" title={lang === 'es' ? 'Asistente de Admisión IA' : 'AI Intake Assistant'} aria-hidden="true">AI</span>
+        <span class="ff-avatar-online" aria-hidden="true"></span>
+      </div>
+      <div class="ff-bot-brand-text">
         <div class="ff-bot-title" data-ff-title>The Fullman Firm</div>
         <div class="ff-bot-subtitle" data-ff-subtitle>
           {creditor
             ? lang === 'es'
-              ? `Asistente IA · Acreedor: ${creditor}`
-              : `AI Intake Assistant · Creditor: ${creditor}`
+              ? `Adam, Chris, Sam + IA · ${creditor}`
+              : `Adam, Chris, Sam + AI · ${creditor}`
             : lang === 'es'
-              ? 'Asistente de Admisión IA · Abogados revisan cada caso'
-              : 'AI Intake Assistant · Attorneys review every case'}
+              ? 'Adam, Chris, Sam + Admisión IA · 4 en el grupo'
+              : 'Adam, Chris, Sam + AI Intake · 4 People'}
         </div>
       </div>
     </div>
@@ -141,8 +144,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         : 'Type your reply...'}
       autocomplete="off"
     />
-    <button type="submit" class="ff-bot-send" data-ff-chat-send>
-      {lang === 'es' ? 'Enviar' : 'Send'}
+    <button type="submit" class="ff-bot-send" data-ff-chat-send aria-label={lang === 'es' ? 'Enviar mensaje' : 'Send message'} title={lang === 'es' ? 'Enviar' : 'Send'}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="19" x2="12" y2="5" />
+        <polyline points="5 12 12 5 19 12" />
+      </svg>
     </button>
   </form>
 
@@ -349,9 +355,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   const COPY = {
     en: {
       title: 'The Fullman Firm',
-      subtitle: 'AI Intake Assistant · Attorneys review every case',
-      launcher: 'Get My Flat-Fee Quote',
-      placeholder: 'Type your reply...',
+      subtitle: 'Adam, Chris, Sam + AI Intake · 4 People',
+      launcher: 'Text The Fullman Firm',
+      placeholder: 'Text message...',
       ask: 'Send',
       talk: 'Prefer to call?',
       resetTip: 'Start over',
@@ -367,9 +373,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     },
     es: {
       title: 'The Fullman Firm',
-      subtitle: 'Asistente de Admisión IA · Abogados revisan cada caso',
-      launcher: 'Ver Mi Tarifa Fija',
-      placeholder: 'Escriba su respuesta...',
+      subtitle: 'Adam, Chris, Sam + Admisión IA · 4 en el grupo',
+      launcher: 'Enviar SMS',
+      placeholder: 'Mensaje de texto...',
       ask: 'Enviar',
       talk: '¿Prefiere llamar?',
       resetTip: 'Reiniciar conversación',
@@ -805,7 +811,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (resetBtn) resetBtn.setAttribute('title', c.resetTip);
       if (chatInput) chatInput.placeholder = getDynamicPlaceholder();
       if (chatSend) {
-        chatSend.textContent = c.ask;
+        chatSend.setAttribute('aria-label', c.ask);
+        chatSend.setAttribute('title', c.ask);
         chatSend.disabled = state.busy;
       }
       if (docBtn) {
@@ -926,23 +933,35 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     function renderMessages() {
       if (!messagesEl) return;
-      messagesEl.innerHTML = state.messages
-        .map((m, idx) => {
-          if (m.role === 'user') {
-            return `<div class="ff-msg ff-msg-user">${esc(m.content)}</div>`;
-          }
-          const prev = state.messages[idx - 1];
-          const showAvatar = !prev || prev.role !== 'assistant';
-          return `
-            <div class="ff-msg-row-assistant">
-              <div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">
-                <img src="/images/hope-avatar.jpg" alt="" width="28" height="28" />
+      const isEs = state.lang === 'es';
+      const headerPill =
+        state.messages.length > 0
+          ? `<div class="ff-sms-day-pill">${isEs ? 'Hoy · Mensaje de texto grupal' : 'Today · Group Text Message'}</div>`
+          : '';
+      messagesEl.innerHTML =
+        headerPill +
+        state.messages
+          .map((m, idx) => {
+            if (m.role === 'user') {
+              return `<div class="ff-msg ff-msg-user">${esc(m.content)}</div>`;
+            }
+            const prev = state.messages[idx - 1];
+            const next = state.messages[idx + 1];
+            const showSender = !prev || prev.role !== 'assistant';
+            const showAvatar = !next || next.role !== 'assistant';
+            return `
+              <div class="ff-msg-row-assistant">
+                <div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true">
+                  <img src="/images/attorney-adam.jpg" alt="" width="28" height="28" />
+                </div>
+                <div class="ff-msg-bubble-col">
+                  ${showSender ? '<div class="ff-msg-sender">The Fullman Firm</div>' : ''}
+                  <div class="ff-msg ff-msg-assistant">${formatAssistantHtml(m.content)}</div>
+                </div>
               </div>
-              <div class="ff-msg ff-msg-assistant">${formatAssistantHtml(m.content)}</div>
-            </div>
-          `;
-        })
-        .join('');
+            `;
+          })
+          .join('');
     }
 
     function pushMessage(role, content) {
@@ -955,17 +974,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       scrollBottom();
     }
 
-    function createTypingIndicator() {
+    function createTypingIndicator(customLabel) {
       const row = document.createElement('div');
       row.className = 'ff-msg-row-assistant';
-      const label = state.lang === 'es' ? 'The Fullman Firm está escribiendo' : 'The Fullman Firm is typing';
+      const ariaLabel = customLabel || (state.lang === 'es' ? 'The Fullman Firm está escribiendo' : 'The Fullman Firm is typing');
       row.innerHTML = `
         <div class="ff-msg-mini-avatar" aria-hidden="true">
-          <img src="/images/hope-avatar.jpg" alt="" width="28" height="28" />
+          <img src="/images/attorney-adam.jpg" alt="" width="28" height="28" />
         </div>
-        <div class="ff-msg ff-msg-assistant ff-typing-bubble" aria-live="polite">
-          <span class="ff-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span>${esc(label)}</span>
+        <div class="ff-msg-bubble-col">
+          <div class="ff-msg ff-msg-assistant ff-typing-bubble" aria-live="polite" aria-label="${esc(ariaLabel)}">
+            <span class="ff-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            ${customLabel ? `<span class="ff-typing-label">${esc(customLabel)}</span>` : ''}
+          </div>
         </div>
       `;
       return row;
@@ -1010,8 +1031,17 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const row = document.createElement('div');
           row.className = 'ff-msg-row-assistant';
           const prev = state.messages[state.messages.length - 1];
-          const showAvatar = !prev || prev.role !== 'assistant';
-          row.innerHTML = `<div class="ff-msg-mini-avatar ${showAvatar ? '' : 'ff-mini-hidden'}" aria-hidden="true"><img src="/images/hope-avatar.jpg" alt="" width="28" height="28" /></div>`;
+          const showSender = !prev || prev.role !== 'assistant';
+          row.innerHTML = `<div class="ff-msg-mini-avatar" aria-hidden="true"><img src="/images/attorney-adam.jpg" alt="" width="28" height="28" /></div>`;
+
+          const col = document.createElement('div');
+          col.className = 'ff-msg-bubble-col';
+          if (showSender) {
+            const sender = document.createElement('div');
+            sender.className = 'ff-msg-sender';
+            sender.textContent = 'The Fullman Firm';
+            col.appendChild(sender);
+          }
 
           const bubble = document.createElement('div');
           bubble.className = 'ff-msg ff-msg-assistant';
@@ -1021,7 +1051,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           cursor.setAttribute('aria-hidden', 'true');
           bubble.appendChild(textSpan);
           bubble.appendChild(cursor);
-          row.appendChild(bubble);
+          col.appendChild(bubble);
+          row.appendChild(col);
           messagesEl?.appendChild(row);
           scrollBottom();
 
@@ -2325,11 +2356,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       renderHelpers();
       updateChrome();
 
-      const thinkingEl = createTypingIndicator();
-      const labelSpan = thinkingEl.querySelector('.ff-typing-bubble span:last-child');
-      if (labelSpan) {
-        labelSpan.textContent = isEs ? 'Leyendo su documento' : 'Reading your papers';
-      }
+      const thinkingEl = createTypingIndicator(
+        isEs ? 'Leyendo su documento' : 'Reading your papers'
+      );
       messagesEl?.appendChild(thinkingEl);
       scrollBottom();
 
