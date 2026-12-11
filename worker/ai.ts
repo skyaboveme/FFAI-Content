@@ -369,9 +369,6 @@ export function getNextIncompleteStep(intake: SignupIntake): string {
 export function getQuickRepliesForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): QuickReplyChip[] {
   const isEs = locale === 'es';
 
-  // Show quick-reply buttons where structured choices genuinely speed up intake:
-  // Turn 1 issue cards, Yes/No questions (California eligibility, prior notice on judgments),
-  // and Personal vs. Business debt. Keep conversational pitch stages free of extra boxes.
   if (stage === 'issue') {
     return [
       {
@@ -414,6 +411,20 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
     ];
   }
 
+  if (stage === 'permission') {
+    return [
+      {
+        label: isEs ? 'Sí' : 'Yes',
+        value: isEs ? 'Sí' : 'Yes',
+        patch: { permissionConfirmed: true },
+      },
+      {
+        label: isEs ? 'Tengo una pregunta primero' : 'I have a question first',
+        value: isEs ? 'Tengo una pregunta primero' : 'I have a quick question first',
+      },
+    ];
+  }
+
   if (stage === 'california') {
     return [
       {
@@ -429,30 +440,103 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
     ];
   }
 
-  if (stage === 'papers' && isJudgmentAction(intake.debtCollectorAction || '')) {
+  if (stage === 'amount') {
+    return [
+      { label: isEs ? 'Menos de $7,000' : 'Under $7,000', value: isEs ? 'Menos de $7,000' : 'Under $7,000', patch: { debtAmount: 5000 } },
+      { label: isEs ? '$7,000 a $10,000' : '$7,000 to $10,000', value: '$8,500', patch: { debtAmount: 8500 } },
+      { label: isEs ? '$10,001 a $15,000' : '$10,001 to $15,000', value: '$12,500', patch: { debtAmount: 12500 } },
+      { label: isEs ? '$15,001 a $20,000' : '$15,001 to $20,000', value: '$17,500', patch: { debtAmount: 17500 } },
+      { label: isEs ? '$20,001 a $25,000' : '$20,001 to $25,000', value: '$22,500', patch: { debtAmount: 22500 } },
+      { label: isEs ? '$25,001 a $35,000' : '$25,001 to $35,000', value: '$30,000', patch: { debtAmount: 30000 } },
+      { label: isEs ? '$35,001 a $45,000' : '$35,001 to $45,000', value: '$40,000', patch: { debtAmount: 40000 } },
+      { label: isEs ? 'Más de $45,000' : 'Over $45,000', value: isEs ? 'Más de $45,000' : 'Over $45,000', patch: { debtAmount: 55000 } },
+    ];
+  }
+
+  if (stage === 'creditor') {
+    return [
+      { label: 'Midland Credit Management', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
+      { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates, LLC', patch: { creditor: 'Portfolio Recovery Associates, LLC' } },
+      { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
+      { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
+      { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
+      { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
+      { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
+      { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
+      { label: 'JPMorgan Chase', value: 'JPMorgan Chase Bank', patch: { creditor: 'JPMorgan Chase Bank' } },
+      { label: isEs ? 'No estoy seguro/a' : 'Not sure yet', value: isEs ? 'No estoy seguro/a' : 'Not sure yet', patch: { creditor: "Don't know" } },
+    ];
+  }
+
+  if (stage === 'papers') {
+    if (isJudgmentAction(intake.debtCollectorAction || '')) {
+      return [
+        {
+          label: isEs ? 'Sí' : 'Yes',
+          value: isEs ? 'Sí, sabía de la demanda' : 'Yes, I knew about the lawsuit',
+          patch: {
+            priorNotice: 'yes',
+            additionalInfo: 'Knew about the lawsuit before judgment was entered',
+          },
+        },
+        {
+          label: 'No',
+          value: isEs ? 'No, nunca supe de la demanda' : 'No, I never knew about the lawsuit',
+          patch: {
+            priorNotice: 'no',
+            additionalInfo: 'Did not know about the lawsuit before judgment was entered',
+          },
+        },
+        {
+          label: isEs ? 'No estoy seguro/a' : 'Not sure',
+          value: isEs ? 'No estoy seguro/a' : 'I am not sure',
+          patch: {
+            priorNotice: 'unknown',
+            additionalInfo: 'Not sure if notified before judgment was entered',
+          },
+        },
+      ];
+    }
+
     return [
       {
-        label: isEs ? 'Sí' : 'Yes',
-        value: isEs ? 'Sí, sabía de la demanda' : 'Yes, I knew about the lawsuit',
+        label: isEs ? 'Sí, hace menos de 30 días' : 'Yes, under 30 days ago',
+        value: isEs ? 'Sí, hace menos de 30 días' : 'Yes, under 30 days ago',
         patch: {
-          priorNotice: 'yes',
-          additionalInfo: 'Knew about the lawsuit before judgment was entered',
+          servedDaysBucket: 'under_30',
+          additionalInfo: 'Legal papers handed over less than 30 days ago',
         },
       },
       {
-        label: 'No',
-        value: isEs ? 'No, nunca supe de la demanda' : 'No, I never knew about the lawsuit',
+        label: isEs ? 'Sí, hace unos 30 días' : 'Yes, about 30 days ago',
+        value: isEs ? 'Sí, hace unos 30 días' : 'Yes, about 30 days ago',
         patch: {
-          priorNotice: 'no',
-          additionalInfo: 'Did not know about the lawsuit before judgment was entered',
+          servedDaysBucket: 'exact_30',
+          additionalInfo: 'Legal papers handed over about 30 days ago',
+        },
+      },
+      {
+        label: isEs ? 'Sí, hace más de 30 días' : 'Yes, over 30 days ago',
+        value: isEs ? 'Sí, hace más de 30 días' : 'Yes, over 30 days ago',
+        patch: {
+          servedDaysBucket: 'over_30',
+          additionalInfo: 'Legal papers handed over more than 30 days ago',
+        },
+      },
+      {
+        label: isEs ? 'No, todavía no' : 'No, no papers yet',
+        value: isEs ? 'No, todavía no me entregan papeles' : 'No, no legal papers handed over yet',
+        patch: {
+          servedDaysBucket: 'none',
+          additionalInfo: 'No legal papers handed over yet',
         },
       },
       {
         label: isEs ? 'No estoy seguro/a' : 'Not sure',
-        value: isEs ? 'No estoy seguro/a' : 'I am not sure',
+        value: isEs ? 'No estoy seguro/a cuándo' : 'Not sure when',
         patch: {
-          priorNotice: 'unknown',
-          additionalInfo: 'Not sure if notified before judgment was entered',
+          servedDaysBucket: 'unknown',
+          additionalInfo: 'Not sure when legal papers were handed over',
         },
       },
     ];
@@ -469,6 +553,63 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
         label: isEs ? 'Deuda de negocio (LLC / Corp)' : 'Business debt (LLC / Corp)',
         value: isEs ? 'Es una deuda de negocio' : 'It is a business debt',
         patch: { debtType: 'Business (LLC, Corp, Trust)' },
+      },
+    ];
+  }
+
+  if (stage === 'firmIntro') {
+    return [
+      {
+        label: isEs ? 'Sí' : 'Yes',
+        value: isEs ? 'Sí' : 'Yes',
+        patch: { firmIntroShown: true },
+      },
+      {
+        label: isEs ? 'No, ir a mis opciones' : 'No, skip to my quote',
+        value: isEs ? 'No, saltar a mis opciones' : 'No, skip to my quote',
+        patch: { firmIntroShown: true, solutionExplained: true, feeExplained: true },
+      },
+    ];
+  }
+
+  if (stage === 'solutionPitch') {
+    return [
+      {
+        label: isEs ? 'Sí, tiene sentido' : 'Yes, makes sense',
+        value: isEs ? 'Sí, tiene sentido' : 'Yes, makes sense',
+        patch: { solutionExplained: true },
+      },
+      {
+        label: isEs ? 'No, tengo una pregunta' : 'No, I have a question',
+        value: isEs ? 'Tengo una pregunta' : 'I have a quick question',
+      },
+    ];
+  }
+
+  if (stage === 'feeFraming') {
+    const serviceHint = inferServiceHint(intake);
+    const isSelfRep = serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299';
+    return [
+      {
+        label: isSelfRep
+          ? isEs
+            ? 'Sí, ver mi resumen'
+            : 'Yes, show my summary'
+          : isEs
+            ? 'Sí, ver mi cotización'
+            : 'Yes, show my quote',
+        value: isSelfRep
+          ? isEs
+            ? 'Sí, estoy listo para ver mi resumen'
+            : 'Yes, ready to see my summary'
+          : isEs
+            ? 'Sí, estoy listo para ver mi cotización'
+            : 'Yes, ready to see my quote',
+        patch: { feeExplained: true },
+      },
+      {
+        label: isEs ? 'Tengo una pregunta' : 'I have a question',
+        value: isEs ? 'Tengo una pregunta' : 'I have a quick question',
       },
     ];
   }

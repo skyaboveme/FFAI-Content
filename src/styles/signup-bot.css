@@ -454,6 +454,37 @@
   gap: 10px;
 }
 
+.ff-reply-pills.is-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 10px;
+}
+
+.ff-reply-pills.is-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+}
+
+.ff-reply-pills.is-pair .ff-reply-pill,
+.ff-reply-pills.is-grid .ff-reply-pill {
+  min-width: 0;
+  width: 100%;
+}
+
+.ff-reply-pills.is-grid .ff-reply-pill {
+  padding: 11px 14px;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 420px) {
+  .ff-reply-pills.is-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ff-reply-pill {
   min-width: min(320px, 100%);
   text-align: left;

@@ -1112,14 +1112,21 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       const parts = [];
 
-      // Contextual single-question quick-reply pills (issue, papers, debtType, paymentPreference)
+      // Contextual single-question quick-reply buttons on every stage
       if (Array.isArray(state.quickReplies) && state.quickReplies.length > 0) {
+        const isGrid = state.stage === 'amount' || state.stage === 'creditor';
+        const isPair =
+          !isGrid &&
+          state.stage !== 'issue' &&
+          state.quickReplies.length === 2 &&
+          state.quickReplies.every((qr) => String(qr.label || '').length <= 28);
+        const pillsClass = `ff-reply-pills${isGrid ? ' is-grid' : ''}${isPair ? ' is-pair' : ''}`;
         parts.push(`
-          <div class="ff-reply-pills">
+          <div class="${pillsClass}">
             ${state.quickReplies
               .map(
                 (qr, i) =>
-                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}"><span>${esc(qr.label)}</span>${directStart ? '<span class="ff-reply-pill-arrow" aria-hidden="true">→</span>' : ''}</button>`
+                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}"><span>${esc(qr.label)}</span>${directStart && !isGrid ? '<span class="ff-reply-pill-arrow" aria-hidden="true">→</span>' : ''}</button>`
               )
               .join('')}
           </div>
@@ -2486,13 +2493,45 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const hasAmt = amt >= 7000;
       if (!hasAmt) {
         state.stage = 'amount';
-        state.quickReplies = [];
+        state.quickReplies =
+          state.lang === 'es'
+            ? [
+                { label: 'Menos de $7,000', value: 'Menos de $7,000', patch: { debtAmount: 5000 } },
+                { label: '$7,000 a $10,000', value: '$8,500', patch: { debtAmount: 8500 } },
+                { label: '$10,001 a $15,000', value: '$12,500', patch: { debtAmount: 12500 } },
+                { label: '$15,001 a $20,000', value: '$17,500', patch: { debtAmount: 17500 } },
+                { label: '$20,001 a $25,000', value: '$22,500', patch: { debtAmount: 22500 } },
+                { label: '$25,001 a $35,000', value: '$30,000', patch: { debtAmount: 30000 } },
+                { label: '$35,001 a $45,000', value: '$40,000', patch: { debtAmount: 40000 } },
+                { label: 'Más de $45,000', value: 'Más de $45,000', patch: { debtAmount: 55000 } },
+              ]
+            : [
+                { label: 'Under $7,000', value: 'Under $7,000', patch: { debtAmount: 5000 } },
+                { label: '$7,000 to $10,000', value: '$8,500', patch: { debtAmount: 8500 } },
+                { label: '$10,001 to $15,000', value: '$12,500', patch: { debtAmount: 12500 } },
+                { label: '$15,001 to $20,000', value: '$17,500', patch: { debtAmount: 17500 } },
+                { label: '$20,001 to $25,000', value: '$22,500', patch: { debtAmount: 22500 } },
+                { label: '$25,001 to $35,000', value: '$30,000', patch: { debtAmount: 30000 } },
+                { label: '$35,001 to $45,000', value: '$40,000', patch: { debtAmount: 40000 } },
+                { label: 'Over $45,000', value: 'Over $45,000', patch: { debtAmount: 55000 } },
+              ];
         return;
       }
       const hasCred = Boolean(i.creditor && String(i.creditor).trim().length >= 2);
       if (!hasCred) {
         state.stage = 'creditor';
-        state.quickReplies = [];
+        state.quickReplies = [
+          { label: 'Midland Credit Management', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
+          { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates, LLC', patch: { creditor: 'Portfolio Recovery Associates, LLC' } },
+          { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
+          { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
+          { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
+          { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
+          { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
+          { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
+          { label: 'JPMorgan Chase', value: 'JPMorgan Chase Bank', patch: { creditor: 'JPMorgan Chase Bank' } },
+          { label: state.lang === 'es' ? 'No estoy seguro/a' : 'Not sure yet', value: state.lang === 'es' ? 'No estoy seguro/a' : 'Not sure yet', patch: { creditor: "Don't know" } },
+        ];
         return;
       }
       const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 4);
@@ -2541,7 +2580,21 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                   patch: { priorNotice: 'unknown', additionalInfo: 'Not sure if notified before judgment was entered' },
                 },
               ]
-          : [];
+          : state.lang === 'es'
+            ? [
+                { label: 'Sí, hace menos de 30 días', value: 'Sí, hace menos de 30 días', patch: { servedDaysBucket: 'under_30', additionalInfo: 'Legal papers handed over less than 30 days ago' } },
+                { label: 'Sí, hace unos 30 días', value: 'Sí, hace unos 30 días', patch: { servedDaysBucket: 'exact_30', additionalInfo: 'Legal papers handed over about 30 days ago' } },
+                { label: 'Sí, hace más de 30 días', value: 'Sí, hace más de 30 días', patch: { servedDaysBucket: 'over_30', additionalInfo: 'Legal papers handed over more than 30 days ago' } },
+                { label: 'No, todavía no', value: 'No, todavía no me entregan papeles', patch: { servedDaysBucket: 'none', additionalInfo: 'No legal papers handed over yet' } },
+                { label: 'No estoy seguro/a', value: 'No estoy seguro/a cuándo', patch: { servedDaysBucket: 'unknown', additionalInfo: 'Not sure when legal papers were handed over' } },
+              ]
+            : [
+                { label: 'Yes, under 30 days ago', value: 'Yes, under 30 days ago', patch: { servedDaysBucket: 'under_30', additionalInfo: 'Legal papers handed over less than 30 days ago' } },
+                { label: 'Yes, about 30 days ago', value: 'Yes, about 30 days ago', patch: { servedDaysBucket: 'exact_30', additionalInfo: 'Legal papers handed over about 30 days ago' } },
+                { label: 'Yes, over 30 days ago', value: 'Yes, over 30 days ago', patch: { servedDaysBucket: 'over_30', additionalInfo: 'Legal papers handed over more than 30 days ago' } },
+                { label: 'No, no papers yet', value: 'No, no legal papers handed over yet', patch: { servedDaysBucket: 'none', additionalInfo: 'No legal papers handed over yet' } },
+                { label: 'Not sure', value: 'Not sure when', patch: { servedDaysBucket: 'unknown', additionalInfo: 'Not sure when legal papers were handed over' } },
+              ];
         return;
       }
       if (!i.debtType) {
