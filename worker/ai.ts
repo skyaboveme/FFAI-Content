@@ -571,8 +571,8 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
         patch: { firmIntroShown: true },
       },
       {
-        label: isEs ? 'No, ir a mis opciones' : 'No, skip to my quote',
-        value: isEs ? 'No, saltar a mis opciones' : 'No, skip to my quote',
+        label: isEs ? 'No, vamos a inscribirme' : "No, let's get signed up",
+        value: isEs ? 'No, vamos a inscribirme' : "No, let's get signed up",
         patch: { firmIntroShown: true, solutionExplained: true, feeExplained: true },
       },
     ];
@@ -627,24 +627,10 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
   }
 
   if (stage === 'feeFraming') {
-    const serviceHint = inferServiceHint(intake);
-    const isSelfRep = serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299';
     return [
       {
-        label: isSelfRep
-          ? isEs
-            ? 'Sí, ver mi resumen'
-            : 'Yes, show my summary'
-          : isEs
-            ? 'Sí, ver mi cotización'
-            : 'Yes, show my quote',
-        value: isSelfRep
-          ? isEs
-            ? 'Sí, estoy listo para ver mi resumen'
-            : 'Yes, ready to see my summary'
-          : isEs
-            ? 'Sí, estoy listo para ver mi cotización'
-            : 'Yes, ready to see my quote',
+        label: isEs ? 'Sí, vamos a inscribirme' : "Yes, let's get signed up",
+        value: isEs ? 'Sí, vamos a inscribirme' : "Yes, let's get signed up",
         patch: { feeExplained: true },
       },
       {
@@ -1774,53 +1760,53 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
 
   if (isEs) {
     if (serviceHint === 'CSD_199') {
-      return `${painLead}Es una tarifa fija única de $199, sin cargos por hora. Usted permanece autorrepresentado mientras nuestro equipo prepara su respuesta para la corte de California. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
+      return `${painLead}Podemos preparar su respuesta formal en California por $199 tarifa fija, sin cargos por hora (programa de alcance limitado, usted permanece autorrepresentado). Vamos a inscribirle, ¿o tiene alguna pregunta?`;
     }
     if (serviceHint === 'CSD_COE_299') {
-      return `${painLead}Es una tarifa fija única de $299, sin cargos por hora. Usted permanece autorrepresentado y no incluye comparecencia de abogado en audiencia. ¿Tiene alguna pregunta, o está listo para ver su resumen?`;
+      return `${painLead}Podemos preparar su documentación de Reclamo de Exención por $299 tarifa fija, sin cargos por hora (usted permanece autorrepresentado, no incluye abogado en audiencia). Vamos a inscribirle, ¿o tiene alguna pregunta?`;
     }
     if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
       const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
-      const flatFeePhrase = flatFeeEst ? `de $${flatFeeEst.toLocaleString('en-US')}` : 'según su saldo';
+      const flatFeePhrase = flatFeeEst ? `$${flatFeeEst.toLocaleString('en-US')}` : 'una tarifa fija según su saldo';
       if (amt === 25000) {
-        return `${painLead}Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; nuestro equipo confirma la tasa exacta en $25,000).\n\nSi no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
+        return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; confirmamos la tasa exacta en $25,000).\n\nSi no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
       }
       const isOver25k = amt > 25000;
       const pct = isOver25k ? 9 : 15;
       const exampleText = isOver25k
         ? 'Ejemplo ilustrativo (sin garantía): $40,000 bajados a $20,000 = $20,000 ahorrados -> bono del 9% ($1,800) y usted conserva el 91% ($18,200).'
         : 'Ejemplo ilustrativo (sin garantía): $20,000 bajados a $10,000 = $10,000 ahorrados -> bono del 15% ($1,500) y usted conserva el 85% ($8,500).';
-      return `${painLead}Cobramos una tarifa fija clara ${flatFeePhrase} sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados, nunca sobre el saldo total.\n\n${exampleText} Si no le ahorramos dinero, no ganamos bono. ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
+      return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados.\n\n${exampleText} Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
     }
     const isBiz = serviceHint === 'BIZ_AFS';
     const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
-    const afsFeePhrase = afsFeeEst ? `de $${afsFeeEst.toLocaleString('en-US')}` : 'según el monto';
-    return `${painLead}Cobramos una tarifa fija única ${afsFeePhrase} sin cargos por hora, cubriendo su Respuesta judicial, Descubrimiento y negociaciones (pago único, plan a 3 meses o LawPay Pay Later).\n\nA diferencia de abogados por hora, usted tiene certeza total de costos mientras peleamos por el mejor resultado (cada caso es diferente y no garantizamos un resultado). ¿Tiene alguna pregunta, o está listo para ver su cotización exacta?`;
+    const afsFeePhrase = afsFeeEst ? `$${afsFeeEst.toLocaleString('en-US')}` : 'una tarifa fija según el monto';
+    return `${painLead}Podemos encargarnos de esto por usted y cuesta ${afsFeePhrase} tarifa fija sin cargos por hora, cubriendo su Respuesta judicial, Descubrimiento y negociaciones (pago único, plan a 3 meses o LawPay Pay Later).\n\nCada caso es diferente y no garantizamos un resultado específico. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
   }
 
   if (serviceHint === 'CSD_199') {
-    return `${painLead}It is a single $199 flat fee with zero hourly charges. You remain self-represented while our team prepares your California court response. Ready to review your summary, or have any questions?`;
+    return `${painLead}We can handle your California court response for $199 flat with zero hourly charges (limited-scope, you remain self-represented). Let's get you signed up, or do you have any questions?`;
   }
   if (serviceHint === 'CSD_COE_299') {
-    return `${painLead}It is a single $299 flat fee with zero hourly charges. You remain self-represented and attorney hearing appearance is not included. Ready to review your summary, or have any questions?`;
+    return `${painLead}We can prepare your Claim of Exemption paperwork for $299 flat with zero hourly charges (you remain self-represented, attorney hearing appearance not included). Let's get you signed up, or do you have any questions?`;
   }
   if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
     const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
-    const flatFeePhrase = flatFeeEst ? `of $${flatFeeEst.toLocaleString('en-US')}` : 'based on your balance';
+    const flatFeePhrase = flatFeeEst ? `$${flatFeeEst.toLocaleString('en-US')}` : 'a flat fee based on your balance';
     if (amt === 25000) {
-      return `${painLead}You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed by our team at $25,000).\n\nIf we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
+      return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed at $25,000).\n\nIf we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
     }
     const isOver25k = amt > 25000;
     const pct = isOver25k ? 9 : 15;
     const exampleText = isOver25k
       ? 'Example (illustrative, never guaranteed): $40,000 settled for $20,000 = $20,000 saved -> $1,800 bonus (you keep 91%, or $18,200).'
       : 'Example (illustrative, never guaranteed): $20,000 settled for $10,000 = $10,000 saved -> $1,500 bonus (you keep 85%, or $8,500).';
-    return `${painLead}You pay one flat fee ${flatFeePhrase} with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you, never on the full balance.\n\n${exampleText} If we do not save you money, we earn no bonus. Ready to see your exact quote, or have any questions?`;
+    return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you.\n\n${exampleText} If we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
   }
   const isBiz = serviceHint === 'BIZ_AFS';
   const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
-  const afsFeePhrase = afsFeeEst ? `of $${afsFeeEst.toLocaleString('en-US')}` : 'based on the balance';
-  return `${painLead}You pay one clear flat fee ${afsFeePhrase} with zero hourly billing, covering your court Answer, Discovery, and negotiations (upfront, 3-month plan, or monthly via LawPay Pay Later).\n\nUnlike hourly lawyers who bill more the longer a case drags on, our flat fee keeps us focused on leverage and saving you money (every case is different and no outcome is guaranteed). Ready to see your exact quote, or have any questions?`;
+  const afsFeePhrase = afsFeeEst ? `$${afsFeeEst.toLocaleString('en-US')}` : 'a flat fee based on the balance';
+  return `${painLead}We can do this for you, and it costs ${afsFeePhrase} flat with zero hourly billing, covering your court Answer, Discovery, and negotiations (upfront, 3-month plan, or monthly via LawPay Pay Later).\n\nEvery case is different and no outcome is guaranteed. Let's get you signed up, or do you have any questions?`;
 }
 
 function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
@@ -1860,13 +1846,9 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
         ? 'Antes de mostrarle la tarifa, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?'
         : 'Before I share the fee, tell me about your pain points. Which are you most concerned about?';
     case 'feeFraming':
-      return serviceHint === 'CSD_199' || serviceHint === 'CSD_COE_299'
-        ? isEs
-          ? '¿Tiene alguna pregunta o duda, o está listo para ver el resumen y comenzar?'
-          : 'Do you have any questions or concerns, or are you ready to review your summary and get started?'
-        : isEs
-          ? '¿Tiene alguna pregunta o duda, o está listo para ver su cotización exacta?'
-          : 'Do you have any questions or concerns, or are you ready to see your exact flat-fee quote?';
+      return isEs
+        ? 'Vamos a inscribirle, ¿o tiene alguna pregunta?'
+        : "Let's get you signed up, or do you have any questions?";
     default:
       return '';
   }
@@ -1998,15 +1980,15 @@ function buildFallbackQaReply(
               : 'Would you like to hear how our flat-fee pricing works?'
           : stage === 'feeFraming'
             ? isEs
-              ? '¿Quiere ver su cotización exacta y las opciones mensuales?'
-              : 'Want to see your exact flat-fee quote and monthly options?'
+              ? 'Vamos a inscribirle, ¿o tiene alguna otra pregunta?'
+              : "Let's get you signed up, or do you have any other questions?"
             : stage === 'contactInfo'
               ? isEs
                 ? '¿Tiene alguna otra pregunta antes de completar sus datos abajo?'
                 : 'Do you have any other questions before sharing your contact info below?'
               : stage === 'readyForQuote'
                 ? isEs
-                  ? '¿Tiene alguna otra duda sobre su cotización o está listo para continuar abajo?'
+                  ? '¿Tiene alguna otra duda o seguimos con su inscripción abajo?'
                   : 'Does that help clarify things, or do you have any other questions before getting started below?'
                 : canonicalQuestionForStage(stage, intake, locale);
 
@@ -2274,9 +2256,9 @@ function deterministicFallbackReply(
         if (serviceHint === 'M2V_REVIEW') {
           return 'Excelente. Déjeme tomar sus datos de contacto abajo para que un abogado de California revise su caso y se comunique con usted directamente (no se cotiza tarifa hasta completar la revisión del abogado).';
         }
-        return '¡Perfecto! Deme un segundo mientras preparo su resumen de defensa en California y su cotización exacta.';
+        return '¡Perfecto! Vamos a inscribirle abajo.';
       case 'readyForQuote':
-        return '¡Gracias! Ya tengo todo listo para mostrarle sus opciones y tarifa exacta.';
+        return '¡Todo listo! Vamos a completar su inscripción abajo.';
     }
   }
 
@@ -2345,9 +2327,9 @@ function deterministicFallbackReply(
       if (serviceHint === 'CSD_COE_299') {
         return 'Awesome, give me just a second while I prepare your $299 Claim of Exemption paperwork summary below.';
       }
-      return 'Awesome, give me just a second while I prepare your California defense summary and exact flat-fee quote below.';
+      return "Great, let's get you signed up below.";
     case 'readyForQuote':
-      return 'Awesome, thanks! Let me pull up your options and exact flat-fee quote right now.';
+      return "You're all set, let's get you signed up below.";
   }
 }
 
@@ -2411,10 +2393,10 @@ function stageInstructionForPrompt(
       return 'NEXT GOAL (PAIN POINTS DISCOVERY BEFORE FEE, ONE QUESTION ONLY): Do NOT show fees yet. Ask ONLY: "Before I share the fee, tell me about your pain points. Which are you most concerned about?" (the app displays tappable buttons for paycheck garnishment, home lien, bank levy, lawsuit stress/time/energy, and all of the above).';
     case 'feeFraming': {
       if (stageBefore === 'feeFraming') {
-        return `NEXT GOAL (SALES SCRIPT STEP 8 - OVERCOME CONCERNS & ANSWER QUESTIONS, ONE QUESTION ONLY): The visitor raised a question or concern about pricing, monthly payments, waiting, or hiring. First validate honestly WITHOUT claiming personal bot feelings (never say "I completely understand" or "I know how stressful that is" — instead say things like "That makes total sense, dealing with a debt case is a big decision, and waiting usually ends up costing more than taking care of it now"), then answer their specific question accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (LawPay Pay Later monthly options, flat fee with no hourly charges, 20+ years California attorneys, etc.; NEVER mention "zero credit impact", NEVER mention Savings Bonus unless serviceHint is ANJS or ANDS). End with ONLY ONE soft question: "Would you like to see your exact flat-fee quote and monthly options so you have the real numbers in front of you?"`;
+        return `NEXT GOAL (OVERCOME CONCERNS & CLOSE SIGN-UP, ONE QUESTION ONLY): The visitor raised a question or concern about pricing, monthly payments, waiting, or hiring. First validate honestly WITHOUT claiming personal bot feelings, then answer their specific question accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (LawPay Pay Later monthly options, flat fee with no hourly charges, 20+ years California attorneys; NEVER mention "zero credit impact", NEVER say "quote" or "flat-fee quote", NEVER mention Savings Bonus unless serviceHint is ANJS or ANDS). End with ONLY ONE direct close: "Let's get you signed up, or do you have any other questions?"`;
       }
       const feeGuide = buildFeeFramingText(intake, locale);
-      return `NEXT GOAL (SALES SCRIPT STEP 7 - FEE STRUCTURE & VALUE FRAMING, ONE QUESTION ONLY): Do NOT ask for contact info yet! Explain how our pricing works and why clients choose The Fullman Firm ("we actually fight, we don't just move files or rush to mediocre settlements") following this exact compliant framing in warm conversational prose (2 to 3 crisp sentences): "${feeGuide}" End with ONLY ONE question inviting any concerns or asking if they are ready to see their exact quote.`;
+      return `NEXT GOAL (DIRECT FEE & SIGN-UP CLOSE, ONE QUESTION ONLY): Do NOT use the word "quote"! Speak directly: we can do this for you and it costs this much, let's get you signed up. Follow this exact compliant framing in 2 crisp sentences: "${feeGuide}"`;
     }
     case 'declinedCsdLate':
       return 'COLLECTIONDEFENSE.COM ROUTE: The lawsuit is under $7,000 and papers were delivered more than 30 days ago. Direct them warmly to CollectionDefense.com: "Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline."';
@@ -2656,6 +2638,7 @@ export async function runHybridSignupChat(
     `- NEVER invent fees, deadlines, or installment totals. Never quote a fee for Motion to Vacate (M2V/M2VR), because attorney screening is mandatory first. Never mention a Savings Bonus on AFS, Business AFS, CSD, COE, or M2V (Savings Bonus applies ONLY to ANJS and ANDS).`,
     `- NEVER use em-dashes or en-dashes. Use normal commas, periods, and question marks.`,
     `- Be transparent if asked whether you are AI or an attorney: confirm you are The Fullman Firm's AI virtual intake assistant, and once retained a licensed California attorney handles their case.`,
+    `- NO "QUOTE" LANGUAGE: Never say "quote", "flat-fee quote", or "see your quote" to the visitor. Speak with confident ownership: "We can do this for you, and it costs $X. Let's get you signed up." (Exception: on Motion to Vacate, never state a fee before attorney review.)`,
     `- BREVITY FIRST: Keep EVERY reply short, warm, and easy to scan on mobile. Normal intake replies: 1 to 2 short sentences max (~20-45 words). Objection/Q&A replies: 2 to 3 crisp sentences max (~35-70 words), split into 2 short paragraphs with a blank line (\\n\\n) whenever longer than 2 sentences, ending with STRICTLY ONE short question. Never ramble or repeat facts already stated.`,
     ``,
     ragBlock,

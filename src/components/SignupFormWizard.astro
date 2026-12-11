@@ -36,7 +36,7 @@ const isEs = lang === 'es';
         </li>
         <li class="ff-wiz-rail-item" data-rail-step="4">
           <span class="ff-wiz-rail-dot" aria-hidden="true"></span>
-          <span class="ff-wiz-rail-label">{isEs ? 'Su cotización' : 'Quote'}</span>
+          <span class="ff-wiz-rail-label">{isEs ? 'Inscribirse' : 'Sign up'}</span>
         </li>
       </ol>
       <button type="button" class="ff-wiz-reset-link" data-wiz-reset hidden>
@@ -1110,7 +1110,7 @@ const isEs = lang === 'es';
       label = isEs ? 'Inscripción lista' : 'Sign-up complete';
     } else if (state.step === 8 && state.quote) {
       railActive = 4;
-      label = isEs ? 'Su cotización fija' : 'Your flat-fee quote';
+      label = isEs ? 'Su inscripción' : 'Your sign-up';
     } else if (state.step === 'calculating') {
       railActive = 4;
       label = isEs ? 'Evaluando su caso...' : 'Evaluating your case...';
@@ -1296,12 +1296,12 @@ const isEs = lang === 'es';
         <div class="ff-wiz-step-panel">
           <p class="ff-wiz-reassure">${isEs ? 'Podemos ayudarle con eso.' : 'We can help with that.'}</p>
           <h3 class="ff-wiz-step-h3">${
-            isEs ? '¿A nombre de quién preparamos su cotización?' : 'Who should we prepare your flat-fee quote for?'
+            isEs ? '¿A quién vamos a inscribir hoy?' : 'Who are we getting signed up today?'
           }</h3>
           <p class="ff-wiz-step-lead">${
             isEs
-              ? 'Sus datos son estrictamente confidenciales. Los usamos solo para preparar y enviar su cotización exacta.'
-              : 'Your information is strictly confidential and protected. We use it only to prepare your personalized defense quote.'
+              ? 'Sus datos son estrictamente confidenciales y protegidos.'
+              : 'Your information is strictly confidential and protected.'
           }</p>
           <form class="ff-wiz-form-stack" data-step-contact>
             <div class="ff-field-grid">
@@ -1809,7 +1809,7 @@ const isEs = lang === 'es';
             <div class="ff-wiz-nav">
               <button type="button" class="ff-btn-secondary" data-wiz-back>← ${isEs ? 'Atrás' : 'Back'}</button>
               <button type="submit" class="ff-btn-primary">
-                ${isEs ? 'Calcular Mi Tarifa Fija →' : 'See My Flat-Fee Quote →'}
+                ${isEs ? 'Vamos a Inscribirme →' : "Let's Get Signed Up →"}
               </button>
             </div>
           </form>

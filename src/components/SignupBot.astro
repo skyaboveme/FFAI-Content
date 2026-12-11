@@ -34,7 +34,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           {lang === 'es' ? 'Chatea con nosotros' : 'Chat with The Fullman Firm'}
         </span>
         <span class="ff-launcher-sub">
-          {lang === 'es' ? 'Cotización en 60 seg.' : '60-sec defense quote'}
+          {lang === 'es' ? 'Inscripción en 60 seg.' : '60-sec online sign-up'}
         </span>
       </span>
     </button>
@@ -369,7 +369,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         'Enter your full name below to agree to these terms. Your sign-up is complete once you agree and submit payment on LawPay.',
       acceptPrefix: 'I,',
       acceptSuffix: ', AGREE TO ABOVE TERMS.',
-      openSummary: 'View / Print Quote & Terms PDF',
+      openSummary: 'View / Print Agreement & Terms PDF',
     },
     es: {
       title: 'The Fullman Firm',
@@ -387,7 +387,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         'Ingrese su nombre completo abajo para aceptar estos términos. Su inscripción quedará completa al aceptar y completar el pago en LawPay.',
       acceptPrefix: 'YO,',
       acceptSuffix: ', ACEPTO LOS TÉRMINOS ANTERIORES.',
-      openSummary: 'Ver / Imprimir Resumen y Términos (PDF)',
+      openSummary: 'Ver / Imprimir Acuerdo y Términos (PDF)',
     },
   };
 
@@ -425,13 +425,13 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           : ` (más un Bono por Ahorro del ${bonusPct}% únicamente sobre lo que logremos ahorrarle)`
         : '';
       return [
-        `Excelente${firstName}, su cotización de tarifa fija de $${totalPayable}${sbClauseEs} está lista abajo (pago único o pagos mensuales con LawPay Pay Later).\n\nThe Fullman Firm defiende a californianos desde 2005 con nuestros abogados Adam Fullman, Christopher Peters y Sam Dehbozorgi y más de 558 reseñas de 5 estrellas.`,
+        `Excelente${firstName}, podemos encargarnos de esto por $${totalPayable}${sbClauseEs} (pago único o pagos mensuales con LawPay Pay Later). Vamos a inscribirle abajo.\n\nThe Fullman Firm defiende a californianos desde 2005 con nuestros abogados Adam Fullman, Christopher Peters y Sam Dehbozorgi y más de 558 reseñas de 5 estrellas.`,
       ];
     }
 
     if (isSelfRep) {
       return [
-        `Great${firstName}, your $${totalPayable} limited-scope flat-fee summary is ready below (you remain self-represented). Review and approve whenever you're ready, or ask any questions.`,
+        `Great${firstName}, we can handle this for you for $${totalPayable} flat (limited-scope, you remain self-represented). Let's get you signed up below.`,
       ];
     }
 
@@ -442,7 +442,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       : '';
 
     return [
-      `Great${firstName}, your $${totalPayable} flat-fee quote${sbClauseEn} is ready below, with upfront or monthly LawPay Pay Later options.\n\nThe Fullman Firm has defended Californians since 2005 (Attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi; 558+ verified 5-star reviews).`,
+      `Great${firstName}, we can do this for you for $${totalPayable}${sbClauseEn}, with upfront or monthly LawPay Pay Later options. Let's get you signed up below.\n\nThe Fullman Firm has defended Californians since 2005 (Attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi; 558+ verified 5-star reviews).`,
     ];
   }
 
@@ -741,8 +741,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const isEs = state.lang === 'es';
       if (state.quote) {
         return isEs
-          ? 'Pregunte cualquier duda sobre su cotización o Pay Later...'
-          : 'Ask any question about your quote or Pay Later...';
+          ? 'Pregunte cualquier duda sobre el pago o Pay Later...'
+          : 'Ask any question about fees or Pay Later...';
       }
       switch (state.stage) {
         case 'issue':
@@ -789,8 +789,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : 'Pick your biggest concern above, or tell us in your own words...';
         case 'feeFraming':
           return isEs
-            ? 'Pregunte cualquier duda sobre pagos o diga listo para ver su cotización...'
-            : 'Ask any question about fees or payments, or say ready for your quote...';
+            ? 'Pregunte cualquier duda o toque arriba para inscribirse...'
+            : 'Ask any question, or tap above to get signed up...';
         case 'contactInfo':
           return isEs
             ? 'Complete el formulario arriba o haga una pregunta...'
@@ -1551,8 +1551,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                     ? `Como su saldo de ${esc(qualAmt || 'menos de $7,000')} con ${esc(qualCred)} es menor a $7,000, su caso entra en nuestro programa interno Collection Self-Defense. Ingrese sus datos para ver su tarifa fija y próximos pasos:`
                     : `Because your ${esc(qualAmt || 'under-$7,000')} case involving ${esc(qualCred)} is under $7,000, you qualify for The Fullman Firm's internal Collection Self-Defense program. Enter your contact info below to view your summary:`
                   : isEs
-                    ? `Podemos ayudarle con su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos para ver su tarifa fija y opciones de pago:`
-                    : `We can help defend your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter where to send your exact flat-fee quote & payment options:`
+                    ? `Podemos encargarnos de su caso de ${esc(qualAmt ? `${qualAmt} con ` : '')}${esc(qualCred)}. Ingrese sus datos abajo y vamos a inscribirle:`
+                    : `We can handle your ${esc(qualAmt ? `${qualAmt} ` : '')}case against ${esc(qualCred)}. Enter your details below and let's get you signed up:`
             }</p>
           </div>
           ${
@@ -1600,14 +1600,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             ${errHtml}
             <div class="ff-step-actions" style="margin-top:12px;">
               <button type="submit" class="ff-btn-primary" style="width:100%;">
-                ${isEs ? 'Ver Mi Cotización y Opciones Pay Later →' : 'See My Flat-Fee Quote & Pay Later Options →'}
+                ${isEs ? 'Vamos a Inscribirme →' : "Let's Get Signed Up →"}
               </button>
             </div>
             <div class="ff-contact-trust-row">
               <span>${
                 isEs
-                  ? 'Confidencial · Sin spam · Cotización inmediata'
-                  : 'Confidential · No spam · Instant flat-fee quote'
+                  ? 'Confidencial · Sin spam · Inscripción rápida en línea'
+                  : 'Confidential · No spam · Fast online sign-up'
               }</span>
             </div>
             <div class="ff-mini-review">
@@ -1956,10 +1956,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           </div>
           <div class="ff-quote-share-row">
             <button type="button" class="ff-share-btn" data-send-quote>
-              ${isEs ? 'Enviarme Cotización' : 'Email / Text Quote'}
+              ${isEs ? 'Enviarme Enlace' : 'Email / Text Sign-Up Link'}
             </button>
             <button type="button" class="ff-share-btn" data-copy-quote>
-              ${isEs ? 'Copiar Enlace' : 'Copy Quote Link'}
+              ${isEs ? 'Copiar Enlace' : 'Copy Sign-Up Link'}
             </button>
             <a class="ff-share-btn" href="tel:+18772272872">
               ${isEs ? 'Llamar: 877-227-2872' : 'Call First: 877-227-2872'}
@@ -2036,7 +2036,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         } catch {}
         if (copyQuoteBtn) {
           const orig = copyQuoteBtn.textContent;
-          copyQuoteBtn.textContent = state.lang === 'es' ? '¡Enlace copiado! ✓' : 'Quote Link Copied ✓';
+          copyQuoteBtn.textContent = state.lang === 'es' ? '¡Enlace copiado! ✓' : 'Sign-Up Link Copied ✓';
           setTimeout(() => {
             copyQuoteBtn.textContent = orig;
           }, 2400);
@@ -2061,18 +2061,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             if (data.emailSent && data.smsSent) {
               shareFeedback.textContent =
                 state.lang === 'es'
-                  ? `Enviamos su cotización por correo (${state.intake.email}) y mensaje de texto.`
-                  : `Sent your quote to ${state.intake.email} and via text message!`;
+                  ? `Enviamos su enlace de inscripción por correo (${state.intake.email}) y mensaje de texto.`
+                  : `Sent your sign-up link to ${state.intake.email} and via text message!`;
             } else if (data.emailSent) {
               shareFeedback.textContent =
                 state.lang === 'es'
-                  ? `Enviamos su cotización a ${state.intake.email}.`
-                  : `Sent your quote to ${state.intake.email}!`;
+                  ? `Enviamos su enlace de inscripción a ${state.intake.email}.`
+                  : `Sent your sign-up link to ${state.intake.email}!`;
             } else if (data.smsSent) {
               shareFeedback.textContent =
                 state.lang === 'es'
-                  ? 'Enviamos su cotización por mensaje de texto.'
-                  : 'Sent your quote via text message!';
+                  ? 'Enviamos su enlace de inscripción por mensaje de texto.'
+                  : 'Sent your sign-up link via text message!';
             } else {
               const fullSummaryUrl = data.summaryUrl || `${window.location.origin}${q.summaryUrl}`;
               try {
@@ -2080,8 +2080,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               } catch {}
               shareFeedback.textContent =
                 state.lang === 'es'
-                  ? 'Copiamos el enlace de su cotización. También puede abrir el PDF abajo o llamar al 877-227-2872.'
-                  : 'Copied your direct quote link! You can also open the printable PDF below or call 877-227-2872.';
+                  ? 'Copiamos su enlace de inscripción. También puede abrir el PDF abajo o llamar al 877-227-2872.'
+                  : 'Copied your sign-up link! You can also open the printable PDF below or call 877-227-2872.';
             }
           }
         } catch {
