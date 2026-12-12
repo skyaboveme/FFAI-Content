@@ -958,14 +958,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     function renderMessages() {
       if (!messagesEl) return;
-      const isEs = state.lang === 'es';
-      const headerPill =
-        state.messages.length > 0
-          ? `<div class="ff-sms-day-pill">${isEs ? 'Hoy · Mensaje de texto grupal' : 'Today · Group Text Message'}</div>`
-          : '';
-      messagesEl.innerHTML =
-        headerPill +
-        state.messages
+      messagesEl.innerHTML = state.messages
           .map((m, idx) => {
             if (m.role === 'user') {
               return `<div class="ff-msg ff-msg-user">${esc(m.content)}</div>`;
