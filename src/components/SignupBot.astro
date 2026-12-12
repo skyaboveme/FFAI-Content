@@ -180,7 +180,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v10';
+  const STORAGE_KEY = 'ffai_signup_bot_v11';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
@@ -556,20 +556,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const parsed = JSON.parse(saved);
         if (parsed && parsed.intake && Array.isArray(parsed.messages)) {
           const hasUserHistory = parsed.messages.some((m) => m && m.role === 'user');
-          state = {
-            ...defaultState(initialLang),
-            ...parsed,
-            messages:
-              directStart && !defaultCreditor && !hasUserHistory
-                ? []
-                : parsed.messages,
-            intake: defaultCreditor
-              ? { creditor: defaultCreditor, ...parsed.intake }
-              : parsed.intake,
-            lang: initialLang,
-            busy: false,
-            error: null,
-          };
+          const hasDeprecatedStage = parsed.stage === 'permission' || parsed.stage === 'solutionPitch';
+          if (hasUserHistory && !hasDeprecatedStage) {
+            state = {
+              ...defaultState(initialLang),
+              ...parsed,
+              intake: defaultCreditor
+                ? { creditor: defaultCreditor, ...parsed.intake }
+                : parsed.intake,
+              lang: initialLang,
+              busy: false,
+              error: null,
+            };
+          }
         }
       }
     } catch {}
@@ -762,10 +761,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             : isEs
               ? 'Cuéntenos qué está pasando hoy...'
               : 'Tell us what is happening today...';
-        case 'permission':
-          return isEs
-            ? 'Responda sí para comenzar o haga una pregunta primero...'
-            : 'Reply yes to get started, or ask a question first...';
         case 'california':
           return isEs
             ? 'Responda sí si está en California o si la deuda se originó en California...'
@@ -792,10 +787,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return isEs
             ? 'Responda para ver cómo podemos ayudar o pregunte sobre el despacho...'
             : 'Reply to see how we help, or ask about The Fullman Firm...';
-        case 'solutionPitch':
-          return isEs
-            ? 'Responda si tiene sentido o haga cualquier pregunta...'
-            : 'Reply if that makes sense, or ask any question...';
         case 'painPoints':
           return isEs
             ? 'Elija su mayor preocupación arriba o escríbala aquí...'
