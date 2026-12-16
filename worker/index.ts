@@ -225,7 +225,12 @@ export default {
         creditors: config.creditors,
       });
 
-      const merged: SignupIntake = { lawsuitState: 'California', ...intakeIn, ...doc.extracted };
+      const docExtractedWithFlags: Partial<SignupIntake> = {
+        ...doc.extracted,
+        docUploadPrompted: true,
+        docUploaded: true,
+      };
+      const merged: SignupIntake = { lawsuitState: 'California', ...intakeIn, ...docExtractedWithFlags };
       const nextStage = getConversationStage(merged);
       const serviceHint = inferServiceHint(merged);
       const reply = doc.ok
@@ -265,11 +270,15 @@ export default {
         ok: doc.ok,
         documentType: doc.documentType,
         reply,
-        extracted: doc.extracted,
+        extracted: docExtractedWithFlags,
         stage: nextStage,
         nextStep: nextStage === 'readyForQuote' ? 'quote' : nextStage,
         serviceCodeHint: serviceHint,
-        readyForQuote: nextStage === 'readyForQuote',
+        readyForQuote:
+          nextStage === 'readyForQuote' ||
+          nextStage === 'attorneyReviewM2v' ||
+          nextStage === 'staffReviewCsdBoundary' ||
+          nextStage === 'unknownPlaintiffReview',
         underMinimum: false,
         outsideCalifornia: nextStage === 'outsideCalifornia',
         isDeclined:
@@ -277,6 +286,7 @@ export default {
           nextStage === 'declinedPreLitPersonal' ||
           nextStage === 'outsideCalifornia',
         requiresAttorneyReview: nextStage === 'attorneyReviewM2v' || serviceHint === 'M2V_REVIEW',
+        unknownPlaintiff: nextStage === 'unknownPlaintiffReview',
         isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
         quickReplies: getQuickRepliesForStage(nextStage, merged, locale),
         showCreditorHelper: false,
@@ -305,6 +315,9 @@ export default {
       const email = rawEmail && isValidEmail(rawEmail) ? rawEmail : '';
       const action = (body.intake.debtCollectorAction ?? '').trim().slice(0, 140);
       const creditor = (body.intake.creditor ?? '').trim().slice(0, 140);
+      const debtType = (body.intake.debtType ?? '').trim().slice(0, 80);
+      const lawsuitState = (body.intake.lawsuitState ?? 'California').trim().slice(0, 60) || 'California';
+      const additionalInfo = (body.intake.additionalInfo ?? '').trim().slice(0, 1500);
       const debtAmount =
         typeof body.intake.debtAmount === 'number' && Number.isFinite(body.intake.debtAmount) && body.intake.debtAmount > 0
           ? body.intake.debtAmount
@@ -332,6 +345,9 @@ export default {
       }
 
       if (existing && existing.status === 'partial') {
+        const hadDebtBefore = Number(existing.debt_amount || 0) > 0;
+        const shouldAutoNotifyNow = debtAmount > 0 && (!hadDebtBefore || !existing.firm_notified_at);
+
         await env.DB.prepare(
           `UPDATE signup_leads
            SET locale = ?,
@@ -340,8 +356,11 @@ export default {
                last_name = ?,
                phone = ?,
                email = CASE WHEN ? != '' THEN ? ELSE email END,
+               lawsuit_state = CASE WHEN ? != '' THEN ? ELSE lawsuit_state END,
                creditor = CASE WHEN ? != '' THEN ? ELSE creditor END,
                debt_amount = CASE WHEN ? > 0 THEN ? ELSE debt_amount END,
+               debt_type = CASE WHEN ? != '' THEN ? ELSE debt_type END,
+               additional_info = CASE WHEN ? != '' THEN ? ELSE additional_info END,
                source_page = COALESCE(?, source_page),
                last_step = 'partial_chat',
                updated_at = datetime('now')
@@ -356,10 +375,16 @@ export default {
             phone,
             email,
             email,
+            lawsuitState,
+            lawsuitState,
             creditor,
             creditor,
             debtAmount,
             debtAmount,
+            debtType,
+            debtType,
+            additionalInfo,
+            additionalInfo,
             sourcePage,
             existing.id
           )
@@ -369,7 +394,14 @@ export default {
           .bind(existing.id)
           .first<LeadRecord>();
         if (updated) {
-          ctx.waitUntil(syncLeadToMyCase(env, updated));
+          ctx.waitUntil(
+            Promise.all([
+              syncLeadToMyCase(env, updated),
+              shouldAutoNotifyNow
+                ? sendQuoteNotifications(env, updated, env.PUBLIC_BASE_URL || url.origin, 'partial')
+                : Promise.resolve(),
+            ])
+          );
         }
 
         return jsonResponse({
@@ -391,9 +423,26 @@ export default {
           lawsuit_state, creditor, creditor_type, debt_amount, debt_type, additional_info,
           flat_fee, business_surcharge, installment_fee, court_fee, total_fee,
           savings_bonus_pct, quote_expires_at, lawpay_url, mycase_sync_status, source_page, last_step
-        ) VALUES (?, ?, ?, ?, 'partial', NULL, ?, ?, ?, ?, ?, '', 'California', '', '', 0, '', '', 0, 0, 0, 0, 0, 0, ?, NULL, 'pending', ?, 'userInfo')`
+        ) VALUES (?, ?, ?, ?, 'partial', NULL, ?, ?, ?, ?, ?, '', ?, ?, '', ?, ?, ?, 0, 0, 0, 0, 0, 0, ?, NULL, 'pending', ?, 'userInfo')`
       )
-        .bind(id, quoteNumber, accessToken, locale, action, firstName, lastName, phone, email, quoteExpiresAt, sourcePage)
+        .bind(
+          id,
+          quoteNumber,
+          accessToken,
+          locale,
+          action,
+          firstName,
+          lastName,
+          phone,
+          email,
+          lawsuitState,
+          creditor,
+          debtAmount,
+          debtType,
+          additionalInfo,
+          quoteExpiresAt,
+          sourcePage
+        )
         .run();
 
       const saved = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
@@ -401,10 +450,13 @@ export default {
         .first<LeadRecord>();
 
       if (saved) {
+        // Wait to fire routed staff email until debtAmount is known so <$7k goes to Danny and $7k+ goes to info@fullmanfirm.com
         ctx.waitUntil(
           Promise.all([
             syncLeadToMyCase(env, saved),
-            sendQuoteNotifications(env, saved, env.PUBLIC_BASE_URL || url.origin, 'partial'),
+            debtAmount > 0
+              ? sendQuoteNotifications(env, saved, env.PUBLIC_BASE_URL || url.origin, 'partial')
+              : Promise.resolve(),
           ])
         );
       }

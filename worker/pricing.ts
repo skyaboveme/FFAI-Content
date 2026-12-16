@@ -152,6 +152,90 @@ export function buildLawPayUrl(baseUrl: string, totalAmount: number, quoteNumber
   return url.toString();
 }
 
+function parseFlexibleCalendarDate(text: string): Date | null {
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
+
+  // ISO YYYY-MM-DD
+  const isoMatch = text.match(/\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})\b/);
+  if (isoMatch) {
+    const y = Number(isoMatch[1]);
+    const m = Number(isoMatch[2]);
+    const d = Number(isoMatch[3]);
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+  }
+
+  // US MM/DD/YYYY, MM/DD/YY, or MM/DD
+  const usMatch = text.match(/\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b/);
+  if (usMatch) {
+    const m = Number(usMatch[1]);
+    const d = Number(usMatch[2]);
+    let y = usMatch[3] ? Number(usMatch[3]) : currentYear;
+    if (y < 100) y += 2000;
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 2000 && y <= currentYear + 1) {
+      const candidate = new Date(Date.UTC(y, m - 1, d));
+      // If no year was given and date is more than 14 days in the future, assume prior year
+      if (!usMatch[3] && candidate.getTime() - now.getTime() > 14 * 86_400_000) {
+        return new Date(Date.UTC(y - 1, m - 1, d));
+      }
+      return candidate;
+    }
+  }
+
+  // Month name DD[, YYYY] (English & Spanish)
+  const MONTHS: Record<string, number> = {
+    jan: 0, january: 0, ene: 0, enero: 0,
+    feb: 1, february: 1, febrero: 1,
+    mar: 2, march: 2, marzo: 2,
+    apr: 3, april: 3, abr: 3, abril: 3,
+    may: 4, mayo: 4,
+    jun: 5, june: 5, junio: 5,
+    jul: 6, july: 6, julio: 6,
+    aug: 7, august: 7, ago: 7, agosto: 7,
+    sep: 8, sept: 8, september: 8, septiembre: 8,
+    oct: 9, october: 9, octubre: 9,
+    nov: 10, november: 10, noviembre: 10,
+    dec: 11, december: 11, dic: 11, diciembre: 11,
+  };
+  const monthRegex =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|ene(?:ro)?|febrero|marzo|abr(?:il)?|mayo|junio|julio|ago(?:sto)?|septiembre|octubre|noviembre|dic(?:iembre)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:[,\s]+(20\d{2}))?\b/i;
+  const mMatch = text.match(monthRegex);
+  if (mMatch) {
+    const monKey = mMatch[1].toLowerCase().replace(/\.$/, '');
+    const monIdx = MONTHS[monKey];
+    const day = Number(mMatch[2]);
+    const year = mMatch[3] ? Number(mMatch[3]) : currentYear;
+    if (monIdx !== undefined && day >= 1 && day <= 31) {
+      const candidate = new Date(Date.UTC(year, monIdx, day));
+      if (!mMatch[3] && candidate.getTime() - now.getTime() > 14 * 86_400_000) {
+        return new Date(Date.UTC(year - 1, monIdx, day));
+      }
+      return candidate;
+    }
+  }
+
+  // Spanish "DD de <mes> [de YYYY]"
+  const esDayMonth = text.match(
+    /\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+(?:de\s+)?(20\d{2}))?\b/i
+  );
+  if (esDayMonth) {
+    const day = Number(esDayMonth[1]);
+    const monIdx = MONTHS[esDayMonth[2].toLowerCase()];
+    const year = esDayMonth[3] ? Number(esDayMonth[3]) : currentYear;
+    if (monIdx !== undefined && day >= 1 && day <= 31) {
+      const candidate = new Date(Date.UTC(year, monIdx, day));
+      if (!esDayMonth[3] && candidate.getTime() - now.getTime() > 14 * 86_400_000) {
+        return new Date(Date.UTC(year - 1, monIdx, day));
+      }
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
 export function inferServedDaysBucket(info?: string, explicit?: ServedDaysBucket): ServedDaysBucket {
   if (explicit && explicit !== 'unknown') return explicit;
   const text = (info || '').toLowerCase();
@@ -180,6 +264,19 @@ export function inferServedDaysBucket(info?: string, explicit?: ServedDaysBucket
   if (/\b(no legal papers|never received|no papers|nothing handed|not handed|haven'?t received|only a letter|just a letter|in the mail only|no me han entregado|nunca recib[ií]|nunca)\b/i.test(text)) {
     return 'none';
   }
+
+  // Flexible calendar date parsing (e.g., "12/02/2026", "Nov 20", "2026-11-28", "5 de diciembre")
+  const parsedDate = parseFlexibleCalendarDate(text);
+  if (parsedDate) {
+    const todayUtc = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+    const diffDays = Math.round((todayUtc - parsedDate.getTime()) / 86_400_000);
+    if (diffDays >= 0) {
+      if (diffDays < 30) return 'under_30';
+      if (diffDays === 30) return 'exact_30';
+      return 'over_30';
+    }
+  }
+
   return 'unknown';
 }
 
@@ -286,6 +383,32 @@ export function calculateQuote(
         'We can only work with clients who are in California or whose debt or lawsuit originated in California. Since neither you nor the debt is in California, we are unable to take your case. We recommend contacting a licensed debt defense attorney or County Bar Association in your state.',
       declineMessageEs:
         'Solo podemos trabajar con clientes que se encuentran en California o cuya deuda o demanda se originó en California. Como ni usted ni la deuda están en California, no podemos tomar su caso. Le recomendamos contactar a un abogado de defensa de deudas o al colegio de abogados en su estado.',
+      flatFee: 0,
+      businessSurcharge: 0,
+      installmentFee: 0,
+      courtFee: 0,
+      totalFee: 0,
+      savingsBonusPct: 0,
+      quoteExpiresAt,
+      lawpayUrl: null,
+    };
+  }
+
+  // Rule 1b: Unrecognized Plaintiff — stop automated flow and route to intake staff for follow-up
+  if (intake.unknownPlaintiff) {
+    return {
+      qualified: false,
+      disqualificationReason: 'unknown_plaintiff',
+      status: 'manual_review',
+      serviceCode: 'STAFF_REVIEW',
+      serviceLabel: 'Unrecognized Plaintiff — Staff Follow-Up Required',
+      serviceLabelEs: 'Demandante No Reconocido — Seguimiento del Equipo Requerido',
+      isSelfRepresented: false,
+      reviewFlag: 'unknown_plaintiff',
+      urgencyFlag,
+      paymentPlanNote: null,
+      savingsBonusApplies: false,
+      savingsBonusNeedsConfirm: false,
       flatFee: 0,
       businessSurcharge: 0,
       installmentFee: 0,
@@ -643,8 +766,38 @@ export function calculateQuote(
 export function validateCompleteIntake(raw: SignupIntake):
   | {
       ok: true;
-      data: Required<Omit<SignupIntake, 'servedDaysBucket' | 'priorNotice' | 'garnishmentSource' | 'wantsFullJudgmentSettlement' | 'paymentPreference'>> &
-        Pick<SignupIntake, 'servedDaysBucket' | 'priorNotice' | 'garnishmentSource' | 'wantsFullJudgmentSettlement' | 'paymentPreference'>;
+      data: Required<
+        Omit<
+          SignupIntake,
+          | 'servedDaysBucket'
+          | 'priorNotice'
+          | 'garnishmentSource'
+          | 'wantsFullJudgmentSettlement'
+          | 'paymentPreference'
+          | 'californiaConfirmed'
+          | 'permissionConfirmed'
+          | 'firmIntroShown'
+          | 'solutionExplained'
+          | 'painPoint'
+          | 'feeExplained'
+          | 'docUploadPrompted'
+          | 'docUploaded'
+          | 'unknownPlaintiff'
+          | 'servedDateRaw'
+          | 'servedDateUnsurePrompted'
+        >
+      > &
+        Pick<
+          SignupIntake,
+          | 'servedDaysBucket'
+          | 'priorNotice'
+          | 'garnishmentSource'
+          | 'wantsFullJudgmentSettlement'
+          | 'paymentPreference'
+          | 'docUploaded'
+          | 'unknownPlaintiff'
+          | 'servedDateRaw'
+        >;
     }
   | {
       ok: false;
@@ -700,10 +853,13 @@ export function validateCompleteIntake(raw: SignupIntake):
       debtType,
       additionalInfo,
       paymentPreference: payPref || undefined,
-      servedDaysBucket: inferServedDaysBucket(additionalInfo, raw.servedDaysBucket),
+      servedDaysBucket: inferServedDaysBucket(raw.servedDateRaw || additionalInfo, raw.servedDaysBucket),
       priorNotice: inferPriorNotice(additionalInfo, raw.priorNotice),
       garnishmentSource: raw.garnishmentSource,
       wantsFullJudgmentSettlement: raw.wantsFullJudgmentSettlement,
+      docUploaded: raw.docUploaded,
+      unknownPlaintiff: raw.unknownPlaintiff,
+      servedDateRaw: raw.servedDateRaw,
     },
   };
 }

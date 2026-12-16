@@ -2053,13 +2053,13 @@ const isEs = lang === 'es';
           <div class="ff-quote-banner">
             <h4>${
               isEs
-                ? `¡Buenas noticias${esc(firstNameGreet)}! Aquí está su tarifa fija.`
-                : `Good news${esc(firstNameGreet)}! Here is your flat-fee defense quote.`
+                ? `¡Buenas noticias${esc(firstNameGreet)}! Califica para Defensa en California.`
+                : `Good news${esc(firstNameGreet)}! You qualify for California defense.`
             }</h4>
             <p>${
               isEs
-                ? `Cotización #${esc(q.quoteNumber)} reservada hasta el ${esc(formatExpiry(q.quoteExpiresAt))} para su caso de $${esc(debtFormatted)} en California.`
-                : `Quote #${esc(q.quoteNumber)} is reserved through ${esc(formatExpiry(q.quoteExpiresAt))} for your $${esc(debtFormatted)} California defense case.`
+                ? `Podemos presentar una respuesta oportuna a su demanda y ayudar a protegerle contra embargos de salario y embargos bancarios. Acuerdo #${esc(q.quoteNumber)} disponible hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
+                : `We can file a timely lawsuit response and help protect you from wage garnishments and bank levies. Agreement #${esc(q.quoteNumber)} is ready through ${esc(formatExpiry(q.quoteExpiresAt))}.`
             }</p>
           </div>
 
@@ -2244,18 +2244,18 @@ const isEs = lang === 'es';
               ${
                 state.busy
                   ? isEs
-                    ? 'Guardando acuerdo y abriendo LawPay...'
-                    : 'Saving agreement & opening LawPay...'
+                    ? 'Guardando acuerdo y abriendo pago...'
+                    : 'Saving agreement & opening payment...'
                   : isEs
-                    ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable} o ~$${estMonthly}/mes) →`
-                    : `AGREE & PROCEED TO LAWPAY ($${totalPayable} or ~$${estMonthly}/mo) →`
+                    ? 'Aceptar y continuar al pago'
+                    : 'Agree and proceed to payment'
               }
             </button>
             <div class="ff-paylater-tip">
               ${
                 isEs
                   ? 'Consejo: En LawPay puede pagar la tarifa fija completa o elegir <strong>Pay Later</strong> para pagos mensuales.'
-                  : 'Tip: On LawPay you can pay the flat fee upfront or select <strong>Pay Later</strong> for monthly payments.'
+                  : 'Tip: On LawPay you can pay the flat fee in full or select <strong>Pay Later</strong> for monthly payments.'
               }
             </div>
           </form>

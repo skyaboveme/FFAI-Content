@@ -158,7 +158,7 @@ export function renderQuoteSummaryHtml(lead: LeadRecord): string {
     <p>${
       isEs
         ? 'En la página segura de pago de LawPay podrá completar su inscripción pagando la <strong>tarifa fija por adelantado</strong> o eligiendo una de nuestras <strong>opciones flexibles de Pago Diferido (Pay Later)</strong>.'
-        : "On the secure LawPay checkout page, you'll be able to complete your signup by choosing to <strong>pay the flat fee upfront</strong> or using one of our <strong>flexible Pay Later options</strong>, whichever works best for you."
+        : "On the secure LawPay checkout page, you'll be able to complete your signup by choosing to <strong>pay the Flat fee in full</strong> or using one of our <strong>flexible Pay Later options</strong>, whichever works best for you."
     }</p>
 
     <h3>${isEs ? 'Servicios Incluidos:' : 'Included Services:'}</h3>

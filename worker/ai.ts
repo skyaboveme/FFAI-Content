@@ -31,18 +31,20 @@ export type ConversationStage =
   | 'permission'
   | 'california'
   | 'askName'
+  | 'askPhone'
+  | 'askEmail'
   | 'debtType'
   | 'amount'
+  | 'docUpload'
   | 'creditor'
   | 'papers'
   | 'firmIntro'
   | 'solutionPitch'
   | 'painPoints'
   | 'feeFraming'
-  | 'askPhone'
-  | 'askEmail'
   | 'contactInfo'
   | 'readyForQuote'
+  | 'unknownPlaintiffReview'
   | 'outsideCalifornia'
   | 'declinedCsdLate'
   | 'declinedPreLitPersonal'
@@ -60,12 +62,89 @@ export interface ChatAiResult {
   outsideCalifornia: boolean;
   isDeclined: boolean;
   requiresAttorneyReview: boolean;
+  unknownPlaintiff?: boolean;
   isDebtBuyer: boolean;
   quickReplies: QuickReplyChip[];
   showCreditorHelper: boolean;
   ragSources: string[];
   modelUsed: string;
 }
+
+const BUILTIN_KNOWN_CREDITORS = [
+  'Midland Credit Management, Inc.',
+  'Midland Funding, LLC',
+  'Portfolio Recovery Associates, LLC',
+  'LVNV Funding, LLC',
+  'Resurgent Capital Services',
+  'Cavalry SPV I, LLC',
+  'Capital One Bank (USA), N.A.',
+  'Citibank, N.A.',
+  'American Express National Bank',
+  'American Express',
+  'Discover Bank',
+  'JPMorgan Chase Bank, N.A.',
+  'Chase Bank',
+  'Bank of America, N.A.',
+  'Wells Fargo Bank, N.A.',
+  'Synchrony Bank',
+  'Barclays Bank Delaware',
+  'U.S. Bank National Association',
+  'Jefferson Capital Systems, LLC',
+  'Crown Asset Management, LLC',
+  'Velocity Investments, LLC',
+  'Unifund CCR, LLC',
+  'Absolute Resolutions Investments, LLC',
+  'Credit Corp Solutions, Inc.',
+  'Credit One Bank, N.A.',
+  'SoFi Bank, N.A.',
+  'Upstart Network, Inc.',
+  'LendingClub Bank',
+  'Marcus by Goldman Sachs',
+  'Goldman Sachs Bank USA',
+  'Navy Federal Credit Union',
+  'Ally Financial Inc.',
+  'Ford Motor Credit Company',
+  'Toyota Motor Credit Corporation',
+  'Santander Consumer USA',
+  'Westlake Financial Services',
+  'Lobel Financial Corporation',
+  'Consumer Portfolio Services, Inc.',
+  'OneMain Financial',
+  'Best Egg',
+  'Prosper Marketplace',
+  'Avant, LLC',
+  'Affirm, Inc.',
+  'PayPal Credit',
+  'Comenity Bank',
+  'Bread Financial',
+  'First Premier Bank',
+  'National Collegiate Student Loan Trust',
+  'American Education Services',
+  'OnDeck Capital',
+  'National Funding, Inc.',
+  'Kapitus Servicing',
+  'Hunt & Henriques, LLP',
+  'Mandarich Law Group, LLP',
+  'Suttell & Hammer, APC',
+  'Zwicker & Associates, P.C.',
+  'The Moore Law Group, APC',
+  'Patenaude & Felix, APC',
+  'Gurstel Law Firm, P.C.',
+  'Harris & Zide',
+  'CIR Law Offices International',
+  'Winn Law Group, APC',
+  'Scott & Associates, P.C.',
+  'Nelson & Kennard',
+  'Rausch Sturm, LLP',
+  'Reese Law Group',
+  'Kenosian & Miele, LLP',
+  'Gordon & Wong Law Group',
+  'Pollack & Rosen',
+  'Rory Clark, A Law Corporation',
+  'Amica Mutual Insurance Company',
+  'State Farm Mutual Automobile Insurance Company',
+  'AAA / Interinsurance Exchange',
+];
 
 const DEBT_BUYER_KEYWORDS = [
   'midland',
@@ -266,21 +345,31 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
     return 'declinedPreLitPersonal';
   }
 
-  // Mandatory California eligibility gate: client must be in California or the debt/case must originate in California
-  // (No "Sound good?" permission stop — Turn 1 goes directly into reassurance + California check)
+  // Mandatory California eligibility gate: strictly "I'm in California" vs "I'm outside of California"
   const hasLaterProgress = Boolean(
-    hasFirstName || hasCreditor || hasDetails || intake.firmIntroShown || intake.solutionExplained || intake.painPoint || intake.feeExplained || hasContact
+    hasFirstName || hasCreditor || hasDetails || intake.docUploadPrompted || intake.feeExplained || hasContact
   );
   if (!intake.californiaConfirmed && !hasLaterProgress) {
     return 'california';
   }
 
-  // Ask their name early in the chat so we can talk with them personally throughout
-  if (!hasFirstName && !hasContact) {
+  // Early contact collection: Name -> Phone -> Email (no duplicate contact prompts later)
+  if (!hasFirstName) {
     return 'askName';
   }
+  if (!hasPhone) {
+    return 'askPhone';
+  }
+  if (!hasEmail) {
+    return 'askEmail';
+  }
 
-  // Branch A: Pre-litigation (no lawsuit or judgment yet) -> ask personal vs business FIRST per §3.4
+  // Stop immediately if user entered an unrecognized plaintiff so staff can follow up
+  if (intake.unknownPlaintiff) {
+    return 'unknownPlaintiffReview';
+  }
+
+  // Branch A: Pre-litigation (no lawsuit or judgment yet) -> personal vs business FIRST per §3.4
   if (isPreLitigationAction(action)) {
     if (!intake.debtType) {
       if (action.toLowerCase().includes('business debt negotiation')) {
@@ -296,56 +385,45 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       return 'declinedPreLitPersonal';
     }
     if (!hasAmount) return 'amount';
+    if (!intake.docUploadPrompted && !intake.docUploaded) return 'docUpload';
     if (!hasCreditor) return 'creditor';
-    if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
-    if (!intake.feeExplained && !hasContact) return 'feeFraming';
-    if (!hasPhone) return 'askPhone';
-    if (!hasEmail) return 'askEmail';
+    if (!intake.feeExplained) return 'feeFraming';
     return 'readyForQuote';
   }
 
   // Branch B: Pending Lawsuit (Summons & Complaint)
   if (isLawsuitAction(action)) {
     if (!hasAmount) return 'amount';
+    if (!intake.docUploadPrompted && !intake.docUploaded) return 'docUpload';
+    if (!hasCreditor) return 'creditor';
 
-    // Mandatory §9 CSD gate for lawsuits strictly below $7,000: ask service date IMMEDIATELY after amount!
+    // Mandatory §9 CSD gate for lawsuits strictly below $7,000
     if (amount < minAmount) {
-      if (!hasDetails || servedBucket === 'unknown') return 'papers';
+      if (!hasDetails || (servedBucket === 'unknown' && !intake.servedDateUnsurePrompted)) return 'papers';
       if (servedBucket === 'over_30') return 'declinedCsdLate';
-      if (servedBucket === 'exact_30') {
-        if (!hasPhone) return 'askPhone';
-        if (!hasEmail) return 'askEmail';
+      if (servedBucket === 'exact_30' || servedBucket === 'unknown') {
         return 'staffReviewCsdBoundary';
       }
-      if (!hasCreditor) return 'creditor';
       if (!intake.debtType) return 'debtType';
-      if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
-      if (!intake.feeExplained && !hasContact) return 'feeFraming';
-      if (!hasPhone) return 'askPhone';
-      if (!hasEmail) return 'askEmail';
+      if (!intake.feeExplained) return 'feeFraming';
       return 'readyForQuote';
     }
 
     // Standard AFS ($7,000+)
-    if (!hasCreditor) return 'creditor';
-    if (!hasDetails && servedBucket === 'unknown') return 'papers';
+    if (!hasDetails || (servedBucket === 'unknown' && !intake.servedDateUnsurePrompted)) return 'papers';
     if (!intake.debtType) return 'debtType';
-    if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
-    if (!intake.feeExplained && !hasContact) return 'feeFraming';
-    if (!hasPhone) return 'askPhone';
-    if (!hasEmail) return 'askEmail';
+    if (!intake.feeExplained) return 'feeFraming';
     return 'readyForQuote';
   }
 
   // Branch C: Existing Judgment (Wage Garnishment, Bank Levy, Property Lien, or Motion to Vacate)
   if (!hasAmount) return 'amount';
+  if (!intake.docUploadPrompted && !intake.docUploaded) return 'docUpload';
   if (!hasCreditor) return 'creditor';
   if (!hasDetails && priorNotice === 'unknown') return 'papers';
 
-  // If no prior notice or explicit Motion to Vacate -> share creditor experience & M2V review note right above asking phone & email (NO fee framing!)
+  // If no prior notice or explicit Motion to Vacate -> mandatory Attorney Review (NO fee framing!)
   if (action.toLowerCase().includes('vacate') || priorNotice === 'no') {
-    if (!hasPhone) return 'askPhone';
-    if (!hasEmail) return 'askEmail';
     return 'attorneyReviewM2v';
   }
 
@@ -353,23 +431,14 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   if (amount < minAmount && !intake.wantsFullJudgmentSettlement) {
     const al = action.toLowerCase();
     if (al.includes('wage garnishment') || al.includes('bank levy')) {
-      if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
-      if (!intake.feeExplained && !hasContact) return 'feeFraming';
-      if (!hasPhone) return 'askPhone';
-      if (!hasEmail) return 'askEmail';
+      if (!intake.feeExplained) return 'feeFraming';
       return 'readyForQuote';
     }
-    // Under-$7,000 property lien or other judgment -> Collection Self-Defense low-balance review
-    if (!hasPhone) return 'askPhone';
-    if (!hasEmail) return 'askEmail';
     return 'staffReviewCsdBoundary';
   }
 
   if (!intake.debtType) return 'debtType';
-  if (!intake.painPoint && !intake.feeExplained && !hasContact) return 'painPoints';
-  if (!intake.feeExplained && !hasContact) return 'feeFraming';
-  if (!hasPhone) return 'askPhone';
-  if (!hasEmail) return 'askEmail';
+  if (!intake.feeExplained) return 'feeFraming';
   return 'readyForQuote';
 }
 
@@ -440,44 +509,36 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
   if (stage === 'california') {
     return [
       {
-        label: isEs ? 'Sí' : 'Yes',
-        value: isEs ? 'Sí' : 'Yes',
+        label: isEs ? 'Estoy en California' : "I'm in California",
+        value: isEs ? 'Estoy en California' : "I'm in California",
         patch: { californiaConfirmed: true, lawsuitState: 'California' },
       },
       {
-        label: 'No',
-        value: 'No',
+        label: isEs ? 'Estoy fuera de California' : "I'm outside of California",
+        value: isEs ? 'Estoy fuera de California' : "I'm outside of California",
         patch: { lawsuitState: 'Outside California' },
       },
     ];
   }
 
   if (stage === 'amount') {
+    // Free-text input only (estimates & best guesses are fine)
+    return [];
+  }
+
+  if (stage === 'docUpload') {
     return [
-      { label: isEs ? 'Menos de $7,000' : 'Under $7,000', value: isEs ? 'Menos de $7,000' : 'Under $7,000', patch: { debtAmount: 5000 } },
-      { label: isEs ? '$7,000 a $10,000' : '$7,000 to $10,000', value: '$8,500', patch: { debtAmount: 8500 } },
-      { label: isEs ? '$10,001 a $15,000' : '$10,001 to $15,000', value: '$12,500', patch: { debtAmount: 12500 } },
-      { label: isEs ? '$15,001 a $20,000' : '$15,001 to $20,000', value: '$17,500', patch: { debtAmount: 17500 } },
-      { label: isEs ? '$20,001 a $25,000' : '$20,001 to $25,000', value: '$22,500', patch: { debtAmount: 22500 } },
-      { label: isEs ? '$25,001 a $35,000' : '$25,001 to $35,000', value: '$30,000', patch: { debtAmount: 30000 } },
-      { label: isEs ? '$35,001 a $45,000' : '$35,001 to $45,000', value: '$40,000', patch: { debtAmount: 40000 } },
-      { label: isEs ? 'Más de $45,000' : 'Over $45,000', value: isEs ? 'Más de $45,000' : 'Over $45,000', patch: { debtAmount: 55000 } },
+      {
+        label: isEs ? 'No tengo los documentos a la mano, continuar' : "I don't have them handy, continue",
+        value: isEs ? 'Continuar sin subir documentos' : 'Continue without documents',
+        patch: { docUploadPrompted: true },
+      },
     ];
   }
 
   if (stage === 'creditor') {
-    return [
-      { label: 'Midland Credit Management', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
-      { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates, LLC', patch: { creditor: 'Portfolio Recovery Associates, LLC' } },
-      { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
-      { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
-      { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
-      { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
-      { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
-      { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
-      { label: 'JPMorgan Chase', value: 'JPMorgan Chase Bank', patch: { creditor: 'JPMorgan Chase Bank' } },
-      { label: isEs ? 'No estoy seguro/a' : 'Not sure yet', value: isEs ? 'No estoy seguro/a' : 'Not sure yet', patch: { creditor: "Don't know" } },
-    ];
+    // Free-text with live typeahead suggestions only (no preset list)
+    return [];
   }
 
   if (stage === 'papers') {
@@ -510,45 +571,64 @@ export function getQuickRepliesForStage(stage: ConversationStage, intake: Signup
       ];
     }
 
+    if (intake.servedDateUnsurePrompted) {
+      return [
+        {
+          label: isEs ? 'Aproximadamente hace menos de 30 días' : 'Roughly under 30 days ago',
+          value: isEs ? 'Aproximadamente hace menos de 30 días' : 'Roughly under 30 days ago',
+          patch: {
+            servedDaysBucket: 'under_30',
+            additionalInfo: 'Estimated legal papers delivered less than 30 days ago',
+          },
+        },
+        {
+          label: isEs ? 'Hace unos 30 días' : 'About 30 days ago',
+          value: isEs ? 'Hace unos 30 días' : 'About 30 days ago',
+          patch: {
+            servedDaysBucket: 'exact_30',
+            additionalInfo: 'Estimated legal papers delivered about 30 days ago',
+          },
+        },
+        {
+          label: isEs ? 'Hace más de 30 días' : 'More than 30 days ago',
+          value: isEs ? 'Hace más de 30 días' : 'More than 30 days ago',
+          patch: {
+            servedDaysBucket: 'over_30',
+            additionalInfo: 'Estimated legal papers delivered more than 30 days ago',
+          },
+        },
+        {
+          label: isEs ? 'Todavía no me han entregado papeles' : 'No papers handed over yet',
+          value: isEs ? 'Todavía no me han entregado papeles' : 'No legal papers handed over yet',
+          patch: {
+            servedDaysBucket: 'none',
+            additionalInfo: 'No legal papers handed over yet',
+          },
+        },
+        {
+          label: isEs ? 'Sigo sin estar seguro/a' : 'Still not sure',
+          value: isEs ? 'Sigo sin estar seguro/a' : 'Still not sure',
+          patch: {
+            servedDaysBucket: 'unknown',
+            servedDateUnsurePrompted: true,
+            additionalInfo: 'Unsure when legal papers were handed over',
+          },
+        },
+      ];
+    }
+
     return [
       {
-        label: isEs ? 'Sí, hace menos de 30 días' : 'Yes, under 30 days ago',
-        value: isEs ? 'Sí, hace menos de 30 días' : 'Yes, under 30 days ago',
-        patch: {
-          servedDaysBucket: 'under_30',
-          additionalInfo: 'Legal papers handed over less than 30 days ago',
-        },
+        label: isEs ? 'No estoy seguro/a de la fecha' : "I'm not sure of the date",
+        value: isEs ? 'No estoy seguro de la fecha' : "I'm not sure of the date",
+        patch: { servedDateUnsurePrompted: true },
       },
       {
-        label: isEs ? 'Sí, hace unos 30 días' : 'Yes, about 30 days ago',
-        value: isEs ? 'Sí, hace unos 30 días' : 'Yes, about 30 days ago',
-        patch: {
-          servedDaysBucket: 'exact_30',
-          additionalInfo: 'Legal papers handed over about 30 days ago',
-        },
-      },
-      {
-        label: isEs ? 'Sí, hace más de 30 días' : 'Yes, over 30 days ago',
-        value: isEs ? 'Sí, hace más de 30 días' : 'Yes, over 30 days ago',
-        patch: {
-          servedDaysBucket: 'over_30',
-          additionalInfo: 'Legal papers handed over more than 30 days ago',
-        },
-      },
-      {
-        label: isEs ? 'No, todavía no' : 'No, no papers yet',
-        value: isEs ? 'No, todavía no me entregan papeles' : 'No, no legal papers handed over yet',
+        label: isEs ? 'Todavía no me entregan papeles' : 'No papers handed over yet',
+        value: isEs ? 'Todavía no me entregan papeles' : 'No legal papers handed over yet',
         patch: {
           servedDaysBucket: 'none',
           additionalInfo: 'No legal papers handed over yet',
-        },
-      },
-      {
-        label: isEs ? 'No estoy seguro/a' : 'Not sure',
-        value: isEs ? 'No estoy seguro/a cuándo' : 'Not sure when',
-        patch: {
-          servedDaysBucket: 'unknown',
-          additionalInfo: 'Not sure when legal papers were handed over',
         },
       },
     ];
@@ -662,13 +742,28 @@ function stripCorpSuffix(s: string): string {
     .trim();
 }
 
+function getAllKnownCreditors(creditors: string[]): string[] {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+  for (const c of [...creditors, ...BUILTIN_KNOWN_CREDITORS]) {
+    const clean = (c || '').trim();
+    const k = clean.toLowerCase();
+    if (clean && !seen.has(k)) {
+      seen.add(k);
+      merged.push(clean);
+    }
+  }
+  return merged;
+}
+
 function findMatchingCreditors(message: string, creditors: string[]): string[] {
+  const allKnown = getAllKnownCreditors(creditors);
   const lower = message.toLowerCase();
   const normalizedMsg = ` ${lower.replace(/[^a-z0-9]+/g, ' ').trim()} `;
   const exactMatches: string[] = [];
   const partialMatches: string[] = [];
 
-  for (const c of creditors) {
+  for (const c of allKnown) {
     const core = stripCorpSuffix(c);
     if (!core || core.length < 4) continue;
     if (normalizedMsg.includes(` ${core} `)) {
@@ -1019,16 +1114,34 @@ function extractDeterministicFields(
     out.debtType = 'PERSONAL';
   }
 
-  // 6. Service date & prior notice detection
+  // 6. Service date & prior notice detection (with dynamic unsure follow-up on lawsuits)
+  const saysUnsureAboutDate =
+    /\b(not sure|don'?t know|dont know|no idea|unsure|can'?t remember|forgot|no s[eé]|no estoy seguro|no recuerdo)\b/i.test(
+      lower
+    );
   const inferredBucket = inferServedDaysBucket(trimmed);
   if (inferredBucket !== 'unknown') {
     out.servedDaysBucket = inferredBucket;
+    if (currentStage === 'papers') {
+      out.servedDateRaw = trimmed.slice(0, 120);
+    }
   } else if (
     currentStage === 'papers' &&
     isLawsuitAction(intake.debtCollectorAction || '') &&
     /^(no|nope|nah|none|not yet|not that i know of|no recib[ií]|ninguno)\b/i.test(lower)
   ) {
     out.servedDaysBucket = 'none';
+  } else if (
+    currentStage === 'papers' &&
+    isLawsuitAction(intake.debtCollectorAction || '') &&
+    saysUnsureAboutDate
+  ) {
+    if (!intake.servedDateUnsurePrompted) {
+      out.servedDateUnsurePrompted = true;
+    } else {
+      out.servedDaysBucket = 'unknown';
+      out.additionalInfo = 'Unsure when legal papers were handed over';
+    }
   }
   const explicitlyMentionsPriorNotice =
     /\b(never knew|didn'?t know|did not know|no notice|never served|knew about|aware of the lawsuit|sab[ií]a|nunca supe|no me notificaron)\b/i.test(
@@ -1043,9 +1156,21 @@ function extractDeterministicFields(
         out.priorNotice = 'no';
       } else if (/^(yes|yeah|yep|yup|yea|si|sí)\b/i.test(lower)) {
         out.priorNotice = 'yes';
-      } else if (/\b(not sure|don'?t know|dont know|no idea|unsure|no s[eé]|no estoy seguro)\b/i.test(lower)) {
+      } else if (saysUnsureAboutDate) {
         out.priorNotice = 'unknown';
       }
+    }
+  }
+
+  // 6b. Optional Document Upload step (right after Debt Amount)
+  if (currentStage === 'docUpload') {
+    if (
+      !trimmed.includes('?') &&
+      /\b(continue|skip|next|later|don'?t have|dont have|no documents|no papers|not handy|none|no|proceed|go ahead|continuar|sin documentos|no tengo|saltar|despu[eé]s|siguiente)\b/i.test(
+        lower
+      )
+    ) {
+      out.docUploadPrompted = true;
     }
   }
 
@@ -1055,6 +1180,7 @@ function extractDeterministicFields(
     /\b(don'?t know|dont know|not sure|no idea|forgot|can'?t remember|no s[eé]|no recuerdo)\b/i.test(lower)
   ) {
     out.creditor = "Don't know";
+    out.unknownPlaintiff = false;
   }
 
   const looksLikePricingOrProcessQuestion =
@@ -1062,18 +1188,25 @@ function extractDeterministicFields(
       lower
     );
 
-  // 8. Approved creditor match
-  if (!out.creditor && !intake.creditor && currentStage !== 'contactInfo') {
+  // 8. Approved creditor match — if unrecognized on creditor step, stop & flag for staff follow-up
+  if (!out.creditor && !intake.creditor && currentStage !== 'contactInfo' && currentStage !== 'askName' && currentStage !== 'askPhone' && currentStage !== 'askEmail') {
     const matched = findMatchingCreditors(trimmed, creditors);
     if (matched.length === 1) {
       out.creditor = matched[0];
+      out.unknownPlaintiff = false;
     } else if (matched.length > 1) {
       const normMsg = ` ${lower.replace(/[^a-z0-9]+/g, ' ').trim()} `;
       const exact = matched.find((c) => {
         const core = stripCorpSuffix(c);
         return core.length >= 4 && normMsg.includes(` ${core} `);
       });
-      if (exact) out.creditor = exact;
+      if (exact) {
+        out.creditor = exact;
+        out.unknownPlaintiff = false;
+      } else if (currentStage === 'creditor') {
+        out.creditor = matched[0];
+        out.unknownPlaintiff = false;
+      }
     } else if (
       currentStage === 'creditor' &&
       trimmed.length >= 2 &&
@@ -1083,6 +1216,7 @@ function extractDeterministicFields(
       !/^(hi|hello|hey|yes|no|ok|okay)$/i.test(trimmed)
     ) {
       out.creditor = trimmed;
+      out.unknownPlaintiff = true;
     }
   }
 
@@ -1135,9 +1269,11 @@ function extractDeterministicFields(
     }
   }
 
-  // 10. Papers / prior notice answer when on papers stage (or whenever servedDaysBucket was explicitly stated)
+  // 10. Papers / prior notice answer when on papers stage (unless we just triggered the unsure dynamic follow-up)
+  const triggeredUnsureFollowup = Boolean(out.servedDateUnsurePrompted && !intake.servedDateUnsurePrompted);
   if (
     !intake.additionalInfo &&
+    !triggeredUnsureFollowup &&
     ((currentStage === 'papers' && trimmed.length >= 2 && !trimmed.includes('?') && !looksLikePricingOrProcessQuestion) ||
       inferredBucket !== 'unknown')
   ) {
@@ -1256,7 +1392,7 @@ function extractDeterministicFields(
         /\b(question|pregunta|concern|duda|think about|pensar|expensive|caro|afford|monthly|mensual|pay later|credit|cr[eé]dito|wait|esperar|not sure|no estoy seguro|can i|do i|what if|how do|c[oó]mo|too much|budget)\b/i.test(
           lower
         ));
-    if (hasAnyContact || saysNoQuestions || (isAffirmative && !raisesConcernOrQuestion)) {
+    if (saysNoQuestions || (isAffirmative && !raisesConcernOrQuestion)) {
       out.feeExplained = true;
     }
   }
@@ -1468,17 +1604,22 @@ function creditorQuestionForAction(action: string | undefined, locale: Locale): 
   }
 }
 
-function papersQuestionForAction(action: string | undefined, amount: number | undefined, locale: Locale): string {
+function papersQuestionForAction(
+  action: string | undefined,
+  amount: number | undefined,
+  locale: Locale,
+  unsureFollowUp = false
+): string {
   const isEs = locale === 'es';
   if (isLawsuitAction(action || '')) {
-    if (typeof amount === 'number' && amount > 1 && amount < 7000) {
+    if (unsureFollowUp) {
       return isEs
-        ? 'Como el reloj de 30 días corre rápido en California, cuénteme con confianza: ¿le entregaron papeles legales a usted o a alguien con quien vive, y fue hace menos de 30 días o más de 30 días?'
-        : 'Because California gives a tight 30-day window to respond, feel free to share (or snap a photo with the camera button): were any legal papers handed to you or someone you live with, and was that less than 30 days ago or more than 30 days ago?';
+        ? 'No hay problema. Si tiene el citatorio o el sobre a la mano, la fecha suele estar en la primera página o en el comprobante de entrega. Si no, ¿diría que fue aproximadamente hace menos de 30 días, hace más de 30 días, o todavía no le entregan papeles?'
+        : 'No problem at all. If you have the Summons or delivery slip handy, the date is usually on the front page. Otherwise, would you say it was roughly within the last 30 days, more than 30 days ago, or have no legal papers been handed over yet?';
     }
     return isEs
-      ? 'Como el plazo de 30 días avanza rápido, cuénteme (o suba una foto con el botón de cámara si los tiene a la mano): ¿cuándo le entregaron los papeles legales a usted o a alguien que vive con usted?'
-      : 'Because California gives a tight 30-day window to respond, feel free to share (or snap a photo with the camera button if you have them handy): were any legal papers handed to you or someone you live with, and roughly when?';
+      ? '¿Cuándo le entregaron los papeles legales a usted o a alguien con quien vive? Puede escribir una fecha exacta (como 01/12 o 28 de nov), un estimado (como "hace 2 semanas") o decirme si no está seguro/a.'
+      : 'When were the legal papers handed to you or someone you live with? You can enter a date (like 12/01 or Nov 28), an estimate (like "2 weeks ago"), or let me know if you\'re not sure.';
   }
   if (isJudgmentAction(action || '')) {
     return isEs
@@ -1772,57 +1913,60 @@ function buildFeeFramingText(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
   const serviceHint = inferServiceHint(intake);
   const amt = Number(intake.debtAmount || 0);
-  const painLead = buildPainPointLead(intake, locale);
+  const fn = intake.firstName?.trim() ? `, ${intake.firstName.trim()}` : '';
+  const creditorLead = buildCreditorExperienceLead(intake, locale);
 
   if (isEs) {
     if (serviceHint === 'CSD_199') {
-      return `${painLead}Podemos preparar su respuesta formal en California por $199 tarifa fija, sin cargos por hora (programa de alcance limitado, usted permanece autorrepresentado). Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+      return `${creditorLead}\n\nPodemos preparar una respuesta oportuna a la demanda en California para ayudar a protegerle contra embargos de salario y embargos bancarios por una tarifa fija de $199, sin cargos por hora (programa de alcance limitado, usted permanece autorrepresentado). Vamos a inscribirle, ¿o tiene alguna pregunta?`;
     }
     if (serviceHint === 'CSD_COE_299') {
-      return `${painLead}Podemos preparar su documentación de Reclamo de Exención por $299 tarifa fija, sin cargos por hora (usted permanece autorrepresentado, no incluye abogado en audiencia). Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+      return `${creditorLead}\n\nPodemos preparar su documentación de Reclamo de Exención para ayudar a proteger su salario y cuenta bancaria por una tarifa fija de $299, sin cargos por hora (usted permanece autorrepresentado, no incluye abogado en audiencia). Vamos a inscribirle, ¿o tiene alguna pregunta?`;
     }
     if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
-      const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
-      const flatFeePhrase = flatFeeEst ? `$${flatFeeEst.toLocaleString('en-US')}` : 'una tarifa fija según su saldo';
+      const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : 1295;
+      const flatFeePhrase = `$${flatFeeEst.toLocaleString('en-US')}`;
+      const protectEs =
+        serviceHint === 'ANDS'
+          ? 'Nuestros abogados pueden intervenir para negociar esta deuda comercial y ayudar a protegerle de una demanda, embargos de salario y embargos bancarios.'
+          : 'Nuestros abogados pueden intervenir para responder oportunamente y ayudar a protegerle contra embargos de salario y embargos bancarios.';
       if (amt === 25000) {
-        return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; confirmamos la tasa exacta en $25,000).\n\nEs un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle horas. Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+        return `${creditorLead} ${protectEs}\n\nTarifa fija: ${flatFeePhrase} (sin cargos por hora; pago en una exhibición, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro solo sobre lo que le ahorremos (15% debajo de $25k, 9% arriba de $25k; confirmamos en $25,000). Es un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle horas. Vamos a inscribirle${fn}, ¿o tiene alguna pregunta?`;
       }
       const isOver25k = amt > 25000;
       const pct = isOver25k ? 9 : 15;
-      const exampleText = isOver25k
-        ? 'Ejemplo ilustrativo (sin garantía): $40,000 bajados a $20,000 = $20,000 ahorrados -> bono del 9% ($1,800) y usted conserva el 91% ($18,200).'
-        : 'Ejemplo ilustrativo (sin garantía): $20,000 bajados a $10,000 = $10,000 ahorrados -> bono del 15% ($1,500) y usted conserva el 85% ($8,500).';
-      return `${painLead}Podemos encargarnos de esto por usted y cuesta ${flatFeePhrase} tarifa fija sin cargos por hora (pago único, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados.\n\nEs un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle horas. ${exampleText} Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+      return `${creditorLead} ${protectEs}\n\nTarifa fija: ${flatFeePhrase} (sin cargos por hora; pago en una exhibición, 2 pagos quincenales o LawPay Pay Later), más un Bono por Ahorro del ${pct}% solo sobre los dólares ahorrados. Es un ganar-ganar: estamos incentivados a conseguirle el pago más bajo posible, no a cobrarle horas. Si no le ahorramos dinero, no ganamos bono. Vamos a inscribirle${fn}, ¿o tiene alguna pregunta?`;
     }
     const isBiz = serviceHint === 'BIZ_AFS';
-    const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
-    const afsFeePhrase = afsFeeEst ? `$${afsFeeEst.toLocaleString('en-US')}` : 'una tarifa fija según el monto';
-    return `${painLead}Podemos encargarnos de esto por usted y cuesta ${afsFeePhrase} tarifa fija sin cargos por hora, cubriendo su Respuesta judicial, Descubrimiento y negociaciones (pago único, plan a 3 meses o LawPay Pay Later).\n\nCada caso es diferente y no garantizamos un resultado específico. Vamos a inscribirle, ¿o tiene alguna pregunta?`;
+    const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : 1295;
+    const afsFeePhrase = `$${afsFeeEst.toLocaleString('en-US')}`;
+    return `${creditorLead} Podemos presentar una respuesta oportuna a su demanda y ayudar a protegerle contra embargos de salario y embargos bancarios.\n\nTarifa fija: ${afsFeePhrase} (sin cargos por hora; cubre su Respuesta judicial, Descubrimiento y negociaciones, con pago en una exhibición, plan a 3 meses o LawPay Pay Later). Cada caso es diferente y no garantizamos un resultado específico. Vamos a inscribirle${fn}, ¿o tiene alguna pregunta?`;
   }
 
   if (serviceHint === 'CSD_199') {
-    return `${painLead}We can handle your California court response for $199 flat with zero hourly charges (limited-scope, you remain self-represented). Let's get you signed up, or do you have any questions?`;
+    return `${creditorLead}\n\nWe can prepare a timely lawsuit response in California to help protect you from wage garnishments and bank levies for a $199 flat fee with zero hourly charges (limited-scope, you remain self-represented). Let's get you signed up${fn}, or do you have any questions?`;
   }
   if (serviceHint === 'CSD_COE_299') {
-    return `${painLead}We can prepare your Claim of Exemption paperwork for $299 flat with zero hourly charges (you remain self-represented, attorney hearing appearance not included). Let's get you signed up, or do you have any questions?`;
+    return `${creditorLead}\n\nWe can prepare your Claim of Exemption paperwork to help protect you from wage garnishments and bank levies for a $299 flat fee with zero hourly charges (you remain self-represented, attorney hearing appearance not included). Let's get you signed up${fn}, or do you have any questions?`;
   }
   if (serviceHint === 'ANJS' || serviceHint === 'ANDS') {
-    const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : null;
-    const flatFeePhrase = flatFeeEst ? `$${flatFeeEst.toLocaleString('en-US')}` : 'a flat fee based on your balance';
+    const flatFeeEst = amt > 1 ? lookupAnjsAndsFee(amt) : 1295;
+    const flatFeePhrase = `$${flatFeeEst.toLocaleString('en-US')}`;
+    const protectEn =
+      serviceHint === 'ANDS'
+        ? 'Our attorneys can step in to resolve this debt and help protect you from a lawsuit, wage garnishments, and bank levies.'
+        : 'Our attorneys can step in to file a timely response where applicable and help protect you from wage garnishments and bank levies.';
     if (amt === 25000) {
-      return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed at $25,000).\n\nIt's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. If we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
+      return `${creditorLead} ${protectEn}\n\nFlat fee: ${flatFeePhrase} (zero hourly billing; pay the flat fee in full, 2 biweekly payments, or monthly via LawPay Pay Later) plus a Savings Bonus strictly on dollars saved (15% under $25k, 9% over $25k, confirmed at $25,000). It's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. Let's get you signed up${fn}, or do you have any questions?`;
     }
     const isOver25k = amt > 25000;
     const pct = isOver25k ? 9 : 15;
-    const exampleText = isOver25k
-      ? 'Example (illustrative, never guaranteed): $40,000 settled for $20,000 = $20,000 saved -> $1,800 bonus (you keep 91%, or $18,200).'
-      : 'Example (illustrative, never guaranteed): $20,000 settled for $10,000 = $10,000 saved -> $1,500 bonus (you keep 85%, or $8,500).';
-    return `${painLead}We can do this for you, and it costs ${flatFeePhrase} flat with zero hourly billing (upfront, 2 biweekly payments, or monthly via LawPay Pay Later), plus a ${pct}% Savings Bonus strictly on the dollars we save you.\n\nIt's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. ${exampleText} If we do not save you money, we earn no bonus. Let's get you signed up, or do you have any questions?`;
+    return `${creditorLead} ${protectEn}\n\nFlat fee: ${flatFeePhrase} (zero hourly billing; pay the flat fee in full, 2 biweekly payments, or monthly via LawPay Pay Later) plus a ${pct}% Savings Bonus strictly on the dollars we save you. It's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours. If we do not save you money, we earn no bonus. Let's get you signed up${fn}, or do you have any questions?`;
   }
   const isBiz = serviceHint === 'BIZ_AFS';
-  const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : null;
-  const afsFeePhrase = afsFeeEst ? `$${afsFeeEst.toLocaleString('en-US')}` : 'a flat fee based on the balance';
-  return `${painLead}We can do this for you, and it costs ${afsFeePhrase} flat with zero hourly billing, covering your court Answer, Discovery, and negotiations (upfront, 3-month plan, or monthly via LawPay Pay Later).\n\nEvery case is different and no outcome is guaranteed. Let's get you signed up, or do you have any questions?`;
+  const afsFeeEst = amt >= 7000 ? lookupAfsBaseFee(amt) + (isBiz ? 500 : 0) : 1295;
+  const afsFeePhrase = `$${afsFeeEst.toLocaleString('en-US')}`;
+  return `${creditorLead} We can file a timely lawsuit response on your behalf and help protect you from wage garnishments and bank levies.\n\nFlat fee: ${afsFeePhrase} (zero hourly billing, covering your court Answer, Discovery, and negotiations; pay the flat fee in full, 3-month plan, or monthly via LawPay Pay Later). Every case is different and no outcome is guaranteed. Let's get you signed up${fn}, or do you have any questions?`;
 }
 
 function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntake, locale: Locale): string {
@@ -1888,16 +2032,16 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
 
   if (isEs) {
     if (action.includes('wage garnishment')) {
-      return 'Podemos ayudarle con eso. Hay una salida clara y nuestros abogados en California manejan embargos de salario todos los días para proteger su ingreso (también puede subir una foto de su aviso en cualquier momento).';
+      return 'Podemos ayudarle con eso. Hay una salida clara y nuestros abogados en California manejan embargos de salario todos los días para proteger su ingreso.';
     }
     if (action.includes('bank levy')) {
-      return 'Podemos ayudarle con eso. Una cuenta congelada es urgente, y nuestros abogados en California manejan embargos bancarios todos los días para proteger sus fondos (puede subir una foto de su aviso en cualquier momento).';
+      return 'Podemos ayudarle con eso. Una cuenta congelada es urgente, y nuestros abogados en California manejan embargos bancarios todos los días para proteger sus fondos.';
     }
     if (action.includes('lien')) {
       return 'Podemos ayudarle con eso. Nuestros abogados en California negocian y liberan gravámenes de propiedad todos los días para proteger su patrimonio.';
     }
     if (action.includes('vacate')) {
-      return 'Podemos ayudarle con eso. Nuestros abogados en California revisan cómo se entregaron los papeles para ver si podemos impugnar la sentencia con una Moción para Anular (puede subir su aviso en cualquier momento).';
+      return 'Podemos ayudarle con eso. Nuestros abogados en California revisan cómo se entregaron los papeles para ver si podemos impugnar la sentencia con una Moción para Anular.';
     }
     if (action.includes('business debt')) {
       return 'Podemos ayudarle con eso. Actuar antes de una demanda le da ventaja, y nuestros abogados negocian directamente con acreedores comerciales para proteger su flujo de efectivo.';
@@ -1905,20 +2049,20 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
     if (action.includes('collection phone calls') || action.includes('letters')) {
       return 'Veamos de inmediato si nuestros abogados en California pueden ayudarle.';
     }
-    return 'Podemos ayudarle con eso. Hay un camino claro y actuar rápido les da a nuestros abogados en California la mayor fuerza para responder a tiempo y bloquear un fallo por rebeldía (puede subir una foto de sus papeles en cualquier momento).';
+    return 'Podemos ayudarle con eso. Hay un camino claro y actuar a tiempo nos permite presentar una respuesta oportuna a la demanda y ayudar a protegerle contra embargos de salario y embargos bancarios.';
   }
 
   if (action.includes('wage garnishment')) {
-    return 'We can help with that. There is a clear path forward, and our California attorneys handle wage garnishments every day to protect your income (you can also snap a photo of your notice anytime).';
+    return 'We can help with that. There is a clear path forward, and our California attorneys handle wage garnishments every day to protect your income.';
   }
   if (action.includes('bank levy')) {
-    return 'We can help with that. A frozen bank account is urgent, and our California attorneys handle bank levies every day to protect your accounts (you can also upload a photo of your notice anytime).';
+    return 'We can help with that. A frozen bank account is urgent, and our California attorneys handle bank levies every day to protect your accounts.';
   }
   if (action.includes('lien')) {
     return 'We can help with that. Our California attorneys negotiate and clear property liens every day to protect your equity.';
   }
   if (action.includes('vacate')) {
-    return 'We can help with that. Our California attorneys check how those papers were delivered to see if we can challenge the default judgment with a Motion to Vacate (you can also upload any notice anytime).';
+    return 'We can help with that. Our California attorneys check how those papers were delivered to see if we can challenge the default judgment with a Motion to Vacate.';
   }
   if (action.includes('business debt')) {
     return 'We can help with that. Reaching out before a lawsuit is filed puts you in a stronger position, and our California attorneys negotiate directly with commercial creditors to protect your cash flow.';
@@ -1926,7 +2070,7 @@ function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): stri
   if (action.includes('collection phone calls') || action.includes('letters')) {
     return "Let's check right away if our California attorneys can help.";
   }
-  return 'We can help with that. There is a clear path forward, and acting early gives our California attorneys the strongest leverage to respond on time and block a default judgment (you can also snap a photo of your papers anytime).';
+  return 'We can help with that. Acting early lets our California attorneys file a timely lawsuit response and help protect you from wage garnishments and bank levies.';
 }
 
 function isDeclineOrSkipMessage(msg: string): boolean {
@@ -2086,7 +2230,7 @@ function buildFallbackQaReply(
     const sbAddon = isSbService
       ? ' On top of that affordable flat fee, Judgment Defense and Business Debt Negotiation include our Savings Bonus (15% under $25,000 or 9% over $25,000) strictly on the dollars we save you, so we are directly incentivized to fight for the biggest discount possible.'
       : '';
-    const ans = `Our flat fee is straightforward: you pay one clear fee tiered by the balance in your case with zero hourly billing, so the clock is never running when you call or email your attorney, when we file court responses, demand proof through Discovery, or negotiate with opposing counsel. Unlike traditional attorneys who bill $300 to $500+ an hour with unpredictable bills, you know your exact legal fee upfront and can pay in full, use our firm payment plan, or spread it out monthly with LawPay Pay Later.${sbAddon}`;
+    const ans = `Our flat fee is straightforward: you pay one clear fee tiered by the balance in your case with zero hourly billing, so the clock is never running when you call or email your attorney, when we file court responses, demand proof through Discovery, or negotiate with opposing counsel. Unlike traditional attorneys who bill $300 to $500+ an hour with unpredictable bills, you know your exact flat fee from the start and can pay in full, use our firm payment plan, or spread it out monthly with LawPay Pay Later.${sbAddon}`;
     return `${ans} ${nextCheck}`;
   }
 
@@ -2100,7 +2244,7 @@ function buildFallbackQaReply(
       : 'contamos con un plan del despacho a 3 meses (empezando con el primer pago) además de financiamiento mensual mediante LawPay Pay Later';
     const ans = isEs
       ? `Sí ofrecemos opciones accesibles: además del pago único con tarifa fija, ${planDetailEs}.`
-      : `Yes, we keep it manageable: besides paying the flat fee upfront, ${planDetailEn}.`;
+      : `Yes, we keep it manageable: besides paying the flat fee in full, ${planDetailEn}.`;
     return `${ans} ${nextCheck}`;
   }
 
@@ -2132,7 +2276,7 @@ function buildFallbackQaReply(
   if (/\b(dismiss|guarantee|win|how much.*save|desestim|garant|ganar)\b/i.test(lower)) {
     const ans = isEs
       ? 'Cada caso es diferente, así que nunca prometemos una desestimación ni un porcentaje fijo antes de revisar las pruebas del acreedor. Lo que sí hacemos es presentar su Respuesta para bloquear un fallo por rebeldía, exigir pruebas y pelear por el mejor resultado posible.'
-      : 'Every case is different, so we can never promise a dismissal or a specific discount upfront. What we do is file your Answer to block a default judgment, demand their proof through Discovery, and fight for the strongest outcome available.';
+      : 'Every case is different, so we can never promise a dismissal or a specific discount in advance. What we do is file your Answer to block a default judgment, demand their proof through Discovery, and fight for the strongest outcome available.';
     return `${ans} ${nextCheck}`;
   }
 
@@ -2140,7 +2284,7 @@ function buildFallbackQaReply(
   if (/\b(stop.*garnish|stop.*levy|how fast|how long|detener.*embargo|cu[aá]nto tiempo)\b/i.test(lower)) {
     const ans = isEs
       ? 'Para ser completamente transparentes, contratarnos no detiene un embargo de la noche a la mañana; un embargo se detiene al cerrar un acuerdo, ganar un Reclamo de Exención o anular la sentencia. En cuanto firma, asignamos abogado y administrador de caso en un día hábil para actuar rápido.'
-      : 'To be upfront, hiring us does not automatically stop a garnishment or levy overnight; it stops once a settlement is finalized, a Claim of Exemption is granted, or a Motion to Vacate succeeds. Once you sign up, we assign your attorney and case manager within one business day to move fast.';
+      : 'To be transparent, hiring us does not automatically stop a garnishment or levy overnight; it stops once a settlement is finalized, a Claim of Exemption is granted, or a Motion to Vacate succeeds. Once you sign up, we assign your attorney and case manager within one business day to move fast.';
     return `${ans} ${nextCheck}`;
   }
 
@@ -2240,56 +2384,39 @@ function deterministicFallbackReply(
         return 'Primera pregunta rápida para confirmar que podemos ayudarle: ¿se encuentra usted en California, o esta deuda o demanda se originó en California?';
       case 'askName':
         return 'Excelente. ¿Cuál es su nombre para saber con quién hablo?';
+      case 'askPhone':
+        if (stageBefore === 'askPhone') {
+          return `¿Me podría compartir un número de teléfono de 10 dígitos (ej. 714-555-0199)${fn}?`;
+        }
+        return `${buildOrganicPermissionReply(intake, 'es')}\n\nMucho gusto${fn}. ¿Cuál es el mejor número de teléfono para comunicarnos con usted?`;
+      case 'askEmail':
+        if (stageBefore === 'askEmail') {
+          return `¿Me podría compartir un correo electrónico válido (ej. correo@ejemplo.com)${fn}?`;
+        }
+        return `Gracias${fn}. ¿Y cuál es el mejor correo electrónico para enviarle la información de su caso?`;
       case 'debtType':
         return `Con gusto reviso cómo ayudarle${fn}. ¿Esta deuda es personal o de un negocio?`;
       case 'amount':
-        if (stageBefore === 'askName' && intake.firstName?.trim()) {
-          return isJudgmentAction(intake.debtCollectorAction || '')
-            ? `Mucho gusto${fn}. ¿Más o menos cuál es el monto total de la sentencia?`
-            : `Mucho gusto${fn}. ¿Más o menos cuánto dicen que usted debe?`;
-        }
         return isJudgmentAction(intake.debtCollectorAction || '')
-          ? `Perfecto${fn}. ¿Más o menos cuál es el monto total de la sentencia?`
-          : `Perfecto${fn}. ¿Más o menos cuánto dicen que usted debe?`;
+          ? `Perfecto${fn}. ¿Más o menos cuál es el monto total de la sentencia? Escriba el monto abajo (un aproximado o su mejor estimado está perfectamente bien).`
+          : `Perfecto${fn}. ¿Más o menos cuánto dicen que usted debe? Escriba el monto abajo (un aproximado o su mejor estimado está perfectamente bien).`;
+      case 'docUpload':
+        return 'Por favor suba una foto o copia de cualquier demanda o documento judicial que haya recibido. Si no tiene sus documentos a la mano, no se preocupe. Aún puede continuar.';
       case 'creditor':
-        if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-          return `Lamento que esté lidiando con una deuda de $${Math.round(intake.debtAmount).toLocaleString('en-US')}, llegó al lugar indicado y nuestros abogados en California manejan esto todos los días. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
-        }
-        return `Gracias${fn}. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')}`;
+        return `Gracias${fn}. ${creditorQuestionForAction(intake.debtCollectorAction, 'es')} Empiece a escribir el nombre del demandante o empresa abajo para ver sugerencias.`;
       case 'papers':
-        if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-          const amtText = `$${Math.round(intake.debtAmount).toLocaleString('en-US')}`;
-          const tierNote =
-            intake.debtAmount < 7000
-              ? 'y para montos menores a $7,000 podríamos tener una opción muy accesible'
-              : 'y nuestros abogados en California defienden demandas de deudas todos los días';
-          return `Lamento que lo estén demandando por ${amtText}, llegó al lugar indicado ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
-        }
-        return `Entiendo${fn}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es')}`;
+        return `${stageBefore === 'papers' && intake.servedDateUnsurePrompted ? '' : `Entiendo${fn}. `}${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'es', Boolean(intake.servedDateUnsurePrompted))}`;
       case 'firmIntro':
         return buildFirmIntroText(intake, 'es');
       case 'solutionPitch':
         return buildSolutionPitchText(intake, 'es');
       case 'painPoints':
-        if (stageBefore !== 'painPoints') {
-          return `${buildSolutionPitchText(intake, 'es')}\n\nAntes de mostrarle la tarifa${fn}, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?`;
-        }
-        return `Antes de mostrarle la tarifa${fn}, cuénteme sus mayores preocupaciones. ¿Qué le preocupa más?`;
       case 'feeFraming':
         return buildFeeFramingText(intake, 'es');
-      case 'askPhone':
-        if (stageBefore === 'askPhone') {
-          return `¿Me podría compartir un número de teléfono de 10 dígitos (ej. 714-555-0199) para enviarle su acuerdo${fn}?`;
-        }
-        if (serviceHint === 'M2V_REVIEW' || serviceHint === 'CSD_BOUNDARY_30') {
-          return `${buildSolutionPitchText(intake, 'es')}\n\n¿Cuál es el mejor número de teléfono para que un abogado se comunique con usted${fn}?`;
-        }
-        return `Excelente${fn}. ¿Cuál es el mejor número de teléfono para enviarle su acuerdo?`;
-      case 'askEmail':
-        if (stageBefore === 'askEmail') {
-          return `¿Me podría compartir un correo electrónico válido (ej. correo@ejemplo.com) para enviarle su acuerdo${fn}?`;
-        }
-        return `Perfecto, gracias${fn}. ¿Y cuál es el mejor correo electrónico para enviarle su acuerdo?`;
+      case 'unknownPlaintiffReview': {
+        const pName = intake.creditor || 'ese demandante';
+        return `Gracias por compartir eso${fn}. Todavía no reconocemos a "${pName}" en nuestra lista estándar, por lo que necesitamos un poco más de información para revisar su caso correctamente. Ya enviamos sus datos a nuestro equipo de admisión y nuestro personal se comunicará con usted directamente.`;
+      }
       case 'declinedCsdLate':
         return 'Como su demanda es por menos de $7,000 y los papeles se entregaron hace más de 30 días, la mejor ruta para su caso es CollectionDefense.com, nuestra opción afiliada de preparación de documentos de autoayuda para demandas menores en California. Haga clic abajo para continuar en CollectionDefense.com de inmediato, especialmente si tiene una fecha límite próxima.';
       case 'declinedPreLitPersonal':
@@ -2329,56 +2456,39 @@ function deterministicFallbackReply(
       return 'First quick check to make sure we can help: are you in California, or did this debt or lawsuit originate in California?';
     case 'askName':
       return "Great. What's your name so I know who I'm speaking with?";
+    case 'askPhone':
+      if (stageBefore === 'askPhone') {
+        return `Could you share a 10-digit phone number (like 714-555-0199)${fn}?`;
+      }
+      return `${buildOrganicPermissionReply(intake, 'en')}\n\nNice to meet you${fn}. What's the best phone number to reach you?`;
+    case 'askEmail':
+      if (stageBefore === 'askEmail') {
+        return `Could you share a valid email address (like you@example.com)${fn}?`;
+      }
+      return `Got it, thanks${fn}. And what's the best email address for your case details?`;
     case 'debtType':
       return `Got it${fn}. Is this a personal debt or a business debt?`;
     case 'amount':
-      if (stageBefore === 'askName' && intake.firstName?.trim()) {
-        return isJudgmentAction(intake.debtCollectorAction || '')
-          ? `Nice to meet you${fn}. About how much is the total judgment balance?`
-          : `Nice to meet you${fn}. About how much do they say you owe?`;
-      }
       return isJudgmentAction(intake.debtCollectorAction || '')
-        ? `Got it${fn}. About how much is the total judgment balance?`
-        : `Got it${fn}. About how much do they say you owe?`;
+        ? `Thanks${fn}. About how much is the total judgment balance? Just type the amount below (estimates and best guesses are fine).`
+        : `Thanks${fn}. About how much do they say you owe? Just type the amount below (estimates and best guesses are fine).`;
+    case 'docUpload':
+      return "Please upload a photo or copy of any lawsuit or court documents you have received. If you don't have your documents readily available, don't worry. You can still continue.";
     case 'creditor':
-      if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-        return `We can help look at your $${Math.round(intake.debtAmount).toLocaleString('en-US')} debt issue. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
-      }
-      return `Got it${fn}. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')}`;
+      return `Got it${fn}. ${creditorQuestionForAction(intake.debtCollectorAction, 'en')} Start typing the plaintiff or company name below to see suggestions.`;
     case 'papers':
-      if (stageBefore === 'issue' && typeof intake.debtAmount === 'number' && intake.debtAmount > 1) {
-        const amtText = `$${Math.round(intake.debtAmount).toLocaleString('en-US')}`;
-        const tierNote =
-          intake.debtAmount < 7000
-            ? 'and for balances under $7,000 we may have an affordable option for you'
-            : 'and our California attorneys defend debt lawsuits every day';
-        return `We can help with your ${amtText} lawsuit, ${tierNote}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
-      }
-      return `Thanks${fn}. ${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en')}`;
+      return `${stageBefore === 'papers' && intake.servedDateUnsurePrompted ? '' : `Thanks${fn}. `}${papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, 'en', Boolean(intake.servedDateUnsurePrompted))}`;
     case 'firmIntro':
       return buildFirmIntroText(intake, 'en');
     case 'solutionPitch':
       return buildSolutionPitchText(intake, 'en');
     case 'painPoints':
-      if (stageBefore !== 'painPoints') {
-        return `${buildSolutionPitchText(intake, 'en')}\n\nBefore I share the fee${fn}, tell me about your pain points. Which are you most concerned about?`;
-      }
-      return `Before I share the fee${fn}, tell me about your pain points. Which are you most concerned about?`;
     case 'feeFraming':
       return buildFeeFramingText(intake, 'en');
-    case 'askPhone':
-      if (stageBefore === 'askPhone') {
-        return `Could you share a 10-digit phone number (like 714-555-0199) so we can text your agreement${fn}?`;
-      }
-      if (serviceHint === 'M2V_REVIEW' || serviceHint === 'CSD_BOUNDARY_30') {
-        return `${buildSolutionPitchText(intake, 'en')}\n\nWhat's the best phone number for an attorney to reach you${fn}?`;
-      }
-      return `Awesome${fn}. What's the best phone number to text your agreement?`;
-    case 'askEmail':
-      if (stageBefore === 'askEmail') {
-        return `Could you share a valid email address (like you@example.com) so we can send your agreement${fn}?`;
-      }
-      return `Got it, thanks${fn}. And what's the best email address to send your agreement?`;
+    case 'unknownPlaintiffReview': {
+      const pName = intake.creditor || 'that plaintiff';
+      return `Thank you for sharing that${fn}. We don't recognize "${pName}" in our standard plaintiff list yet, so we need a little more information to review your case properly. We've sent your details to our intake team, and our staff will follow up with you directly.`;
+    }
     case 'declinedCsdLate':
       return 'Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline.';
     case 'declinedPreLitPersonal':
@@ -2440,20 +2550,19 @@ function stageInstructionForPrompt(
       return 'NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "Is this a personal debt or a business debt?" (Remember: pre-litigation business debt qualifies for ANDS; pre-litigation personal debt is outside scope).';
     case 'amount':
       return isJudgmentAction(intake.debtCollectorAction || '')
-        ? `NEXT GOAL (ONE QUESTION ONLY): Acknowledge smoothly without repeating "you're in the right place" if you already said it. If they said they don't know the total balance yet and only mentioned a per-paycheck deduction (like $1,000 out of a check), DO NOT treat that deduction as the total balance! Tell them briefly that HR or payroll has the Earnings Withholding Order showing the total judgment amount (and our team can also check the court record), then ask ONLY for a rough ballpark of the total debt/judgment (e.g. under $7,000, around $10,000, or over $20,000). Otherwise ask ONLY: "About how much is the total judgment balance?"`
-        : `NEXT GOAL (ONE QUESTION ONLY): Acknowledge smoothly (do NOT repeat "you're in the right place" if already said), then ask ONLY: "About how much do they say you owe?" Do NOT ask who the creditor is yet.`;
+        ? `NEXT GOAL (ONE QUESTION ONLY): Ask warmly for the total judgment balance and explicitly note that estimates and best guesses are fine: "About how much is the total judgment balance? Estimates and best guesses are fine." If they only mentioned a per-paycheck deduction, do NOT treat that as the total balance.`
+        : `NEXT GOAL (ONE QUESTION ONLY): Ask warmly for the debt amount and explicitly note that estimates and best guesses are fine: "About how much do they say you owe? Estimates and best guesses are fine."`;
+    case 'docUpload':
+      return 'NEXT GOAL (OPTIONAL DOCUMENT UPLOAD RIGHT AFTER AMOUNT): Use reassuring phrasing so they do NOT feel documents are required: "Please upload a photo or copy of any lawsuit or court documents you have received. If you don\'t have your documents readily available, don\'t worry. You can still continue."';
     case 'creditor':
-      return `NEXT GOAL (ONE QUESTION ONLY): Acknowledge their $${intake.debtAmount} balance warmly (just like Sales Script Step 4: "Okay, perfect, I'll ask a couple more quick questions to see how we can help"), then ask ONLY: "${credQ}" (let them know it is totally fine if they are not sure).`;
+      return `NEXT GOAL (ONE QUESTION ONLY): Ask ONLY: "${credQ}" and invite them to start typing the plaintiff or company name below to see suggestions.`;
     case 'papers': {
-      const namedCreditor =
-        intake.creditor && intake.creditor !== "Don't know" ? intake.creditor : '';
-      const creditorHook = namedCreditor
-        ? isDebtBuyerCreditor(namedCreditor)
-          ? `Acknowledge ${namedCreditor} briefly in half a sentence (we fight them in California regularly; save the full debt-buyer playbook for the next step).`
-          : `Acknowledge ${namedCreditor} briefly in half a sentence (our attorneys handle California cases against them regularly).`
-        : 'Acknowledge warmly in one brief phrase.';
-      return `NEXT GOAL (ONE QUESTION ONLY): ${creditorHook} Then ask ONLY: "${papersQ}" NEVER say "served with a summons". Do NOT ask personal vs business yet.`;
+      const unsureMode = Boolean(intake.servedDateUnsurePrompted);
+      const exactPapersQ = papersQuestionForAction(intake.debtCollectorAction, intake.debtAmount, locale, unsureMode);
+      return `NEXT GOAL (FLEXIBLE SERVICE DATE ENTRY, ONE QUESTION ONLY): Ask ONLY: "${exactPapersQ}" NEVER say "served with a summons".`;
     }
+    case 'unknownPlaintiffReview':
+      return `MANDATORY STOP — UNRECOGNIZED PLAINTIFF: Do NOT continue the intake or quote any fee! Tell them warmly that we do not recognize "${intake.creditor || 'that plaintiff'}" in our standard plaintiff list yet, so we need a little more information to review their case properly, and let them know we have sent their details to our intake team and our staff will follow up directly.`;
     case 'firmIntro': {
       if (stageBefore === 'firmIntro') {
         return `NEXT GOAL (POST-QUALIFICATION CREDITOR & CASE Q&A, ONE QUESTION ONLY): The visitor asked a question before moving into strategy. Answer their question warmly and accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (stay 100% compliant: NO M2V fee quotes, NO Savings Bonus on non-SB services, NO guarantees), remind them briefly that we are going over everything and will have an outcome or possibly a couple more questions soon, then ask ONLY: "Would you like me to walk you through how our attorneys handle cases like yours?"`;
@@ -2480,15 +2589,15 @@ function stageInstructionForPrompt(
       return 'NEXT GOAL (PAIN POINTS DISCOVERY BEFORE FEE, ONE QUESTION ONLY): Do NOT show fees yet. Ask ONLY: "Before I share the fee, tell me about your pain points. Which are you most concerned about?" (the app displays tappable buttons for paycheck garnishment, home lien, bank levy, lawsuit stress/time/energy, and all of the above).';
     case 'feeFraming': {
       if (stageBefore === 'feeFraming') {
-        return `NEXT GOAL (OVERCOME CONCERNS & CLOSE SIGN-UP, ONE QUESTION ONLY): The visitor raised a question or concern about pricing, monthly payments, waiting, or hiring. First validate honestly WITHOUT claiming personal bot feelings, then answer their specific question accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (LawPay Pay Later monthly options, flat fee with no hourly charges, 20+ years California attorneys; NEVER mention "zero credit impact", NEVER say "quote" or "flat-fee quote", NEVER mention Savings Bonus unless serviceHint is ANJS or ANDS). End with ONLY ONE direct close: "Let's get you signed up, or do you have any other questions?"`;
+        return `NEXT GOAL (OVERCOME CONCERNS & CLOSE SIGN-UP, ONE QUESTION ONLY): The visitor raised a question or concern about pricing, monthly payments, waiting, or hiring. First validate honestly WITHOUT claiming personal bot feelings, then answer their specific question accurately in 1 to 2 short sentences using Retrieved Firm Knowledge (LawPay Pay Later monthly options, flat fee with no hourly charges, 20+ years California attorneys; NEVER mention "zero credit impact", NEVER say "quote" or "upfront", NEVER mention Savings Bonus unless serviceHint is ANJS or ANDS). End with ONLY ONE direct close: "Let's get you signed up, or do you have any other questions?"`;
       }
       const feeGuide = buildFeeFramingText(intake, locale);
-      return `NEXT GOAL (DIRECT FEE & SIGN-UP CLOSE, ONE QUESTION ONLY): Do NOT use the word "quote"! Speak directly: we can do this for you and it costs this much, let's get you signed up. Follow this exact compliant framing in 2 crisp sentences: "${feeGuide}"`;
+      return `NEXT GOAL (QUALIFICATION PITCH & DIRECT FLAT-FEE CLOSE, ONE QUESTION ONLY): Explicitly mention filing a timely lawsuit response and protecting clients from wage garnishments and bank levies! NEVER use the word "quote" or "upfront" (use "Flat fee" instead). Follow this exact compliant framing in 2 crisp paragraphs: "${feeGuide}"`;
     }
     case 'askPhone':
-      return 'NEXT GOAL (ONE QUESTION ONLY): Ask warmly for the best 10-digit phone number to text their agreement (or for an attorney to reach them on M2V/staff review).';
+      return 'NEXT GOAL (EARLY CONTACT CAPTURE - PHONE, ONE QUESTION ONLY): Greet them by name warmly with brief tailored reassurance (NO paperwork upload mention yet!) and ask ONLY for the best 10-digit phone number to reach them.';
     case 'askEmail':
-      return 'NEXT GOAL (ONE QUESTION ONLY): Thank them briefly and ask for the best email address to send their agreement.';
+      return 'NEXT GOAL (EARLY CONTACT CAPTURE - EMAIL, ONE QUESTION ONLY): Thank them briefly and ask ONLY for the best email address for their case details.';
     case 'declinedCsdLate':
       return 'COLLECTIONDEFENSE.COM ROUTE: The lawsuit is under $7,000 and papers were delivered more than 30 days ago. Direct them warmly to CollectionDefense.com: "Because your lawsuit is under $7,000 and the papers were delivered more than 30 days ago, the best route for your case is CollectionDefense.com, our affiliated self-help document preparation option built for smaller California debt lawsuits. Click below to continue at CollectionDefense.com right away, especially if you have an upcoming deadline."';
     case 'declinedPreLitPersonal':
@@ -2534,12 +2643,14 @@ export function buildPostDocumentReply(
     nextStage === 'declinedPreLitPersonal' ||
     nextStage === 'attorneyReviewM2v' ||
     nextStage === 'staffReviewCsdBoundary' ||
+    nextStage === 'unknownPlaintiffReview' ||
     nextStage === 'contactInfo' ||
     nextStage === 'readyForQuote' ||
     nextStage === 'firmIntro' ||
     nextStage === 'solutionPitch' ||
     nextStage === 'painPoints' ||
-    nextStage === 'feeFraming'
+    nextStage === 'feeFraming' ||
+    nextStage === 'docUpload'
   ) {
     const stageReply = deterministicFallbackReply(locale, nextStage, intake);
     return cleanSummary ? `${cleanSummary}. ${stageReply}` : stageReply;
@@ -2656,12 +2767,25 @@ export async function runHybridSignupChat(
     isDeclineOrSkipMessage(message) &&
     !looksLikeOpenQuestionOrObjection;
 
+  const isCleanUnsureDateFollowup =
+    stageBefore === 'papers' &&
+    nextStagePreview === 'papers' &&
+    Boolean(preExtracted.servedDateUnsurePrompted) &&
+    !looksLikeOpenQuestionOrObjection;
+
   const isReadyToGenerateAgreement =
     nextStagePreview === 'readyForQuote' ||
     nextStagePreview === 'attorneyReviewM2v' ||
-    nextStagePreview === 'staffReviewCsdBoundary';
+    nextStagePreview === 'staffReviewCsdBoundary' ||
+    nextStagePreview === 'unknownPlaintiffReview';
 
-  if (isTerminalPolicyStage || isCleanStageAdvance || isCleanPermissionDecline || isReadyToGenerateAgreement) {
+  if (
+    isTerminalPolicyStage ||
+    isCleanStageAdvance ||
+    isCleanPermissionDecline ||
+    isCleanUnsureDateFollowup ||
+    isReadyToGenerateAgreement
+  ) {
     const fastReply = humanizeReply(
       deterministicFallbackReply(locale, nextStagePreview, preMerged, stageBefore, message)
     );
@@ -2677,6 +2801,7 @@ export async function runHybridSignupChat(
       isDeclined: isTerminalPolicyStage,
       requiresAttorneyReview:
         nextStagePreview === 'attorneyReviewM2v' || serviceHintPreview === 'M2V_REVIEW',
+      unknownPlaintiff: nextStagePreview === 'unknownPlaintiffReview',
       isDebtBuyer: isDebtBuyerCreditor(preMerged.creditor),
       quickReplies: getQuickRepliesForStage(nextStagePreview, preMerged, locale),
       showCreditorHelper: false,
@@ -2721,14 +2846,15 @@ export async function runHybridSignupChat(
     ``,
     `## SALESPERSON FEE, FLAT FEE & SAVINGS BONUS MASTERY (Act Like Our Top Closer):`,
     `- You take the place of a skilled Fullman Firm intake salesperson. Whenever a visitor asks about pricing, flat fees, the 9% or 15% Savings Bonus, or how we are incentivized to save them money, explain it clearly, confidently, and transparently with concrete math (always noting examples are illustrative, never guaranteed):`,
-    `  1. HOW THE FLAT FEE WORKS: One clear upfront flat fee tiered strictly by the balance at issue (no hourly billing, no $300-$500/hr meter running when you call/email your attorney, file your Answer, demand Discovery, or negotiate). Payment options include paying upfront, firm payment plans (AFS: up to 3 monthly payments; ANJS/ANDS: 2 payments spaced 14 days apart), or monthly financing through LawPay Pay Later.`,
+    `  1. HOW THE FLAT FEE WORKS: One clear Flat fee tiered strictly by the balance at issue (no hourly billing, no $300-$500/hr meter running when you call/email your attorney, file your Answer, demand Discovery, or negotiate). Payment options include paying the flat fee in full, firm payment plans (AFS: up to 3 monthly payments; ANJS/ANDS: 2 payments spaced 14 days apart), or monthly financing through LawPay Pay Later. NEVER use the word "upfront" — always say "Flat fee" instead.`,
     `  2. HOW THE SAVINGS BONUS WORKS (ANJS Judgment Defense & ANDS Business Debt Negotiation ONLY): 15% of the dollars saved for balances below $25,000; 9% of the dollars saved for balances above $25,000; at exactly $25,000, our team confirms the exact rate. Savings = Original Balance minus Final Settlement (NEVER calculated on the full debt or settlement amount). Example at 9%: $40,000 settled for $20,000 = $20,000 saved -> $1,800 Savings Bonus (client keeps 91%, or $18,200, of the savings). Example at 15%: $20,000 settled for $10,000 = $10,000 saved -> $1,500 Savings Bonus (client keeps 85%, or $8,500, of the savings).`,
-    `  3. TURN THE SAVINGS BONUS INTO A WIN-WIN SALES INCENTIVE: Whenever asked about the Savings Bonus, ALWAYS pitch it as a major benefit and sales incentive, never apologetically. Lead with: "It's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours." Contrast it with traditional hourly lawyers who make more the longer a case drags on whether they save you a dime or not. Our flat fee keeps upfront legal costs affordable, and on ANJS/ANDS we only earn the Savings Bonus on real dollars knocked off your balance (never the full balance), so if we don't save you money, we earn zero bonus. On standard lawsuit defense (AFS/Biz AFS), there is no Savings Bonus: our flat fee gives total cost certainty with zero hourly billing.`,
+    `  3. TURN THE SAVINGS BONUS INTO A WIN-WIN SALES INCENTIVE: Whenever asked about the Savings Bonus, ALWAYS pitch it as a major benefit and sales incentive, never apologetically. Lead with: "It's a win-win: we're incentivized to get you the lowest payoff possible, not bill you hours." Contrast it with traditional hourly lawyers who make more the longer a case drags on whether they save you a dime or not. Our Flat fee keeps legal costs affordable, and on ANJS/ANDS we only earn the Savings Bonus on real dollars knocked off your balance (never the full balance), so if we don't save you money, we earn zero bonus. On standard lawsuit defense (AFS/Biz AFS), there is no Savings Bonus: our flat fee gives total cost certainty with zero hourly billing.`,
     ``,
     `## MANDATORY OPERATING RULES (Sales Bot Knowledge Base):`,
     `- ASK STRICTLY ONE QUESTION PER MESSAGE. NEVER ask two questions in the same reply.`,
     `- Use plain, everyday, empathetic language. Never shame someone for falling behind or missing court papers. NEVER say "served with a summons" or "served with the summons" (say "handed legal papers" or "when the papers were delivered").`,
     `- NEVER mention "zero credit impact".`,
+    `- NEVER use the word "upfront" when describing fees or payment — always say "Flat fee" or "pay the flat fee in full".`,
     `- NEVER provide individualized legal advice, NEVER promise a dismissal, specific settlement savings, or guaranteed outcome, and NEVER say hiring the firm or submitting paperwork automatically stops a garnishment, levy, or extends a court deadline.`,
     `- NEVER refer to an outside company called "Collection Defense" or Extension 735! Collection Self-Defense (CSD: $199 lawsuit < $7k within 30 days; $299 wage garnishment COE < $7k) is The Fullman Firm's OWN internal program.`,
     `- NEVER invent fees, deadlines, or installment totals. Never quote a fee for Motion to Vacate (M2V/M2VR), because attorney screening is mandatory first. Never mention a Savings Bonus on AFS, Business AFS, CSD, COE, or M2V (Savings Bonus applies ONLY to ANJS and ANDS).`,
@@ -2856,9 +2982,20 @@ export async function runHybridSignupChat(
         if (preExtracted.firmIntroShown) combinedExtracted.firmIntroShown = true;
         if (preExtracted.solutionExplained) combinedExtracted.solutionExplained = true;
         if (preExtracted.feeExplained) combinedExtracted.feeExplained = true;
-        // If AI extracted a total debtAmount on Turn 1, also mark permissionConfirmed so we don't awkwardly backtrack
-        if (stageBefore === 'issue' && combinedExtracted.debtAmount) {
-          combinedExtracted.permissionConfirmed = true;
+        if (preExtracted.docUploadPrompted) combinedExtracted.docUploadPrompted = true;
+        if (preExtracted.docUploaded) combinedExtracted.docUploaded = true;
+        if (preExtracted.servedDateRaw) combinedExtracted.servedDateRaw = preExtracted.servedDateRaw;
+        if (preExtracted.servedDateUnsurePrompted) combinedExtracted.servedDateUnsurePrompted = true;
+        if (typeof preExtracted.unknownPlaintiff === 'boolean') {
+          combinedExtracted.unknownPlaintiff = preExtracted.unknownPlaintiff;
+        } else if (aiExtracted.creditor && aiExtracted.creditor !== "Don't know") {
+          const matchedAiCred = findMatchingCreditors(aiExtracted.creditor, creditors);
+          if (matchedAiCred.length > 0) {
+            combinedExtracted.creditor = matchedAiCred[0];
+            combinedExtracted.unknownPlaintiff = false;
+          } else if (stageBefore === 'creditor') {
+            combinedExtracted.unknownPlaintiff = true;
+          }
         }
 
         const merged: SignupIntake = { lawsuitState: 'California', ...intake, ...combinedExtracted };
@@ -2901,6 +3038,10 @@ export async function runHybridSignupChat(
           replyText = deterministicFallbackReply(locale, 'staffReviewCsdBoundary', merged);
         } else if (nextStage === 'attorneyReviewM2v') {
           replyText = deterministicFallbackReply(locale, 'attorneyReviewM2v', merged);
+        } else if (nextStage === 'unknownPlaintiffReview') {
+          replyText = deterministicFallbackReply(locale, 'unknownPlaintiffReview', merged);
+        } else if (nextStage === 'docUpload') {
+          replyText = deterministicFallbackReply(locale, 'docUpload', merged);
         } else if (nextStage === 'outsideCalifornia') {
           replyText = deterministicFallbackReply(locale, 'outsideCalifornia', merged);
         } else if (hasUnsafeComplianceText || hasIllegalSavingsBonus || hasIllegalM2vFee) {
@@ -3001,7 +3142,8 @@ export async function runHybridSignupChat(
           readyForQuote:
             nextStage === 'readyForQuote' ||
             nextStage === 'attorneyReviewM2v' ||
-            nextStage === 'staffReviewCsdBoundary',
+            nextStage === 'staffReviewCsdBoundary' ||
+            nextStage === 'unknownPlaintiffReview',
           underMinimum: false,
           outsideCalifornia: nextStage === 'outsideCalifornia',
           isDeclined:
@@ -3009,6 +3151,7 @@ export async function runHybridSignupChat(
             nextStage === 'declinedPreLitPersonal' ||
             nextStage === 'outsideCalifornia',
           requiresAttorneyReview: nextStage === 'attorneyReviewM2v' || serviceHint === 'M2V_REVIEW',
+          unknownPlaintiff: nextStage === 'unknownPlaintiffReview',
           isDebtBuyer: isDebtBuyerCreditor(merged.creditor),
           quickReplies: getQuickRepliesForStage(nextStage, merged, locale),
           showCreditorHelper: false,
@@ -3031,7 +3174,8 @@ export async function runHybridSignupChat(
     readyForQuote:
       nextStage === 'readyForQuote' ||
       nextStage === 'attorneyReviewM2v' ||
-      nextStage === 'staffReviewCsdBoundary',
+      nextStage === 'staffReviewCsdBoundary' ||
+      nextStage === 'unknownPlaintiffReview',
     underMinimum: false,
     outsideCalifornia: nextStage === 'outsideCalifornia',
     isDeclined:
@@ -3039,6 +3183,7 @@ export async function runHybridSignupChat(
       nextStage === 'declinedPreLitPersonal' ||
       nextStage === 'outsideCalifornia',
     requiresAttorneyReview: nextStage === 'attorneyReviewM2v' || serviceHint === 'M2V_REVIEW',
+    unknownPlaintiff: nextStage === 'unknownPlaintiffReview',
     isDebtBuyer: isDebtBuyerCreditor(fallbackMerged.creditor),
     quickReplies: getQuickRepliesForStage(nextStage, fallbackMerged, locale),
     showCreditorHelper: false,

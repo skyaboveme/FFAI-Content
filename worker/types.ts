@@ -172,6 +172,11 @@ export interface SignupIntake {
   solutionExplained?: boolean;
   painPoint?: string;
   feeExplained?: boolean;
+  docUploadPrompted?: boolean;
+  docUploaded?: boolean;
+  unknownPlaintiff?: boolean;
+  servedDateRaw?: string;
+  servedDateUnsurePrompted?: boolean;
 }
 
 export interface QuoteBreakdown {

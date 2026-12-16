@@ -27,6 +27,20 @@ function toE164Us(phoneDigits: string): string | null {
   return null;
 }
 
+const UNDER_7K_NOTIFY_EMAIL = 'velasquez@fullmanfirm.com';
+const STANDARD_NOTIFY_EMAIL = 'info@fullmanfirm.com';
+
+export function resolveStaffNotifyEmail(debtAmount: number, env?: Env): string {
+  const amt = Number(debtAmount || 0);
+  if (amt > 0 && amt < 7000) {
+    return UNDER_7K_NOTIFY_EMAIL;
+  }
+  if (amt >= 7000) {
+    return STANDARD_NOTIFY_EMAIL;
+  }
+  return env?.FIRM_NOTIFY_EMAIL || STANDARD_NOTIFY_EMAIL;
+}
+
 async function sendResendEmail(
   env: Env,
   params: { to: string; subject: string; html: string; text: string; replyTo?: string }
@@ -45,7 +59,7 @@ async function sendResendEmail(
       subject: params.subject,
       html: params.html,
       text: params.text,
-      reply_to: params.replyTo || env.FIRM_NOTIFY_EMAIL || 'amir@fullmanfirm.com',
+      reply_to: params.replyTo || STANDARD_NOTIFY_EMAIL,
     }),
   });
   if (!res.ok) {
@@ -208,44 +222,46 @@ function buildClientQuoteEmail(
 
   const intro =
     kind === 'followup_24h'
-      ? `Hi ${firstName}, this is The Fullman Firm checking in to see if you had any questions about your $${total} flat-fee defense quote for ${lead.creditor}. Your quote is reserved through ${expiry}, and acting early protects your paycheck and bank account.`
+      ? `Hi ${firstName}, this is The Fullman Firm checking in to see if you had any questions about your $${total} flat fee defense plan for ${lead.creditor}. Your offer is reserved through ${expiry}, and acting early helps protect your paycheck and bank account.`
       : kind === 'accepted'
-        ? `Thank you, ${firstName}! We recorded your digital agreement under Quote #${lead.quote_number}. Here is your direct LawPay checkout link ($${total}, upfront or flexible Pay Later) and your printable Terms PDF.`
-        : `Good news, ${firstName}! Here is your personalized defense quote from The Fullman Firm: one flat fee of $${total} plus a ${lead.savings_bonus_pct}% Savings Bonus based only on what we actually save you.`;
+        ? `Thank you, ${firstName}! We recorded your digital agreement (#${lead.quote_number}). Here is your direct LawPay checkout link ($${total} Flat fee or flexible Pay Later) and your printable Terms PDF.`
+        : `Good news, ${firstName}! Here is your defense plan from The Fullman Firm: $${total} Flat fee${Number(lead.savings_bonus_pct) > 0 ? ` plus a ${lead.savings_bonus_pct}% Savings Bonus based only on what we actually save you` : ''}.`;
 
   const text = [
     intro,
     '',
-    `Quote #: ${lead.quote_number}`,
-    `Flat Fee: $${total} (pay upfront or flexible Pay Later on LawPay)`,
-    `Savings Bonus: ${lead.savings_bonus_pct}% only of what we save you`,
+    `Reference #: ${lead.quote_number}`,
+    `Flat Fee: $${total} (pay the flat fee in full or flexible Pay Later on LawPay)`,
+    Number(lead.savings_bonus_pct) > 0 ? `Savings Bonus: ${lead.savings_bonus_pct}% only of what we save you` : '',
     `Expires: ${expiry}`,
     '',
-    `Complete Payment on LawPay: ${payUrl}`,
-    `View / Print Quote & Terms PDF: ${summaryUrl}`,
+    `Agree and proceed to payment: ${payUrl}`,
+    `View / Print Agreement & Terms PDF: ${summaryUrl}`,
     '',
     'Questions? Call us anytime at 877-227-2872.',
     'The Fullman Firm',
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;color:#1e2430;line-height:1.6;">
       <div style="background:#084b52;color:#ffffff;padding:20px 24px;border-radius:10px 10px 0 0;">
         <strong style="font-size:18px;letter-spacing:0.03em;">THE FULLMAN FIRM</strong>
-        <div style="font-size:13px;opacity:0.85;margin-top:4px;">Quote #${esc(lead.quote_number)} · Valid through ${esc(expiry)}</div>
+        <div style="font-size:13px;opacity:0.85;margin-top:4px;">Reference #${esc(lead.quote_number)} · Valid through ${esc(expiry)}</div>
       </div>
       <div style="border:1px solid #e2e8f0;border-top:none;padding:24px;border-radius:0 0 10px 10px;background:#ffffff;">
         <p>${esc(intro)}</p>
         <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin:18px 0;">
           <div style="font-size:24px;font-weight:700;color:#084b52;">Flat Fee: $${esc(total)}</div>
-          <div style="font-size:14px;color:#334155;margin-top:4px;">+ ${Number(lead.savings_bonus_pct)}% Savings Bonus based only on what we save you</div>
-          <div style="font-size:13px;color:#64748b;margin-top:4px;">Pay upfront or choose flexible Pay Later options on LawPay.</div>
+          ${Number(lead.savings_bonus_pct) > 0 ? `<div style="font-size:14px;color:#334155;margin-top:4px;">+ ${Number(lead.savings_bonus_pct)}% Savings Bonus based only on what we save you</div>` : ''}
+          <div style="font-size:13px;color:#64748b;margin-top:4px;">Pay the flat fee in full or choose flexible Pay Later monthly options on LawPay.</div>
         </div>
         <p style="margin:20px 0;">
-          <a href="${esc(payUrl)}" style="display:inline-block;background:#d49438;color:#1b1f28;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px;">Open Secure LawPay Checkout ($${esc(total)}) →</a>
+          <a href="${esc(payUrl)}" style="display:inline-block;background:#d49438;color:#1b1f28;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px;">Agree and proceed to payment →</a>
         </p>
         <p style="font-size:14px;">
-          <a href="${esc(summaryUrl)}" style="color:#084b52;font-weight:600;">View / Print Quote &amp; Terms PDF</a>
+          <a href="${esc(summaryUrl)}" style="color:#084b52;font-weight:600;">View / Print Agreement &amp; Terms PDF</a>
         </p>
         <p style="font-size:13px;color:#64748b;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px;">
           Have questions? Call our California team at <strong>877-227-2872</strong>.<br/>The Fullman Firm
@@ -260,14 +276,14 @@ function buildSmsText(lead: LeadRecord, kind: 'quote' | 'accepted' | 'followup_2
   const payUrl = lead.lawpay_url || '';
   if (lead.locale === 'es') {
     if (kind === 'followup_24h') {
-      return `Hola ${lead.first_name}, le escribimos de The Fullman Firm. Su cotizacion #${lead.quote_number} ($${total}, pago unico o Pay Later) sigue disponible aqui: ${payUrl} Preguntas? Llame al 877-227-2872. Responda STOP para cancelar.`;
+      return `Hola ${lead.first_name}, le escribimos de The Fullman Firm. Su acuerdo #${lead.quote_number} ($${total} tarifa fija o Pay Later) sigue disponible aqui: ${payUrl} Preguntas? Llame al 877-227-2872. Responda STOP para cancelar.`;
     }
-    return `Hola ${lead.first_name}, le escribimos de The Fullman Firm. Su cotizacion #${lead.quote_number} esta lista ($${total} tarifa fija). Pague en LawPay (o elija Pay Later): ${payUrl} Responda STOP para cancelar.`;
+    return `Hola ${lead.first_name}, le escribimos de The Fullman Firm. Su acuerdo #${lead.quote_number} esta listo ($${total} tarifa fija). Continue al pago en LawPay (o elija Pay Later): ${payUrl} Responda STOP para cancelar.`;
   }
   if (kind === 'followup_24h') {
-    return `Hi ${lead.first_name}, this is The Fullman Firm. Your quote #${lead.quote_number} ($${total}, upfront or Pay Later) is ready whenever you are: ${payUrl} Questions? Call 877-227-2872. Reply STOP to opt out.`;
+    return `Hi ${lead.first_name}, this is The Fullman Firm. Your defense agreement #${lead.quote_number} ($${total} flat fee or Pay Later) is ready whenever you are: ${payUrl} Questions? Call 877-227-2872. Reply STOP to opt out.`;
   }
-  return `Hi ${lead.first_name}, this is The Fullman Firm! Your Quote #${lead.quote_number} is ready ($${total} flat fee, upfront or Pay Later on LawPay): ${payUrl} Reply STOP to opt out.`;
+  return `Hi ${lead.first_name}, this is The Fullman Firm! Your defense agreement #${lead.quote_number} is ready ($${total} flat fee or Pay Later on LawPay): ${payUrl} Reply STOP to opt out.`;
 }
 
 export async function sendQuoteNotifications(
@@ -308,34 +324,59 @@ export async function sendQuoteNotifications(
     }
   }
 
-  // 2. Notify firm intake email on partial capture, quote, or acceptance
-  if (emailConfigured && env.FIRM_NOTIFY_EMAIL && kind !== 'followup_24h') {
-    const label =
-      kind === 'partial'
-        ? 'New Early Intake (Step 2)'
+  // 2. Route & notify firm intake email (Under $7,000 -> Danny at velasquez@fullmanfirm.com; $7,000+ -> info@fullmanfirm.com)
+  if (emailConfigured && kind !== 'followup_24h') {
+    const staffEmail = resolveStaffNotifyEmail(lead.debt_amount, env);
+    const isUnder7k = Number(lead.debt_amount || 0) > 0 && Number(lead.debt_amount || 0) < 7000;
+    const isUnknownPlaintiff =
+      lead.review_flag === 'unknown_plaintiff' || lead.disqualification_reason === 'unknown_plaintiff';
+    const label = isUnknownPlaintiff
+      ? 'UNRECOGNIZED PLAINTIFF — Staff Follow-Up Needed'
+      : kind === 'partial'
+        ? isUnder7k
+          ? 'New Lead Under $7,000 (Auto-Routed to Danny)'
+          : 'New Intake Lead (Early Capture)'
         : kind === 'accepted'
-          ? 'TERMS ACCEPTED (Sent to LawPay)'
-          : `New Quote (${lead.status})`;
+          ? 'TERMS ACCEPTED (Proceeding to Payment)'
+          : isUnder7k
+            ? `Lead Under $7,000 (${lead.status})`
+            : `New Lead (${lead.status})`;
+
+    const fullName = `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || 'Unknown';
     const text = [
-      `${label} - Quote #${lead.quote_number}`,
-      `Client: ${lead.first_name} ${lead.last_name}`,
-      `Phone: ${lead.phone}`,
-      `Email: ${lead.email}`,
-      `Issue: ${lead.debt_collector_action}`,
-      lead.creditor ? `Creditor: ${lead.creditor}` : '',
-      lead.debt_amount > 0 ? `Debt: $${Number(lead.debt_amount).toLocaleString('en-US')} (${lead.debt_type})` : '',
-      lead.total_fee > 0 ? `Quoted Flat Fee: $${lead.total_fee} + ${lead.savings_bonus_pct}% bonus` : '',
+      `${label} - Ref #${lead.quote_number}`,
+      `Routed To: ${staffEmail}${isUnder7k ? ' (Under $7,000)' : ' ($7,000+ / Standard Intake)'}`,
+      `Name: ${fullName}`,
+      `Phone: ${lead.phone || 'Not provided'}`,
+      `Email: ${lead.email || 'Not provided'}`,
+      `Initial Selection: ${lead.debt_collector_action || 'Not provided'}`,
+      `Residency / State: ${lead.lawsuit_state || 'California'}`,
+      lead.debt_amount > 0
+        ? `Debt Amount: $${Number(lead.debt_amount).toLocaleString('en-US')}${lead.debt_type ? ` (${lead.debt_type})` : ''}`
+        : 'Debt Amount: Not provided yet',
+      lead.creditor
+        ? `Plaintiff / Creditor: ${lead.creditor}${isUnknownPlaintiff ? ' [UNRECOGNIZED — NEEDS STAFF FOLLOW-UP]' : ''}`
+        : 'Plaintiff / Creditor: Not provided yet',
+      lead.served_days_bucket ? `Service Timing Bucket: ${lead.served_days_bucket}` : '',
+      lead.prior_notice ? `Prior Notice of Lawsuit: ${lead.prior_notice}` : '',
+      lead.service_code ? `Service Track: ${lead.service_code}` : '',
+      lead.review_flag ? `Review Flag: ${lead.review_flag}` : '',
+      lead.total_fee > 0
+        ? `Flat Fee: $${Number(lead.total_fee).toLocaleString('en-US')}${Number(lead.savings_bonus_pct) > 0 ? ` + ${lead.savings_bonus_pct}% Savings Bonus` : ''}`
+        : '',
       lead.accepted_name ? `Accepted By: ${lead.accepted_name} at ${lead.accepted_at}` : '',
-      lead.additional_info ? `\nNotes:\n${lead.additional_info}` : '',
+      lead.source_page ? `Source Page: ${lead.source_page}` : '',
+      `Language: ${(lead.locale || 'en').toUpperCase()}`,
+      lead.additional_info ? `\nNotes / Service Date / Details:\n${lead.additional_info}` : '',
     ]
       .filter(Boolean)
       .join('\n');
 
     firmNotified = await sendResendEmail(env, {
-      to: env.FIRM_NOTIFY_EMAIL,
-      subject: `[Fullman Bot] ${label}: ${lead.first_name} ${lead.last_name} (#${lead.quote_number})`,
+      to: staffEmail,
+      subject: `[Fullman Bot] ${label}: ${fullName}${lead.debt_amount > 0 ? ` ($${Number(lead.debt_amount).toLocaleString('en-US')})` : ''} (#${lead.quote_number})`,
       text,
-      html: `<pre style="font-family:monospace;white-space:pre-wrap;font-size:13px;">${esc(text)}</pre>`,
+      html: `<pre style="font-family:monospace;white-space:pre-wrap;font-size:13px;line-height:1.5;">${esc(text)}</pre>`,
       replyTo: lead.email || undefined,
     });
   }

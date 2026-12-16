@@ -29,7 +29,7 @@
   ],
   "vars": {
     "PUBLIC_BASE_URL": "https://ffai-content.adam-263.workers.dev",
-    "FIRM_NOTIFY_EMAIL": "amir@fullmanfirm.com",
+    "FIRM_NOTIFY_EMAIL": "info@fullmanfirm.com",
     "LAWPAY_OPERATING_URL": "https://secure.lawpay.com/pages/fullmanfirm/operating",
     "MYCASE_AUTH_URL": "https://auth.mycase.com/login_sessions/new",
     "MYCASE_TOKEN_URL": "https://auth.mycase.com/tokens",

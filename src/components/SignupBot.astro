@@ -95,21 +95,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   </header>
 
   <div class="ff-bot-body" data-ff-scroll>
-    {directStart && (
-      <div class="ff-upfront-upload" data-ff-upfront-upload>
-        <button type="button" class="ff-upfront-upload-btn" data-ff-doc-trigger>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-            <circle cx="12" cy="13" r="4" />
-          </svg>
-          <span>
-            {lang === 'es'
-              ? '¿Tiene papeles? Suba una foto de su documento, demanda o citatorio'
-              : 'Have papers? Upload a photo of your paper, lawsuit, or summons'}
-          </span>
-        </button>
-      </div>
-    )}
     <div class="ff-bot-messages" data-ff-messages></div>
     <div class="ff-inline-helpers" data-ff-helpers hidden></div>
     <div class="ff-step-card" data-ff-card hidden></div>
@@ -180,7 +165,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   if (window.__ffSignupBotInitialized) return;
   window.__ffSignupBotInitialized = true;
 
-  const STORAGE_KEY = 'ffai_signup_bot_v11';
+  const STORAGE_KEY = 'ffai_signup_bot_v12';
 
   const INITIAL_ISSUE_REPLIES = {
     en: [
@@ -424,33 +409,33 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     if (isEs) {
       if (isSelfRep) {
         return [
-          `Excelente${firstName}, su resumen y tarifa fija de $${totalPayable} ya están listos abajo. Recuerde que este es un programa de alcance limitado de The Fullman Firm donde usted permanece autorrepresentado. Revise y apruebe los términos abajo cuando esté listo, y con gusto respondo cualquier pregunta.`,
+          `Excelente${firstName}, calificó para nuestra preparación de respuesta oportuna y tarifa fija de $${totalPayable} (programa de alcance limitado, usted permanece autorrepresentado). Revise y apruebe los términos abajo.`,
         ];
       }
       const sbClauseEs = hasSavingsBonus
         ? quote.savingsBonusNeedsConfirm
-          ? ' (más un Bono por Ahorro que nuestro equipo confirmará para su saldo de $25,000)'
-          : ` (más un Bono por Ahorro del ${bonusPct}% únicamente sobre lo que logremos ahorrarle)`
+          ? ' más un Bono por Ahorro que nuestro equipo confirmará para su saldo de $25,000'
+          : ` más un Bono por Ahorro del ${bonusPct}% únicamente sobre lo que logremos ahorrarle`
         : '';
       return [
-        `Excelente${firstName}, podemos encargarnos de esto por $${totalPayable}${sbClauseEs} (pago único o pagos mensuales con LawPay Pay Later). Vamos a inscribirle abajo.\n\nThe Fullman Firm defiende a californianos desde 2005 con nuestros abogados Adam Fullman, Christopher Peters y Sam Dehbozorgi y más de 558 reseñas de 5 estrellas.`,
+        `Excelente${firstName}, calificó para defensa en California. Podemos presentar una respuesta oportuna a la demanda y ayudar a protegerle contra embargos de salario y embargos bancarios por una tarifa fija de $${totalPayable}${sbClauseEs} (o pagos mensuales con LawPay Pay Later). Vamos a inscribirle abajo.\n\nThe Fullman Firm defiende a californianos desde 2005 con nuestros abogados Adam Fullman, Christopher Peters y Sam Dehbozorgi y más de 558 reseñas de 5 estrellas.`,
       ];
     }
 
     if (isSelfRep) {
       return [
-        `Great${firstName}, we can handle this for you for $${totalPayable} flat (limited-scope, you remain self-represented). Let's get you signed up below.`,
+        `Great${firstName}, you qualify for a timely California court response to help protect you from wage garnishments and bank levies for a $${totalPayable} flat fee (limited-scope, you remain self-represented). Let's get you signed up below.`,
       ];
     }
 
     const sbClauseEn = hasSavingsBonus
       ? quote.savingsBonusNeedsConfirm
-        ? ' (plus a Savings Bonus confirmed by our team at $25,000)'
-        : ` (plus a ${bonusPct}% Savings Bonus strictly on what we save you)`
+        ? ' plus a Savings Bonus confirmed by our team at $25,000'
+        : ` plus a ${bonusPct}% Savings Bonus strictly on what we save you`
       : '';
 
     return [
-      `Great${firstName}, we can do this for you for $${totalPayable}${sbClauseEn}, with upfront or monthly LawPay Pay Later options. Let's get you signed up below.\n\nThe Fullman Firm has defended Californians since 2005 (Attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi; 558+ verified 5-star reviews).`,
+      `Great${firstName}, you qualify for California defense. We can file a timely lawsuit response and help protect you from wage garnishments and bank levies for a $${totalPayable} flat fee${sbClauseEn} (or monthly via LawPay Pay Later). Let's get you signed up below.\n\nThe Fullman Firm has defended Californians since 2005 (Attorneys Adam Fullman, Christopher Peters, and Sam Dehbozorgi; 558+ verified 5-star reviews).`,
     ];
   }
 
@@ -656,38 +641,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     }
 
     function getContextualChips() {
-      const isEs = state.lang === 'es';
       if (state.quote || state.stage === 'underMinimum') {
         return { label: '', items: QUICK_QUESTIONS[state.lang] || QUICK_QUESTIONS.en, more: [] };
       }
-
-      if (state.stage === 'creditor') {
-        return {
-          label: isEs ? 'Acreedores frecuentes:' : 'Popular creditors:',
-          items: [
-            { label: 'Midland Credit', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
-            { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates (PRA Group)', patch: { creditor: 'Portfolio Recovery Associates (PRA Group)' } },
-            { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
-            { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
-            { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
-            {
-              label: isEs ? 'No estoy seguro' : "I'm not sure",
-              value: isEs ? 'No estoy seguro del nombre todavía.' : "I'm not sure who it is yet.",
-              patch: { creditor: "Don't know" },
-            },
-          ],
-          more: [
-            { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
-            { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
-            { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
-            { label: 'Chase Bank', value: 'Chase Bank', patch: { creditor: 'Chase Bank' } },
-            { label: 'Bank of America', value: 'Bank of America, N.A.', patch: { creditor: 'Bank of America, N.A.' } },
-            { label: 'Wells Fargo', value: 'Wells Fargo Bank, N.A.', patch: { creditor: 'Wells Fargo Bank, N.A.' } },
-            { label: 'Jefferson Capital', value: 'Jefferson Capital Systems, LLC', patch: { creditor: 'Jefferson Capital Systems, LLC' } },
-          ],
-        };
-      }
-
       return { label: '', items: [], more: [] };
     }
 
@@ -763,24 +719,28 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               : 'Tell us what is happening today...';
         case 'california':
           return isEs
-            ? 'Responda sí si está en California o si la deuda se originó en California...'
-            : 'Reply yes if you or the debt is in California, or no if out of state...';
+            ? 'Seleccione si está en California o fuera de California...'
+            : "Select whether you're in California or outside of California...";
         case 'askName':
           return isEs
             ? 'Escriba su nombre (ej. María López)...'
             : 'Type your name (e.g. John Smith)...';
         case 'amount':
           return isEs
-            ? 'Más o menos cuánto debe (ej. $12,500)...'
-            : 'About how much do you owe? (e.g. $12,500)...';
+            ? 'Escriba el monto, ej. $12,500 (un aproximado o estimado está bien)...'
+            : 'Enter amount, e.g. $12,500 (estimates and best guesses are fine)...';
+        case 'docUpload':
+          return isEs
+            ? 'Suba una foto/copia arriba o toque continuar...'
+            : 'Upload a photo/copy above, or tap continue without documents...';
         case 'creditor':
           return isEs
-            ? "Escriba el nombre de la empresa (o 'no sé')..."
-            : "Type the company or collector name (or 'not sure')...";
+            ? 'Empiece a escribir el nombre del demandante o empresa...'
+            : 'Start typing the plaintiff or company name for suggestions...';
         case 'papers':
           return isEs
-            ? 'Responda si le entregaron papeles legales...'
-            : 'Reply yes, no, or when legal papers were handed over...';
+            ? 'Escriba una fecha (ej. 01/12 o "hace 2 semanas") o "no sé"...'
+            : 'Enter a date (e.g. 12/01 or "2 weeks ago") or "not sure"...';
         case 'debtType':
           return isEs ? "Escriba 'Personal' o 'Negocio'..." : "Type 'Personal' or 'Business'...";
         case 'firmIntro':
@@ -831,8 +791,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         chatSend.setAttribute('title', c.ask);
         chatSend.disabled = state.busy;
       }
+      const allowDocUploadInComposer =
+        Boolean(state.intake.debtAmount) ||
+        ['docUpload', 'creditor', 'papers', 'debtType', 'feeFraming', 'readyForQuote'].includes(state.stage);
       if (docBtn) {
         docBtn.disabled = state.busy;
+        docBtn.hidden = !allowDocUploadInComposer;
         const tip =
           state.lang === 'es'
             ? 'Subir foto o PDF de sus papeles legales'
@@ -843,11 +807,20 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (langToggle) langToggle.textContent = state.lang === 'es' ? 'EN' : 'ES';
       const launcherLabel = document.querySelector('[data-ff-launcher-label]');
       if (launcherLabel) launcherLabel.textContent = c.launcher;
-      const hasStarted =
+      // Delay chatbot interaction until after the user enters their name on directStart homepages
+      const hasEnteredName = Boolean(state.intake.firstName && String(state.intake.firstName).trim().length >= 1);
+      const isPreChatStage =
+        directStart &&
+        !defaultCreditor &&
+        !hasEnteredName &&
+        ['issue', 'california', 'askName', 'outsideCalifornia'].includes(state.stage);
+      const hasStarted = !isPreChatStage && (
+        hasEnteredName ||
         state.messages.some((m) => m && m.role === 'user') ||
         state.stage !== 'issue' ||
         Boolean(state.quote) ||
-        Boolean(state.scalesIntermission);
+        Boolean(state.scalesIntermission)
+      );
       root.setAttribute('data-started', hasStarted ? 'true' : 'false');
       renderQuickChips();
     }
@@ -1159,7 +1132,175 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     function renderHelpers() {
       if (!helpersEl) return;
-      if (state.busy || state.quote || state.stage === 'underMinimum' || state.stage === 'outsideCalifornia') {
+      const isEs = state.lang === 'es';
+      const hasEnteredName = Boolean(state.intake.firstName && String(state.intake.firstName).trim().length >= 1);
+      const isPreChatDirect =
+        directStart &&
+        !defaultCreditor &&
+        !hasEnteredName &&
+        ['issue', 'california', 'askName', 'outsideCalifornia'].includes(state.stage);
+
+      if (state.busy || state.quote || state.stage === 'underMinimum' || state.stage === 'unknownPlaintiffReview') {
+        helpersEl.hidden = true;
+        helpersEl.innerHTML = '';
+        return;
+      }
+
+      // Pre-chat guided entry (Issue -> Residency -> Name): NO chatbot interaction until after name is entered!
+      if (isPreChatDirect) {
+        if (state.stage === 'issue') {
+          const items = INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en;
+          helpersEl.innerHTML = `
+            <div class="ff-reply-pills">
+              ${items
+                .map(
+                  (qr, i) =>
+                    `<button type="button" class="ff-reply-pill" data-pre-issue-idx="${i}"><span>${esc(qr.label)}</span><span class="ff-reply-pill-arrow" aria-hidden="true">→</span></button>`
+                )
+                .join('')}
+            </div>
+          `;
+          helpersEl.hidden = false;
+          helpersEl.querySelectorAll('[data-pre-issue-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-pre-issue-idx'));
+              const chosen = items[idx];
+              if (!chosen) return;
+              if (chosen.patch && typeof chosen.patch === 'object') {
+                state.intake = { ...state.intake, ...chosen.patch };
+              }
+              state.stage = 'california';
+              persist();
+              render();
+            });
+          });
+          return;
+        }
+
+        if (state.stage === 'california') {
+          helpersEl.innerHTML = `
+            <div class="ff-prechat-card">
+              <div class="ff-prechat-kicker">${esc(state.intake.debtCollectorAction || '')}</div>
+              <div class="ff-prechat-prompt">${
+                isEs ? '¿Dónde se encuentra usted?' : 'Where are you located?'
+              }</div>
+              <div class="ff-reply-pills">
+                <button type="button" class="ff-reply-pill" data-pre-ca="in">
+                  <span>${isEs ? 'Estoy en California' : "I'm in California"}</span>
+                  <span class="ff-reply-pill-arrow" aria-hidden="true">→</span>
+                </button>
+                <button type="button" class="ff-reply-pill" data-pre-ca="out">
+                  <span>${isEs ? 'Estoy fuera de California' : "I'm outside of California"}</span>
+                  <span class="ff-reply-pill-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+              <button type="button" class="ff-prechat-back" data-pre-back="issue">
+                ${isEs ? '← Cambiar opción' : '← Back'}
+              </button>
+            </div>
+          `;
+          helpersEl.hidden = false;
+          helpersEl.querySelector('[data-pre-ca="in"]')?.addEventListener('click', () => {
+            state.intake.californiaConfirmed = true;
+            state.intake.lawsuitState = 'California';
+            state.stage = 'askName';
+            persist();
+            render();
+            setTimeout(() => helpersEl.querySelector('[data-pre-name-input]')?.focus(), 40);
+          });
+          helpersEl.querySelector('[data-pre-ca="out"]')?.addEventListener('click', () => {
+            state.intake.californiaConfirmed = false;
+            state.intake.lawsuitState = 'Outside California';
+            state.stage = 'outsideCalifornia';
+            persist();
+            render();
+          });
+          helpersEl.querySelector('[data-pre-back="issue"]')?.addEventListener('click', () => {
+            delete state.intake.debtCollectorAction;
+            state.stage = 'issue';
+            persist();
+            render();
+          });
+          return;
+        }
+
+        if (state.stage === 'outsideCalifornia') {
+          helpersEl.innerHTML = `
+            <div class="ff-prechat-card">
+              <div class="ff-prechat-prompt">${
+                isEs ? 'Solo atendemos casos en California' : 'We Only Handle California Cases'
+              }</div>
+              <p class="ff-prechat-sub">${
+                isEs
+                  ? 'Solo podemos trabajar con clientes que se encuentran en California o cuya deuda o demanda se originó en California. Le recomendamos contactar a un abogado de defensa de deudas o al colegio de abogados en su estado.'
+                  : 'We can only work with clients who are in California or whose debt or lawsuit originated in California. We recommend contacting a licensed debt defense attorney or your local County Bar Association in your state.'
+              }</p>
+              <button type="button" class="ff-prechat-back" data-pre-back="california">
+                ${isEs ? '← Volver' : '← Go back'}
+              </button>
+            </div>
+          `;
+          helpersEl.hidden = false;
+          helpersEl.querySelector('[data-pre-back="california"]')?.addEventListener('click', () => {
+            state.intake.lawsuitState = 'California';
+            state.stage = 'california';
+            persist();
+            render();
+          });
+          return;
+        }
+
+        if (state.stage === 'askName') {
+          helpersEl.innerHTML = `
+            <form class="ff-prechat-card" data-pre-name-form>
+              <div class="ff-prechat-kicker">${
+                isEs ? 'Podemos ayudarle con eso.' : 'We can help with that.'
+              }</div>
+              <div class="ff-prechat-prompt">${
+                isEs ? '¿Cuál es su nombre?' : "What's your name?"
+              }</div>
+              <div class="ff-prechat-input-row">
+                <input
+                  type="text"
+                  class="ff-prechat-input"
+                  data-pre-name-input
+                  name="fullName"
+                  required
+                  autocomplete="name"
+                  placeholder="${isEs ? 'Nombre y apellido (ej. María López)' : 'First & last name (e.g. Alex Rivera)'}"
+                />
+                <button type="submit" class="ff-prechat-submit">
+                  ${isEs ? 'Continuar →' : 'Continue →'}
+                </button>
+              </div>
+              <button type="button" class="ff-prechat-back" data-pre-back="california">
+                ${isEs ? '← Volver' : '← Back'}
+              </button>
+            </form>
+          `;
+          helpersEl.hidden = false;
+          helpersEl.querySelector('[data-pre-back="california"]')?.addEventListener('click', () => {
+            state.stage = 'california';
+            persist();
+            render();
+          });
+          helpersEl.querySelector('[data-pre-name-form]')?.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            const rawName = String(helpersEl.querySelector('[data-pre-name-input]')?.value || '').trim();
+            if (rawName.length < 2) return;
+            const nameParts = rawName.split(/\s+/).filter(Boolean);
+            state.intake.firstName = nameParts[0];
+            if (nameParts.length >= 2) {
+              state.intake.lastName = nameParts.slice(1).join(' ');
+            }
+            // NOW chatbot interaction begins — send name cleanly to start the SMS chat on askPhone!
+            sendChatMessage(rawName);
+          });
+          return;
+        }
+      }
+
+      if (state.stage === 'outsideCalifornia') {
         helpersEl.hidden = true;
         helpersEl.innerHTML = '';
         return;
@@ -1167,21 +1308,64 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       const parts = [];
 
-      // Contextual single-question quick-reply buttons on every stage
-      if (Array.isArray(state.quickReplies) && state.quickReplies.length > 0) {
-        const isGrid = state.stage === 'amount' || state.stage === 'creditor';
+      // Document Upload helper immediately after Debt Amount
+      if (state.stage === 'docUpload') {
+        parts.push(`
+          <div class="ff-doc-upload-panel">
+            <button type="button" class="ff-doc-upload-primary" data-ff-inline-upload>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>${
+                isEs
+                  ? 'Subir foto o copia de sus documentos'
+                  : 'Upload photo or copy of documents'
+              }</span>
+            </button>
+            <button type="button" class="ff-reply-pill" data-ff-skip-doc>
+              <span>${
+                isEs
+                  ? 'No tengo los documentos a la mano — continuar'
+                  : "I don't have them handy — continue"
+              }</span>
+              <span class="ff-reply-pill-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        `);
+      }
+
+      // Flexible service date picker helper on lawsuit papers stage (before unsure follow-up)
+      const isLawsuitPapersStage =
+        state.stage === 'papers' &&
+        /summons|new lawsuit/i.test(String(state.intake.debtCollectorAction || '')) &&
+        !state.intake.servedDateUnsurePrompted;
+      if (isLawsuitPapersStage) {
+        parts.push(`
+          <form class="ff-date-helper-row" data-ff-date-form>
+            <input type="date" class="ff-date-input" data-ff-date-input aria-label="${
+              isEs ? 'Fecha aproximada de entrega de papeles' : 'Date legal papers were handed over'
+            }" />
+            <button type="submit" class="ff-date-submit">${
+              isEs ? 'Usar esta fecha' : 'Use date'
+            }</button>
+          </form>
+        `);
+      }
+
+      // Contextual single-question quick-reply buttons (skip duplicate continue on docUpload)
+      if (state.stage !== 'docUpload' && Array.isArray(state.quickReplies) && state.quickReplies.length > 0) {
         const isPair =
-          !isGrid &&
           state.stage !== 'issue' &&
           state.quickReplies.length === 2 &&
-          state.quickReplies.every((qr) => String(qr.label || '').length <= 28);
-        const pillsClass = `ff-reply-pills${isGrid ? ' is-grid' : ''}${isPair ? ' is-pair' : ''}`;
+          state.quickReplies.every((qr) => String(qr.label || '').length <= 32);
+        const pillsClass = `ff-reply-pills${isPair ? ' is-pair' : ''}`;
         parts.push(`
           <div class="${pillsClass}">
             ${state.quickReplies
               .map(
                 (qr, i) =>
-                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}"><span>${esc(qr.label)}</span>${directStart && !isGrid ? '<span class="ff-reply-pill-arrow" aria-hidden="true">→</span>' : ''}</button>`
+                  `<button type="button" class="ff-reply-pill" data-qr-idx="${i}"><span>${esc(qr.label)}</span>${directStart ? '<span class="ff-reply-pill-arrow" aria-hidden="true">→</span>' : ''}</button>`
               )
               .join('')}
           </div>
@@ -1196,6 +1380,28 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       helpersEl.innerHTML = parts.join('');
       helpersEl.hidden = false;
+
+      helpersEl.querySelector('[data-ff-inline-upload]')?.addEventListener('click', () => {
+        if (state.busy) return;
+        docInput?.click();
+      });
+
+      helpersEl.querySelector('[data-ff-skip-doc]')?.addEventListener('click', () => {
+        if (state.busy) return;
+        state.intake.docUploadPrompted = true;
+        sendChatMessage(isEs ? 'Continuar sin documentos' : 'Continue without documents');
+      });
+
+      helpersEl.querySelector('[data-ff-date-form]')?.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (state.busy) return;
+        const val = String(helpersEl.querySelector('[data-ff-date-input]')?.value || '').trim();
+        if (!val) return;
+        const [y, m, d] = val.split('-');
+        const formatted = y && m && d ? `${m}/${d}/${y}` : val;
+        state.intake.servedDateRaw = formatted;
+        sendChatMessage(isEs ? `Me entregaron los papeles el ${formatted}` : `Papers handed over on ${formatted}`);
+      });
 
       helpersEl.querySelectorAll('[data-qr-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1711,23 +1917,34 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const isEs = state.lang === 'es';
         const isDeclined = q.status === 'declined';
         const isM2v = q.serviceCode === 'M2V_REVIEW';
+        const isUnknownPlaintiff = q.reviewFlag === 'unknown_plaintiff' || q.disqualificationReason === 'unknown_plaintiff';
         cardEl.hidden = false;
         cardEl.innerHTML = `
           ${buildCapturedContactHtml(isEs)}
           <div class="ff-referral-card">
             <div class="ff-referral-title">${esc(
-              isEs ? q.serviceLabelEs || 'Revisión de Caso' : q.serviceLabel || 'Case Review'
+              isUnknownPlaintiff
+                ? isEs
+                  ? 'Necesitamos Un Poco Más de Información — Nuestro Equipo Se Comunicará'
+                  : 'More Information Needed — Our Staff Will Follow Up'
+                : isEs
+                  ? q.serviceLabelEs || 'Revisión de Caso'
+                  : q.serviceLabel || 'Case Review'
             )}</div>
             <p class="ff-referral-sub">${esc(
-              isDeclined
-                ? (isEs ? q.declineMessageEs : q.declineMessage) || ''
-                : isM2v
-                  ? isEs
-                    ? 'Si no supo de la demanda antes de la sentencia, un abogado revisará su caso para determinar si podemos ofrecer una Moción para Anular Sentencia y se comunicará con usted. No se cotiza tarifa antes de la revisión del abogado.'
-                    : 'Because you reported no prior notice of the lawsuit before judgment, a California attorney will review your case to advise whether we can offer our Motion to Vacate service. No motion fee is quoted prior to attorney approval.'
-                  : isEs
-                    ? 'Recibimos sus datos y nuestro equipo confirmará su elegibilidad y se comunicará con usted directamente.'
-                    : 'We received your details and our team will confirm eligibility and follow up directly.'
+              isUnknownPlaintiff
+                ? isEs
+                  ? `Enviamos sus datos (incluyendo el demandante "${state.intake.creditor || ''}") a nuestro equipo de admisión. Como todavía no reconocemos ese demandante en nuestra lista estándar, nuestro personal revisará su caso y se comunicará con usted directamente.`
+                  : `We sent your details (including plaintiff "${state.intake.creditor || ''}") to our intake team. Because we don't recognize this plaintiff in our standard list yet, our staff will review your case and follow up with you directly.`
+                : isDeclined
+                  ? (isEs ? q.declineMessageEs : q.declineMessage) || ''
+                  : isM2v
+                    ? isEs
+                      ? 'Si no supo de la demanda antes de la sentencia, un abogado revisará su caso para determinar si podemos ofrecer una Moción para Anular Sentencia y se comunicará con usted. No se cotiza tarifa antes de la revisión del abogado.'
+                      : 'Because you reported no prior notice of the lawsuit before judgment, a California attorney will review your case to advise whether we can offer our Motion to Vacate service. No motion fee is quoted prior to attorney approval.'
+                    : isEs
+                      ? 'Recibimos sus datos y nuestro equipo confirmará su elegibilidad y se comunicará con usted directamente.'
+                      : 'We received your details and our team will confirm eligibility and follow up directly.'
             )}</p>
             <a class="ff-btn-primary" style="width:100%;" href="tel:+18772272872">${
               isEs ? 'Llamar a The Fullman Firm: 877-227-2872' : 'Call The Fullman Firm: 877-227-2872'
@@ -1754,14 +1971,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       if (state.accepted) {
         const acceptedHeading = isEs
-          ? `¡Listo! Complete su Pago en LawPay ($${totalPayable} o ~$${estMonthly}/mes)`
-          : `You're Almost Protected! Finish on LawPay ($${totalPayable} or ~$${estMonthly}/mo)`;
+          ? '¡Listo! Complete su Pago en LawPay'
+          : "You're Almost Protected! Finish Your Payment";
         const acceptedText = isEs
-          ? `Su acuerdo quedó guardado bajo la Cotización #${q.quoteNumber}. Haga clic abajo para abrir LawPay prellenado con $${totalPayable}. Puede pagar de contado o elegir Pay Later para pagos mensuales.`
-          : `Your agreement is saved under Quote #${q.quoteNumber}. Click below to open secure LawPay checkout pre-filled with $${totalPayable}. Pay upfront or choose Pay Later for monthly payments.`;
+          ? `Su acuerdo quedó guardado (#${q.quoteNumber}). Haga clic abajo para abrir LawPay prellenado con su tarifa fija de $${totalPayable}. Puede pagar la tarifa fija completa o elegir Pay Later para pagos mensuales.`
+          : `Your agreement is saved (#${q.quoteNumber}). Click below to open secure LawPay checkout pre-filled with your $${totalPayable} flat fee. Pay the flat fee in full or choose Pay Later for monthly payments.`;
         const openBtnLabel = isEs
-          ? `ABRIR LAWPAY AHORA ($${totalPayable} o ~$${estMonthly}/mes) →`
-          : `OPEN SECURE LAWPAY CHECKOUT ($${totalPayable} or ~$${estMonthly}/mo) →`;
+          ? 'Continuar al pago en LawPay →'
+          : 'Proceed to payment on LawPay →';
 
         cardEl.innerHTML = `
           <div class="ff-quote-banner">
@@ -1872,11 +2089,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       cardEl.innerHTML = `
         <div class="ff-quote-banner">
-          <h4>${isEs ? '¡Podemos encargarnos de esto por usted!' : 'We can do this for you.'}</h4>
+          <h4>${isEs ? '¡Buenas noticias: Califica para Defensa en California!' : 'Good News: You Qualify for California Defense'}</h4>
           <p>${
             isEs
-              ? `Debe actuar con rapidez para proteger su salario y cuenta bancaria. Acuerdo #${esc(q.quoteNumber)} disponible hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
-              : `Acting early protects your paycheck and bank account. Agreement #${esc(q.quoteNumber)} is ready through ${esc(formatExpiry(q.quoteExpiresAt))}.`
+              ? `Podemos presentar una respuesta oportuna a su demanda y ayudar a protegerle contra embargos de salario y embargos bancarios. Acuerdo #${esc(q.quoteNumber)} disponible hasta el ${esc(formatExpiry(q.quoteExpiresAt))}.`
+              : `We can file a timely lawsuit response and help protect you from wage garnishments and bank levies. Agreement #${esc(q.quoteNumber)} is ready through ${esc(formatExpiry(q.quoteExpiresAt))}.`
           }</p>
         </div>
 
@@ -1990,15 +2207,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             ${
               state.busy
                 ? isEs
-                  ? 'Guardando acuerdo y abriendo LawPay...'
-                  : 'Saving agreement & opening LawPay...'
-                : q.isSelfRepresented
-                  ? isEs
-                    ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable}) →`
-                    : `AGREE & PROCEED TO LAWPAY ($${totalPayable}) →`
-                  : isEs
-                    ? `ACEPTAR Y PAGAR EN LAWPAY ($${totalPayable} o ~$${estMonthly}/mes) →`
-                    : `AGREE & PROCEED TO LAWPAY ($${totalPayable} or ~$${estMonthly}/mo) →`
+                  ? 'Guardando acuerdo y abriendo pago...'
+                  : 'Saving agreement & opening payment...'
+                : isEs
+                  ? 'Aceptar y continuar al pago'
+                  : 'Agree and proceed to payment'
             }
           </button>
           <div class="ff-paylater-tip">
@@ -2008,8 +2221,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                   ? 'Programa interno Collection Self-Defense de The Fullman Firm · Pago seguro en LawPay.'
                   : "The Fullman Firm's internal Collection Self-Defense program · Secure LawPay checkout."
                 : isEs
-                  ? 'Consejo: En LawPay puede pagar de contado o elegir <strong>Pay Later</strong> para pagos mensuales.'
-                  : 'Tip: On LawPay you can pay upfront or select <strong>Pay Later</strong> for monthly payments.'
+                  ? 'Consejo: En LawPay puede pagar la tarifa fija completa o elegir <strong>Pay Later</strong> para pagos mensuales.'
+                  : 'Tip: On LawPay you can pay the flat fee in full or select <strong>Pay Later</strong> for monthly payments.'
             }
           </div>
         </form>
@@ -2115,8 +2328,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const firstName = state.intake.firstName || name.split(' ')[0];
           const handoffMsg =
             state.lang === 'es'
-              ? `Está en buenas manos, ${firstName}. Abrimos una nueva ventana segura en LawPay con $${totalPayable} prellenado (pago único o Pay Later). Si no se abrió automáticamente, haga clic en el botón abajo.`
-              : `You're in good hands, ${firstName}! We opened a new secure LawPay window pre-filled with $${totalPayable} (upfront or Pay Later). If it didn't open automatically, just click the button below.`;
+              ? `Está en buenas manos, ${firstName}. Abrimos una nueva ventana segura en LawPay con su tarifa fija de $${totalPayable} prellenada (pago completo o Pay Later). Si no se abrió automáticamente, haga clic en el botón abajo.`
+              : `You're in good hands, ${firstName}! We opened a new secure LawPay window pre-filled with your $${totalPayable} flat fee (flat fee in full or Pay Later). If it didn't open automatically, just click the button below.`;
           await streamAssistantMessage(handoffMsg, { thinkingMs: 220 });
           render();
           scrollCardIntoView('smooth');
@@ -2175,11 +2388,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quickReplies = Array.isArray(data.quickReplies) ? data.quickReplies : [];
         state.showCreditorHelper = Boolean(data.showCreditorHelper);
 
-        // If all info is collected (including name, phone & email captured in chat!), run the brief
-        // Scales of Justice intermission while generating the agreement and final agree panel.
+        // If all info is collected OR we hit an unrecognized plaintiff / attorney review stop:
         if (data.readyForQuote && !state.quote) {
-          thinkingEl.remove();
-          if (!state.scalesShown) {
+          const isQualifiedFlow = data.stage === 'readyForQuote';
+          if (!isQualifiedFlow && data.reply) {
+            await streamAssistantMessage(data.reply, {
+              thinkingMs: computeReplyPauseMs(data.reply, elapsedMs),
+              indicatorEl: thinkingEl,
+            });
+          } else {
+            thinkingEl.remove();
+          }
+
+          if (isQualifiedFlow && !state.scalesShown) {
             state.scalesIntermission = true;
             render();
             scrollCardIntoView('smooth');
@@ -2715,57 +2936,45 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quickReplies =
           state.lang === 'es'
             ? [
-                { label: 'Sí', value: 'Sí', patch: { californiaConfirmed: true, lawsuitState: 'California' } },
-                { label: 'No', value: 'No', patch: { lawsuitState: 'Outside California' } },
+                { label: 'Estoy en California', value: 'Estoy en California', patch: { californiaConfirmed: true, lawsuitState: 'California' } },
+                { label: 'Estoy fuera de California', value: 'Estoy fuera de California', patch: { lawsuitState: 'Outside California' } },
               ]
             : [
-                { label: 'Yes', value: 'Yes', patch: { californiaConfirmed: true, lawsuitState: 'California' } },
-                { label: 'No', value: 'No', patch: { lawsuitState: 'Outside California' } },
+                { label: "I'm in California", value: "I'm in California", patch: { californiaConfirmed: true, lawsuitState: 'California' } },
+                { label: "I'm outside of California", value: "I'm outside of California", patch: { lawsuitState: 'Outside California' } },
               ];
         return;
       }
-      const hasAmt = amt >= 7000;
+      if (!i.firstName) {
+        state.stage = 'askName';
+        state.quickReplies = [];
+        return;
+      }
+      if (!i.phone) {
+        state.stage = 'askPhone';
+        state.quickReplies = [];
+        return;
+      }
+      if (!i.email) {
+        state.stage = 'askEmail';
+        state.quickReplies = [];
+        return;
+      }
+      const hasAmt = amt > 1;
       if (!hasAmt) {
         state.stage = 'amount';
-        state.quickReplies =
-          state.lang === 'es'
-            ? [
-                { label: 'Menos de $7,000', value: 'Menos de $7,000', patch: { debtAmount: 5000 } },
-                { label: '$7,000 a $10,000', value: '$8,500', patch: { debtAmount: 8500 } },
-                { label: '$10,001 a $15,000', value: '$12,500', patch: { debtAmount: 12500 } },
-                { label: '$15,001 a $20,000', value: '$17,500', patch: { debtAmount: 17500 } },
-                { label: '$20,001 a $25,000', value: '$22,500', patch: { debtAmount: 22500 } },
-                { label: '$25,001 a $35,000', value: '$30,000', patch: { debtAmount: 30000 } },
-                { label: '$35,001 a $45,000', value: '$40,000', patch: { debtAmount: 40000 } },
-                { label: 'Más de $45,000', value: 'Más de $45,000', patch: { debtAmount: 55000 } },
-              ]
-            : [
-                { label: 'Under $7,000', value: 'Under $7,000', patch: { debtAmount: 5000 } },
-                { label: '$7,000 to $10,000', value: '$8,500', patch: { debtAmount: 8500 } },
-                { label: '$10,001 to $15,000', value: '$12,500', patch: { debtAmount: 12500 } },
-                { label: '$15,001 to $20,000', value: '$17,500', patch: { debtAmount: 17500 } },
-                { label: '$20,001 to $25,000', value: '$22,500', patch: { debtAmount: 22500 } },
-                { label: '$25,001 to $35,000', value: '$30,000', patch: { debtAmount: 30000 } },
-                { label: '$35,001 to $45,000', value: '$40,000', patch: { debtAmount: 40000 } },
-                { label: 'Over $45,000', value: 'Over $45,000', patch: { debtAmount: 55000 } },
-              ];
+        state.quickReplies = [];
+        return;
+      }
+      if (!i.docUploadPrompted && !i.docUploaded) {
+        state.stage = 'docUpload';
+        state.quickReplies = [];
         return;
       }
       const hasCred = Boolean(i.creditor && String(i.creditor).trim().length >= 2);
       if (!hasCred) {
         state.stage = 'creditor';
-        state.quickReplies = [
-          { label: 'Midland Credit Management', value: 'Midland Credit Management, Inc.', patch: { creditor: 'Midland Credit Management, Inc.' } },
-          { label: 'Portfolio Recovery', value: 'Portfolio Recovery Associates, LLC', patch: { creditor: 'Portfolio Recovery Associates, LLC' } },
-          { label: 'LVNV Funding', value: 'LVNV Funding, LLC', patch: { creditor: 'LVNV Funding, LLC' } },
-          { label: 'Capital One', value: 'Capital One Bank (USA), N.A.', patch: { creditor: 'Capital One Bank (USA), N.A.' } },
-          { label: 'Citibank', value: 'Citibank, N.A.', patch: { creditor: 'Citibank, N.A.' } },
-          { label: 'Cavalry SPV I', value: 'Cavalry SPV I, LLC', patch: { creditor: 'Cavalry SPV I, LLC' } },
-          { label: 'American Express', value: 'American Express', patch: { creditor: 'American Express' } },
-          { label: 'Discover Bank', value: 'Discover Bank', patch: { creditor: 'Discover Bank' } },
-          { label: 'JPMorgan Chase', value: 'JPMorgan Chase Bank', patch: { creditor: 'JPMorgan Chase Bank' } },
-          { label: state.lang === 'es' ? 'No estoy seguro/a' : 'Not sure yet', value: state.lang === 'es' ? 'No estoy seguro/a' : 'Not sure yet', patch: { creditor: "Don't know" } },
-        ];
+        state.quickReplies = [];
         return;
       }
       const hasInfo = Boolean(i.additionalInfo && String(i.additionalInfo).trim().length >= 4);
@@ -2816,18 +3025,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               ]
           : state.lang === 'es'
             ? [
-                { label: 'Sí, hace menos de 30 días', value: 'Sí, hace menos de 30 días', patch: { servedDaysBucket: 'under_30', additionalInfo: 'Legal papers handed over less than 30 days ago' } },
-                { label: 'Sí, hace unos 30 días', value: 'Sí, hace unos 30 días', patch: { servedDaysBucket: 'exact_30', additionalInfo: 'Legal papers handed over about 30 days ago' } },
-                { label: 'Sí, hace más de 30 días', value: 'Sí, hace más de 30 días', patch: { servedDaysBucket: 'over_30', additionalInfo: 'Legal papers handed over more than 30 days ago' } },
-                { label: 'No, todavía no', value: 'No, todavía no me entregan papeles', patch: { servedDaysBucket: 'none', additionalInfo: 'No legal papers handed over yet' } },
-                { label: 'No estoy seguro/a', value: 'No estoy seguro/a cuándo', patch: { servedDaysBucket: 'unknown', additionalInfo: 'Not sure when legal papers were handed over' } },
+                { label: 'No estoy seguro/a de la fecha', value: 'No estoy seguro de la fecha', patch: { servedDateUnsurePrompted: true } },
+                { label: 'Todavía no me entregan papeles', value: 'Todavía no me entregan papeles', patch: { servedDaysBucket: 'none', additionalInfo: 'No legal papers handed over yet' } },
               ]
             : [
-                { label: 'Yes, under 30 days ago', value: 'Yes, under 30 days ago', patch: { servedDaysBucket: 'under_30', additionalInfo: 'Legal papers handed over less than 30 days ago' } },
-                { label: 'Yes, about 30 days ago', value: 'Yes, about 30 days ago', patch: { servedDaysBucket: 'exact_30', additionalInfo: 'Legal papers handed over about 30 days ago' } },
-                { label: 'Yes, over 30 days ago', value: 'Yes, over 30 days ago', patch: { servedDaysBucket: 'over_30', additionalInfo: 'Legal papers handed over more than 30 days ago' } },
-                { label: 'No, no papers yet', value: 'No, no legal papers handed over yet', patch: { servedDaysBucket: 'none', additionalInfo: 'No legal papers handed over yet' } },
-                { label: 'Not sure', value: 'Not sure when', patch: { servedDaysBucket: 'unknown', additionalInfo: 'Not sure when legal papers were handed over' } },
+                { label: "I'm not sure of the date", value: "I'm not sure of the date", patch: { servedDateUnsurePrompted: true } },
+                { label: 'No papers handed over yet', value: 'No legal papers handed over yet', patch: { servedDaysBucket: 'none', additionalInfo: 'No legal papers handed over yet' } },
               ];
         return;
       }

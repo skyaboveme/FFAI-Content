@@ -2327,3 +2327,176 @@
     white-space: nowrap;
   }
 }
+
+/* Pre-chat guided entry (Issue -> Residency -> Name before chatbot interaction begins) */
+.ff-prechat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+}
+
+.ff-prechat-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #084b52;
+  letter-spacing: 0.01em;
+}
+
+.ff-prechat-prompt {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.ff-prechat-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.ff-prechat-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ff-prechat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  font-size: 0.96rem;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 11px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ff-prechat-input:focus {
+  border-color: #084b52;
+  box-shadow: 0 0 0 3px rgba(8, 75, 82, 0.12);
+}
+
+.ff-prechat-submit {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 11px;
+  background: #084b52;
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.ff-prechat-submit:hover {
+  background: #06383e;
+  transform: translateY(-1px);
+}
+
+.ff-prechat-back {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.ff-prechat-back:hover {
+  color: #084b52;
+  text-decoration: underline;
+}
+
+/* Optional Document Upload panel right after Debt Amount */
+.ff-doc-upload-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ff-doc-upload-primary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 16px;
+  border-radius: 11px;
+  border: 1.5px dashed #084b52;
+  background: #f0fdfa;
+  color: #084b52;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ff-doc-upload-primary:hover {
+  background: #ccfbf1;
+  border-style: solid;
+}
+
+/* Flexible Service Date Picker Helper */
+.ff-date-helper-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: stretch;
+}
+
+.ff-date-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.ff-date-input:focus {
+  outline: none;
+  border-color: #084b52;
+}
+
+.ff-date-submit {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #084b52;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ff-date-submit:hover {
+  background: #06383e;
+}
+
+.ff-bot-upload-btn[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 520px) {
+  .ff-prechat-input-row {
+    flex-direction: column;
+  }
+  .ff-prechat-submit {
+    width: 100%;
+  }
+}
