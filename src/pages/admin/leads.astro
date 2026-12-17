@@ -1699,8 +1699,24 @@ export const prerender = true;
           const res = await fetch('/api/admin/leads', {
             headers: { Authorization: `Bearer ${tokenToUse}` },
           });
-          if (!res.ok) return null;
-          return res.json();
+          let payload = null;
+          try {
+            payload = await res.json();
+          } catch {}
+          if (!res.ok) {
+            return {
+              ok: false,
+              status: res.status,
+              error:
+                (payload && payload.error) ||
+                (res.status === 503
+                  ? 'ADMIN_TOKEN is not configured on this Worker yet.'
+                  : res.status === 401
+                    ? 'Invalid admin token. Please check your password and try again.'
+                    : `Server error (${res.status}). Please try again.`),
+            };
+          }
+          return { ok: true, status: res.status, data: payload };
         }
 
         function renderStatusStrip(meta) {
@@ -2267,8 +2283,11 @@ export const prerender = true;
         }
 
         async function loadDashboard(tokenToUse) {
-          const data = await fetchLeads(tokenToUse);
-          if (!data || !Array.isArray(data.leads)) return false;
+          const result = await fetchLeads(tokenToUse);
+          if (!result || !result.ok || !result.data || !Array.isArray(result.data.leads)) {
+            return { ok: false, error: result?.error || 'Could not sign in.' };
+          }
+          const data = result.data;
           adminToken = tokenToUse;
           try {
             sessionStorage.setItem(TOKEN_KEY, tokenToUse);
@@ -2305,7 +2324,7 @@ export const prerender = true;
               if (activeSection === 'trainings') renderTrainingInsights();
             }
           });
-          return true;
+          return { ok: true };
         }
 
         function setFilter(nextFilter) {
@@ -2355,9 +2374,9 @@ export const prerender = true;
           loginError.hidden = true;
           const val = String(tokenInput.value || '').trim();
           if (!val) return;
-          const ok = await loadDashboard(val);
-          if (!ok) {
-            loginError.textContent = 'Invalid admin token. Please try again.';
+          const res = await loadDashboard(val);
+          if (!res.ok) {
+            loginError.textContent = res.error || 'Invalid admin token. Please try again.';
             loginError.hidden = false;
           }
         });
@@ -2488,16 +2507,16 @@ export const prerender = true;
             try {
               window.history.replaceState({}, '', window.location.pathname);
             } catch {}
-            const ok = await loadDashboard(urlToken);
-            if (ok) return;
+            const res = await loadDashboard(urlToken);
+            if (res.ok) return;
           }
           let saved = '';
           try {
             saved = sessionStorage.getItem(TOKEN_KEY) || '';
           } catch {}
           if (saved) {
-            const ok = await loadDashboard(saved);
-            if (ok) return;
+            const res = await loadDashboard(saved);
+            if (res.ok) return;
           }
           loginView.hidden = false;
         })();

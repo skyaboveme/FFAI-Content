@@ -80,14 +80,72 @@ async function parseJsonBody<T>(request: Request, maxBytes = 64 * 1024): Promise
   }
 }
 
-async function isAdminAuthorized(request: Request, env: Env): Promise<boolean> {
-  if (!env.ADMIN_TOKEN) return false;
+let leadSchemaReady = false;
+
+async function ensureLeadSchemaColumns(env: Env): Promise<void> {
+  if (leadSchemaReady || !env.DB) return;
+  try {
+    const info = await env.DB.prepare('PRAGMA table_info(signup_leads)').all<{ name: string }>();
+    const existing = new Set((info.results ?? []).map((c) => String(c.name || '').toLowerCase()));
+    if (existing.size === 0) return;
+
+    const needed: Array<[string, string]> = [
+      ['last_step', "TEXT NOT NULL DEFAULT 'quote'"],
+      ['email_sent_at', 'TEXT'],
+      ['sms_sent_at', 'TEXT'],
+      ['firm_notified_at', 'TEXT'],
+      ['followup_24h_sent_at', 'TEXT'],
+      ['lawpay_paid_at', 'TEXT'],
+      ['lawpay_transaction_id', 'TEXT'],
+      ['contacted_at', 'TEXT'],
+      ['admin_notes', 'TEXT'],
+      ['service_code', 'TEXT'],
+      ['review_flag', 'TEXT'],
+      ['served_days_bucket', 'TEXT'],
+      ['prior_notice', 'TEXT'],
+    ];
+
+    for (const [col, def] of needed) {
+      if (!existing.has(col)) {
+        await env.DB.prepare(`ALTER TABLE signup_leads ADD COLUMN ${col} ${def}`).run().catch(() => {});
+      }
+    }
+    leadSchemaReady = true;
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'ensure_lead_schema_error', error: String(err) }));
+  }
+}
+
+async function checkAdminAuth(
+  request: Request,
+  env: Env
+): Promise<'ok' | 'missing_secret' | 'unauthorized'> {
+  const expected = (env.ADMIN_TOKEN ?? '').trim();
+  if (!expected) return 'missing_secret';
   const auth = request.headers.get('authorization') ?? '';
   const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
-  const urlToken = new URL(request.url).searchParams.get('admin_token') ?? '';
+  const urlToken = (new URL(request.url).searchParams.get('admin_token') ?? '').trim();
   const supplied = bearer || urlToken;
-  if (!supplied) return false;
-  return timingSafeEqualStr(supplied, env.ADMIN_TOKEN);
+  if (!supplied) return 'unauthorized';
+  return (await timingSafeEqualStr(supplied, expected)) ? 'ok' : 'unauthorized';
+}
+
+async function isAdminAuthorized(request: Request, env: Env): Promise<boolean> {
+  return (await checkAdminAuth(request, env)) === 'ok';
+}
+
+function adminAuthErrorResponse(status: 'missing_secret' | 'unauthorized'): Response {
+  if (status === 'missing_secret') {
+    return jsonResponse(
+      {
+        error:
+          'ADMIN_TOKEN is not configured on this Cloudflare Worker yet. Add a Secret named ADMIN_TOKEN under Workers & Pages → ffai-content → Settings → Variables and Secrets, then click Deploy.',
+        code: 'ADMIN_TOKEN_MISSING',
+      },
+      503
+    );
+  }
+  return jsonResponse({ error: 'Invalid admin token. Please check your password and try again.', code: 'INVALID_TOKEN' }, 401);
 }
 
 function normalizeLocale(raw: unknown): Locale {
@@ -400,6 +458,7 @@ export default {
 
     // 2b. POST /api/signup/partial — early lead capture right after Step 2 (name/phone/email)
     if (pathname === '/api/signup/partial' && request.method === 'POST') {
+      await ensureLeadSchemaColumns(env);
       const body = await parseJsonBody<{
         intake?: SignupIntake;
         locale?: Locale;
@@ -591,6 +650,7 @@ export default {
 
     // 3. POST /api/signup/quote — deterministic validation, pricing, D1 save/upgrade, MyCase sync & quote delivery
     if (pathname === '/api/signup/quote' && request.method === 'POST') {
+      await ensureLeadSchemaColumns(env);
       const body = await parseJsonBody<{
         intake?: SignupIntake;
         locale?: Locale;
@@ -981,52 +1041,65 @@ export default {
       }
     }
 
+    if (pathname === '/api/admin/auth-check' && request.method === 'GET') {
+      const authStatus = await checkAdminAuth(request, env);
+      if (authStatus !== 'ok') return adminAuthErrorResponse(authStatus);
+      return jsonResponse({ ok: true });
+    }
+
     if (pathname === '/api/admin/leads' && request.method === 'GET') {
-      if (!(await isAdminAuthorized(request, env))) {
-        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      const authStatus = await checkAdminAuth(request, env);
+      if (authStatus !== 'ok') {
+        return adminAuthErrorResponse(authStatus);
       }
-      const rows = await env.DB.prepare(
-        `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
-                service_code, review_flag, served_days_bucket, prior_notice, lawsuit_state,
-                debt_collector_action, first_name, last_name, email, phone,
-                creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
-                source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
-                contacted_at, admin_notes, email_sent_at, sms_sent_at, firm_notified_at, followup_24h_sent_at,
-                mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
-         FROM signup_leads
-         ORDER BY created_at DESC
-         LIMIT 250`
-      ).all<Record<string, unknown>>();
-      const rawLeads = rows.results ?? [];
-      const leadIds = rawLeads.map((r) => String(r.id || '')).filter(Boolean);
-      const [docsByLead, chatsByLead] = await Promise.all([
-        listDocumentsMetaByLeadIds(env, leadIds),
-        getChatSessionsByLeadIds(env, leadIds),
-      ]);
-      const leadsWithDocs = rawLeads.map((lead) => {
-        const lid = String(lead.id || '');
-        const chatMeta = chatsByLead[lid];
-        return {
-          ...lead,
-          documents: docsByLead[lid] ?? [],
-          chat_session_id: chatMeta?.session_id ?? null,
-          chat_last_stage: chatMeta?.last_stage ?? null,
-          chat_furthest_stage: chatMeta?.furthest_stage ?? null,
-          chat_turns_count: chatMeta?.turns_count ?? 0,
-        };
-      });
-      return jsonResponse({
-        leads: leadsWithDocs,
-        lawpayWebhookConfigured: Boolean(env.LAWPAY_WEBHOOK_SECRET),
-        emailConfigured: Boolean(env.RESEND_API_KEY),
-        smsConfigured: Boolean(
-          isSinchSmsConfigured(env) ||
-            (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
-            (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER)
-        ),
-        sinchStatus: getSinchConfigStatus(env),
-        mycaseConfigured: isMyCaseConfigured(env),
-      });
+      try {
+        await ensureLeadSchemaColumns(env);
+        const rows = await env.DB.prepare(
+          `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
+                  service_code, review_flag, served_days_bucket, prior_notice, lawsuit_state,
+                  debt_collector_action, first_name, last_name, email, phone,
+                  creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
+                  source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
+                  contacted_at, admin_notes, email_sent_at, sms_sent_at, firm_notified_at, followup_24h_sent_at,
+                  mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
+           FROM signup_leads
+           ORDER BY created_at DESC
+           LIMIT 250`
+        ).all<Record<string, unknown>>();
+        const rawLeads = rows.results ?? [];
+        const leadIds = rawLeads.map((r) => String(r.id || '')).filter(Boolean);
+        const [docsByLead, chatsByLead] = await Promise.all([
+          listDocumentsMetaByLeadIds(env, leadIds),
+          getChatSessionsByLeadIds(env, leadIds),
+        ]);
+        const leadsWithDocs = rawLeads.map((lead) => {
+          const lid = String(lead.id || '');
+          const chatMeta = chatsByLead[lid];
+          return {
+            ...lead,
+            documents: docsByLead[lid] ?? [],
+            chat_session_id: chatMeta?.session_id ?? null,
+            chat_last_stage: chatMeta?.last_stage ?? null,
+            chat_furthest_stage: chatMeta?.furthest_stage ?? null,
+            chat_turns_count: chatMeta?.turns_count ?? 0,
+          };
+        });
+        return jsonResponse({
+          leads: leadsWithDocs,
+          lawpayWebhookConfigured: Boolean(env.LAWPAY_WEBHOOK_SECRET),
+          emailConfigured: Boolean(env.RESEND_API_KEY),
+          smsConfigured: Boolean(
+            isSinchSmsConfigured(env) ||
+              (env.PLIVO_AUTH_ID && env.PLIVO_AUTH_TOKEN && env.PLIVO_FROM_NUMBER) ||
+              (env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER)
+          ),
+          sinchStatus: getSinchConfigStatus(env),
+          mycaseConfigured: isMyCaseConfigured(env),
+        });
+      } catch (err) {
+        console.error(JSON.stringify({ event: 'admin_leads_query_error', error: String(err) }));
+        return jsonResponse({ error: `Dashboard query error: ${String(err).slice(0, 220)}`, code: 'SERVER_ERROR' }, 500);
+      }
     }
 
     const adminSendIntakeMatch = pathname.match(/^\/api\/admin\/leads\/([a-zA-Z0-9-]+)\/send-intake$/);
@@ -1219,9 +1292,9 @@ export default {
 
     // 6f-2. Admin Training Insights & AI Suggested Trainings
     if (pathname === '/api/admin/training-insights' && request.method === 'GET') {
-      if (!(await isAdminAuthorized(request, env))) {
-        return jsonResponse({ error: 'Unauthorized.' }, 401);
-      }
+      const authStatus = await checkAdminAuth(request, env);
+      if (authStatus !== 'ok') return adminAuthErrorResponse(authStatus);
+      await ensureLeadSchemaColumns(env);
       const report = await buildTrainingInsightsReport(env);
       return jsonResponse(report);
     }
