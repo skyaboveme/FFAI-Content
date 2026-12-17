@@ -1,8 +1,9 @@
 import type { Env, LeadRecord } from './types';
 import { formatDateMMDDYYYY } from './pricing';
 import { isSinchSmsConfigured, sendSinchSms } from './sinch';
+import { loadLeadEmailAttachments } from './documents';
 
-export type NotificationKind = 'partial' | 'quote' | 'accepted' | 'followup_24h';
+export type NotificationKind = 'partial' | 'document' | 'quote' | 'accepted' | 'followup_24h';
 
 export interface NotificationResult {
   emailSent: boolean;
@@ -43,28 +44,62 @@ export function resolveStaffNotifyEmail(debtAmount: number, env?: Env): string {
 
 async function sendResendEmail(
   env: Env,
-  params: { to: string; subject: string; html: string; text: string; replyTo?: string }
+  params: {
+    to: string;
+    subject: string;
+    html: string;
+    text: string;
+    replyTo?: string;
+    attachments?: Array<{ filename: string; content: string; content_type?: string }>;
+  }
 ): Promise<boolean> {
   if (!env.RESEND_API_KEY) return false;
   const from = env.EMAIL_FROM || 'The Fullman Firm <intake@fullmanfirm.ai>';
+  const payload: Record<string, unknown> = {
+    from,
+    to: [params.to],
+    subject: params.subject,
+    html: params.html,
+    text: params.text,
+    reply_to: params.replyTo || STANDARD_NOTIFY_EMAIL,
+  };
+  if (params.attachments && params.attachments.length > 0) {
+    payload.attachments = params.attachments.map((att) => ({
+      filename: att.filename,
+      content: att.content,
+      ...(att.content_type ? { content_type: att.content_type } : {}),
+    }));
+  }
+
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      from,
-      to: [params.to],
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
-      reply_to: params.replyTo || STANDARD_NOTIFY_EMAIL,
-    }),
+    body: JSON.stringify(payload),
   });
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    console.error(JSON.stringify({ event: 'resend_error', status: res.status, error: errText.slice(0, 300) }));
+    console.error(
+      JSON.stringify({
+        event: 'resend_error',
+        status: res.status,
+        hadAttachments: Boolean(params.attachments?.length),
+        error: errText.slice(0, 300),
+      })
+    );
+    // Defensive fallback: if attachment delivery fails, retry without attachments so staff never miss a lead.
+    if (params.attachments && params.attachments.length > 0) {
+      const fallbackNote = '\n\n[Note: Uploaded court document(s) could not be attached automatically. View/download them in /admin/leads.]';
+      return sendResendEmail(env, {
+        to: params.to,
+        subject: params.subject,
+        text: `${params.text}${fallbackNote}`,
+        html: `${params.html}<p style="font-size:12px;color:#b45309;">Note: Uploaded court document(s) could not be attached automatically. View or download them in <strong>/admin/leads</strong>.</p>`,
+        replyTo: params.replyTo,
+      });
+    }
     return false;
   }
   return true;
@@ -304,7 +339,7 @@ export async function sendQuoteNotifications(
   let firmNotified = false;
 
   // 1. Send client email & SMS for qualified quote / accepted / 24h follow-up
-  if (kind !== 'partial' && lead.total_fee > 0 && lead.lawpay_url) {
+  if (kind !== 'partial' && kind !== 'document' && lead.total_fee > 0 && lead.lawpay_url) {
     if (emailConfigured && lead.email) {
       const msg = buildClientQuoteEmail(lead, baseUrl, kind);
       emailSent = await sendResendEmail(env, {
@@ -330,17 +365,22 @@ export async function sendQuoteNotifications(
     const isUnder7k = Number(lead.debt_amount || 0) > 0 && Number(lead.debt_amount || 0) < 7000;
     const isUnknownPlaintiff =
       lead.review_flag === 'unknown_plaintiff' || lead.disqualification_reason === 'unknown_plaintiff';
+    const attachments = await loadLeadEmailAttachments(env, lead.id);
     const label = isUnknownPlaintiff
       ? 'UNRECOGNIZED PLAINTIFF — Staff Follow-Up Needed'
-      : kind === 'partial'
+      : kind === 'document'
         ? isUnder7k
-          ? 'New Lead Under $7,000 (Auto-Routed to Danny)'
-          : 'New Intake Lead (Early Capture)'
-        : kind === 'accepted'
-          ? 'TERMS ACCEPTED (Proceeding to Payment)'
-          : isUnder7k
-            ? `Lead Under $7,000 (${lead.status})`
-            : `New Lead (${lead.status})`;
+          ? 'Court Document Uploaded (Under $7,000 — Routed to Danny)'
+          : 'Court Document Uploaded'
+        : kind === 'partial'
+          ? isUnder7k
+            ? 'New Lead Under $7,000 (Auto-Routed to Danny)'
+            : 'New Intake Lead (Early Capture)'
+          : kind === 'accepted'
+            ? 'TERMS ACCEPTED (Proceeding to Payment)'
+            : isUnder7k
+              ? `Lead Under $7,000 (${lead.status})`
+              : `New Lead (${lead.status})`;
 
     const fullName = `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || 'Unknown';
     const text = [
@@ -364,6 +404,9 @@ export async function sendQuoteNotifications(
       lead.total_fee > 0
         ? `Flat Fee: $${Number(lead.total_fee).toLocaleString('en-US')}${Number(lead.savings_bonus_pct) > 0 ? ` + ${lead.savings_bonus_pct}% Savings Bonus` : ''}`
         : '',
+      attachments.length > 0
+        ? `Attached Court Document(s): ${attachments.map((a) => `${a.filename} (${Math.max(1, Math.round(a.sizeBytes / 1024))} KB)`).join(', ')}`
+        : '',
       lead.accepted_name ? `Accepted By: ${lead.accepted_name} at ${lead.accepted_at}` : '',
       lead.source_page ? `Source Page: ${lead.source_page}` : '',
       `Language: ${(lead.locale || 'en').toUpperCase()}`,
@@ -378,6 +421,11 @@ export async function sendQuoteNotifications(
       text,
       html: `<pre style="font-family:monospace;white-space:pre-wrap;font-size:13px;line-height:1.5;">${esc(text)}</pre>`,
       replyTo: lead.email || undefined,
+      attachments: attachments.map((a) => ({
+        filename: a.filename,
+        content: a.content,
+        content_type: a.content_type,
+      })),
     });
   }
 

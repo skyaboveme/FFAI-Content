@@ -756,7 +756,7 @@ function getAllKnownCreditors(creditors: string[]): string[] {
   return merged;
 }
 
-function findMatchingCreditors(message: string, creditors: string[]): string[] {
+export function findMatchingCreditors(message: string, creditors: string[]): string[] {
   const allKnown = getAllKnownCreditors(creditors);
   const lower = message.toLowerCase();
   const normalizedMsg = ` ${lower.replace(/[^a-z0-9]+/g, ' ').trim()} `;

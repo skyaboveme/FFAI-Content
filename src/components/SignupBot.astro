@@ -628,6 +628,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             sourcePage: window.location.pathname,
             leadId: state.leadId || undefined,
             accessToken: state.leadAccessToken || undefined,
+            sessionId: state.sessionId || (state.sessionId = makeSessionId()),
           }),
         });
         if (!res.ok) return;
@@ -1439,6 +1440,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             sourcePage: window.location.pathname,
             leadId: state.leadId || undefined,
             accessToken: state.leadAccessToken || undefined,
+            sessionId: state.sessionId || (state.sessionId = makeSessionId()),
           }),
         });
         const data = await res.json();
@@ -2598,6 +2600,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             sessionId: state.sessionId || (state.sessionId = makeSessionId()),
+            leadId: state.leadId || undefined,
+            accessToken: state.leadAccessToken || undefined,
             sourcePage: window.location.pathname,
             dataUrl,
             mimeType: isImage ? 'image/jpeg' : 'application/pdf',
@@ -2615,10 +2619,19 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.quickReplies = Array.isArray(data.quickReplies) ? data.quickReplies : [];
 
         if (data.readyForQuote && !state.quote) {
-          thinkingEl.remove();
+          if (data.stage !== 'readyForQuote' && data.reply) {
+            await streamAssistantMessage(data.reply, {
+              thinkingMs: 0,
+              indicatorEl: thinkingEl,
+            });
+          } else {
+            thinkingEl.remove();
+          }
           await generateQuoteAndPitch();
           return;
         }
+
+        capturePartialLeadIfReady();
 
         const replyText =
           data.reply ||

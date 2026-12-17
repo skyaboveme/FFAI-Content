@@ -22,6 +22,7 @@ import {
 } from './mycase';
 import {
   buildPostDocumentReply,
+  findMatchingCreditors,
   getConversationStage,
   getQuickRepliesForStage,
   inferServiceHint,
@@ -31,6 +32,14 @@ import {
   type ConversationStage,
 } from './ai';
 import { analyzeCourtPaperDocument } from './gemini';
+import {
+  decodeBase64ToBytes,
+  deleteLeadDocuments,
+  linkSessionDocumentsToLead,
+  listDocumentsMetaByLeadIds,
+  loadDocumentBase64,
+  saveLeadDocument,
+} from './documents';
 import { getChatAnalytics, getChatSessionTranscript, recordChatTurn } from './chatLog';
 import {
   getSinchConfigStatus,
@@ -191,6 +200,8 @@ export default {
         fromStage?: ConversationStage;
         sessionId?: string;
         sourcePage?: string;
+        leadId?: string;
+        accessToken?: string;
       }>(request, 6 * 1024 * 1024);
 
       if (!body) {
@@ -218,6 +229,19 @@ export default {
       const intakeIn = body.intake && typeof body.intake === 'object' ? body.intake : {};
       const stageBefore = body.fromStage || getConversationStage(intakeIn);
 
+      // Verify optional leadId + accessToken so the saved document attaches directly to the lead
+      const incomingLeadId = (body.leadId ?? '').trim();
+      const incomingToken = (body.accessToken ?? '').trim();
+      let verifiedLead: LeadRecord | null = null;
+      if (incomingLeadId && incomingToken) {
+        const candidate = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+          .bind(incomingLeadId)
+          .first<LeadRecord>();
+        if (candidate && (await timingSafeEqualStr(candidate.access_token, incomingToken))) {
+          verifiedLead = candidate;
+        }
+      }
+
       const doc = await analyzeCourtPaperDocument(env, {
         base64Data,
         mimeType,
@@ -230,6 +254,16 @@ export default {
         docUploadPrompted: true,
         docUploaded: true,
       };
+      if (docExtractedWithFlags.creditor && docExtractedWithFlags.creditor.trim().length >= 2) {
+        const credMatches = findMatchingCreditors(docExtractedWithFlags.creditor, config.creditors);
+        if (credMatches.length > 0) {
+          docExtractedWithFlags.creditor = credMatches[0];
+          docExtractedWithFlags.unknownPlaintiff = false;
+        } else {
+          docExtractedWithFlags.unknownPlaintiff = true;
+        }
+      }
+
       const merged: SignupIntake = { lawsuitState: 'California', ...intakeIn, ...docExtractedWithFlags };
       const nextStage = getConversationStage(merged);
       const serviceHint = inferServiceHint(merged);
@@ -241,6 +275,70 @@ export default {
         typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4
           ? body.sessionId.trim().slice(0, 80)
           : '';
+
+      // Persist the uploaded photo/PDF in D1 so it can be attached to staff emails and downloaded in /admin/leads
+      const savedDoc = await saveLeadDocument(env, {
+        leadId: verifiedLead?.id ?? null,
+        sessionId: sessionId || null,
+        fileName: body.fileName,
+        mimeType,
+        base64Data,
+        documentType: doc.documentType,
+        extractedSummary: doc.summary,
+      });
+
+      const readyForQuoteNow =
+        nextStage === 'readyForQuote' ||
+        nextStage === 'attorneyReviewM2v' ||
+        nextStage === 'staffReviewCsdBoundary' ||
+        nextStage === 'unknownPlaintiffReview';
+
+      if (verifiedLead && savedDoc) {
+        // Keep partial lead fields fresh with any OCR-extracted data before sending document notification
+        if (verifiedLead.status === 'partial') {
+          const ocrAmt =
+            typeof merged.debtAmount === 'number' && Number.isFinite(merged.debtAmount) && merged.debtAmount > 0
+              ? merged.debtAmount
+              : 0;
+          const ocrCred = (merged.creditor ?? '').trim().slice(0, 140);
+          const ocrAction = (merged.debtCollectorAction ?? '').trim().slice(0, 140);
+          const ocrInfo = (merged.additionalInfo ?? '').trim().slice(0, 1500);
+          await env.DB.prepare(
+            `UPDATE signup_leads
+             SET debt_collector_action = CASE WHEN ? != '' THEN ? ELSE debt_collector_action END,
+                 creditor = CASE WHEN ? != '' THEN ? ELSE creditor END,
+                 debt_amount = CASE WHEN ? > 0 THEN ? ELSE debt_amount END,
+                 additional_info = CASE WHEN ? != '' THEN ? ELSE additional_info END,
+                 updated_at = datetime('now')
+             WHERE id = ?`
+          )
+            .bind(
+              ocrAction,
+              ocrAction,
+              ocrCred,
+              ocrCred,
+              ocrAmt,
+              ocrAmt,
+              ocrInfo,
+              ocrInfo,
+              verifiedLead.id
+            )
+            .run();
+        }
+        // If the upload doesn't immediately proceed to /api/signup/quote, send a staff email with the attachment now
+        // so staff receive the uploaded court paper even if the visitor drops off before completing intake.
+        if (!readyForQuoteNow) {
+          const refreshedLead = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+            .bind(verifiedLead.id)
+            .first<LeadRecord>();
+          if (refreshedLead) {
+            ctx.waitUntil(
+              sendQuoteNotifications(env, refreshedLead, env.PUBLIC_BASE_URL || url.origin, 'document')
+            );
+          }
+        }
+      }
+
       if (sessionId) {
         ctx.waitUntil(
           recordChatTurn(env, {
@@ -268,17 +366,16 @@ export default {
 
       return jsonResponse({
         ok: doc.ok,
+        documentId: savedDoc?.id ?? null,
+        documentSaved: Boolean(savedDoc),
+        fileName: savedDoc?.file_name ?? body.fileName ?? null,
         documentType: doc.documentType,
         reply,
         extracted: docExtractedWithFlags,
         stage: nextStage,
         nextStep: nextStage === 'readyForQuote' ? 'quote' : nextStage,
         serviceCodeHint: serviceHint,
-        readyForQuote:
-          nextStage === 'readyForQuote' ||
-          nextStage === 'attorneyReviewM2v' ||
-          nextStage === 'staffReviewCsdBoundary' ||
-          nextStage === 'unknownPlaintiffReview',
+        readyForQuote: readyForQuoteNow,
         underMinimum: false,
         outsideCalifornia: nextStage === 'outsideCalifornia',
         isDeclined:
@@ -302,6 +399,7 @@ export default {
         sourcePage?: string;
         leadId?: string;
         accessToken?: string;
+        sessionId?: string;
       }>(request);
 
       if (!body?.intake || typeof body.intake !== 'object') {
@@ -394,6 +492,9 @@ export default {
           .bind(existing.id)
           .first<LeadRecord>();
         if (updated) {
+          if (typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4) {
+            await linkSessionDocumentsToLead(env, body.sessionId.trim().slice(0, 80), updated.id);
+          }
           ctx.waitUntil(
             Promise.all([
               syncLeadToMyCase(env, updated),
@@ -450,6 +551,9 @@ export default {
         .first<LeadRecord>();
 
       if (saved) {
+        if (typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4) {
+          await linkSessionDocumentsToLead(env, body.sessionId.trim().slice(0, 80), saved.id);
+        }
         // Wait to fire routed staff email until debtAmount is known so <$7k goes to Danny and $7k+ goes to info@fullmanfirm.com
         ctx.waitUntil(
           Promise.all([
@@ -478,6 +582,7 @@ export default {
         sourcePage?: string;
         leadId?: string;
         accessToken?: string;
+        sessionId?: string;
       }>(request);
 
       if (!body?.intake || typeof body.intake !== 'object') {
@@ -631,6 +736,9 @@ export default {
         .first<LeadRecord>();
 
       if (savedLead) {
+        if (typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4) {
+          await linkSessionDocumentsToLead(env, body.sessionId.trim().slice(0, 80), savedLead.id);
+        }
         ctx.waitUntil(
           Promise.all([
             syncLeadToMyCase(env, savedLead),
@@ -868,9 +976,16 @@ export default {
          FROM signup_leads
          ORDER BY created_at DESC
          LIMIT 250`
-      ).all();
+      ).all<Record<string, unknown>>();
+      const rawLeads = rows.results ?? [];
+      const leadIds = rawLeads.map((r) => String(r.id || '')).filter(Boolean);
+      const docsByLead = await listDocumentsMetaByLeadIds(env, leadIds);
+      const leadsWithDocs = rawLeads.map((lead) => ({
+        ...lead,
+        documents: docsByLead[String(lead.id || '')] ?? [],
+      }));
       return jsonResponse({
-        leads: rows.results,
+        leads: leadsWithDocs,
         lawpayWebhookConfigured: Boolean(env.LAWPAY_WEBHOOK_SECRET),
         emailConfigured: Boolean(env.RESEND_API_KEY),
         smsConfigured: Boolean(
@@ -880,6 +995,29 @@ export default {
         ),
         sinchStatus: getSinchConfigStatus(env),
         mycaseConfigured: isMyCaseConfigured(env),
+      });
+    }
+
+    const adminDocMatch = pathname.match(/^\/api\/admin\/documents\/([a-zA-Z0-9-]+)$/);
+    if (adminDocMatch && request.method === 'GET') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const docId = adminDocMatch[1];
+      const loaded = await loadDocumentBase64(env, docId);
+      if (!loaded) {
+        return jsonResponse({ error: 'Document not found.' }, 404);
+      }
+      const bytes = decodeBase64ToBytes(loaded.base64Data);
+      const safeFileName = loaded.meta.file_name.replace(/["\\\r\n]/g, '_');
+      return new Response(bytes, {
+        status: 200,
+        headers: {
+          'Content-Type': loaded.meta.mime_type || 'application/octet-stream',
+          'Content-Disposition': `inline; filename="${safeFileName}"`,
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
       });
     }
 
@@ -955,6 +1093,7 @@ export default {
         return jsonResponse({ error: 'Unauthorized.' }, 401);
       }
       const leadId = adminLeadMatch[1];
+      await deleteLeadDocuments(env, leadId);
       await env.DB.prepare('DELETE FROM signup_leads WHERE id = ?').bind(leadId).run();
       return jsonResponse({ ok: true, deletedId: leadId });
     }

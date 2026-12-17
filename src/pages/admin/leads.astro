@@ -1033,6 +1033,21 @@ export const prerender = true;
                   </div>
 
                   ${
+                    Array.isArray(lead.documents) && lead.documents.length > 0
+                      ? `<div class="lead-note-preview" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+                          <strong>Uploaded Court Paper(s):</strong>
+                          ${lead.documents
+                            .map((doc) => {
+                              const kb = Math.max(1, Math.round(Number(doc.size_bytes || 0) / 1024));
+                              const docUrl = `/api/admin/documents/${encodeURIComponent(doc.id)}?admin_token=${encodeURIComponent(adminToken)}`;
+                              return `<a class="btn btn-outline" style="padding:4px 10px;font-size:0.78rem;" href="${esc(docUrl)}" target="_blank" rel="noopener">📎 ${esc(doc.file_name || 'court-document')} (${kb} KB) ↗</a>`;
+                            })
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+
+                  ${
                     lead.admin_notes && !isNotesOpen
                       ? `<div class="lead-note-preview"><strong>Staff Note:</strong> ${esc(lead.admin_notes)}</div>`
                       : ''
@@ -1099,7 +1114,9 @@ export const prerender = true;
           }
           const data = await res.json();
           if (data.lead) {
-            allLeads = allLeads.map((l) => (l.id === leadId ? data.lead : l));
+            allLeads = allLeads.map((l) =>
+              l.id === leadId ? { ...data.lead, documents: l.documents || [] } : l
+            );
             renderLeads();
           }
         }
