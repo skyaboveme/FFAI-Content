@@ -486,6 +486,117 @@ export async function sendQuoteNotifications(
   return { emailSent, smsSent, firmNotified, emailConfigured, smsConfigured };
 }
 
+export async function sendManualIntakeHandoff(
+  env: Env,
+  lead: LeadRecord,
+  opts?: {
+    target?: 'auto' | 'intake' | 'danny';
+    staffNote?: string;
+    stageLabel?: string;
+    transcriptSummary?: string;
+  }
+): Promise<{
+  sent: boolean;
+  emailConfigured: boolean;
+  to: string;
+  subject: string;
+  text: string;
+  attachmentCount: number;
+  sentAt: string | null;
+}> {
+  const emailConfigured = Boolean(env.RESEND_API_KEY);
+  const target = opts?.target || 'auto';
+  const to =
+    target === 'danny'
+      ? UNDER_7K_NOTIFY_EMAIL
+      : target === 'intake'
+        ? STANDARD_NOTIFY_EMAIL
+        : resolveStaffNotifyEmail(lead.debt_amount, env);
+
+  const isUnder7k = Number(lead.debt_amount || 0) > 0 && Number(lead.debt_amount || 0) < 7000;
+  const fullName = `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || 'Unknown';
+  const attachments = await loadLeadEmailAttachments(env, lead.id);
+
+  const subject = `[Fullman Admin Handoff] ${fullName}${lead.debt_amount > 0 ? ` ($${Number(lead.debt_amount).toLocaleString('en-US')})` : ''} — ${opts?.stageLabel || lead.status || 'Lead'} (#${lead.quote_number})`;
+
+  const text = [
+    `MANUAL INTAKE HANDOFF FROM ADMIN DASHBOARD - Ref #${lead.quote_number}`,
+    `Sent To: ${to}${isUnder7k ? ' (Under $7,000)' : ' ($7,000+ / Standard Intake)'}`,
+    opts?.staffNote ? `\nStaff Handoff Note:\n${opts.staffNote.trim()}\n` : '',
+    `Current Stage: ${opts?.stageLabel || lead.last_step || lead.status || 'Unknown'}`,
+    `Lead Status: ${lead.status || 'partial'}`,
+    `Name: ${fullName}`,
+    `Phone: ${lead.phone || 'Not provided'}`,
+    `Email: ${lead.email || 'Not provided'}`,
+    `Initial Selection: ${lead.debt_collector_action || 'Not provided'}`,
+    `Residency / State: ${lead.lawsuit_state || 'California'}`,
+    lead.debt_amount > 0
+      ? `Debt Amount: $${Number(lead.debt_amount).toLocaleString('en-US')}${lead.debt_type ? ` (${lead.debt_type})` : ''}`
+      : 'Debt Amount: Not provided yet',
+    lead.creditor ? `Plaintiff / Creditor: ${lead.creditor}` : 'Plaintiff / Creditor: Not provided yet',
+    lead.served_days_bucket ? `Service Timing Bucket: ${lead.served_days_bucket}` : '',
+    lead.prior_notice ? `Prior Notice of Lawsuit: ${lead.prior_notice}` : '',
+    lead.service_code ? `Service Track: ${lead.service_code}` : '',
+    lead.review_flag ? `Review Flag: ${lead.review_flag}` : '',
+    lead.total_fee > 0
+      ? `Flat Fee: $${Number(lead.total_fee).toLocaleString('en-US')}${Number(lead.savings_bonus_pct) > 0 ? ` + ${lead.savings_bonus_pct}% Savings Bonus` : ''}`
+      : '',
+    lead.lawpay_url ? `LawPay Checkout Link: ${lead.lawpay_url}` : '',
+    lead.accepted_at ? `Terms Accepted: ${lead.accepted_name || fullName} at ${lead.accepted_at}` : '',
+    lead.lawpay_paid_at ? `LawPay Paid At: ${lead.lawpay_paid_at}` : '',
+    attachments.length > 0
+      ? `Attached Court Document(s): ${attachments.map((a) => `${a.filename} (${Math.max(1, Math.round(a.sizeBytes / 1024))} KB)`).join(', ')}`
+      : '',
+    lead.admin_notes ? `\nExisting Admin Notes:\n${lead.admin_notes}` : '',
+    lead.additional_info ? `\nIntake Details / Dates:\n${lead.additional_info}` : '',
+    opts?.transcriptSummary ? `\nRecent Chat Transcript:\n${opts.transcriptSummary}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  let sent = false;
+  let sentAt: string | null = null;
+  if (emailConfigured) {
+    sent = await sendResendEmail(env, {
+      to,
+      subject,
+      text,
+      html: `<pre style="font-family:monospace;white-space:pre-wrap;font-size:13px;line-height:1.5;">${esc(text)}</pre>`,
+      replyTo: lead.email || undefined,
+      attachments: attachments.map((a) => ({
+        filename: a.filename,
+        content: a.content,
+        content_type: a.content_type,
+      })),
+    });
+    if (sent) {
+      sentAt = new Date().toISOString();
+      const stampNote = `[Sent to ${to} at ${sentAt}${opts?.staffNote ? `: ${opts.staffNote.trim().slice(0, 180)}` : ''}]`;
+      const combinedNotes = lead.admin_notes ? `${lead.admin_notes}\n${stampNote}` : stampNote;
+      await env.DB.prepare(
+        `UPDATE signup_leads
+         SET firm_notified_at = ?,
+             admin_notes = ?,
+             updated_at = datetime('now')
+         WHERE id = ?`
+      )
+        .bind(sentAt, combinedNotes.slice(0, 1000), lead.id)
+        .run()
+        .catch(() => {});
+    }
+  }
+
+  return {
+    sent,
+    emailConfigured,
+    to,
+    subject,
+    text,
+    attachmentCount: attachments.length,
+    sentAt,
+  };
+}
+
 export async function runFollowUpSweep(env: Env): Promise<{ checked: number; sent: number }> {
   const rows = await env.DB.prepare(
     `SELECT * FROM signup_leads

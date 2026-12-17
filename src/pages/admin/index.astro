@@ -1,0 +1,19 @@
+---
+export const prerender = true;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin Command Center · The Fullman Firm</title>
+    <script is:inline>
+      window.location.replace('/admin/leads' + window.location.search + window.location.hash);
+    </script>
+    <meta http-equiv="refresh" content="0;url=/admin/leads" />
+  </head>
+  <body>
+    <p>Redirecting to <a href="/admin/leads">The Fullman Firm Admin Dashboard</a>...</p>
+  </body>
+</html>

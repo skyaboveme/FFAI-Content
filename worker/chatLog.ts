@@ -321,6 +321,87 @@ export async function getChatAnalytics(
   };
 }
 
+export async function linkChatSessionToLead(
+  env: Env,
+  sessionId: string | null | undefined,
+  leadId: string
+): Promise<void> {
+  if (!env.DB || !sessionId || !leadId) return;
+  await ensureChatTables(env);
+  try {
+    await env.DB.prepare(
+      `UPDATE chat_sessions
+       SET lead_id = ?, updated_at = datetime('now')
+       WHERE session_id = ?`
+    )
+      .bind(leadId, sessionId)
+      .run();
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'link_chat_session_error', error: String(err) }));
+  }
+}
+
+export async function getChatSessionsByLeadIds(
+  env: Env,
+  leadIds: string[]
+): Promise<
+  Record<
+    string,
+    {
+      session_id: string;
+      last_stage: string;
+      furthest_stage: string;
+      turns_count: number;
+      had_document: number;
+    }
+  >
+> {
+  const map: Record<
+    string,
+    {
+      session_id: string;
+      last_stage: string;
+      furthest_stage: string;
+      turns_count: number;
+      had_document: number;
+    }
+  > = {};
+  if (!env.DB || leadIds.length === 0) return map;
+  await ensureChatTables(env);
+  try {
+    const res = await env.DB.prepare(
+      `SELECT lead_id, session_id, last_stage, furthest_stage, turns_count, had_document
+       FROM chat_sessions
+       WHERE lead_id IS NOT NULL
+       ORDER BY updated_at DESC
+       LIMIT 400`
+    ).all<{
+      lead_id: string;
+      session_id: string;
+      last_stage: string;
+      furthest_stage: string;
+      turns_count: number;
+      had_document: number;
+    }>();
+    const allowed = new Set(leadIds);
+    for (const row of res.results ?? []) {
+      if (!row.lead_id || !allowed.has(row.lead_id)) continue;
+      if (!map[row.lead_id]) {
+        map[row.lead_id] = {
+          session_id: row.session_id,
+          last_stage: row.last_stage,
+          furthest_stage: row.furthest_stage,
+          turns_count: Number(row.turns_count || 0),
+          had_document: Number(row.had_document || 0),
+        };
+      }
+    }
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'chat_sessions_by_lead_error', error: String(err) }));
+  }
+  return map;
+}
+
 export async function getChatSessionTranscript(
   env: Env,
   sessionId: string

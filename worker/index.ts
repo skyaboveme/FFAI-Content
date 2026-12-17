@@ -40,7 +40,14 @@ import {
   loadDocumentBase64,
   saveLeadDocument,
 } from './documents';
-import { getChatAnalytics, getChatSessionTranscript, recordChatTurn } from './chatLog';
+import {
+  getChatAnalytics,
+  getChatSessionsByLeadIds,
+  getChatSessionTranscript,
+  linkChatSessionToLead,
+  recordChatTurn,
+} from './chatLog';
+import { buildTrainingInsightsReport, generateAiTrainingSuggestions } from './trainingInsights';
 import {
   getSinchConfigStatus,
   handleSinchWebhook,
@@ -50,7 +57,7 @@ import {
 } from './sinch';
 import { getKnowledgeStats, syncBundledKnowledgeBatch, upsertKnowledgeChunks, type KnowledgeChunk } from './rag';
 import { renderQuoteSummaryHtml } from './summaryHtml';
-import { runFollowUpSweep, sendQuoteNotifications } from './notifications';
+import { runFollowUpSweep, sendManualIntakeHandoff, sendQuoteNotifications } from './notifications';
 
 const JSON_HEADERS: Record<string, string> = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -493,7 +500,11 @@ export default {
           .first<LeadRecord>();
         if (updated) {
           if (typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4) {
-            await linkSessionDocumentsToLead(env, body.sessionId.trim().slice(0, 80), updated.id);
+            const sid = body.sessionId.trim().slice(0, 80);
+            await Promise.all([
+              linkSessionDocumentsToLead(env, sid, updated.id),
+              linkChatSessionToLead(env, sid, updated.id),
+            ]);
           }
           ctx.waitUntil(
             Promise.all([
@@ -552,7 +563,11 @@ export default {
 
       if (saved) {
         if (typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4) {
-          await linkSessionDocumentsToLead(env, body.sessionId.trim().slice(0, 80), saved.id);
+          const sid = body.sessionId.trim().slice(0, 80);
+          await Promise.all([
+            linkSessionDocumentsToLead(env, sid, saved.id),
+            linkChatSessionToLead(env, sid, saved.id),
+          ]);
         }
         // Wait to fire routed staff email until debtAmount is known so <$7k goes to Danny and $7k+ goes to info@fullmanfirm.com
         ctx.waitUntil(
@@ -737,7 +752,11 @@ export default {
 
       if (savedLead) {
         if (typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4) {
-          await linkSessionDocumentsToLead(env, body.sessionId.trim().slice(0, 80), savedLead.id);
+          const sid = body.sessionId.trim().slice(0, 80);
+          await Promise.all([
+            linkSessionDocumentsToLead(env, sid, savedLead.id),
+            linkChatSessionToLead(env, sid, savedLead.id),
+          ]);
         }
         ctx.waitUntil(
           Promise.all([
@@ -968,10 +987,11 @@ export default {
       }
       const rows = await env.DB.prepare(
         `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
+                service_code, review_flag, served_days_bucket, prior_notice, lawsuit_state,
                 debt_collector_action, first_name, last_name, email, phone,
                 creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
                 source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
-                contacted_at, admin_notes, email_sent_at, sms_sent_at, followup_24h_sent_at,
+                contacted_at, admin_notes, email_sent_at, sms_sent_at, firm_notified_at, followup_24h_sent_at,
                 mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
          FROM signup_leads
          ORDER BY created_at DESC
@@ -979,11 +999,22 @@ export default {
       ).all<Record<string, unknown>>();
       const rawLeads = rows.results ?? [];
       const leadIds = rawLeads.map((r) => String(r.id || '')).filter(Boolean);
-      const docsByLead = await listDocumentsMetaByLeadIds(env, leadIds);
-      const leadsWithDocs = rawLeads.map((lead) => ({
-        ...lead,
-        documents: docsByLead[String(lead.id || '')] ?? [],
-      }));
+      const [docsByLead, chatsByLead] = await Promise.all([
+        listDocumentsMetaByLeadIds(env, leadIds),
+        getChatSessionsByLeadIds(env, leadIds),
+      ]);
+      const leadsWithDocs = rawLeads.map((lead) => {
+        const lid = String(lead.id || '');
+        const chatMeta = chatsByLead[lid];
+        return {
+          ...lead,
+          documents: docsByLead[lid] ?? [],
+          chat_session_id: chatMeta?.session_id ?? null,
+          chat_last_stage: chatMeta?.last_stage ?? null,
+          chat_furthest_stage: chatMeta?.furthest_stage ?? null,
+          chat_turns_count: chatMeta?.turns_count ?? 0,
+        };
+      });
       return jsonResponse({
         leads: leadsWithDocs,
         lawpayWebhookConfigured: Boolean(env.LAWPAY_WEBHOOK_SECRET),
@@ -995,6 +1026,73 @@ export default {
         ),
         sinchStatus: getSinchConfigStatus(env),
         mycaseConfigured: isMyCaseConfigured(env),
+      });
+    }
+
+    const adminSendIntakeMatch = pathname.match(/^\/api\/admin\/leads\/([a-zA-Z0-9-]+)\/send-intake$/);
+    if (adminSendIntakeMatch && request.method === 'POST') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const leadId = adminSendIntakeMatch[1];
+      const body =
+        (await parseJsonBody<{
+          target?: 'auto' | 'intake' | 'danny';
+          staffNote?: string;
+          stageLabel?: string;
+        }>(request)) ?? {};
+
+      const lead = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
+        .bind(leadId)
+        .first<LeadRecord>();
+      if (!lead) {
+        return jsonResponse({ error: 'Lead not found.' }, 404);
+      }
+
+      // Attach recent chat transcript excerpt if a chat session is linked
+      let transcriptSummary = '';
+      try {
+        const chatMap = await getChatSessionsByLeadIds(env, [leadId]);
+        const linked = chatMap[leadId];
+        if (linked?.session_id) {
+          const tr = await getChatSessionTranscript(env, linked.session_id);
+          if (tr.turns.length > 0) {
+            transcriptSummary = tr.turns
+              .slice(-8)
+              .map(
+                (t) =>
+                  `Turn ${t.turn_index} [${t.stage_before} -> ${t.stage_after}]\n  Visitor: ${t.user_message}\n  Bot: ${t.assistant_reply}`
+              )
+              .join('\n');
+          }
+        }
+      } catch {}
+
+      const result = await sendManualIntakeHandoff(env, lead, {
+        target: body.target === 'danny' || body.target === 'intake' ? body.target : 'auto',
+        staffNote: typeof body.staffNote === 'string' ? body.staffNote.slice(0, 600) : undefined,
+        stageLabel: typeof body.stageLabel === 'string' ? body.stageLabel.slice(0, 80) : undefined,
+        transcriptSummary,
+      });
+
+      const refreshed = await env.DB.prepare(
+        `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
+                service_code, review_flag, served_days_bucket, prior_notice, lawsuit_state,
+                debt_collector_action, first_name, last_name, email, phone,
+                creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
+                source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
+                contacted_at, admin_notes, email_sent_at, sms_sent_at, firm_notified_at, followup_24h_sent_at,
+                mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
+         FROM signup_leads
+         WHERE id = ?`
+      )
+        .bind(leadId)
+        .first();
+
+      return jsonResponse({
+        ok: true,
+        ...result,
+        lead: refreshed,
       });
     }
 
@@ -1074,10 +1172,11 @@ export default {
 
       const updated = await env.DB.prepare(
         `SELECT id, quote_number, access_token, lawpay_url, locale, status, last_step, disqualification_reason,
+                service_code, review_flag, served_days_bucket, prior_notice, lawsuit_state,
                 debt_collector_action, first_name, last_name, email, phone,
                 creditor, debt_amount, debt_type, additional_info, flat_fee, total_fee, savings_bonus_pct,
                 source_page, accepted_name, accepted_at, lawpay_paid_at, lawpay_transaction_id,
-                contacted_at, admin_notes, email_sent_at, sms_sent_at, followup_24h_sent_at,
+                contacted_at, admin_notes, email_sent_at, sms_sent_at, firm_notified_at, followup_24h_sent_at,
                 mycase_lead_id, mycase_sync_status, mycase_sync_error, created_at, updated_at
          FROM signup_leads
          WHERE id = ?`
@@ -1116,6 +1215,23 @@ export default {
       }
       const transcript = await getChatSessionTranscript(env, adminChatMatch[1]);
       return jsonResponse(transcript);
+    }
+
+    // 6f-2. Admin Training Insights & AI Suggested Trainings
+    if (pathname === '/api/admin/training-insights' && request.method === 'GET') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const report = await buildTrainingInsightsReport(env);
+      return jsonResponse(report);
+    }
+
+    if (pathname === '/api/admin/training-insights/ai' && request.method === 'POST') {
+      if (!(await isAdminAuthorized(request, env))) {
+        return jsonResponse({ error: 'Unauthorized.' }, 401);
+      }
+      const aiRes = await generateAiTrainingSuggestions(env);
+      return jsonResponse(aiRes, aiRes.ok ? 200 : 200);
     }
 
     // 6g. Admin Knowledge Base endpoints (stats, progressive reindex, custom document upsert)

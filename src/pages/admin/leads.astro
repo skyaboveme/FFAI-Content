@@ -8,17 +8,18 @@ export const prerender = true;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Lead & LawPay Follow-Up Dashboard · The Fullman Firm</title>
+    <title>AI Intake Command Center · The Fullman Firm</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <style is:global>
       :root {
         --teal: #084b52;
         --teal-dark: #053338;
+        --teal-soft: #f0fdfa;
         --gold: #d49438;
         --gold-light: #facc87;
         --bg: #f1f5f9;
@@ -26,6 +27,9 @@ export const prerender = true;
         --border: #e2e8f0;
         --ink: #0f172a;
         --muted: #64748b;
+        --green: #047857;
+        --amber: #b45309;
+        --red: #b91c1c;
       }
 
       * {
@@ -56,7 +60,7 @@ export const prerender = true;
 
       .login-card {
         width: 100%;
-        max-width: 430px;
+        max-width: 440px;
         background: #ffffff;
         border-radius: 18px;
         padding: 32px 28px;
@@ -96,17 +100,27 @@ export const prerender = true;
         margin-bottom: 6px;
       }
 
-      .text-input {
+      .text-input,
+      .select-input,
+      .textarea-input {
         width: 100%;
-        padding: 11px 14px;
+        padding: 10px 13px;
         border: 1.5px solid #cbd5e1;
         border-radius: 10px;
-        font-size: 0.94rem;
+        font-size: 0.9rem;
         font-family: inherit;
         color: var(--ink);
+        background: #ffffff;
       }
 
-      .text-input:focus {
+      .textarea-input {
+        min-height: 82px;
+        resize: vertical;
+      }
+
+      .text-input:focus,
+      .select-input:focus,
+      .textarea-input:focus {
         outline: none;
         border-color: var(--teal);
         box-shadow: 0 0 0 3px rgba(8, 75, 82, 0.14);
@@ -118,8 +132,8 @@ export const prerender = true;
         justify-content: center;
         gap: 6px;
         border-radius: 9px;
-        padding: 9px 14px;
-        font-size: 0.84rem;
+        padding: 8px 13px;
+        font-size: 0.82rem;
         font-weight: 600;
         font-family: inherit;
         cursor: pointer;
@@ -128,13 +142,18 @@ export const prerender = true;
         transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
       }
 
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
       .btn-primary {
         background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
         color: #1b1f28;
         font-weight: 700;
       }
 
-      .btn-primary:hover {
+      .btn-primary:hover:not(:disabled) {
         transform: translateY(-1px);
       }
 
@@ -143,8 +162,20 @@ export const prerender = true;
         color: #ffffff;
       }
 
-      .btn-teal:hover {
+      .btn-teal:hover:not(:disabled) {
         background: var(--teal-dark);
+      }
+
+      .btn-intake {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+
+      .btn-intake:hover:not(:disabled) {
+        background: #1d4ed8;
+        color: #ffffff;
+        border-color: #1d4ed8;
       }
 
       .btn-outline {
@@ -153,7 +184,7 @@ export const prerender = true;
         border-color: #cbd5e1;
       }
 
-      .btn-outline:hover {
+      .btn-outline:hover:not(:disabled) {
         background: #f8fafc;
         border-color: var(--teal);
         color: var(--teal);
@@ -165,7 +196,7 @@ export const prerender = true;
         border-color: #a7f3d0;
       }
 
-      .btn-paid:hover {
+      .btn-paid:hover:not(:disabled) {
         background: #047857;
         color: #ffffff;
       }
@@ -182,7 +213,7 @@ export const prerender = true;
         border-color: #fecaca;
       }
 
-      .btn-danger:hover {
+      .btn-danger:hover:not(:disabled) {
         background: #fef2f2;
       }
 
@@ -196,11 +227,11 @@ export const prerender = true;
         font-size: 0.84rem;
       }
 
-      /* Dashboard Shell */
+      /* Topbar */
       .topbar {
         background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
         color: #ffffff;
-        padding: 16px 24px;
+        padding: 15px 24px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -218,7 +249,7 @@ export const prerender = true;
 
       .topbar-sub {
         font-size: 0.78rem;
-        color: rgba(255, 255, 255, 0.8);
+        color: rgba(255, 255, 255, 0.82);
         margin-top: 2px;
       }
 
@@ -239,62 +270,121 @@ export const prerender = true;
         font-weight: 600;
         cursor: pointer;
         font-family: inherit;
+        text-decoration: none;
       }
 
       .topbar-btn:hover {
         background: rgba(255, 255, 255, 0.24);
       }
 
-      .wrap {
-        max-width: 1320px;
+      /* Primary Section Nav */
+      .section-nav-bar {
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+      }
+
+      .section-nav-inner {
+        max-width: 1360px;
         margin: 0 auto;
-        padding: 22px 20px 60px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .section-tab {
+        appearance: none;
+        background: transparent;
+        border: none;
+        border-bottom: 3px solid transparent;
+        padding: 13px 16px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: 'Outfit', 'Inter', sans-serif;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .section-tab:hover {
+        color: var(--teal);
+      }
+
+      .section-tab.is-active {
+        color: var(--teal);
+        border-bottom-color: var(--gold);
+      }
+
+      .nav-count {
+        background: #e2e8f0;
+        color: #334155;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+      }
+
+      .section-tab.is-active .nav-count {
+        background: var(--teal);
+        color: #ffffff;
+      }
+
+      .nav-count.is-alert {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .wrap {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 20px 24px 48px;
       }
 
       /* KPI Cards */
       .kpi-grid {
         display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .kpi-grid-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-        margin-bottom: 20px;
       }
 
       .kpi-card {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 16px 18px;
+        padding: 14px 16px;
         text-align: left;
         cursor: pointer;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
         font-family: inherit;
+        transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+        border-top: 3px solid #cbd5e1;
       }
 
-      .kpi-card:hover {
-        border-color: var(--teal);
-        transform: translateY(-1px);
-        box-shadow: 0 8px 20px rgba(8, 75, 82, 0.08);
+      .kpi-card.is-static {
+        cursor: default;
       }
 
-      .kpi-card.is-highlight {
-        border-left: 4px solid #dc2626;
+      .kpi-card:not(.is-static):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
       }
 
-      .kpi-card.is-amber {
-        border-left: 4px solid #d97706;
-      }
-
-      .kpi-card.is-teal {
-        border-left: 4px solid var(--teal);
-      }
-
-      .kpi-card.is-green {
-        border-left: 4px solid #059669;
-      }
+      .kpi-card.is-teal { border-top-color: var(--teal); }
+      .kpi-card.is-highlight { border-top-color: var(--red); }
+      .kpi-card.is-amber { border-top-color: var(--gold); }
+      .kpi-card.is-green { border-top-color: var(--green); }
+      .kpi-card.is-blue { border-top-color: #2563eb; }
 
       .kpi-label {
-        font-size: 0.76rem;
-        font-weight: 600;
+        font-size: 0.74rem;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--muted);
@@ -302,29 +392,59 @@ export const prerender = true;
 
       .kpi-value {
         font-family: 'Outfit', sans-serif;
-        font-size: 2rem;
-        font-weight: 700;
+        font-size: 1.75rem;
+        font-weight: 800;
         color: var(--ink);
         margin: 4px 0 2px;
+        line-height: 1.1;
       }
 
       .kpi-sub {
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         color: var(--muted);
+        line-height: 1.3;
       }
 
-      /* Toolbar */
-      .toolbar {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 14px 16px;
+      /* Status strip */
+      .status-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
         margin-bottom: 16px;
+      }
+
+      .pill-ind {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #cbd5e1;
+      }
+
+      .dot.is-on {
+        background: #10b981;
+      }
+
+      /* Toolbar & Filter Pills */
+      .toolbar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        margin-bottom: 16px;
       }
 
       .tabs {
@@ -334,9 +454,9 @@ export const prerender = true;
       }
 
       .tab-btn {
-        background: #f8fafc;
-        color: #334155;
+        background: #ffffff;
         border: 1px solid #cbd5e1;
+        color: #334155;
         border-radius: 999px;
         padding: 7px 13px;
         font-size: 0.8rem;
@@ -347,18 +467,20 @@ export const prerender = true;
 
       .tab-btn.is-active {
         background: var(--teal);
-        color: #ffffff;
         border-color: var(--teal);
+        color: #ffffff;
       }
 
       .search-box {
-        width: 340px;
-        max-width: 100%;
+        min-width: 260px;
+        max-width: 340px;
+        flex: 1;
         padding: 8px 13px;
+        border-radius: 10px;
         border: 1.5px solid #cbd5e1;
-        border-radius: 999px;
-        font-size: 0.86rem;
+        font-size: 0.85rem;
         font-family: inherit;
+        background: #ffffff;
       }
 
       .search-box:focus {
@@ -366,204 +488,208 @@ export const prerender = true;
         border-color: var(--teal);
       }
 
-      /* Status Integrations Strip */
-      .status-strip {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 16px;
-        font-size: 0.78rem;
-        color: var(--muted);
-      }
-
-      .pill-ind {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 4px 10px;
-        font-weight: 600;
-      }
-
-      .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #94a3b8;
-      }
-
-      .dot.is-on {
-        background: #10b981;
-      }
-
-      /* Lead Cards List */
+      /* Lead Cards */
       .leads-list {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
       }
 
       .lead-card {
         background: var(--card);
         border: 1px solid var(--border);
+        border-left: 4px solid var(--teal);
         border-radius: 14px;
         padding: 16px 18px;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
       }
 
-      .lead-card.is-paid {
-        border-left: 4px solid #059669;
-      }
+      .lead-card.is-paid { border-left-color: var(--green); }
+      .lead-card.is-unpaid-accepted { border-left-color: var(--gold); }
+      .lead-card.is-dropoff { border-left-color: #64748b; }
+      .lead-card.is-alert { border-left-color: var(--red); }
 
-      .lead-card.is-unpaid-accepted {
-        border-left: 4px solid #d97706;
-      }
-
-      .lead-card.is-dropoff {
-        border-left: 4px solid #dc2626;
-      }
-
-      .lead-top {
+      .lead-top,
+      .lead-head {
         display: flex;
         flex-wrap: wrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 12px;
+        gap: 10px;
+        margin-bottom: 10px;
       }
 
       .lead-name-row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
       }
 
       .lead-name {
         font-family: 'Outfit', sans-serif;
-        font-size: 1.08rem;
+        font-size: 1.06rem;
         font-weight: 700;
         color: var(--ink);
+      }
+
+      .lead-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 3px;
       }
 
       .badge {
         display: inline-flex;
         align-items: center;
+        gap: 4px;
         border-radius: 999px;
-        padding: 3px 10px;
+        padding: 3px 9px;
         font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.02em;
       }
 
-      .badge-accepted-unpaid {
-        background: #fef3c7;
-        color: #92400e;
-        border: 1px solid #fde68a;
+      .badge-paid { background: #dcfce7; color: #166534; }
+      .badge-accepted-unpaid,
+      .badge-amber { background: #fef3c7; color: #92400e; }
+      .badge-qualified { background: #e0f2fe; color: #075985; }
+      .badge-partial { background: #f1f5f9; color: #475569; }
+      .badge-review { background: #fee2e2; color: #991b1b; }
+      .badge-under { background: #f3e8ff; color: #6b21a8; }
+      .badge-contacted { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+      .badge-route-danny { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+      .badge-route-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+      .badge-sent { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+      /* Visual 7-Stage Pipeline Bar on each Lead */
+      .stage-stepper {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        margin: 10px 0 12px;
+        padding: 9px 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
       }
 
-      .badge-qualified {
-        background: #fee2e2;
-        color: #991b1b;
-        border: 1px solid #fecaca;
+      .stage-step {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.7rem;
+        color: #94a3b8;
+        font-weight: 600;
       }
 
-      .badge-partial {
-        background: #ffe4e6;
-        color: #9f1239;
-        border: 1px solid #fecdd3;
+      .stage-bar {
+        height: 5px;
+        border-radius: 999px;
+        background: #e2e8f0;
       }
 
-      .badge-paid {
-        background: #d1fae5;
-        color: #065f46;
-        border: 1px solid #a7f3d0;
-      }
-
-      .badge-review {
-        background: #ede9fe;
-        color: #5b21b6;
-        border: 1px solid #ddd6fe;
-      }
-
-      .badge-under {
-        background: #f1f5f9;
-        color: #475569;
-        border: 1px solid #cbd5e1;
-      }
-
-      .badge-contacted {
-        background: #e0f2fe;
-        color: #075985;
-        border: 1px solid #bae6fd;
-      }
-
-      .lead-meta {
-        font-size: 0.8rem;
-        color: var(--muted);
-        margin-top: 4px;
-      }
+      .stage-step.is-done { color: var(--teal); }
+      .stage-step.is-done .stage-bar { background: var(--teal); }
+      .stage-step.is-current { color: #b45309; font-weight: 700; }
+      .stage-step.is-current .stage-bar { background: var(--gold); }
+      .stage-step.is-flagged { color: #b91c1c; font-weight: 700; }
+      .stage-step.is-flagged .stage-bar { background: #dc2626; }
+      .stage-step.is-paid-step { color: #047857; font-weight: 700; }
+      .stage-step.is-paid-step .stage-bar { background: #10b981; }
 
       .lead-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px 16px;
-        padding: 12px 14px;
-        background: #f8fafc;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
+        gap: 10px 14px;
         margin-bottom: 12px;
       }
 
       .kv-label {
         font-size: 0.7rem;
-        font-weight: 600;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--muted);
+        margin-bottom: 2px;
       }
 
       .kv-val {
-        font-size: 0.88rem;
-        font-weight: 600;
+        font-size: 0.85rem;
         color: var(--ink);
-        margin-top: 2px;
         word-break: break-word;
       }
 
       .kv-val a {
         color: var(--teal);
         text-decoration: none;
-      }
-
-      .kv-val a:hover {
-        text-decoration: underline;
+        font-weight: 600;
       }
 
       .lead-note-preview {
-        font-size: 0.83rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 8px 11px;
+        font-size: 0.82rem;
         color: #334155;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 8px;
-        padding: 8px 12px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
+        white-space: pre-wrap;
       }
 
       .lead-actions {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
+      }
+
+      .inline-drawer {
+        margin-top: 12px;
+        padding: 13px 15px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+      }
+
+      .inline-drawer-title {
+        font-weight: 700;
+        font-size: 0.86rem;
+        color: var(--teal);
+        margin-bottom: 8px;
+      }
+
+      .drawer-grid {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .handoff-fallback-box {
+        margin-top: 10px;
+        padding: 11px 13px;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        color: #78350f;
+      }
+
+      .handoff-fallback-box pre {
+        margin: 8px 0;
+        padding: 8px 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.76rem;
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+        color: #1e293b;
       }
 
       .notes-editor {
         margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid var(--border);
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -571,10 +697,10 @@ export const prerender = true;
 
       .notes-editor textarea {
         width: 100%;
-        min-height: 72px;
-        padding: 9px 12px;
+        min-height: 76px;
+        padding: 10px 12px;
         border: 1.5px solid #cbd5e1;
-        border-radius: 8px;
+        border-radius: 10px;
         font-family: inherit;
         font-size: 0.86rem;
         resize: vertical;
@@ -589,7 +715,7 @@ export const prerender = true;
 
       .empty-state {
         text-align: center;
-        padding: 48px 20px;
+        padding: 44px 20px;
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 14px;
@@ -610,20 +736,21 @@ export const prerender = true;
         z-index: 100;
       }
 
-      .chat-analytics-panel {
+      /* Chat Metrics & Funnel Bars */
+      .panel-stack {
         display: flex;
         flex-direction: column;
         gap: 16px;
       }
 
-      .chat-funnel-card {
+      .surface-card {
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 14px;
         padding: 18px 20px;
       }
 
-      .chat-funnel-header {
+      .surface-header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -632,26 +759,80 @@ export const prerender = true;
         margin-bottom: 12px;
       }
 
-      .chat-funnel-title {
+      .surface-title {
         font-family: 'Outfit', sans-serif;
-        font-size: 1.05rem;
+        font-size: 1.06rem;
         font-weight: 700;
         margin: 0;
         color: var(--ink);
       }
 
+      .funnel-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .funnel-bar-row {
+        display: grid;
+        grid-template-columns: 200px 1fr 78px;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        padding: 4px 6px;
+        border-radius: 8px;
+        transition: background 0.12s ease;
+      }
+
+      .funnel-bar-row:hover,
+      .funnel-bar-row.is-active {
+        background: #f0fdfa;
+      }
+
+      .funnel-bar-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .funnel-bar-track {
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .funnel-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--teal) 0%, #0d9488 100%);
+        border-radius: 999px;
+        min-width: 4px;
+      }
+
+      .funnel-bar-fill.is-warn {
+        background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+      }
+
+      .funnel-bar-count {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0f172a;
+        text-align: right;
+      }
+
       .chat-pill-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 7px;
       }
 
       .chat-stage-pill {
         background: #f8fafc;
         border: 1px solid #cbd5e1;
         border-radius: 999px;
-        padding: 5px 12px;
-        font-size: 0.8rem;
+        padding: 5px 11px;
+        font-size: 0.78rem;
         font-weight: 600;
         color: #334155;
         cursor: pointer;
@@ -692,26 +873,95 @@ export const prerender = true;
         gap: 10px;
       }
 
-      .chat-turn-user {
-        color: #0f172a;
-        margin-bottom: 4px;
+      .chat-turn-user { color: #0f172a; margin-bottom: 4px; }
+      .chat-turn-bot { color: #084b52; }
+
+      /* Training Suggestions */
+      .two-col-training {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 16px;
+        align-items: start;
       }
 
-      .chat-turn-hope {
-        color: #084b52;
+      .suggestion-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--teal);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
       }
 
-      @media (max-width: 900px) {
-        .kpi-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+      .suggestion-card.prio-high { border-left-color: #dc2626; }
+      .suggestion-card.prio-medium { border-left-color: var(--gold); }
+      .suggestion-card.prio-low { border-left-color: #10b981; }
+
+      .suggestion-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .suggestion-title {
+        font-weight: 700;
+        font-size: 0.94rem;
+        color: var(--ink);
+      }
+
+      .suggestion-body {
+        font-size: 0.84rem;
+        color: #334155;
+        line-height: 1.48;
+        margin-bottom: 8px;
+      }
+
+      .sample-quotes {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.78rem;
+        color: #475569;
+        margin-bottom: 10px;
+      }
+
+      .sample-quotes ul {
+        margin: 4px 0 0;
+        padding-left: 16px;
+      }
+
+      .trainer-sticky {
+        position: sticky;
+        top: 16px;
+      }
+
+      @media (max-width: 1024px) {
+        .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .two-col-training { grid-template-columns: 1fr; }
+        .drawer-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 768px) {
+        .kpi-grid,
+        .kpi-grid-4,
         .lead-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+        .stage-stepper {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .funnel-bar-row {
+          grid-template-columns: 140px 1fr 64px;
+        }
       }
 
-      @media (max-width: 560px) {
+      @media (max-width: 520px) {
         .kpi-grid,
+        .kpi-grid-4,
         .lead-grid {
           grid-template-columns: 1fr;
         }
@@ -722,10 +972,9 @@ export const prerender = true;
     <section id="login-view" class="login-shell">
       <div class="login-card">
         <div class="login-brand">The Fullman Firm</div>
-        <h1 class="login-title">Lead &amp; LawPay Dashboard</h1>
+        <h1 class="login-title">AI Intake Command Center</h1>
         <p class="login-sub">
-          View everyone who filled out The Fullman Firm intake form, follow up with anyone who hasn't completed LawPay, and track
-          paid sign-ups.
+          Track every lead and exact intake stage, send leads + court papers to the intake team, inspect chat metrics and transcripts, and publish bot trainings live.
         </p>
         <form id="login-form">
           <label class="field-label" for="admin-token-input">Admin Access Token</label>
@@ -738,7 +987,7 @@ export const prerender = true;
             required
           />
           <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;">
-            Unlock Dashboard →
+            Unlock Command Center →
           </button>
           <div id="login-error" class="login-err" hidden></div>
         </form>
@@ -748,62 +997,98 @@ export const prerender = true;
     <section id="app-view" hidden>
       <header class="topbar">
         <div class="topbar-left">
-          <h1>The Fullman Firm · Lead &amp; LawPay Follow-Up</h1>
-          <div class="topbar-sub" id="last-updated">Loading leads...</div>
+          <h1>The Fullman Firm · AI Intake Command Center</h1>
+          <div class="topbar-sub" id="last-updated">Loading dashboard...</div>
         </div>
         <div class="topbar-actions">
+          <a
+            class="topbar-btn"
+            href="https://docs.google.com/document/d/1S7Qf2rP7CAQFTNuZWlKy2u5ciPLNM8H7jW4TSmh1e-Q/edit"
+            target="_blank"
+            rel="noopener"
+          >Training Google Doc ↗</a>
           <button type="button" class="topbar-btn" id="btn-refresh">Refresh</button>
-          <button type="button" class="topbar-btn" id="btn-csv">Export CSV</button>
+          <button type="button" class="topbar-btn" id="btn-csv">Export Leads CSV</button>
           <button type="button" class="topbar-btn" id="btn-logout">Sign Out</button>
         </div>
       </header>
 
-      <main class="wrap">
-        <div class="kpi-grid">
-          <button type="button" class="kpi-card is-highlight" data-kpi-filter="unpaid_all">
-            <div class="kpi-label">Didn't Finish LawPay</div>
-            <div class="kpi-value" id="kpi-unpaid">0</div>
-            <div class="kpi-sub">Form submitted, not yet marked paid</div>
+      <nav class="section-nav-bar" aria-label="Dashboard sections">
+        <div class="section-nav-inner">
+          <button type="button" class="section-tab is-active" data-section="leads">
+            <span>Leads &amp; Stage Pipeline</span>
+            <span class="nav-count" id="nav-count-leads">0</span>
           </button>
-          <button type="button" class="kpi-card is-amber" data-kpi-filter="accepted_unpaid">
-            <div class="kpi-label">Opened LawPay · Unpaid</div>
-            <div class="kpi-value" id="kpi-accepted-unpaid">0</div>
-            <div class="kpi-sub">Agreed to terms, check LawPay receipt</div>
+          <button type="button" class="section-tab" data-section="chats">
+            <span>Chat Metrics &amp; Transcripts</span>
+            <span class="nav-count" id="nav-count-chats">0</span>
           </button>
-          <button type="button" class="kpi-card is-teal" data-kpi-filter="dropped">
-            <div class="kpi-label">Dropped Before Agreeing</div>
-            <div class="kpi-value" id="kpi-dropped">0</div>
-            <div class="kpi-sub">Partial info, quoted, or manual review</div>
-          </button>
-          <button type="button" class="kpi-card is-green" data-kpi-filter="paid">
-            <div class="kpi-label">Completed LawPay</div>
-            <div class="kpi-value" id="kpi-paid">0</div>
-            <div class="kpi-sub">Marked paid manually or via webhook</div>
+          <button type="button" class="section-tab" data-section="trainings">
+            <span>Suggested Trainings &amp; Bot Knowledge</span>
+            <span class="nav-count is-alert" id="nav-count-trainings">0</span>
           </button>
         </div>
+      </nav>
 
+      <main class="wrap">
         <div class="status-strip" id="status-strip"></div>
 
-        <div class="toolbar">
-          <div class="tabs" id="filter-tabs">
-            <button type="button" class="tab-btn is-active" data-filter="unpaid_all">Didn't Finish LawPay</button>
-            <button type="button" class="tab-btn" data-filter="accepted_unpaid">Opened LawPay (Unpaid)</button>
-            <button type="button" class="tab-btn" data-filter="dropped">Dropped Off (No Agree)</button>
-            <button type="button" class="tab-btn" data-filter="paid">Paid on LawPay</button>
-            <button type="button" class="tab-btn" data-filter="under_min">Under $7k</button>
-            <button type="button" class="tab-btn" data-filter="all">All Leads</button>
-            <button type="button" class="tab-btn" data-filter="hope_chats">AI Chat Analytics</button>
+        <!-- SECTION 1: LEADS & STAGE PIPELINE -->
+        <section id="section-leads">
+          <div class="kpi-grid">
+            <button type="button" class="kpi-card is-teal" data-kpi-filter="all">
+              <div class="kpi-label">All Leads Gathered</div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-sub">Every captured contact across all stages</div>
+            </button>
+            <button type="button" class="kpi-card is-highlight" data-kpi-filter="needs_intake">
+              <div class="kpi-label">Needs Intake / Review</div>
+              <div class="kpi-value" id="kpi-needs-intake">0</div>
+              <div class="kpi-sub">Partial, unrecognized plaintiff, or M2V</div>
+            </button>
+            <button type="button" class="kpi-card is-amber" data-kpi-filter="accepted_unpaid">
+              <div class="kpi-label">Agreed · Unpaid</div>
+              <div class="kpi-value" id="kpi-accepted-unpaid">0</div>
+              <div class="kpi-sub">Signed terms, check LawPay receipt</div>
+            </button>
+            <button type="button" class="kpi-card is-green" data-kpi-filter="paid">
+              <div class="kpi-label">Paid on LawPay</div>
+              <div class="kpi-value" id="kpi-paid">0</div>
+              <div class="kpi-sub">Completed payment (manual or webhook)</div>
+            </button>
+            <button type="button" class="kpi-card is-blue" data-kpi-filter="under_min">
+              <div class="kpi-label">Under $7k (Danny)</div>
+              <div class="kpi-value" id="kpi-under-7k">0</div>
+              <div class="kpi-sub">Routed to velasquez@fullmanfirm.com</div>
+            </button>
           </div>
-          <input
-            type="search"
-            id="search-input"
-            class="search-box"
-            placeholder="Search name, phone, email, creditor, quote #..."
-          />
-        </div>
 
-        <div id="leads-list" class="leads-list"></div>
-        <div id="chat-analytics-view" class="chat-analytics-panel" hidden></div>
+          <div class="toolbar">
+            <div class="tabs" id="filter-tabs">
+              <button type="button" class="tab-btn is-active" data-filter="all">All Leads</button>
+              <button type="button" class="tab-btn" data-filter="needs_intake">Needs Intake / Review</button>
+              <button type="button" class="tab-btn" data-filter="partial_chat">In Chat / Partial</button>
+              <button type="button" class="tab-btn" data-filter="qualified_unpaid">Qualified · Unpaid</button>
+              <button type="button" class="tab-btn" data-filter="accepted_unpaid">Agreed · Unpaid</button>
+              <button type="button" class="tab-btn" data-filter="paid">Paid on LawPay</button>
+              <button type="button" class="tab-btn" data-filter="under_min">Under $7k</button>
+            </div>
+            <input
+              type="search"
+              id="search-input"
+              class="search-box"
+              placeholder="Search name, phone, email, plaintiff, stage, ref #..."
+            />
+          </div>
+
+          <div id="leads-list" class="leads-list"></div>
+        </section>
+
+        <!-- SECTION 2: CHAT METRICS & TRANSCRIPTS -->
+        <section id="section-chats" class="panel-stack" hidden></section>
+
+        <!-- SECTION 3: SUGGESTED TRAININGS & LIVE BOT KNOWLEDGE -->
+        <section id="section-trainings" class="panel-stack" hidden></section>
       </main>
     </section>
 
@@ -818,22 +1103,58 @@ export const prerender = true;
         const tokenInput = document.getElementById('admin-token-input');
         const loginError = document.getElementById('login-error');
         const leadsListEl = document.getElementById('leads-list');
-        const chatAnalyticsEl = document.getElementById('chat-analytics-view');
+        const sectionLeadsEl = document.getElementById('section-leads');
+        const sectionChatsEl = document.getElementById('section-chats');
+        const sectionTrainingsEl = document.getElementById('section-trainings');
         const statusStripEl = document.getElementById('status-strip');
         const searchInput = document.getElementById('search-input');
         const lastUpdatedEl = document.getElementById('last-updated');
         const toastEl = document.getElementById('toast');
 
         let adminToken = '';
+        let activeSection = 'leads';
         let allLeads = [];
-        let activeFilter = 'unpaid_all';
+        let leadsMeta = {};
+        let activeFilter = 'all';
         let searchTerm = '';
         let openNotesId = null;
+        let openHandoffId = null;
+        let handoffResultByLead = {};
         let toastTimer = null;
+
         let chatData = null;
         let chatStageFilter = '';
         let openTranscriptId = null;
         let transcriptCache = {};
+
+        let insightsData = null;
+        let aiAuditResult = null;
+        let aiAuditBusy = false;
+        let kbDraftTitle = '';
+        let kbDraftBody = '';
+        let kbPublishBusy = false;
+
+        const CHAT_STAGE_LABELS = {
+          issue: 'Situation Selection',
+          california: 'California Check',
+          askName: 'Name Entry',
+          askPhone: 'Phone Number',
+          askEmail: 'Email Address',
+          amount: 'Debt Amount',
+          docUpload: 'Optional Doc Upload',
+          creditor: 'Plaintiff / Creditor',
+          papers: 'Service Date / Notice',
+          debtType: 'Personal vs. Business',
+          feeFraming: 'Flat Fee Presented',
+          contactInfo: 'Contact / Qualification',
+          readyForQuote: 'Qualified & Ready',
+          unknownPlaintiffReview: 'Unrecognized Plaintiff Stop',
+          attorneyReviewM2v: 'Motion to Vacate Review',
+          staffReviewCsdBoundary: '<$7k 30-Day Boundary Review',
+          declinedCsdLate: 'Referred to CollectionDefense.com',
+          declinedPreLitPersonal: 'Declined (Pre-Lit Personal)',
+          outsideCalifornia: 'Declined (Outside CA)',
+        };
 
         function showToast(msg) {
           if (!toastEl) return;
@@ -842,7 +1163,7 @@ export const prerender = true;
           clearTimeout(toastTimer);
           toastTimer = setTimeout(() => {
             toastEl.hidden = true;
-          }, 2600);
+          }, 3000);
         }
 
         function esc(s) {
@@ -870,61 +1191,145 @@ export const prerender = true;
           const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T') + 'Z';
           const d = new Date(normalized);
           if (isNaN(d.getTime())) return raw;
-          return d.toLocaleString('en-US', {
-            timeZone: 'America/Los_Angeles',
-            month: 'short',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-          }) + ' PT';
+          return (
+            d.toLocaleString('en-US', {
+              timeZone: 'America/Los_Angeles',
+              month: 'short',
+              day: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
+            }) + ' PT'
+          );
         }
 
-        function isUnpaidActionable(lead) {
-          if (lead.lawpay_paid_at) return false;
-          return lead.status !== 'under_minimum' && lead.status !== 'outside_california';
+        function isUnder7kLead(lead) {
+          const amt = Number(lead.debt_amount || 0);
+          return (amt > 0 && amt < 7000) || lead.status === 'under_minimum';
         }
 
-        function isDroppedBeforeAgree(lead) {
-          if (lead.lawpay_paid_at) return false;
-          return lead.status === 'partial' || lead.status === 'qualified' || lead.status === 'manual_review';
+        function isUnknownPlaintiffLead(lead) {
+          return (
+            lead.review_flag === 'unknown_plaintiff' ||
+            lead.disqualification_reason === 'unknown_plaintiff' ||
+            lead.chat_last_stage === 'unknownPlaintiffReview'
+          );
         }
 
-        function isOpenedLawpayUnpaid(lead) {
-          return !lead.lawpay_paid_at && lead.status === 'accepted';
+        function isM2vLead(lead) {
+          return lead.service_code === 'M2V_REVIEW' || lead.chat_last_stage === 'attorneyReviewM2v';
+        }
+
+        function getLeadStageInfo(lead) {
+          if (lead.lawpay_paid_at) {
+            return { stepIndex: 6, label: 'Paid on LawPay', flagged: false, isPaid: true };
+          }
+          if (lead.status === 'accepted' || lead.accepted_at) {
+            return { stepIndex: 5, label: 'Agreed · Pending LawPay Payment', flagged: false, isPaid: false };
+          }
+          if (isUnknownPlaintiffLead(lead)) {
+            return { stepIndex: 3, label: 'Stopped: Unrecognized Plaintiff (Needs Staff)', flagged: true, isPaid: false };
+          }
+          if (isM2vLead(lead)) {
+            return { stepIndex: 4, label: 'Attorney Review: Motion to Vacate', flagged: true, isPaid: false };
+          }
+          if (lead.status === 'qualified' && Number(lead.total_fee || lead.flat_fee || 0) > 0) {
+            return { stepIndex: 4, label: 'Qualified · Flat Fee Presented (Not Agreed Yet)', flagged: false, isPaid: false };
+          }
+          if (lead.status === 'manual_review') {
+            return { stepIndex: 4, label: 'Manual Staff Review Needed', flagged: true, isPaid: false };
+          }
+          if (lead.status === 'declined' || lead.status === 'outside_california') {
+            return { stepIndex: 4, label: `Declined / Referral (${lead.disqualification_reason || lead.status})`, flagged: false, isPaid: false };
+          }
+          // Partial lead — infer exact progress from captured fields & linked chat stage
+          const hasDocs = Array.isArray(lead.documents) && lead.documents.length > 0;
+          const hasCred = Boolean(lead.creditor && String(lead.creditor).trim().length >= 2);
+          const hasAmt = Number(lead.debt_amount || 0) > 0;
+          if (hasCred) {
+            const sub = lead.chat_last_stage ? CHAT_STAGE_LABELS[lead.chat_last_stage] || lead.chat_last_stage : 'Service Date / Debt Type';
+            return { stepIndex: 3, label: `In Intake · ${sub}`, flagged: false, isPaid: false };
+          }
+          if (hasDocs) {
+            return { stepIndex: 2, label: 'In Intake · Court Papers Uploaded', flagged: false, isPaid: false };
+          }
+          if (hasAmt) {
+            return { stepIndex: 1, label: 'In Intake · Debt Amount Captured', flagged: false, isPaid: false };
+          }
+          return { stepIndex: 0, label: 'Early Contact Captured (Name / Phone / Email)', flagged: false, isPaid: false };
         }
 
         function getBadge(lead) {
           if (lead.lawpay_paid_at) return { cls: 'badge-paid', label: 'Paid on LawPay' };
-          if (lead.status === 'accepted') return { cls: 'badge-accepted-unpaid', label: 'Opened LawPay · Unpaid' };
-          if (lead.status === 'qualified') return { cls: 'badge-qualified', label: "Quoted · Didn't Agree" };
-          if (lead.status === 'partial') return { cls: 'badge-partial', label: 'Partial Drop-Off' };
+          if (isUnknownPlaintiffLead(lead)) return { cls: 'badge-review', label: '⚠ Unrecognized Plaintiff' };
+          if (isM2vLead(lead)) return { cls: 'badge-review', label: 'Attorney Review (M2V)' };
+          if (lead.status === 'accepted') return { cls: 'badge-accepted-unpaid', label: 'Agreed · Unpaid' };
+          if (lead.status === 'qualified') return { cls: 'badge-qualified', label: 'Qualified · Unpaid' };
           if (lead.status === 'manual_review') return { cls: 'badge-review', label: 'Manual Review' };
-          if (lead.status === 'under_minimum') return { cls: 'badge-under', label: 'Under $7k Referral' };
-          return { cls: 'badge-under', label: lead.status || 'Lead' };
+          if (lead.status === 'under_minimum') return { cls: 'badge-under', label: 'Under $7k Track' };
+          if (lead.status === 'partial') return { cls: 'badge-partial', label: 'Partial / In Chat' };
+          return { cls: 'badge-partial', label: lead.status || 'Lead' };
+        }
+
+        function needsIntakeAttention(lead) {
+          if (lead.lawpay_paid_at) return false;
+          if (lead.status === 'outside_california' || lead.status === 'declined') return false;
+          return (
+            isUnknownPlaintiffLead(lead) ||
+            isM2vLead(lead) ||
+            lead.status === 'partial' ||
+            lead.status === 'manual_review' ||
+            lead.status === 'qualified'
+          );
+        }
+
+        function switchSection(sectionName) {
+          activeSection = sectionName;
+          document.querySelectorAll('.section-tab').forEach((t) => {
+            t.classList.toggle('is-active', t.getAttribute('data-section') === sectionName);
+          });
+          if (sectionLeadsEl) sectionLeadsEl.hidden = sectionName !== 'leads';
+          if (sectionChatsEl) sectionChatsEl.hidden = sectionName !== 'chats';
+          if (sectionTrainingsEl) sectionTrainingsEl.hidden = sectionName !== 'trainings';
+
+          if (sectionName === 'chats' && !chatData) {
+            loadChatAnalytics(chatStageFilter);
+          }
+          if (sectionName === 'trainings' && !insightsData) {
+            loadTrainingInsights();
+          }
         }
 
         function updateKpis() {
-          const unpaidAll = allLeads.filter(isUnpaidActionable).length;
-          const acceptedUnpaid = allLeads.filter(isOpenedLawpayUnpaid).length;
-          const dropped = allLeads.filter(isDroppedBeforeAgree).length;
+          const total = allLeads.length;
+          const needsIntake = allLeads.filter(needsIntakeAttention).length;
+          const acceptedUnpaid = allLeads.filter((l) => !l.lawpay_paid_at && l.status === 'accepted').length;
           const paid = allLeads.filter((l) => Boolean(l.lawpay_paid_at)).length;
+          const under7k = allLeads.filter(isUnder7kLead).length;
 
-          document.getElementById('kpi-unpaid').textContent = String(unpaidAll);
-          document.getElementById('kpi-accepted-unpaid').textContent = String(acceptedUnpaid);
-          document.getElementById('kpi-dropped').textContent = String(dropped);
-          document.getElementById('kpi-paid').textContent = String(paid);
+          const setTxt = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = String(val);
+          };
+          setTxt('kpi-total', total);
+          setTxt('kpi-needs-intake', needsIntake);
+          setTxt('kpi-accepted-unpaid', acceptedUnpaid);
+          setTxt('kpi-paid', paid);
+          setTxt('kpi-under-7k', under7k);
+          setTxt('nav-count-leads', total);
         }
 
         function getFilteredLeads() {
           const q = searchTerm.trim().toLowerCase();
           return allLeads.filter((lead) => {
-            if (activeFilter === 'unpaid_all' && !isUnpaidActionable(lead)) return false;
-            if (activeFilter === 'accepted_unpaid' && !isOpenedLawpayUnpaid(lead)) return false;
-            if (activeFilter === 'dropped' && !isDroppedBeforeAgree(lead)) return false;
+            if (activeFilter === 'needs_intake' && !needsIntakeAttention(lead)) return false;
+            if (activeFilter === 'partial_chat' && lead.status !== 'partial') return false;
+            if (activeFilter === 'qualified_unpaid' && (lead.lawpay_paid_at || lead.status !== 'qualified')) return false;
+            if (activeFilter === 'accepted_unpaid' && (lead.lawpay_paid_at || lead.status !== 'accepted')) return false;
             if (activeFilter === 'paid' && !lead.lawpay_paid_at) return false;
-            if (activeFilter === 'under_min' && lead.status !== 'under_minimum') return false;
+            if (activeFilter === 'under_min' && !isUnder7kLead(lead)) return false;
 
             if (!q) return true;
+            const stage = getLeadStageInfo(lead).label;
             const hay = [
               lead.first_name,
               lead.last_name,
@@ -934,6 +1339,9 @@ export const prerender = true;
               lead.quote_number,
               lead.admin_notes,
               lead.debt_collector_action,
+              lead.service_code,
+              lead.status,
+              stage,
             ]
               .join(' ')
               .toLowerCase();
@@ -941,30 +1349,64 @@ export const prerender = true;
           });
         }
 
+        function renderStageStepper(lead, stageInfo) {
+          const steps = ['1. Contact', '2. Amount', '3. Papers', '4. Plaintiff', '5. Qualified', '6. Agreed', '7. Paid'];
+          const hasDocs = Array.isArray(lead.documents) && lead.documents.length > 0;
+          return `
+            <div class="stage-stepper" aria-label="Lead intake stage progress">
+              ${steps
+                .map((lbl, idx) => {
+                  let cls = '';
+                  if (stageInfo.isPaid) {
+                    cls = idx === 6 ? 'is-paid-step' : 'is-done';
+                  } else if (idx < stageInfo.stepIndex) {
+                    cls = 'is-done';
+                  } else if (idx === stageInfo.stepIndex) {
+                    cls = stageInfo.flagged ? 'is-flagged' : 'is-current';
+                  }
+                  const suffix = idx === 2 && hasDocs ? ' 📎' : '';
+                  return `<div class="stage-step ${cls}"><div class="stage-bar"></div><span>${esc(lbl)}${suffix}</span></div>`;
+                })
+                .join('')}
+            </div>
+          `;
+        }
+
         function renderLeads() {
           updateKpis();
           const list = getFilteredLeads();
           if (!list.length) {
-            leadsListEl.innerHTML = `<div class="empty-state">No leads match this filter right now.</div>`;
+            leadsListEl.innerHTML = '<div class="empty-state">No leads match this stage or search filter right now.</div>';
             return;
           }
 
           leadsListEl.innerHTML = list
             .map((lead) => {
               const badge = getBadge(lead);
+              const stageInfo = getLeadStageInfo(lead);
+              const under7k = isUnder7kLead(lead);
+              const routeEmail = under7k ? 'velasquez@fullmanfirm.com' : 'info@fullmanfirm.com';
+              const routeBadgeCls = under7k ? 'badge-route-danny' : 'badge-route-info';
+              const routeBadgeText = under7k ? 'Route: Danny (<$7k)' : 'Route: Intake ($7k+)';
+
               const cardCls = lead.lawpay_paid_at
                 ? 'is-paid'
-                : lead.status === 'accepted'
-                  ? 'is-unpaid-accepted'
-                  : isDroppedBeforeAgree(lead)
-                    ? 'is-dropoff'
-                    : '';
+                : stageInfo.flagged
+                  ? 'is-alert'
+                  : lead.status === 'accepted'
+                    ? 'is-unpaid-accepted'
+                    : lead.status === 'partial'
+                      ? 'is-dropoff'
+                      : '';
               const fullName = `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || 'Unnamed Lead';
               const summaryUrl = lead.access_token
                 ? `${window.location.origin}/api/signup/summary/${lead.quote_number}?token=${encodeURIComponent(lead.access_token)}`
                 : '';
               const feeVal = lead.total_fee || lead.flat_fee;
               const isNotesOpen = openNotesId === lead.id;
+              const isHandoffOpen = openHandoffId === lead.id;
+              const handoffRes = handoffResultByLead[lead.id] || null;
+              const docs = Array.isArray(lead.documents) ? lead.documents : [];
 
               return `
                 <article class="lead-card ${cardCls}" data-lead-id="${esc(lead.id)}">
@@ -973,6 +1415,12 @@ export const prerender = true;
                       <div class="lead-name-row">
                         <span class="lead-name">${esc(fullName)}</span>
                         <span class="badge ${badge.cls}">${esc(badge.label)}</span>
+                        <span class="badge ${routeBadgeCls}">${esc(routeBadgeText)}</span>
+                        ${
+                          lead.firm_notified_at
+                            ? `<span class="badge badge-sent">✓ Sent to Intake ${esc(fmtDate(lead.firm_notified_at))}</span>`
+                            : ''
+                        }
                         ${
                           lead.contacted_at
                             ? `<span class="badge badge-contacted">Contacted ${esc(fmtDate(lead.contacted_at))}</span>`
@@ -980,13 +1428,15 @@ export const prerender = true;
                         }
                       </div>
                       <div class="lead-meta">
-                        Quote #${esc(lead.quote_number || '—')} · Submitted ${esc(fmtDate(lead.created_at))}
-                        ${lead.accepted_at ? ` · Agreed ${esc(fmtDate(lead.accepted_at))}` : ''}
-                        ${lead.lawpay_paid_at ? ` · Paid ${esc(fmtDate(lead.lawpay_paid_at))}` : ''}
+                        Ref #${esc(lead.quote_number || '—')} · <strong>Stage:</strong> ${esc(stageInfo.label)}
+                        · Captured ${esc(fmtDate(lead.created_at))}
+                        ${lead.chat_turns_count ? ` · ${esc(lead.chat_turns_count)} chat turns` : ''}
                         ${lead.source_page ? ` · From ${esc(lead.source_page)}` : ''}
                       </div>
                     </div>
                   </div>
+
+                  ${renderStageStepper(lead, stageInfo)}
 
                   <div class="lead-grid">
                     <div>
@@ -1002,41 +1452,39 @@ export const prerender = true;
                       </div>
                     </div>
                     <div>
-                      <div class="kv-label">Creditor</div>
+                      <div class="kv-label">Plaintiff / Creditor</div>
                       <div class="kv-val">${esc(lead.creditor || '—')}</div>
                     </div>
                     <div>
                       <div class="kv-label">Debt / Flat Fee</div>
                       <div class="kv-val">
                         ${esc(fmtMoney(lead.debt_amount))} · <strong>${esc(fmtMoney(feeVal))}</strong>
-                        ${lead.savings_bonus_pct ? ` (+${esc(lead.savings_bonus_pct)}%)` : ''}
+                        ${lead.savings_bonus_pct ? ` (+${esc(lead.savings_bonus_pct)}% Bonus)` : ''}
                       </div>
                     </div>
                     <div>
-                      <div class="kv-label">Issue</div>
+                      <div class="kv-label">Initial Selection</div>
                       <div class="kv-val">${esc(lead.debt_collector_action || '—')}</div>
                     </div>
                     <div>
-                      <div class="kv-label">Debt Type</div>
-                      <div class="kv-val">${esc(lead.debt_type || '—')}</div>
+                      <div class="kv-label">Track / Type</div>
+                      <div class="kv-val">${esc(lead.service_code || 'Pending')} · ${esc(lead.debt_type || '—')}</div>
                     </div>
                     <div>
-                      <div class="kv-label">Details</div>
+                      <div class="kv-label">Dates / Notes</div>
                       <div class="kv-val">${esc(lead.additional_info || '—')}</div>
                     </div>
                     <div>
-                      <div class="kv-label">Follow-Up / Sync</div>
-                      <div class="kv-val">
-                        ${lead.followup_24h_sent_at ? '24h sent' : 'No 24h yet'} · MyCase: ${esc(lead.mycase_sync_status || 'none')}
-                      </div>
+                      <div class="kv-label">Residency / CRM</div>
+                      <div class="kv-val">${esc(lead.lawsuit_state || 'California')} · MyCase: ${esc(lead.mycase_sync_status || 'none')}</div>
                     </div>
                   </div>
 
                   ${
-                    Array.isArray(lead.documents) && lead.documents.length > 0
+                    docs.length > 0
                       ? `<div class="lead-note-preview" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
                           <strong>Uploaded Court Paper(s):</strong>
-                          ${lead.documents
+                          ${docs
                             .map((doc) => {
                               const kb = Math.max(1, Math.round(Number(doc.size_bytes || 0) / 1024));
                               const docUrl = `/api/admin/documents/${encodeURIComponent(doc.id)}?admin_token=${encodeURIComponent(adminToken)}`;
@@ -1049,29 +1497,37 @@ export const prerender = true;
 
                   ${
                     lead.admin_notes && !isNotesOpen
-                      ? `<div class="lead-note-preview"><strong>Staff Note:</strong> ${esc(lead.admin_notes)}</div>`
+                      ? `<div class="lead-note-preview"><strong>Staff Notes &amp; Handoff Log:</strong>\n${esc(lead.admin_notes)}</div>`
                       : ''
                   }
 
                   <div class="lead-actions">
+                    <button type="button" class="btn btn-intake" data-action="toggle-handoff">
+                      ✉ ${lead.firm_notified_at ? 'Resend to Intake Team' : 'Send to Intake Team'}
+                    </button>
                     <button
                       type="button"
                       class="btn btn-paid ${lead.lawpay_paid_at ? 'is-active' : ''}"
                       data-action="toggle-paid"
                     >
-                      ${lead.lawpay_paid_at ? '✓ Paid on LawPay (Undo)' : 'Mark Paid on LawPay'}
+                      ${lead.lawpay_paid_at ? '✓ Paid on LawPay' : 'Mark Paid'}
                     </button>
                     <button type="button" class="btn btn-outline" data-action="toggle-contacted">
-                      ${lead.contacted_at ? '✓ Contacted (Undo)' : 'Mark Contacted'}
+                      ${lead.contacted_at ? '✓ Contacted' : 'Mark Contacted'}
                     </button>
                     ${
+                      lead.chat_session_id
+                        ? `<button type="button" class="btn btn-outline" data-action="open-chat" data-session-id="${esc(lead.chat_session_id)}">View Chat Transcript</button>`
+                        : ''
+                    }
+                    ${
                       summaryUrl
-                        ? `<button type="button" class="btn btn-outline" data-action="copy-quote" data-url="${esc(summaryUrl)}">Copy Quote Link</button>`
+                        ? `<button type="button" class="btn btn-outline" data-action="copy-quote" data-url="${esc(summaryUrl)}">Copy Agreement Link</button>`
                         : ''
                     }
                     ${
                       lead.lawpay_url
-                        ? `<a class="btn btn-outline" href="${esc(lead.lawpay_url)}" target="_blank" rel="noopener">Open LawPay Link ↗</a>`
+                        ? `<a class="btn btn-outline" href="${esc(lead.lawpay_url)}" target="_blank" rel="noopener">LawPay ↗</a>`
                         : ''
                     }
                     <button type="button" class="btn btn-outline" data-action="toggle-notes">
@@ -1079,6 +1535,61 @@ export const prerender = true;
                     </button>
                     <button type="button" class="btn btn-danger" data-action="delete-lead">Delete</button>
                   </div>
+
+                  ${
+                    isHandoffOpen
+                      ? `
+                        <div class="inline-drawer">
+                          <div class="inline-drawer-title">Send Lead Details, Stage &amp; Attached Court Papers to Intake Team</div>
+                          <div class="drawer-grid">
+                            <div>
+                              <label class="field-label">Recipient</label>
+                              <select class="select-input" data-handoff-target>
+                                <option value="auto">Auto-Route (${esc(routeEmail)})</option>
+                                <option value="intake">Intake Team (info@fullmanfirm.com)</option>
+                                <option value="danny">Danny — Under $7k (velasquez@fullmanfirm.com)</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label class="field-label">Optional Handoff Note for Staff</label>
+                              <input class="text-input" type="text" data-handoff-note placeholder="e.g. Urgent 30-day deadline, call ASAP..." />
+                            </div>
+                          </div>
+                          <div class="notes-editor-row">
+                            <button type="button" class="btn btn-teal" data-action="submit-handoff">
+                              ✉ Send to Intake Team${docs.length ? ` (+${docs.length} doc${docs.length === 1 ? '' : 's'})` : ''}
+                            </button>
+                            <button type="button" class="btn btn-outline" data-action="cancel-handoff">Close</button>
+                            <span class="lead-meta" style="margin:0;">
+                              ${
+                                leadsMeta.emailConfigured
+                                  ? 'Resend active — sends directly to inbox with attachments.'
+                                  : 'Resend not turned on yet — will generate a ready-to-send email & copyable handoff summary.'
+                              }
+                            </span>
+                          </div>
+                          ${
+                            handoffRes && !handoffRes.sent
+                              ? `
+                                <div class="handoff-fallback-box">
+                                  <strong>Ready to send to ${esc(handoffRes.to)}:</strong>
+                                  Auto-email via Resend is turned off until <strong>fullmanfirm.ai</strong> goes live. Use one click below to send right now from your email app or copy the full summary:
+                                  <pre>${esc(handoffRes.text)}</pre>
+                                  <div class="notes-editor-row">
+                                    <a
+                                      class="btn btn-primary"
+                                      href="mailto:${encodeURIComponent(handoffRes.to)}?subject=${encodeURIComponent(handoffRes.subject)}&body=${encodeURIComponent(handoffRes.text)}"
+                                    >Open in Email App ↗</a>
+                                    <button type="button" class="btn btn-outline" data-action="copy-handoff-text">Copy Handoff Summary</button>
+                                  </div>
+                                </div>
+                              `
+                              : ''
+                          }
+                        </div>
+                      `
+                      : ''
+                  }
 
                   ${
                     isNotesOpen
@@ -1115,10 +1626,59 @@ export const prerender = true;
           const data = await res.json();
           if (data.lead) {
             allLeads = allLeads.map((l) =>
-              l.id === leadId ? { ...data.lead, documents: l.documents || [] } : l
+              l.id === leadId
+                ? {
+                    ...l,
+                    ...data.lead,
+                    documents: l.documents || [],
+                    chat_session_id: l.chat_session_id || null,
+                    chat_last_stage: l.chat_last_stage || null,
+                    chat_furthest_stage: l.chat_furthest_stage || null,
+                    chat_turns_count: l.chat_turns_count || 0,
+                  }
+                : l
             );
             renderLeads();
           }
+        }
+
+        async function sendLeadToIntake(leadId, target, staffNote, stageLabel) {
+          const res = await fetch(`/api/admin/leads/${encodeURIComponent(leadId)}/send-intake`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${adminToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ target, staffNote, stageLabel }),
+          });
+          if (!res.ok) {
+            showToast('Failed to send lead to intake team.');
+            return;
+          }
+          const data = await res.json();
+          handoffResultByLead[leadId] = data;
+          if (data.lead) {
+            allLeads = allLeads.map((l) =>
+              l.id === leadId
+                ? {
+                    ...l,
+                    ...data.lead,
+                    documents: l.documents || [],
+                    chat_session_id: l.chat_session_id || null,
+                    chat_last_stage: l.chat_last_stage || null,
+                    chat_furthest_stage: l.chat_furthest_stage || null,
+                    chat_turns_count: l.chat_turns_count || 0,
+                  }
+                : l
+            );
+          }
+          if (data.sent) {
+            openHandoffId = null;
+            showToast(`Sent to ${data.to}${data.attachmentCount ? ` with ${data.attachmentCount} attachment(s)` : ''}.`);
+          } else {
+            showToast(`Prepared handoff email for ${data.to} (open or copy below).`);
+          }
+          renderLeads();
         }
 
         async function deleteLead(leadId) {
@@ -1145,104 +1705,40 @@ export const prerender = true;
 
         function renderStatusStrip(meta) {
           const items = [
-            { label: 'LawPay Auto-Webhook', on: Boolean(meta.lawpayWebhookConfigured) },
-            { label: 'Email Alerts', on: Boolean(meta.emailConfigured) },
-            { label: 'SMS Alerts', on: Boolean(meta.smsConfigured) },
+            { label: 'Gemini AI & OCR', on: Boolean(insightsData?.metrics?.geminiConfigured ?? true) },
+            { label: 'Auto-Emails (Resend)', on: Boolean(meta.emailConfigured) },
+            { label: 'LawPay Webhook', on: Boolean(meta.lawpayWebhookConfigured) },
+            { label: 'SMS (Sinch)', on: Boolean(meta.smsConfigured) },
             { label: 'MyCase Sync', on: Boolean(meta.mycaseConfigured) },
           ];
           statusStripEl.innerHTML = items
             .map(
               (it) =>
-                `<span class="pill-ind"><span class="dot ${it.on ? 'is-on' : ''}"></span>${esc(it.label)}: ${it.on ? 'Active' : 'Not set'}</span>`
+                `<span class="pill-ind"><span class="dot ${it.on ? 'is-on' : ''}"></span>${esc(it.label)}: ${it.on ? 'Active' : 'Not set yet'}</span>`
             )
             .join('');
         }
 
-        async function loadDashboard(tokenToUse) {
-          const data = await fetchLeads(tokenToUse);
-          if (!data || !Array.isArray(data.leads)) return false;
-          adminToken = tokenToUse;
-          try {
-            sessionStorage.setItem(TOKEN_KEY, tokenToUse);
-          } catch {}
-          allLeads = data.leads;
-          renderStatusStrip(data);
-          loginView.hidden = true;
-          appView.hidden = false;
-          lastUpdatedEl.textContent = `${allLeads.length} total leads · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
-          renderLeads();
-          return true;
-        }
-
-        function setFilter(nextFilter) {
-          activeFilter = nextFilter;
-          document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
-            btn.classList.toggle('is-active', btn.getAttribute('data-filter') === nextFilter);
-          });
-          renderLeads();
-        }
-
-        function exportCsv() {
-          const list = getFilteredLeads();
-          const cols = [
-            'quote_number',
-            'status',
-            'lawpay_paid_at',
-            'contacted_at',
-            'first_name',
-            'last_name',
-            'phone',
-            'email',
-            'creditor',
-            'debt_amount',
-            'total_fee',
-            'debt_type',
-            'debt_collector_action',
-            'accepted_at',
-            'admin_notes',
-            'created_at',
-          ];
-          const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-          const lines = [cols.join(',')].concat(list.map((row) => cols.map((c) => csvCell(row[c])).join(',')));
-          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `fullman-leads-${activeFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
-          a.click();
-          URL.revokeObjectURL(url);
-        }
-
-        // Event wiring
-        loginForm?.addEventListener('submit', async (ev) => {
-          ev.preventDefault();
-          loginError.hidden = true;
-          const val = String(tokenInput.value || '').trim();
-          if (!val) return;
-          const ok = await loadDashboard(val);
-          if (!ok) {
-            loginError.textContent = 'Invalid admin token. Please try again.';
-            loginError.hidden = false;
-          }
-        });
-
+        // --- SECTION 2: CHAT METRICS & TRANSCRIPTS ---
         async function loadChatAnalytics(stageFilter = '') {
-          if (!adminToken || !chatAnalyticsEl) return;
+          if (!adminToken || !sectionChatsEl) return;
           chatStageFilter = stageFilter;
-          chatAnalyticsEl.innerHTML = '<div class="empty-state">Loading AI chat analytics &amp; transcripts...</div>';
+          sectionChatsEl.innerHTML = '<div class="empty-state">Loading chat metrics &amp; transcripts...</div>';
           try {
             const qs = stageFilter ? `?stage=${encodeURIComponent(stageFilter)}` : '';
             const res = await fetch(`/api/admin/chats${qs}`, {
               headers: { Authorization: `Bearer ${adminToken}` },
             });
             if (!res.ok) {
-              chatAnalyticsEl.innerHTML = '<div class="empty-state">Could not load chat analytics.</div>';
+              sectionChatsEl.innerHTML = '<div class="empty-state">Could not load chat analytics.</div>';
               return;
             }
             chatData = await res.json();
+            const navChats = document.getElementById('nav-count-chats');
+            if (navChats) navChats.textContent = String(chatData?.summary?.totalSessions ?? 0);
             renderChatAnalytics();
           } catch {
-            chatAnalyticsEl.innerHTML = '<div class="empty-state">Network error loading chat analytics.</div>';
+            sectionChatsEl.innerHTML = '<div class="empty-state">Network error loading chat analytics.</div>';
           }
         }
 
@@ -1267,39 +1763,87 @@ export const prerender = true;
         }
 
         function renderChatAnalytics() {
-          if (!chatAnalyticsEl || !chatData) return;
+          if (!sectionChatsEl || !chatData) return;
           const s = chatData.summary || {};
-          const convRate = s.totalSessions ? Math.round((s.reachedContact / s.totalSessions) * 100) : 0;
-          const fallbackRate = s.totalTurns ? Math.round((s.fallbackTurns / s.totalTurns) * 100) : 0;
+          const totalSess = Number(s.totalSessions || 0);
+          const totalTurns = Number(s.totalTurns || 0);
+          const avgTurns = totalSess ? (totalTurns / totalSess).toFixed(1) : '0';
+          const contactRate = totalSess ? Math.round((Number(s.reachedContact || 0) / totalSess) * 100) : 0;
+          const quoteRate = totalSess ? Math.round((Number(s.reachedQuote || 0) / totalSess) * 100) : 0;
+          const docRate = totalSess ? Math.round((Number(s.docUploadSessions || 0) / totalSess) * 100) : 0;
+          const fallbackRate = totalTurns ? Math.round((Number(s.fallbackTurns || 0) / totalTurns) * 100) : 0;
           const dropOffs = Array.isArray(chatData.dropOffByStage) ? chatData.dropOffByStage : [];
           const models = Array.isArray(chatData.modelBreakdown) ? chatData.modelBreakdown : [];
           const sessions = Array.isArray(chatData.sessions) ? chatData.sessions : [];
+          const maxStageCount = Math.max(1, ...dropOffs.map((d) => Number(d.count || 0)));
 
-          const funnelHtml = `
-            <div class="chat-funnel-card">
-              <div class="chat-funnel-header">
-                <h3 class="chat-funnel-title">The Fullman Firm AI Chat Funnel &amp; Model Health</h3>
+          const headerHtml = `
+            <div class="kpi-grid kpi-grid-4">
+              <div class="kpi-card is-static is-teal">
+                <div class="kpi-label">Total Chat Sessions</div>
+                <div class="kpi-value">${esc(totalSess)}</div>
+                <div class="kpi-sub">${esc(totalTurns)} total turns · Avg ${esc(avgTurns)}/chat</div>
+              </div>
+              <div class="kpi-card is-static is-green">
+                <div class="kpi-label">Reached Contact / Quote</div>
+                <div class="kpi-value">${esc(contactRate)}%</div>
+                <div class="kpi-sub">${esc(s.reachedContact || 0)} contacts · ${esc(s.reachedQuote || 0)} qualified (${esc(quoteRate)}%)</div>
+              </div>
+              <div class="kpi-card is-static is-blue">
+                <div class="kpi-label">Court Paper Uploads</div>
+                <div class="kpi-value">${esc(s.docUploadSessions || 0)}</div>
+                <div class="kpi-sub">${esc(docRate)}% of chat sessions uploaded a photo/PDF</div>
+              </div>
+              <div class="kpi-card is-static is-amber">
+                <div class="kpi-label">AI Fallback Rate</div>
+                <div class="kpi-value">${esc(fallbackRate)}%</div>
+                <div class="kpi-sub">${esc(s.fallbackTurns || 0)}/${esc(totalTurns)} turns · ${s.geminiConfigured ? 'Gemini Active' : 'Workers AI Only'}</div>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="surface-header">
+                <h3 class="surface-title">Where Visitors End or Drop Off (Click Any Stage to Filter Transcripts)</h3>
                 <span class="badge ${s.geminiConfigured ? 'badge-paid' : 'badge-amber'}">
-                  ${s.geminiConfigured ? 'Gemini 4 API Active' : 'Workers AI Only (Add GEMINI_API_KEY secret for Gemini 4)'}
+                  ${s.geminiConfigured ? 'Gemini API Active' : 'Add GEMINI_API_KEY for Gemini'}
                 </span>
               </div>
-              <div class="lead-grid" style="margin-bottom:14px;">
-                <div><div class="kv-label">Chat Sessions</div><div class="kv-val">${esc(s.totalSessions || 0)}</div></div>
-                <div><div class="kv-label">Reached Contact / Quote</div><div class="kv-val">${esc(s.reachedContact || 0)} (${convRate}%)</div></div>
-                <div><div class="kv-label">Doc Photo Uploads</div><div class="kv-val">${esc(s.docUploadSessions || 0)}</div></div>
-                <div><div class="kv-label">Fallback Rate</div><div class="kv-val">${fallbackRate}% (${esc(s.fallbackTurns || 0)}/${esc(s.totalTurns || 0)} turns)</div></div>
-              </div>
-              <div class="kv-label" style="margin-bottom:6px;">Filter Sessions by Drop-Off / Ending Stage</div>
-              <div class="chat-pill-row" style="margin-bottom:12px;">
-                <button type="button" class="chat-stage-pill ${!chatStageFilter ? 'is-active' : ''}" data-chat-stage="">All (${esc(s.totalSessions || 0)})</button>
+              ${
+                dropOffs.length
+                  ? `<div class="funnel-bars">
+                      ${dropOffs
+                        .map((d) => {
+                          const cnt = Number(d.count || 0);
+                          const widthPct = Math.max(4, Math.round((cnt / maxStageCount) * 100));
+                          const sharePct = totalSess ? Math.round((cnt / totalSess) * 100) : 0;
+                          const lbl = CHAT_STAGE_LABELS[d.stage] || d.stage;
+                          const isWarn = d.stage === 'unknownPlaintiffReview' || d.stage === 'outsideCalifornia' || d.stage === 'askPhone';
+                          return `
+                            <div class="funnel-bar-row ${chatStageFilter === d.stage ? 'is-active' : ''}" data-chat-stage="${esc(d.stage)}">
+                              <div class="funnel-bar-label">${esc(lbl)}</div>
+                              <div class="funnel-bar-track">
+                                <div class="funnel-bar-fill ${isWarn ? 'is-warn' : ''}" style="width:${widthPct}%"></div>
+                              </div>
+                              <div class="funnel-bar-count">${cnt} (${sharePct}%)</div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>`
+                  : '<p class="lead-meta">No chat sessions recorded yet.</p>'
+              }
+              <div class="chat-pill-row" style="margin-bottom:10px;">
+                <button type="button" class="chat-stage-pill ${!chatStageFilter ? 'is-active' : ''}" data-chat-stage="">
+                  All Sessions (${esc(totalSess)})
+                </button>
                 ${dropOffs
                   .map(
                     (d) =>
-                      `<button type="button" class="chat-stage-pill ${chatStageFilter === d.stage ? 'is-active' : ''}" data-chat-stage="${esc(d.stage)}">${esc(d.stage)} (${esc(d.count)})</button>`
+                      `<button type="button" class="chat-stage-pill ${chatStageFilter === d.stage ? 'is-active' : ''}" data-chat-stage="${esc(d.stage)}">${esc(CHAT_STAGE_LABELS[d.stage] || d.stage)} (${esc(d.count)})</button>`
                   )
                   .join('')}
               </div>
-              <div class="kv-label" style="margin-bottom:4px;">Model Usage</div>
+              <div class="kv-label" style="margin-bottom:3px;">AI Engine Usage Breakdown</div>
               <div class="lead-meta">${
                 models.length
                   ? models.map((m) => `${esc(m.model)}: ${esc(m.turns)} turns`).join(' · ')
@@ -1308,87 +1852,85 @@ export const prerender = true;
             </div>
           `;
 
-          if (!sessions.length) {
-            chatAnalyticsEl.innerHTML =
-              funnelHtml +
-              '<div class="empty-state">No AI chat sessions recorded yet for this filter. Start a conversation on the homepage to see live transcripts and drop-off analytics here.</div>';
-          } else {
-            const listHtml = sessions
-              .map((sess) => {
-                const sid = String(sess.session_id || '');
-                const isOpen = openTranscriptId === sid;
-                const tr = transcriptCache[sid];
-                const turnsHtml = isOpen
-                  ? `<div class="chat-transcript-box">
-                      ${
-                        tr && Array.isArray(tr.turns) && tr.turns.length
-                          ? tr.turns
-                              .map(
-                                (t) => `
-                                <div class="chat-turn-row">
-                                  <div class="chat-turn-meta">
-                                    <span>Turn #${esc(t.turn_index)}</span>
-                                    <span>${esc(t.stage_before)} → ${esc(t.stage_after)}</span>
-                                    <span>Model: ${esc(t.model_used || 'unknown')}</span>
-                                    ${t.extracted_keys ? `<span>Extracted: ${esc(t.extracted_keys)}</span>` : ''}
-                                    ${t.had_document ? '<span>📎 Document Upload</span>' : ''}
-                                  </div>
-                                  <div class="chat-turn-user"><strong>Visitor:</strong> ${esc(t.user_message)}</div>
-                                  <div class="chat-turn-hope"><strong>The Fullman Firm:</strong> ${esc(t.assistant_reply)}</div>
-                                </div>`
-                              )
-                              .join('')
-                          : '<div class="lead-meta">Loading transcript...</div>'
-                      }
-                    </div>`
-                  : '';
+          const listHtml = !sessions.length
+            ? '<div class="empty-state">No chat sessions match this filter yet. Run a conversation on the site to inspect transcripts here.</div>'
+            : sessions
+                .map((sess) => {
+                  const sid = String(sess.session_id || '');
+                  const isOpen = openTranscriptId === sid;
+                  const tr = transcriptCache[sid];
+                  const stageLbl = CHAT_STAGE_LABELS[sess.last_stage] || sess.last_stage || 'issue';
+                  const turnsHtml = isOpen
+                    ? `<div class="chat-transcript-box">
+                        ${
+                          tr && Array.isArray(tr.turns) && tr.turns.length
+                            ? tr.turns
+                                .map(
+                                  (t) => `
+                                  <div class="chat-turn-row">
+                                    <div class="chat-turn-meta">
+                                      <span>Turn #${esc(t.turn_index)}</span>
+                                      <span>${esc(CHAT_STAGE_LABELS[t.stage_before] || t.stage_before)} → ${esc(CHAT_STAGE_LABELS[t.stage_after] || t.stage_after)}</span>
+                                      <span>Engine: ${esc(t.model_used || 'unknown')}</span>
+                                      ${t.extracted_keys ? `<span>Captured: ${esc(t.extracted_keys)}</span>` : ''}
+                                      ${t.had_document ? '<span>📎 Document Upload</span>' : ''}
+                                    </div>
+                                    <div class="chat-turn-user"><strong>Visitor:</strong> ${esc(t.user_message)}</div>
+                                    <div class="chat-turn-bot"><strong>The Fullman Firm:</strong> ${esc(t.assistant_reply)}</div>
+                                  </div>`
+                                )
+                                .join('')
+                            : '<div class="lead-meta">Loading transcript...</div>'
+                        }
+                      </div>`
+                    : '';
 
-                return `
-                  <article class="lead-card">
-                    <div class="lead-head">
-                      <div>
-                        <div class="lead-name">${esc(sess.debt_collector_action || 'Started Chat')} ${
-                          sess.debt_amount ? `· $${Number(sess.debt_amount).toLocaleString('en-US')}` : ''
-                        }</div>
-                        <div class="lead-meta">
-                          Session ${esc(sid)} · ${esc(sess.turns_count || 0)} turns · Last updated ${esc(sess.updated_at || '')}
-                          ${sess.source_page ? ` · Page: ${esc(sess.source_page)}` : ''}
+                  return `
+                    <article class="lead-card">
+                      <div class="lead-head">
+                        <div>
+                          <div class="lead-name">${esc(sess.debt_collector_action || 'Started Chat')} ${
+                            sess.debt_amount ? `· $${Number(sess.debt_amount).toLocaleString('en-US')}` : ''
+                          }</div>
+                          <div class="lead-meta">
+                            Session ${esc(sid)} · ${esc(sess.turns_count || 0)} turns · ${esc((sess.locale || 'en').toUpperCase())} · Updated ${esc(fmtDate(sess.updated_at || ''))}
+                            ${sess.source_page ? ` · Page: ${esc(sess.source_page)}` : ''}
+                          </div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                          <span class="badge ${sess.reached_quote ? 'badge-paid' : sess.is_declined ? 'badge-under' : 'badge-amber'}">
+                            Stage: ${esc(stageLbl)}
+                          </span>
+                          ${sess.service_code_hint ? `<span class="badge badge-contacted">${esc(sess.service_code_hint)}</span>` : ''}
+                          ${sess.had_document ? '<span class="badge badge-contacted">📎 Paper Upload</span>' : ''}
                         </div>
                       </div>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                        <span class="badge ${sess.reached_contact ? 'badge-paid' : sess.is_declined ? 'badge-under' : 'badge-amber'}">
-                          Ended: ${esc(sess.last_stage || 'issue')}
-                        </span>
-                        ${sess.service_code_hint ? `<span class="badge badge-contacted">${esc(sess.service_code_hint)}</span>` : ''}
-                        ${sess.had_document ? '<span class="badge badge-contacted">📎 Paper Upload</span>' : ''}
+                      <div class="lead-grid">
+                        <div><div class="kv-label">Plaintiff / Creditor</div><div class="kv-val">${esc(sess.creditor || '—')}</div></div>
+                        <div><div class="kv-label">Furthest Stage</div><div class="kv-val">${esc(CHAT_STAGE_LABELS[sess.furthest_stage] || sess.furthest_stage || '—')}</div></div>
+                        <div><div class="kv-label">Last Engine</div><div class="kv-val">${esc(sess.model_last_used || '—')}</div></div>
+                        <div><div class="kv-label">Fallback Turns</div><div class="kv-val">${esc(sess.fallback_turns || 0)} / ${esc(sess.turns_count || 0)}</div></div>
                       </div>
-                    </div>
-                    <div class="lead-grid">
-                      <div><div class="kv-label">Creditor</div><div class="kv-val">${esc(sess.creditor || '—')}</div></div>
-                      <div><div class="kv-label">Furthest Stage</div><div class="kv-val">${esc(sess.furthest_stage || '—')}</div></div>
-                      <div><div class="kv-label">Last Model</div><div class="kv-val">${esc(sess.model_last_used || '—')}</div></div>
-                      <div><div class="kv-label">Fallback Turns</div><div class="kv-val">${esc(sess.fallback_turns || 0)} / ${esc(sess.turns_count || 0)}</div></div>
-                    </div>
-                    <div class="lead-actions">
-                      <button type="button" class="btn btn-teal" data-view-transcript="${esc(sid)}">
-                        ${isOpen ? 'Hide Transcript' : 'View Transcript'}
-                      </button>
-                    </div>
-                    ${turnsHtml}
-                  </article>
-                `;
-              })
-              .join('');
-            chatAnalyticsEl.innerHTML = funnelHtml + listHtml;
-          }
+                      <div class="lead-actions">
+                        <button type="button" class="btn btn-teal" data-view-transcript="${esc(sid)}">
+                          ${isOpen ? 'Hide Transcript' : 'View Full Transcript'}
+                        </button>
+                      </div>
+                      ${turnsHtml}
+                    </article>
+                  `;
+                })
+                .join('');
 
-          chatAnalyticsEl.querySelectorAll('[data-chat-stage]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              loadChatAnalytics(btn.getAttribute('data-chat-stage') || '');
+          sectionChatsEl.innerHTML = headerHtml + listHtml;
+
+          sectionChatsEl.querySelectorAll('[data-chat-stage]').forEach((el) => {
+            el.addEventListener('click', () => {
+              loadChatAnalytics(el.getAttribute('data-chat-stage') || '');
             });
           });
 
-          chatAnalyticsEl.querySelectorAll('[data-view-transcript]').forEach((btn) => {
+          sectionChatsEl.querySelectorAll('[data-view-transcript]').forEach((btn) => {
             btn.addEventListener('click', () => {
               const sid = btn.getAttribute('data-view-transcript');
               if (sid) toggleTranscript(sid);
@@ -1396,13 +1938,440 @@ export const prerender = true;
           });
         }
 
-        document.getElementById('btn-refresh')?.addEventListener('click', async () => {
-          await loadDashboard(adminToken);
-          if (activeFilter === 'hope_chats') {
-            transcriptCache = {};
-            await loadChatAnalytics(chatStageFilter);
+        // --- SECTION 3: SUGGESTED TRAININGS & LIVE KNOWLEDGE BASE ---
+        async function loadTrainingInsights() {
+          if (!adminToken || !sectionTrainingsEl) return;
+          sectionTrainingsEl.innerHTML = '<div class="empty-state">Analyzing live chats, drop-offs, and unrecognized plaintiffs for training opportunities...</div>';
+          try {
+            const res = await fetch('/api/admin/training-insights', {
+              headers: { Authorization: `Bearer ${adminToken}` },
+            });
+            if (!res.ok) {
+              sectionTrainingsEl.innerHTML = '<div class="empty-state">Could not load training insights.</div>';
+              return;
+            }
+            insightsData = await res.json();
+            const highMedCount = (insightsData.suggestions || []).filter((x) => x.priority !== 'low').length;
+            const navTr = document.getElementById('nav-count-trainings');
+            if (navTr) navTr.textContent = String(highMedCount);
+            renderStatusStrip(leadsMeta);
+            renderTrainingInsights();
+          } catch {
+            sectionTrainingsEl.innerHTML = '<div class="empty-state">Network error loading training insights.</div>';
           }
-          showToast('Dashboard refreshed.');
+        }
+
+        async function runGeminiTrainingAudit() {
+          if (!adminToken || aiAuditBusy) return;
+          aiAuditBusy = true;
+          renderTrainingInsights();
+          try {
+            const res = await fetch('/api/admin/training-insights/ai', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${adminToken}` },
+            });
+            aiAuditResult = await res.json();
+            if (aiAuditResult?.ok) {
+              showToast(`Gemini generated ${aiAuditResult.recommendations?.length || 0} tailored training suggestions.`);
+            } else {
+              showToast(aiAuditResult?.error || 'Could not generate Gemini suggestions.');
+            }
+          } catch {
+            showToast('Network error running Gemini audit.');
+          }
+          aiAuditBusy = false;
+          renderTrainingInsights();
+        }
+
+        async function publishTrainingChunk(title, content) {
+          if (!adminToken || kbPublishBusy) return;
+          if (!title.trim() || content.trim().length < 20) {
+            showToast('Please enter a title and at least 20 characters of training guidance.');
+            return;
+          }
+          kbPublishBusy = true;
+          renderTrainingInsights();
+          try {
+            const slug = title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 40);
+            const chunkId = `admin-training-${slug || 'rule'}-${Date.now()}`;
+            const res = await fetch('/api/admin/knowledge/upsert', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${adminToken}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                chunks: [
+                  {
+                    id: chunkId,
+                    source: 'admin-dashboard-training',
+                    title: title.trim().slice(0, 140),
+                    content: content.trim().slice(0, 2400),
+                    locale: 'en',
+                  },
+                ],
+              }),
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              kbDraftTitle = '';
+              kbDraftBody = '';
+              showToast('Published directly to bot Knowledge Base & Vectorize RAG!');
+              await loadTrainingInsights();
+            } else {
+              showToast(data.error || 'Could not publish training chunk.');
+            }
+          } catch {
+            showToast('Network error publishing training chunk.');
+          }
+          kbPublishBusy = false;
+          renderTrainingInsights();
+        }
+
+        function renderTrainingInsights() {
+          if (!sectionTrainingsEl || !insightsData) return;
+          const m = insightsData.metrics || {};
+          const suggestions = Array.isArray(insightsData.suggestions) ? insightsData.suggestions : [];
+          const plaintiffs = Array.isArray(insightsData.unrecognizedPlaintiffs) ? insightsData.unrecognizedPlaintiffs : [];
+          const questions = Array.isArray(insightsData.frequentQuestions) ? insightsData.frequentQuestions : [];
+
+          const prioBadge = (p) =>
+            p === 'high'
+              ? '<span class="badge badge-review">High Priority</span>'
+              : p === 'medium'
+                ? '<span class="badge badge-amber">Medium Priority</span>'
+                : '<span class="badge badge-paid">Healthy</span>';
+
+          sectionTrainingsEl.innerHTML = `
+            <div class="kpi-grid kpi-grid-4">
+              <div class="kpi-card is-static is-teal">
+                <div class="kpi-label">Bot Knowledge Base</div>
+                <div class="kpi-value">${esc(m.knowledgeChunksTotal || 0)}</div>
+                <div class="kpi-sub">Indexed Q&amp;A &amp; CallRail RAG chunks</div>
+              </div>
+              <div class="kpi-card is-static is-highlight">
+                <div class="kpi-label">Unrecognized Plaintiffs</div>
+                <div class="kpi-value">${esc(m.unknownPlaintiffCount || 0)}</div>
+                <div class="kpi-sub">${esc(plaintiffs.length)} distinct name(s) triggered staff review</div>
+              </div>
+              <div class="kpi-card is-static is-amber">
+                <div class="kpi-label">Stuck Chat Turns</div>
+                <div class="kpi-value">${esc(m.stuckTurnsCount || 0)}</div>
+                <div class="kpi-sub">Visitor messages that stayed on the same step</div>
+              </div>
+              <div class="kpi-card is-static is-blue">
+                <div class="kpi-label">Language Split</div>
+                <div class="kpi-value">${esc(m.englishSessions || 0)} EN / ${esc(m.spanishSessions || 0)} ES</div>
+                <div class="kpi-sub">Sessions across English &amp; Spanish intake</div>
+              </div>
+            </div>
+
+            <div class="two-col-training">
+              <div>
+                <div class="surface-card" style="margin-bottom:16px;">
+                  <div class="surface-header">
+                    <h3 class="surface-title">Automatic Suggested Trainings (From Live Chats &amp; Leads)</h3>
+                    <button type="button" class="btn btn-primary" id="btn-run-ai-audit" ${aiAuditBusy ? 'disabled' : ''}>
+                      ${aiAuditBusy ? 'Auditing Transcripts with Gemini...' : '✨ Run Gemini AI Transcript Audit'}
+                    </button>
+                  </div>
+
+                  ${suggestions
+                    .map(
+                      (sg, idx) => `
+                      <div class="suggestion-card prio-${esc(sg.priority)}">
+                        <div class="suggestion-head">
+                          <span class="suggestion-title">${esc(sg.title)}</span>
+                          ${prioBadge(sg.priority)}
+                        </div>
+                        <div class="suggestion-body">
+                          <strong>Observed:</strong> ${esc(sg.evidence)}<br/>
+                          <strong>Recommended Training:</strong> ${esc(sg.recommendedAction)}
+                        </div>
+                        ${
+                          Array.isArray(sg.sampleQuestions) && sg.sampleQuestions.length
+                            ? `<div class="sample-quotes">
+                                <strong>Real Visitor Examples:</strong>
+                                <ul>${sg.sampleQuestions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
+                              </div>`
+                            : ''
+                        }
+                        ${
+                          sg.suggestedKnowledgeTitle
+                            ? `<button type="button" class="btn btn-outline" data-prefill-kb="${idx}">
+                                Draft Knowledge Rule →
+                              </button>`
+                            : ''
+                        }
+                      </div>
+                    `
+                    )
+                    .join('')}
+
+                  ${
+                    aiAuditResult && aiAuditResult.ok && Array.isArray(aiAuditResult.recommendations) && aiAuditResult.recommendations.length
+                      ? `
+                        <h3 style="margin:16px 0 8px;font-family:'Outfit',sans-serif;color:var(--teal);">
+                          ✨ Gemini AI Transcript Audit (${esc(aiAuditResult.modelUsed)})
+                        </h3>
+                        ${aiAuditResult.recommendations
+                          .map(
+                            (rec, rIdx) => `
+                            <div class="suggestion-card prio-${esc(rec.priority)}">
+                              <div class="suggestion-head">
+                                <span class="suggestion-title">${esc(rec.title)}</span>
+                                ${prioBadge(rec.priority)}
+                              </div>
+                              <div class="suggestion-body">
+                                <strong>Observed in Transcripts:</strong> ${esc(rec.issueObserved)}<br/>
+                                <strong>Suggested Update:</strong> ${esc(rec.suggestedScriptOrRule)}
+                              </div>
+                              <button type="button" class="btn btn-teal" data-prefill-ai-kb="${rIdx}">
+                                Load Into Live Trainer →
+                              </button>
+                            </div>
+                          `
+                          )
+                          .join('')}
+                      `
+                      : aiAuditResult && !aiAuditResult.ok
+                        ? `<div class="handoff-fallback-box">${esc(aiAuditResult.error || 'Audit unavailable.')}</div>`
+                        : ''
+                  }
+                </div>
+
+                ${
+                  questions.length
+                    ? `<div class="surface-card">
+                        <div class="surface-header">
+                          <h3 class="surface-title">Top Visitor Question &amp; Objection Themes</h3>
+                        </div>
+                        ${questions
+                          .map(
+                            (q) => `
+                            <div class="sample-quotes" style="margin-bottom:8px;">
+                              <strong>${esc(q.theme)}</strong> (${esc(q.count)} mention${q.count === 1 ? '' : 's'})
+                              <ul>${(q.examples || []).map((ex) => `<li>"${esc(ex)}"</li>`).join('')}</ul>
+                            </div>
+                          `
+                          )
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+
+              <div class="trainer-sticky">
+                <div class="surface-card">
+                  <div class="surface-header">
+                    <h3 class="surface-title">Publish Live Bot Training Rule</h3>
+                  </div>
+                  <p class="lead-meta" style="margin:0 0 12px;line-height:1.45;">
+                    Add a new FAQ answer, creditor policy, or objection script directly into the bot's Cloudflare Vectorize + D1 knowledge base. Takes effect immediately with zero code deploy.
+                  </p>
+                  <div style="margin-bottom:10px;">
+                    <label class="field-label" for="kb-title-input">Training Rule / FAQ Title</label>
+                    <input
+                      id="kb-title-input"
+                      class="text-input"
+                      type="text"
+                      placeholder="e.g. Answering questions about court date in 2027"
+                      value="${esc(kbDraftTitle)}"
+                    />
+                  </div>
+                  <div style="margin-bottom:12px;">
+                    <label class="field-label" for="kb-body-input">Approved Firm Guidance / Answer</label>
+                    <textarea
+                      id="kb-body-input"
+                      class="textarea-input"
+                      style="min-height:150px;"
+                      placeholder="Write the exact guidance the bot should follow when prospects ask this question..."
+                    >${esc(kbDraftBody)}</textarea>
+                  </div>
+                  <div class="notes-editor-row">
+                    <button type="button" class="btn btn-teal" id="btn-publish-kb" ${kbPublishBusy ? 'disabled' : ''}>
+                      ${kbPublishBusy ? 'Publishing to Bot...' : 'Publish to Bot Knowledge Base'}
+                    </button>
+                    <a
+                      class="btn btn-outline"
+                      href="https://docs.google.com/document/d/1S7Qf2rP7CAQFTNuZWlKy2u5ciPLNM8H7jW4TSmh1e-Q/edit"
+                      target="_blank"
+                      rel="noopener"
+                    >Open Feedback Doc ↗</a>
+                  </div>
+                </div>
+
+                ${
+                  plaintiffs.length
+                    ? `<div class="surface-card" style="margin-top:16px;">
+                        <div class="surface-header">
+                          <h3 class="surface-title">Unrecognized Plaintiffs Log</h3>
+                        </div>
+                        <p class="lead-meta" style="margin:0 0 10px;">
+                          These plaintiff names triggered the manual-review stop and routed to staff:
+                        </p>
+                        ${plaintiffs
+                          .map(
+                            (p) => `
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:0.84rem;">
+                              <strong>${esc(p.name)}</strong>
+                              <span class="badge badge-review">${esc(p.count)}x</span>
+                            </div>
+                          `
+                          )
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btn-run-ai-audit')?.addEventListener('click', runGeminiTrainingAudit);
+
+          sectionTrainingsEl.querySelectorAll('[data-prefill-kb]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-prefill-kb'));
+              const sg = suggestions[idx];
+              if (!sg) return;
+              kbDraftTitle = sg.suggestedKnowledgeTitle || sg.title;
+              kbDraftBody = sg.suggestedKnowledgeContent || sg.recommendedAction;
+              renderTrainingInsights();
+              document.getElementById('kb-body-input')?.focus();
+            });
+          });
+
+          sectionTrainingsEl.querySelectorAll('[data-prefill-ai-kb]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.getAttribute('data-prefill-ai-kb'));
+              const rec = aiAuditResult?.recommendations?.[idx];
+              if (!rec) return;
+              kbDraftTitle = rec.knowledgeTitle || rec.title;
+              kbDraftBody = rec.knowledgeBody || rec.suggestedScriptOrRule;
+              renderTrainingInsights();
+              document.getElementById('kb-body-input')?.focus();
+            });
+          });
+
+          document.getElementById('btn-publish-kb')?.addEventListener('click', () => {
+            const tVal = String(document.getElementById('kb-title-input')?.value || '');
+            const bVal = String(document.getElementById('kb-body-input')?.value || '');
+            kbDraftTitle = tVal;
+            kbDraftBody = bVal;
+            publishTrainingChunk(tVal, bVal);
+          });
+        }
+
+        async function loadDashboard(tokenToUse) {
+          const data = await fetchLeads(tokenToUse);
+          if (!data || !Array.isArray(data.leads)) return false;
+          adminToken = tokenToUse;
+          try {
+            sessionStorage.setItem(TOKEN_KEY, tokenToUse);
+          } catch {}
+          allLeads = data.leads;
+          leadsMeta = data;
+          renderStatusStrip(data);
+          loginView.hidden = true;
+          appView.hidden = false;
+          lastUpdatedEl.textContent = `${allLeads.length} leads captured · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+          renderLeads();
+
+          // Pre-fetch lightweight chat & training counts in the background so top nav badges stay fresh
+          Promise.all([
+            fetch('/api/admin/chats', { headers: { Authorization: `Bearer ${tokenToUse}` } })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+            fetch('/api/admin/training-insights', { headers: { Authorization: `Bearer ${tokenToUse}` } })
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+          ]).then(([cData, tData]) => {
+            if (cData) {
+              chatData = cData;
+              const navChats = document.getElementById('nav-count-chats');
+              if (navChats) navChats.textContent = String(cData?.summary?.totalSessions ?? 0);
+              if (activeSection === 'chats') renderChatAnalytics();
+            }
+            if (tData) {
+              insightsData = tData;
+              const highMed = (tData.suggestions || []).filter((x) => x.priority !== 'low').length;
+              const navTr = document.getElementById('nav-count-trainings');
+              if (navTr) navTr.textContent = String(highMed);
+              renderStatusStrip(leadsMeta);
+              if (activeSection === 'trainings') renderTrainingInsights();
+            }
+          });
+          return true;
+        }
+
+        function setFilter(nextFilter) {
+          activeFilter = nextFilter;
+          document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.getAttribute('data-filter') === nextFilter);
+          });
+          renderLeads();
+        }
+
+        function exportCsv() {
+          const list = getFilteredLeads();
+          const cols = [
+            'quote_number',
+            'status',
+            'service_code',
+            'review_flag',
+            'lawpay_paid_at',
+            'firm_notified_at',
+            'first_name',
+            'last_name',
+            'phone',
+            'email',
+            'creditor',
+            'debt_amount',
+            'total_fee',
+            'debt_type',
+            'debt_collector_action',
+            'accepted_at',
+            'admin_notes',
+            'created_at',
+          ];
+          const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          const lines = [cols.join(',')].concat(list.map((row) => cols.map((c) => csvCell(row[c])).join(',')));
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `fullman-leads-${activeFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+
+        // Event Wiring
+        loginForm?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          loginError.hidden = true;
+          const val = String(tokenInput.value || '').trim();
+          if (!val) return;
+          const ok = await loadDashboard(val);
+          if (!ok) {
+            loginError.textContent = 'Invalid admin token. Please try again.';
+            loginError.hidden = false;
+          }
+        });
+
+        document.querySelectorAll('.section-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchSection(btn.getAttribute('data-section') || 'leads');
+          });
+        });
+
+        document.getElementById('btn-refresh')?.addEventListener('click', async () => {
+          transcriptCache = {};
+          await loadDashboard(adminToken);
+          showToast('Command Center refreshed.');
         });
 
         document.getElementById('btn-csv')?.addEventListener('click', exportCsv);
@@ -1410,6 +2379,8 @@ export const prerender = true;
         document.getElementById('btn-logout')?.addEventListener('click', () => {
           adminToken = '';
           allLeads = [];
+          chatData = null;
+          insightsData = null;
           try {
             sessionStorage.removeItem(TOKEN_KEY);
           } catch {}
@@ -1420,28 +2391,13 @@ export const prerender = true;
 
         document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const nextF = btn.getAttribute('data-filter') || 'unpaid_all';
-            if (nextF === 'hope_chats') {
-              activeFilter = 'hope_chats';
-              document.querySelectorAll('#filter-tabs .tab-btn').forEach((b) =>
-                b.classList.toggle('is-active', b.getAttribute('data-filter') === 'hope_chats')
-              );
-              if (leadsListEl) leadsListEl.hidden = true;
-              if (chatAnalyticsEl) chatAnalyticsEl.hidden = false;
-              loadChatAnalytics(chatStageFilter);
-              return;
-            }
-            if (leadsListEl) leadsListEl.hidden = false;
-            if (chatAnalyticsEl) chatAnalyticsEl.hidden = true;
-            setFilter(nextF);
+            setFilter(btn.getAttribute('data-filter') || 'all');
           });
         });
 
         document.querySelectorAll('[data-kpi-filter]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (leadsListEl) leadsListEl.hidden = false;
-            if (chatAnalyticsEl) chatAnalyticsEl.hidden = true;
-            setFilter(btn.getAttribute('data-kpi-filter') || 'unpaid_all');
+            setFilter(btn.getAttribute('data-kpi-filter') || 'all');
           });
         });
 
@@ -1460,7 +2416,36 @@ export const prerender = true;
           if (!lead) return;
 
           const action = btn.getAttribute('data-action');
-          if (action === 'toggle-paid') {
+          if (action === 'toggle-handoff') {
+            openHandoffId = openHandoffId === leadId ? null : leadId;
+            renderLeads();
+          } else if (action === 'cancel-handoff') {
+            openHandoffId = null;
+            renderLeads();
+          } else if (action === 'submit-handoff') {
+            const targetEl = card.querySelector('[data-handoff-target]');
+            const noteEl = card.querySelector('[data-handoff-note]');
+            const target = String(targetEl?.value || 'auto');
+            const note = String(noteEl?.value || '').trim();
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            await sendLeadToIntake(leadId, target, note, getLeadStageInfo(lead).label);
+          } else if (action === 'copy-handoff-text') {
+            const textToCopy = handoffResultByLead[leadId]?.text || '';
+            try {
+              await navigator.clipboard.writeText(textToCopy);
+              showToast('Intake handoff summary copied.');
+            } catch {
+              showToast('Copy failed.');
+            }
+          } else if (action === 'open-chat') {
+            const sid = btn.getAttribute('data-session-id');
+            if (sid) {
+              switchSection('chats');
+              if (!chatData) await loadChatAnalytics('');
+              await toggleTranscript(sid);
+            }
+          } else if (action === 'toggle-paid') {
             const nextPaid = !lead.lawpay_paid_at;
             await updateLead(leadId, { lawpayPaid: nextPaid });
             showToast(nextPaid ? 'Marked paid on LawPay.' : 'Moved back to unpaid.');
@@ -1472,7 +2457,7 @@ export const prerender = true;
             const u = btn.getAttribute('data-url') || '';
             try {
               await navigator.clipboard.writeText(u);
-              showToast('Quote summary link copied.');
+              showToast('Agreement summary link copied.');
             } catch {
               showToast('Copy failed.');
             }
@@ -1495,13 +2480,13 @@ export const prerender = true;
           }
         });
 
-        // Auto-unlock from URL ?token= (stripped immediately) or sessionStorage
+        // Auto-unlock from URL ?token= or sessionStorage
         (async () => {
           const params = new URLSearchParams(window.location.search);
           const urlToken = (params.get('token') || '').trim();
           if (urlToken) {
             try {
-              window.history.replaceState({}, document.title, window.location.pathname);
+              window.history.replaceState({}, '', window.location.pathname);
             } catch {}
             const ok = await loadDashboard(urlToken);
             if (ok) return;
@@ -1511,8 +2496,10 @@ export const prerender = true;
             saved = sessionStorage.getItem(TOKEN_KEY) || '';
           } catch {}
           if (saved) {
-            await loadDashboard(saved);
+            const ok = await loadDashboard(saved);
+            if (ok) return;
           }
+          loginView.hidden = false;
         })();
       })();
     </script>
