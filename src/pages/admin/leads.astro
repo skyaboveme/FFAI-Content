@@ -225,6 +225,68 @@ export const prerender = true;
         border: 1px solid #fecaca;
         color: #b91c1c;
         font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .login-ok {
+        margin-top: 12px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .code-input {
+        text-align: center;
+        font-size: 1.45rem;
+        font-weight: 700;
+        letter-spacing: 0.35em;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .login-alt {
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .login-alt summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--teal);
+        list-style: none;
+      }
+
+      .login-alt summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .login-link-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 0.8rem;
+      }
+
+      .text-link-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        color: var(--teal);
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .text-link-btn:hover {
+        text-decoration: underline;
       }
 
       /* Topbar */
@@ -974,23 +1036,67 @@ export const prerender = true;
         <div class="login-brand">The Fullman Firm</div>
         <h1 class="login-title">AI Intake Command Center</h1>
         <p class="login-sub">
-          Track every lead and exact intake stage, send leads + court papers to the intake team, inspect chat metrics and transcripts, and publish bot trainings live.
+          Sign in with your authorized email to view leads, send handoffs to intake, inspect chat metrics, and manage bot trainings.
         </p>
-        <form id="login-form">
-          <label class="field-label" for="admin-token-input">Admin Access Token</label>
+
+        <!-- Step 1: Request 6-digit email verification code -->
+        <form id="email-request-form">
+          <label class="field-label" for="admin-email-input">Work / Authorized Email</label>
           <input
-            id="admin-token-input"
+            id="admin-email-input"
             class="text-input"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Paste your ADMIN_TOKEN"
+            type="email"
+            autocomplete="email"
+            placeholder="you@fullmanfirm.com"
             required
           />
-          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;">
-            Unlock Command Center →
+          <button type="submit" id="btn-send-code" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;">
+            Email Me a 6-Digit Login Code →
           </button>
-          <div id="login-error" class="login-err" hidden></div>
         </form>
+
+        <!-- Step 2: Verify 6-digit code -->
+        <form id="email-verify-form" hidden>
+          <label class="field-label" for="admin-code-input">6-Digit Verification Code</label>
+          <input
+            id="admin-code-input"
+            class="text-input code-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            placeholder="000000"
+            required
+          />
+          <button type="submit" id="btn-verify-code" class="btn btn-primary" style="width:100%;margin-top:14px;padding:12px;">
+            Verify &amp; Unlock Dashboard →
+          </button>
+          <div class="login-link-row">
+            <button type="button" class="text-link-btn" id="btn-change-email">← Change email</button>
+            <button type="button" class="text-link-btn" id="btn-resend-code">Resend code</button>
+          </div>
+        </form>
+
+        <div id="login-ok" class="login-ok" hidden></div>
+        <div id="login-error" class="login-err" hidden></div>
+
+        <details class="login-alt" id="token-login-details">
+          <summary>Or sign in with an Admin Access Token</summary>
+          <form id="login-form" style="margin-top:12px;">
+            <label class="field-label" for="admin-token-input">Admin Access Token</label>
+            <input
+              id="admin-token-input"
+              class="text-input"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Paste ADMIN_TOKEN"
+              required
+            />
+            <button type="submit" class="btn btn-teal" style="width:100%;margin-top:10px;padding:10px;">
+              Unlock with Token →
+            </button>
+          </form>
+        </details>
       </div>
     </section>
 
@@ -1099,9 +1205,17 @@ export const prerender = true;
         const TOKEN_KEY = 'ffai_admin_token';
         const loginView = document.getElementById('login-view');
         const appView = document.getElementById('app-view');
+        const emailRequestForm = document.getElementById('email-request-form');
+        const emailVerifyForm = document.getElementById('email-verify-form');
+        const emailInput = document.getElementById('admin-email-input');
+        const codeInput = document.getElementById('admin-code-input');
+        const sendCodeBtn = document.getElementById('btn-send-code');
+        const verifyCodeBtn = document.getElementById('btn-verify-code');
+        const loginOk = document.getElementById('login-ok');
         const loginForm = document.getElementById('login-form');
         const tokenInput = document.getElementById('admin-token-input');
         const loginError = document.getElementById('login-error');
+        let pendingLoginEmail = '';
         const leadsListEl = document.getElementById('leads-list');
         const sectionLeadsEl = document.getElementById('section-leads');
         const sectionChatsEl = document.getElementById('section-chats');
@@ -2290,6 +2404,7 @@ export const prerender = true;
           const data = result.data;
           adminToken = tokenToUse;
           try {
+            localStorage.setItem(TOKEN_KEY, tokenToUse);
             sessionStorage.setItem(TOKEN_KEY, tokenToUse);
           } catch {}
           allLeads = data.leads;
@@ -2368,10 +2483,116 @@ export const prerender = true;
           URL.revokeObjectURL(url);
         }
 
-        // Event Wiring
+        // Event Wiring — Email Verification Login
+        async function triggerSendCode(emailVal) {
+          loginError.hidden = true;
+          loginOk.hidden = true;
+          const cleanEmail = String(emailVal || '').trim().toLowerCase();
+          if (!cleanEmail) return;
+          if (sendCodeBtn) {
+            sendCodeBtn.disabled = true;
+            sendCodeBtn.textContent = 'Sending 6-digit code...';
+          }
+          try {
+            const res = await fetch('/api/admin/auth/request-code', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: cleanEmail }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+              loginError.textContent = data.message || 'Could not send login code.';
+              loginError.hidden = false;
+              if (data.code === 'EMAIL_NOT_CONFIGURED') {
+                const det = document.getElementById('token-login-details');
+                if (det) det.open = true;
+              }
+            } else {
+              pendingLoginEmail = cleanEmail;
+              if (emailRequestForm) emailRequestForm.hidden = true;
+              if (emailVerifyForm) emailVerifyForm.hidden = false;
+              loginOk.textContent = data.message || `Code sent to ${cleanEmail}. Check your inbox!`;
+              loginOk.hidden = false;
+              if (codeInput) {
+                codeInput.value = '';
+                codeInput.focus();
+              }
+            }
+          } catch {
+            loginError.textContent = 'Network error sending verification code. Please try again.';
+            loginError.hidden = false;
+          } finally {
+            if (sendCodeBtn) {
+              sendCodeBtn.disabled = false;
+              sendCodeBtn.textContent = 'Email Me a 6-Digit Login Code →';
+            }
+          }
+        }
+
+        emailRequestForm?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          await triggerSendCode(emailInput?.value || '');
+        });
+
+        emailVerifyForm?.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          loginError.hidden = true;
+          const code = String(codeInput?.value || '').replace(/\D/g, '').trim();
+          if (code.length !== 6) {
+            loginError.textContent = 'Please enter the 6-digit code from your email.';
+            loginError.hidden = false;
+            return;
+          }
+          if (verifyCodeBtn) {
+            verifyCodeBtn.disabled = true;
+            verifyCodeBtn.textContent = 'Verifying...';
+          }
+          try {
+            const res = await fetch('/api/admin/auth/verify-code', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: pendingLoginEmail, code }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok || !data.sessionToken) {
+              loginError.textContent = data.message || 'Invalid code. Please try again.';
+              loginError.hidden = false;
+            } else {
+              const loaded = await loadDashboard(data.sessionToken);
+              if (!loaded.ok) {
+                loginError.textContent = loaded.error || 'Signed in, but could not load leads.';
+                loginError.hidden = false;
+              } else {
+                loginOk.hidden = true;
+              }
+            }
+          } catch {
+            loginError.textContent = 'Network error verifying code. Please try again.';
+            loginError.hidden = false;
+          } finally {
+            if (verifyCodeBtn) {
+              verifyCodeBtn.disabled = false;
+              verifyCodeBtn.textContent = 'Verify & Unlock Dashboard →';
+            }
+          }
+        });
+
+        document.getElementById('btn-change-email')?.addEventListener('click', () => {
+          if (emailVerifyForm) emailVerifyForm.hidden = true;
+          if (emailRequestForm) emailRequestForm.hidden = false;
+          loginOk.hidden = true;
+          loginError.hidden = true;
+          emailInput?.focus();
+        });
+
+        document.getElementById('btn-resend-code')?.addEventListener('click', () => {
+          if (pendingLoginEmail) triggerSendCode(pendingLoginEmail);
+        });
+
         loginForm?.addEventListener('submit', async (ev) => {
           ev.preventDefault();
           loginError.hidden = true;
+          loginOk.hidden = true;
           const val = String(tokenInput.value || '').trim();
           if (!val) return;
           const res = await loadDashboard(val);
@@ -2395,17 +2616,29 @@ export const prerender = true;
 
         document.getElementById('btn-csv')?.addEventListener('click', exportCsv);
 
-        document.getElementById('btn-logout')?.addEventListener('click', () => {
+        document.getElementById('btn-logout')?.addEventListener('click', async () => {
+          const oldToken = adminToken;
           adminToken = '';
           allLeads = [];
           chatData = null;
           insightsData = null;
+          if (oldToken && oldToken.startsWith('ffadm_')) {
+            fetch('/api/admin/auth/logout', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${oldToken}` },
+            }).catch(() => {});
+          }
           try {
+            localStorage.removeItem(TOKEN_KEY);
             sessionStorage.removeItem(TOKEN_KEY);
           } catch {}
           appView.hidden = true;
           loginView.hidden = false;
-          tokenInput.value = '';
+          if (emailVerifyForm) emailVerifyForm.hidden = true;
+          if (emailRequestForm) emailRequestForm.hidden = false;
+          if (loginOk) loginOk.hidden = true;
+          if (loginError) loginError.hidden = true;
+          if (tokenInput) tokenInput.value = '';
         });
 
         document.querySelectorAll('#filter-tabs .tab-btn').forEach((btn) => {
@@ -2499,7 +2732,7 @@ export const prerender = true;
           }
         });
 
-        // Auto-unlock from URL ?token= or sessionStorage
+        // Auto-unlock from URL ?token= or saved 7-day session (localStorage / sessionStorage)
         (async () => {
           const params = new URLSearchParams(window.location.search);
           const urlToken = (params.get('token') || '').trim();
@@ -2512,11 +2745,15 @@ export const prerender = true;
           }
           let saved = '';
           try {
-            saved = sessionStorage.getItem(TOKEN_KEY) || '';
+            saved = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || '';
           } catch {}
           if (saved) {
             const res = await loadDashboard(saved);
             if (res.ok) return;
+            try {
+              localStorage.removeItem(TOKEN_KEY);
+              sessionStorage.removeItem(TOKEN_KEY);
+            } catch {}
           }
           loginView.hidden = false;
         })();

@@ -49,6 +49,12 @@ import {
 } from './chatLog';
 import { buildTrainingInsightsReport, generateAiTrainingSuggestions } from './trainingInsights';
 import {
+  requestAdminLoginCode,
+  revokeAdminSessionToken,
+  verifyAdminLoginCode,
+  verifyAdminSessionToken,
+} from './adminAuth';
+import {
   getSinchConfigStatus,
   handleSinchWebhook,
   isSinchSmsConfigured,
@@ -120,13 +126,21 @@ async function checkAdminAuth(
   request: Request,
   env: Env
 ): Promise<'ok' | 'missing_secret' | 'unauthorized'> {
-  const expected = (env.ADMIN_TOKEN ?? '').trim();
-  if (!expected) return 'missing_secret';
   const auth = request.headers.get('authorization') ?? '';
   const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
   const urlToken = (new URL(request.url).searchParams.get('admin_token') ?? '').trim();
   const supplied = bearer || urlToken;
-  if (!supplied) return 'unauthorized';
+
+  // 1. Check 7-day email-verified admin session token (ffadm_...)
+  if (supplied && supplied.startsWith('ffadm_')) {
+    const sess = await verifyAdminSessionToken(env, supplied);
+    return sess.valid ? 'ok' : 'unauthorized';
+  }
+
+  // 2. Fallback: static ADMIN_TOKEN secret
+  const expected = (env.ADMIN_TOKEN ?? '').trim();
+  if (!expected && !(env.RESEND_API_KEY || '').trim()) return 'missing_secret';
+  if (!expected || !supplied) return 'unauthorized';
   return (await timingSafeEqualStr(supplied, expected)) ? 'ok' : 'unauthorized';
 }
 
@@ -1039,6 +1053,40 @@ export default {
         console.error(JSON.stringify({ event: 'mycase_oauth_callback_error', error: String(err) }));
         return jsonResponse({ error: 'MyCase token exchange failed.' }, 502);
       }
+    }
+
+    if (pathname === '/api/admin/auth/status' && request.method === 'GET') {
+      return jsonResponse({
+        emailLoginEnabled: Boolean((env.RESEND_API_KEY || '').trim()),
+        tokenLoginEnabled: Boolean((env.ADMIN_TOKEN || '').trim()),
+      });
+    }
+
+    if (pathname === '/api/admin/auth/request-code' && request.method === 'POST') {
+      const body = await parseJsonBody<{ email?: string }>(request);
+      const email = String(body?.email || '').trim();
+      if (!email) {
+        return jsonResponse({ ok: false, message: 'Please enter your email address.' }, 400);
+      }
+      const res = await requestAdminLoginCode(env, email);
+      return jsonResponse(res, res.httpStatus);
+    }
+
+    if (pathname === '/api/admin/auth/verify-code' && request.method === 'POST') {
+      const body = await parseJsonBody<{ email?: string; code?: string }>(request);
+      const email = String(body?.email || '').trim();
+      const code = String(body?.code || '').trim();
+      const res = await verifyAdminLoginCode(env, email, code);
+      return jsonResponse(res, res.httpStatus);
+    }
+
+    if (pathname === '/api/admin/auth/logout' && request.method === 'POST') {
+      const auth = request.headers.get('authorization') ?? '';
+      const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
+      if (bearer) {
+        await revokeAdminSessionToken(env, bearer);
+      }
+      return jsonResponse({ ok: true });
     }
 
     if (pathname === '/api/admin/auth-check' && request.method === 'GET') {
