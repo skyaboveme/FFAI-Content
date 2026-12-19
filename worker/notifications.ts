@@ -613,7 +613,7 @@ export async function runFollowUpSweep(env: Env): Promise<{ checked: number; sen
 
   const leads = rows.results ?? [];
   let sent = 0;
-  const baseUrl = env.PUBLIC_BASE_URL || 'https://ffai-content.adam-263.workers.dev';
+  const baseUrl = env.PUBLIC_BASE_URL || 'https://fullmanfirm.ai';
 
   for (const lead of leads) {
     const res = await sendQuoteNotifications(env, lead, baseUrl, 'followup_24h');
