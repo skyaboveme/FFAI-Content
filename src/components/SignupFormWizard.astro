@@ -1034,8 +1034,25 @@ const isEs = lang === 'es';
           intake: state.intake,
           quote: state.quote,
           accepted: state.accepted,
+          leadId: state.leadId || null,
+          leadAccessToken: state.leadAccessToken || null,
         })
       );
+    } catch {}
+  }
+
+  function trackFormEvent(eventName, params) {
+    try {
+      const payload = {
+        locale: lang,
+        source_page: window.location.pathname,
+        ...(params && typeof params === 'object' ? params : {}),
+      };
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: eventName, ...payload });
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, payload);
+      }
     } catch {}
   }
 
@@ -1077,6 +1094,7 @@ const isEs = lang === 'es';
 
   function capturePartialLead() {
     if (!state.intake.phone && !state.intake.email) return;
+    const isNewLead = !state.leadId;
     const combinedNotes = [state.intake.timing, state.intake.additionalInfo].filter(Boolean).join('. ');
     fetch('/api/signup/partial', {
       method: 'POST',
@@ -1097,8 +1115,30 @@ const isEs = lang === 'es';
         },
         locale: lang,
         sourcePage: window.location.pathname,
+        leadId: state.leadId || undefined,
+        accessToken: state.leadAccessToken || undefined,
       }),
-    }).catch(() => {});
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.leadId && data.accessToken) {
+          state.leadId = data.leadId;
+          state.leadAccessToken = data.accessToken;
+          persist();
+          if (isNewLead) {
+            trackFormEvent('form_lead_captured', {
+              issue: String(state.intake.debtCollectorAction || '').slice(0, 60),
+              debt_tier:
+                Number(state.intake.debtAmount || 0) >= 7000
+                  ? '7000_plus'
+                  : Number(state.intake.debtAmount || 0) > 0
+                    ? 'under_7000'
+                    : 'unknown',
+            });
+          }
+        }
+      })
+      .catch(() => {});
   }
 
   function updateProgress() {
@@ -1196,6 +1236,8 @@ const isEs = lang === 'es';
         },
         locale: lang,
         sourcePage: window.location.pathname,
+        leadId: state.leadId || undefined,
+        accessToken: state.leadAccessToken || undefined,
       }),
     })
       .then(async (res) => ({ ok: res.ok, data: await res.json() }))
@@ -1220,12 +1262,20 @@ const isEs = lang === 'es';
       state.step = 7;
       state.error =
         (result.data && result.data.error) ||
-        (isEs ? 'No se pudo generar la cotización.' : 'Could not generate your quote.');
+        (isEs ? 'No se pudo preparar su acuerdo de tarifa fija.' : 'Could not prepare your flat-fee agreement.');
       render();
       return;
     }
 
+    if (result.data.leadId) state.leadId = result.data.leadId;
+    if (result.data.accessToken) state.leadAccessToken = result.data.accessToken;
     state.quote = result.data;
+    trackFormEvent(result.data.qualified ? 'form_qualified' : 'form_review_routed', {
+      service_code: String(result.data.serviceCode || ''),
+      status: String(result.data.status || ''),
+      value: Number(result.data.totalFee || result.data.flatFee || 0),
+      currency: 'USD',
+    });
     state.busy = false;
     state.step = 8;
     persist();
@@ -2342,6 +2392,11 @@ const isEs = lang === 'es';
             return;
           }
           state.accepted = data;
+          trackFormEvent('form_agreement_signed', {
+            service_code: String(q.serviceCode || ''),
+            value: Number(q.totalFee || q.flatFee || 0),
+            currency: 'USD',
+          });
           state.busy = false;
           persist();
           const targetUrl = data.lawpayUrl || q.lawpayUrl;
