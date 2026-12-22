@@ -34,13 +34,63 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
       <SignupBot mode="page" minimal={true} directStart={true} lang="es" />
     </div>
   </section>
+
+  <!-- Directorio rastreable debajo del chat para Google y buscadores de IA -->
+  <section class="ff-home-seo-directory" aria-label="Recursos de Defensa de Deudas en California">
+    <div class="ff-home-seo-inner">
+      <div class="ff-home-seo-intro">
+        <h2>Abogados de Defensa Contra Demandas de Deudas en California (Desde 2005)</h2>
+        <p>
+          The Fullman Firm, P.C. defiende a consumidores y pequeños negocios en los 58 condados de California contra demandas de tarjetas de crédito, compradores de deudas, embargos de salario, embargos de cuentas bancarias y gravámenes de propiedad. Bajo el Código de Procedimiento Civil de California § 412.20, generalmente dispone de 30 días calendario para responder a la corte y ayudar a evitar una sentencia por rebeldía.
+        </p>
+      </div>
+
+      <div class="ff-home-seo-cols">
+        <div>
+          <h3>Servicios en California</h3>
+          <ul>
+            <li><a href="/es/servicios/defensa-demandas-deudas">Defensa Contra Demandas de Deudas</a></li>
+            <li><a href="/es/servicios/embargo-de-salario">Detener Embargo de Salario</a></li>
+            <li><a href="/es/servicios/embargo-cuenta-bancaria">Embargo de Cuenta Bancaria (15 Días)</a></li>
+            <li><a href="/es/servicios/gravamen-propiedad">Quitar Gravamen en Propiedad (Lien)</a></li>
+            <li><a href="/es/servicios/anular-sentencia-rebeldia">Anular Sentencia por Rebeldía</a></li>
+            <li><a href="/es/servicios/deuda-comercial">Defensa de Deudas Comerciales</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Cobradores y Bufetes</h3>
+          <ul>
+            <li><a href="/es/cobradores/midland-credit-management">Midland Credit Management</a></li>
+            <li><a href="/es/cobradores/portfolio-recovery-associates">Portfolio Recovery Associates</a></li>
+            <li><a href="/es/cobradores/lvnv-funding">LVNV Funding / Resurgent</a></li>
+            <li><a href="/es/cobradores/hunt-and-henriques">Hunt &amp; Henriques</a></li>
+            <li><a href="/es/cobradores/mandarich-law-group">Mandarich Law Group</a></li>
+            <li><a href="/es/cobradores">Ver Todos los Cobradores →</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Guías y Tribunales</h3>
+          <ul>
+            <li><a href="/es/condados">Tribunales por Condado en California</a></li>
+            <li><a href="/es/situaciones">Protecciones SSDI, Veteranos y Adultos Mayores</a></li>
+            <li><a href="/es/respuestas">Preguntas Frecuentes de Deudas</a></li>
+            <li><a href="/es/glosario">Glosario Legal de Defensa de Deudas</a></li>
+            <li><a href="/sued/deadline-calculator">Calculadora de Plazo de 30 Días</a></li>
+            <li><a href="/">English Version (fullmanfirm.ai)</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
   .ff-es-lemonade-hero {
     background: #ffffff;
     padding: 3.5rem 20px 3rem;
-    min-height: calc(100vh - 195px);
+    min-height: calc(100vh - 120px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -64,10 +114,80 @@ const faqs = FAQS.filter((f) => FAQS_ES[f.id]).map((f) => ({
     color: #3d3d3d;
   }
 
+  .ff-home-seo-directory {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 2.5rem 20px 2rem;
+  }
+
+  .ff-home-seo-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .ff-home-seo-intro {
+    max-width: 760px;
+    margin: 0 auto 1.75rem;
+    text-align: center;
+  }
+
+  .ff-home-seo-intro h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #084b52;
+  }
+
+  .ff-home-seo-intro p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  .ff-home-seo-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .ff-home-seo-cols h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f172a;
+  }
+
+  .ff-home-seo-cols ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .ff-home-seo-cols a {
+    font-size: 0.85rem;
+    color: #084b52;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .ff-home-seo-cols a:hover {
+    text-decoration: underline;
+  }
+
   @media (max-width: 767px) {
     .ff-es-lemonade-hero {
       padding: 2.25rem 18px 2.5rem;
-      min-height: auto;
+      min-height: calc(100vh - 110px);
+    }
+    .ff-home-seo-cols {
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
   }
 </style>

@@ -1,0 +1,44 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { SERVICES_ES } from '../../../data/services.es';
+---
+
+<ArticleLayout
+  lang="es"
+  title="Servicios Legales de Defensa de Deudas en California | The Fullman Firm"
+  description="Defensa contra demandas de deudas, embargos de salario, embargos de cuenta bancaria, gravámenes de propiedad, anulación de sentencias y deudas comerciales en California."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Servicios', url: '/es/servicios' },
+  ]}
+  activePath="/es/servicios"
+  alternates={[
+    { lang: 'en', href: '/services' },
+    { lang: 'es', href: '/es/servicios' },
+    { lang: 'x-default', href: '/services' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/services" hreflang="en" lang="en">Read in English</a>
+      <h1 class="page-h1">Servicios de Defensa de Deudas en California</h1>
+      <p class="directory-lead">
+        Abogados con licencia en California defendiendo a consumidores y pequeños negocios en los 58 condados desde 2005. Elija su situación para conocer plazos, defensas y opciones de tarifa fija.
+      </p>
+    </div>
+
+    <ul class="link-grid">
+      {SERVICES_ES.map((svc) => (
+        <li>
+          <a href={`/es/servicios/${svc.slug}`}>
+            {svc.name}
+            <small>{svc.tagline}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

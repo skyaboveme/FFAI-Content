@@ -22,7 +22,7 @@ export const SITE = {
    * county). Pages below the threshold render for users but emit noindex,follow
    * so thin pages never dilute the site. Lower to 0 to index everything.
    */
-  programmaticIndexThreshold: 1,
+  programmaticIndexThreshold: 0,
 
   /** Shown on every county / city / situation page. */
   lastReviewed: "October 2026",

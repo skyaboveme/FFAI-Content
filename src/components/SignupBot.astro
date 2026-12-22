@@ -614,10 +614,26 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       });
     }
 
+    function trackBotEvent(eventName, params) {
+      try {
+        const payload = {
+          locale: state.lang,
+          source_page: window.location.pathname,
+          ...(params && typeof params === 'object' ? params : {}),
+        };
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: eventName, ...payload });
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', eventName, payload);
+        }
+      } catch {}
+    }
+
     async function capturePartialLeadIfReady() {
       const i = state.intake;
       const phoneDigits = String(i.phone || '').replace(/\D/g, '').replace(/^1(\d{10})$/, '$1');
       if (!i.firstName || !/^\d{10}$/.test(phoneDigits)) return;
+      const isNewLead = !state.leadId;
       try {
         const res = await fetch('/api/signup/partial', {
           method: 'POST',
@@ -637,6 +653,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           state.leadId = data.leadId;
           state.leadAccessToken = data.accessToken;
           persist();
+          if (isNewLead) {
+            trackBotEvent('bot_lead_captured', {
+              issue: String(i.debtCollectorAction || '').slice(0, 60),
+              debt_tier: Number(i.debtAmount || 0) >= 7000 ? '7000_plus' : Number(i.debtAmount || 0) > 0 ? 'under_7000' : 'unknown',
+            });
+          }
         }
       } catch {}
     }
@@ -1170,6 +1192,9 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               if (chosen.patch && typeof chosen.patch === 'object') {
                 state.intake = { ...state.intake, ...chosen.patch };
               }
+              trackBotEvent('bot_issue_selected', {
+                issue: String(state.intake.debtCollectorAction || chosen.label || '').slice(0, 60),
+              });
               state.stage = 'california';
               persist();
               render();
@@ -1204,6 +1229,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           helpersEl.querySelector('[data-pre-ca="in"]')?.addEventListener('click', () => {
             state.intake.californiaConfirmed = true;
             state.intake.lawsuitState = 'California';
+            trackBotEvent('bot_california_checked', { in_california: true });
             state.stage = 'askName';
             persist();
             render();
@@ -1212,6 +1238,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           helpersEl.querySelector('[data-pre-ca="out"]')?.addEventListener('click', () => {
             state.intake.californiaConfirmed = false;
             state.intake.lawsuitState = 'Outside California';
+            trackBotEvent('bot_california_checked', { in_california: false });
             state.stage = 'outsideCalifornia';
             persist();
             render();
@@ -1455,6 +1482,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         if (data.accessToken) state.leadAccessToken = data.accessToken;
         state.quote = data;
         persist();
+        trackBotEvent(data.qualified ? 'bot_qualified' : 'bot_review_routed', {
+          service_code: String(data.serviceCode || ''),
+          status: String(data.status || ''),
+          value: Number(data.totalFee || data.flatFee || 0),
+          currency: 'USD',
+        });
 
         if (data.qualified) {
           const pitchBubbles = buildSalesPitchMessages(state.intake, data, state.lang);
@@ -1507,6 +1540,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           return;
         }
         state.accepted = data;
+        trackBotEvent('bot_agreement_signed', {
+          service_code: String(state.quote.serviceCode || ''),
+          value: Number(state.quote.totalFee || state.quote.flatFee || 0),
+          currency: 'USD',
+        });
         state.busy = false;
         persist();
         render();
@@ -2612,6 +2650,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           }),
         });
         const data = await res.json();
+        if (data.ok || data.documentSaved) {
+          trackBotEvent('bot_doc_uploaded', {
+            document_type: String(data.documentType || 'unknown').slice(0, 60),
+          });
+        }
         if (data.extracted && typeof data.extracted === 'object') {
           state.intake = { ...state.intake, ...data.extracted };
         }

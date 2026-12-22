@@ -28,13 +28,63 @@ const faqSchemaItems = FAQS.slice(0, 4).map((f) => ({
       <SignupBot mode="page" minimal={true} directStart={true} lang="en" />
     </div>
   </section>
+
+  <!-- Below-the-fold crawlable California Debt Defense Directory for Google & AI Search -->
+  <section class="ff-home-seo-directory" aria-label="California Debt Defense Resources">
+    <div class="ff-home-seo-inner">
+      <div class="ff-home-seo-intro">
+        <h2>California Debt Lawsuit &amp; Judgment Defense Attorneys (Since 2005)</h2>
+        <p>
+          The Fullman Firm, P.C. defends California consumers and small businesses across all 58 counties against credit card lawsuits, debt buyers, wage garnishments, bank account levies, and property judgment liens. Under California Code of Civil Procedure § 412.20, you generally have 30 calendar days from personal delivery of legal papers to respond to the court and help prevent a default judgment.
+        </p>
+      </div>
+
+      <div class="ff-home-seo-cols">
+        <div>
+          <h3>Core California Services</h3>
+          <ul>
+            <li><a href="/services/lawsuit-defense">Debt Collection Lawsuit Defense</a></li>
+            <li><a href="/services/wage-garnishment">Stop Wage Garnishment</a></li>
+            <li><a href="/services/bank-levy">Bank Account Levy Defense (15-Day Window)</a></li>
+            <li><a href="/services/property-lien">Property Judgment Lien Resolution</a></li>
+            <li><a href="/services/vacate-default-judgment">Motion to Vacate Default Judgment</a></li>
+            <li><a href="/services/business-debt-defense">Business Debt Defense &amp; Settlement</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Top Collectors &amp; Law Firms</h3>
+          <ul>
+            <li><a href="/collectors/midland-credit-management">Midland Credit Management</a></li>
+            <li><a href="/collectors/portfolio-recovery-associates">Portfolio Recovery Associates</a></li>
+            <li><a href="/collectors/lvnv-funding">LVNV Funding / Resurgent</a></li>
+            <li><a href="/collectors/hunt-and-henriques">Hunt &amp; Henriques</a></li>
+            <li><a href="/collectors/mandarich-law-group">Mandarich Law Group</a></li>
+            <li><a href="/collectors">View All 36 Collectors &amp; Lenders →</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Free California Tools &amp; Guides</h3>
+          <ul>
+            <li><a href="/sued/deadline-calculator">30-Day California Deadline Calculator</a></li>
+            <li><a href="/sued">Being Sued Over Debt in California</a></li>
+            <li><a href="/judgment">Judgment, Garnishment &amp; Levy Guide</a></li>
+            <li><a href="/california">California County Court Filing Guides</a></li>
+            <li><a href="/sued/situations">SSDI, Veteran, Senior &amp; Low-Income Protections</a></li>
+            <li><a href="/es">Ayuda en Español (Defensa de Deudas)</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
   .ff-home-lemonade-hero {
     background: #ffffff;
     padding: 3.5rem 20px 3rem;
-    min-height: calc(100vh - 195px);
+    min-height: calc(100vh - 120px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -58,10 +108,80 @@ const faqSchemaItems = FAQS.slice(0, 4).map((f) => ({
     color: #3d3d3d;
   }
 
+  .ff-home-seo-directory {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 2.5rem 20px 2rem;
+  }
+
+  .ff-home-seo-inner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .ff-home-seo-intro {
+    max-width: 760px;
+    margin: 0 auto 1.75rem;
+    text-align: center;
+  }
+
+  .ff-home-seo-intro h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #084b52;
+  }
+
+  .ff-home-seo-intro p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  .ff-home-seo-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .ff-home-seo-cols h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0f172a;
+  }
+
+  .ff-home-seo-cols ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .ff-home-seo-cols a {
+    font-size: 0.85rem;
+    color: #084b52;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .ff-home-seo-cols a:hover {
+    text-decoration: underline;
+  }
+
   @media (max-width: 767px) {
     .ff-home-lemonade-hero {
       padding: 2.25rem 18px 2.5rem;
-      min-height: auto;
+      min-height: calc(100vh - 110px);
+    }
+    .ff-home-seo-cols {
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
   }
 </style>

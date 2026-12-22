@@ -3,20 +3,40 @@ import { SITE } from '../data/site';
 import { COUNTIES } from '../data/counties';
 import { COLLECTORS } from '../data/collectors';
 import { SITUATIONS } from '../data/situations';
+import { FIRM_SERVICES } from '../data/services';
+import { SERVICES_ES } from '../data/services.es';
 import { allCityCollectorPairs, resultsForCountyCollector } from '../lib/local';
 
+const TOP_ES_COLLECTOR_SLUGS = [
+  'midland-credit-management',
+  'portfolio-recovery-associates',
+  'lvnv-funding',
+  'hunt-and-henriques',
+  'mandarich-law-group',
+  'zwicker-and-associates',
+  'cavalry-spv-i',
+  'capital-one',
+  'citibank',
+  'gurstel-law-firm',
+  'suttell-and-hammer',
+  'winn-law-group',
+];
+
 /**
- * Sitemap. Excludes the noindex city x collector pages (same gate as the page itself:
- * SITE.programmaticIndexThreshold firm-documented results in the county for that collector).
+ * Sitemap covering all public EN & ES hubs, services, collectors, situations,
+ * county/city court guides, and indexable city x collector pages.
  */
 export const GET: APIRoute = () => {
   const paths = new Set<string>([
-    '/', '/signup', '/sued', '/sued/deadline-calculator', '/sued/situations', '/judgment', '/california',
+    '/', '/signup', '/services', '/sued', '/sued/deadline-calculator', '/sued/situations', '/judgment', '/california',
     '/collectors', '/answers', '/answers/glossary', '/firm', '/agents',
-    '/es', '/es/registro', '/es/respuestas', '/es/glosario', '/es/condados', '/es/situaciones',
+    '/es', '/es/registro', '/es/servicios', '/es/cobradores', '/es/respuestas', '/es/glosario', '/es/condados', '/es/situaciones',
   ]);
 
+  for (const svc of FIRM_SERVICES) paths.add(`/services/${svc.slug}`);
+  for (const svcEs of SERVICES_ES) paths.add(`/es/servicios/${svcEs.slug}`);
   for (const c of COLLECTORS) paths.add(`/collectors/${c.slug}`);
+  for (const slug of TOP_ES_COLLECTOR_SLUGS) paths.add(`/es/cobradores/${slug}`);
   for (const s of SITUATIONS) {
     paths.add(`/sued/situations/${s.slug}`);
     paths.add(`/es/situaciones/${s.slug}`);

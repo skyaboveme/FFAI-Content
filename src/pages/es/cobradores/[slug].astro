@@ -1,0 +1,134 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../components/KeyFactsBox.astro';
+import FaqList from '../../../components/FaqList.astro';
+import HopeHomeShowcase from '../../../components/HopeHomeShowcase.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { COLLECTORS, type CollectorProfile } from '../../../data/collectors';
+
+export function getStaticPaths() {
+  const TOP_ES_SLUGS = new Set([
+    'midland-credit-management',
+    'portfolio-recovery-associates',
+    'lvnv-funding',
+    'hunt-and-henriques',
+    'mandarich-law-group',
+    'zwicker-and-associates',
+    'cavalry-spv-i',
+    'capital-one',
+    'citibank',
+    'gurstel-law-firm',
+    'suttell-and-hammer',
+    'winn-law-group',
+  ]);
+  return COLLECTORS.filter((c) => TOP_ES_SLUGS.has(c.slug)).map((collector) => ({
+    params: { slug: collector.slug },
+    props: { collector },
+  }));
+}
+
+interface Props {
+  collector: CollectorProfile;
+}
+
+const { collector } = Astro.props;
+const shortName = collector.name.replace(/\s*\([^)]*\)\s*/g, '').trim();
+const isDebtBuyer = collector.type === 'Debt Buyer';
+const typeEs =
+  collector.type === 'Debt Buyer'
+    ? 'Comprador de Deudas'
+    : collector.type === 'Collection Law Firm'
+      ? 'Bufete de Cobranza'
+      : 'Acreedor Original / Banco';
+
+const directAnswer = isDebtBuyer
+  ? `Si ${shortName} lo demandó en una Corte Superior de California, usted generalmente tiene 30 días calendario desde la entrega personal de los papeles legales para presentar su Respuesta (Formulario PLD-C-010). Como comprador de deudas, ${shortName} debe probar la cadena de propiedad y documentación obligatoria bajo la Ley de Prácticas Justas de Compra de Deudas de California (Cal. Civ. Code § 1788.58).`
+  : `Si ${shortName} lo demandó en California, usted generalmente tiene 30 días calendario desde la entrega personal de los papeles legales para presentar una Respuesta formal (Formulario PLD-C-010) bajo CCP § 412.20. Responder a tiempo ayuda a bloquear una sentencia por rebeldía, embargos de salario y embargos de cuenta bancaria.`;
+
+const faqs = [
+  {
+    question: `¿Cuántos días tengo para responder a una demanda de ${shortName} en California?`,
+    answer:
+      'Bajo Cal. Civ. Proc. Code § 412.20, la entrega personal generalmente otorga exactamente 30 días calendario para presentar su Respuesta ante la corte (40 días si fue entrega sustituta por correo).',
+  },
+  {
+    question: `¿Qué sucede si ignoro los papeles legales de ${shortName}?`,
+    answer:
+      'Si no se presenta una respuesta a tiempo, el demandante puede solicitar una sentencia por rebeldía (default judgment) y posteriormente intentar embargar su salario, congelar su cuenta bancaria o registrar un gravamen sobre su propiedad.',
+  },
+  {
+    question: `¿Cómo defiende The Fullman Firm los casos contra ${shortName}?`,
+    answer: isDebtBuyer
+      ? `Nuestros abogados con licencia en California presentan una respuesta oportuna, exigen prueba completa del contrato original y la cadena de cesión bajo Cal. Civ. Code § 1788.58, y negocian desde una posición de fuerza para buscar la reducción más baja posible o la desestimación cuando los hechos lo respaldan.`
+      : `Nuestros abogados con licencia en California presentan su respuesta judicial a tiempo, auditan el contrato, los intereses, las tarifas y el plazo de prescripción de 4 años (CCP § 337), y negocian directamente con los abogados contrarios para proteger su salario y sus cuentas.`,
+  },
+];
+
+const facts = [
+  { label: 'Tipo de Demandante', value: typeEs, isMono: false },
+  { label: 'Sede / Cobertura', value: collector.headquarters, isMono: false },
+  { label: 'Ley Principal de California', value: collector.californiaStatuteViolations[0] || 'Cal. Civ. Code § 1788.17', isMono: true },
+  { label: 'Plazo de Respuesta', value: '30 Días Calendario (CCP § 412.20)', isMono: false },
+];
+---
+
+<ArticleLayout
+  lang="es"
+  title={`¿Lo Demandó ${shortName} en California? Plazo de 30 Días y Defensas`}
+  description={`Guía en español si ${shortName} lo demandó en California: cómo responder a tiempo, bloquear embargos de salario o cuenta bancaria y revisar sus opciones con The Fullman Firm.`}
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Cobradores', url: '/es/cobradores' },
+    { name: shortName, url: `/es/cobradores/${collector.slug}` },
+  ]}
+  activePath={`/es/cobradores/${collector.slug}`}
+  faqSchema={faqs}
+  hideSignupDrawer={true}
+  alternates={[
+    { lang: 'en', href: `/collectors/${collector.slug}` },
+    { lang: 'es', href: `/es/cobradores/${collector.slug}` },
+    { lang: 'x-default', href: `/collectors/${collector.slug}` },
+  ]}
+>
+  <div class="container article-layout wide">
+    <div class="article-header">
+      <a class="lang-switch" href={`/collectors/${collector.slug}`} hreflang="en" lang="en">Read in English</a>
+      <h1 class="page-h1">¿Lo demandó {shortName} en California? Cómo defenderse</h1>
+      <HopeHomeShowcase lang="es" creditor={collector.name} creditorType={collector.type} />
+      <DirectAnswer answer={directAnswer} statuteCitation="Cal. Civ. Proc. Code § 412.20" />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <section class="content-body">
+      <h2>¿Quién es {shortName}?</h2>
+      <p>
+        {shortName} opera como <strong>{typeEs}</strong> ({collector.headquarters}) y presenta demandas civiles de cobro en tribunales superiores de California, incluyendo {collector.californiaCourts.slice(0, 4).join(', ')}. Entre las cuentas originales frecuentes asociadas se incluyen: {collector.typicalOriginalCreditors.join(', ')}.
+      </p>
+
+      <h2>Pasos clave si recibió papeles legales de {shortName}</h2>
+      <ul>
+        <li><strong>Actúe antes de los 30 días:</strong> Presentar una Respuesta formal ante la Corte Superior bloquea el fallo automático por rebeldía.</li>
+        <li><strong>No llame al cobrador sin asesoría:</strong> Evite hacer promesas de pago o firmar sentencias estipuladas sin revisar sus defensas legales primero.</li>
+        <li><strong>Exija pruebas y documentación:</strong> En California, el demandante tiene la carga legal de probar el monto exacto, el contrato y su derecho legal a cobrar (Cal. Civ. Code § 1788.58 para compradores de deudas).</li>
+        <li><strong>Verifique el límite de 4 años:</strong> Bajo Cal. Civ. Proc. Code § 337, muchas deudas escritas y tarjetas de crédito en California tienen un plazo de prescripción de 4 años.</li>
+      </ul>
+
+      <h2>Leyes de California aplicables</h2>
+      <ul>
+        {collector.californiaStatuteViolations.map((s) => (
+          <li><code>{s}</code></li>
+        ))}
+      </ul>
+
+      <h2>Preguntas frecuentes sobre {shortName}</h2>
+      <FaqList items={faqs} />
+
+      <p>
+        Más recursos en español: <a href="/es/cobradores">todos los cobradores</a> · <a href="/es/servicios/defensa-demandas-deudas">defensa contra demandas</a> · <a href="/es/condados">tribunales por condado</a> · <a href="/es">evaluar su caso gratis ahora</a>
+      </p>
+    </section>
+
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

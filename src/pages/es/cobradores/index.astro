@@ -1,0 +1,68 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { COLLECTORS } from '../../../data/collectors';
+
+const TOP_ES_SLUGS = new Set([
+  'midland-credit-management',
+  'portfolio-recovery-associates',
+  'lvnv-funding',
+  'hunt-and-henriques',
+  'mandarich-law-group',
+  'zwicker-and-associates',
+  'cavalry-spv-i',
+  'capital-one',
+  'citibank',
+  'gurstel-law-firm',
+  'suttell-and-hammer',
+  'winn-law-group',
+]);
+
+const featuredCollectors = COLLECTORS.filter((c) => TOP_ES_SLUGS.has(c.slug));
+
+const typeEs = (t: string) =>
+  t === 'Debt Buyer'
+    ? 'Comprador de Deudas'
+    : t === 'Collection Law Firm'
+      ? 'Bufete de Cobranza'
+      : 'Acreedor Original / Banco';
+---
+
+<ArticleLayout
+  lang="es"
+  title="Cobradores de Deudas y Bufetes que Demandan en California | The Fullman Firm"
+  description="¿Lo demandó Midland Credit Management, Portfolio Recovery, LVNV Funding, Hunt & Henriques o Citibank en California? Conozca su plazo de 30 días y defensas legales."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Cobradores', url: '/es/cobradores' },
+  ]}
+  activePath="/es/cobradores"
+  alternates={[
+    { lang: 'en', href: '/collectors' },
+    { lang: 'es', href: '/es/cobradores' },
+    { lang: 'x-default', href: '/collectors' },
+  ]}
+>
+  <div class="container article-layout">
+    <div class="article-header">
+      <a class="lang-switch" href="/collectors" hreflang="en" lang="en">Read in English</a>
+      <h1 class="page-h1">Cobradores y Bufetes de Demandas en California</h1>
+      <p class="directory-lead">
+        Seleccione el nombre del demandante o bufete que aparece en la parte superior de sus papeles legales para revisar su plazo de 30 días, defensas en California y cómo podemos ayudarle.
+      </p>
+    </div>
+
+    <ul class="link-grid">
+      {featuredCollectors.map((c) => (
+        <li>
+          <a href={`/es/cobradores/${c.slug}`}>
+            {c.name}
+            <small>{typeEs(c.type)} · {c.headquarters}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

@@ -586,5 +586,312 @@ export const COLLECTORS: CollectorProfile[] = [
       "Cal. Civ. Code § 1788.58 (when the plaintiff is a debt buyer)",
       "Cal. Civ. Proc. Code § 412.20"
     ]
+  },
+  {
+    name: "Gurstel Law Firm, P.C.",
+    slug: "gurstel-law-firm",
+    type: "Collection Law Firm",
+    headquarters: "Golden Valley, MN (California offices & statewide filings)",
+    description: "Gurstel Law Firm, P.C. is a multi-state creditors' rights law firm that files high volumes of debt collection lawsuits across California Superior Courts on behalf of original banks, online lenders, and debt buyers.",
+    typicalOriginalCreditors: ["Capital One", "Citibank", "Synchrony Bank", "Wells Fargo", "American Express", "Cavalry SPV I"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court", "Riverside County Superior Court", "Sacramento County Superior Court"],
+    tactics: [
+      "Filing standardized limited civil breach-of-contract and account-stated complaints at scale",
+      "Moving rapidly for entry of default judgment once the 30-day response window expires",
+      "Enforcing entered judgments through Earnings Withholding Orders (wage garnishments) and bank levies"
+    ],
+    defenses: [
+      "File a timely formal Answer (Form PLD-C-010) within 30 days of personal service to block default judgment",
+      "Audit whether the named client is an original creditor or debt buyer subject to Cal. Civ. Code § 1788.58 documentation mandates",
+      "Serve formal discovery requiring the signed contract, complete statement history, and chain of assignment",
+      "Leverage litigation defenses to negotiate a reduced lump-sum or affordable structured settlement"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Proc. Code § 412.20 (30-day response deadline)",
+      "Cal. Civ. Code § 1788.17 (Rosenthal Act / FDCPA incorporation)",
+      "15 U.S.C. § 1692e and § 1692f (FDCPA)"
+    ]
+  },
+  {
+    name: "Suttell & Hammer, APC",
+    slug: "suttell-and-hammer",
+    type: "Collection Law Firm",
+    headquarters: "Bellevue, WA (California offices & statewide litigation)",
+    description: "Suttell & Hammer, APC is a regional debt collection law firm active throughout California Superior Courts, frequently representing major credit card issuers, auto lenders, and third-party debt buyers.",
+    typicalOriginalCreditors: ["Discover Bank", "Bank of America", "Capital One", "JPMorgan Chase Bank", "Midland Credit Management", "Portfolio Recovery Associates"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "Santa Clara County Superior Court", "Alameda County Superior Court", "San Bernardino County Superior Court"],
+    tactics: [
+      "Filing volume collection complaints relying on billing-statement attachments and custodian declarations",
+      "Seeking post-judgment wage garnishments, bank account levies, and Abstracts of Judgment against real property",
+      "Pressuring unrepresented defendants into stipulated judgments carrying full balances"
+    ],
+    defenses: [
+      "Block default judgment immediately by filing a California Superior Court Answer before day 30",
+      "Demand complete evidentiary foundation under Cal. Evid. Code § 1271 and challenge out-of-state declarations",
+      "Verify the four-year California statute of limitations (Cal. Civ. Proc. Code § 337) from the date of last payment",
+      "Avoid signing unfavorable stipulated judgments without attorney review; negotiate a discounted resolution instead"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Proc. Code § 412.20",
+      "Cal. Civ. Code § 1788.17 (Rosenthal Fair Debt Collection Practices Act)",
+      "Cal. Civ. Proc. Code § 337 (4-year statute of limitations)"
+    ]
+  },
+  {
+    name: "Scott & Associates, P.C.",
+    slug: "scott-and-associates",
+    type: "Collection Law Firm",
+    headquarters: "Carrollton, TX (Files statewide in California)",
+    description: "Scott & Associates, P.C. is a national debt collection litigation firm representing debt buyers and financial institutions in California civil lawsuits, often pursuing charged-off credit card and personal loan balances.",
+    typicalOriginalCreditors: ["Midland Credit Management", "LVNV Funding", "Crown Asset Management", "Jefferson Capital Systems", "Citibank"],
+    californiaCourts: ["Los Angeles County Superior Court", "San Diego County Superior Court", "Riverside County Superior Court", "Sacramento County Superior Court", "Fresno County Superior Court"],
+    tactics: [
+      "Filing high-volume debt buyer complaints across California limited civil courts",
+      "Relying on standardized declarations and account summaries when defendants fail to contest the claim",
+      "Pursuing rapid default judgments and wage garnishments if no Answer is filed"
+    ],
+    defenses: [
+      "Challenge debt-buyer pleading compliance under the California Fair Debt Buying Practices Act (Cal. Civ. Code § 1788.58)",
+      "Demand unredacted bills of sale, assignment chains, and original account agreements in discovery",
+      "Inspect proof of service closely if a default judgment was entered without actual notice (CCP § 473.5)",
+      "Negotiate a reduced settlement once plaintiff faces real evidentiary proof burdens"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (CFDBPA mandatory complaint documentation)",
+      "Cal. Civ. Code § 1788.17",
+      "15 U.S.C. § 1692e"
+    ]
+  },
+  {
+    name: "Winn Law Group, APC",
+    slug: "winn-law-group",
+    type: "Collection Law Firm",
+    headquarters: "Fullerton, CA",
+    description: "Winn Law Group, APC is a Southern California debt collection law firm based in Orange County that files thousands of credit card, personal loan, and debt-buyer lawsuits across California courts.",
+    typicalOriginalCreditors: ["Cavalry SPV I", "Capital One", "Synchrony Bank", "Citibank", "Bank of America", "Midland Credit Management"],
+    californiaCourts: ["Orange County Superior Court", "Los Angeles County Superior Court", "Riverside County Superior Court", "San Bernardino County Superior Court", "San Diego County Superior Court"],
+    tactics: [
+      "Frequent filings in Orange County and Los Angeles Superior Courts for major banks and debt buyers",
+      "Requesting default judgment immediately after the 30-day statutory deadline lapses",
+      "Recording Abstracts of Judgment and issuing bank levies and wage garnishments on entered judgments"
+    ],
+    defenses: [
+      "Respond formally within 30 calendar days to preserve all affirmative defenses and prevent default",
+      "Audit plaintiff's standing, assignment documents, and calculation of interest and late fees",
+      "Raise Fair Debt Buying Practices Act defenses where Winn Law Group represents an assignee or debt buyer",
+      "Engage experienced California defense counsel to pursue dismissal or discounted settlement terms"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Proc. Code § 412.20",
+      "Cal. Civ. Code § 1788.50 et seq.",
+      "Cal. Civ. Code § 1788.17"
+    ]
+  },
+  {
+    name: "OneMain Financial",
+    slug: "onemain-financial",
+    type: "Original Creditor Litigation",
+    parentCompany: "OneMain Holdings, Inc. (NYSE: OMF)",
+    headquarters: "Evansville, IN (Branches and filings across California)",
+    description: "OneMain Financial originates high-interest installment personal loans and vehicle-secured personal loans in California. When a borrower falls behind, OneMain may sue directly through retained California counsel or assign the account to a debt buyer.",
+    typicalOriginalCreditors: ["OneMain Financial Personal Loans", "OneMain Secured Installment Loans", "Springleaf Financial"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Filing breach-of-contract complaints seeking remaining principal, accrued interest, and collection costs",
+      "Including add-on insurance or ancillary product charges in the claimed balance",
+      "Pursuing deficiency balances if a vehicle securing the loan was repossessed and sold"
+    ],
+    defenses: [
+      "Audit the loan contract, payment ledger, and interest/fee calculations under California Financing Law",
+      "If a vehicle was repossessed, audit compliance with California post-repossession notice rules (Rees-Levering / UCC)",
+      "Verify whether OneMain still owns the loan or sold it to a debt buyer subject to Cal. Civ. Code § 1788.58",
+      "File a timely Answer within 30 days and negotiate a reduced payoff or manageable payment terms"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act applies to original creditors)",
+      "Cal. Civ. Proc. Code § 337 (4-year statute of limitations)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "SoFi Lending Corp.",
+    slug: "sofi-lending",
+    type: "Original Creditor Litigation",
+    parentCompany: "SoFi Technologies, Inc. (NASDAQ: SOFI)",
+    headquarters: "San Francisco, CA",
+    description: "SoFi Lending Corp. (SoFi Bank, N.A.) originates large unsecured personal loans, credit cards, and private student loan refinances. Because SoFi balances frequently exceed $15,000 to $50,000, lawsuits are often filed in unlimited or upper limited civil divisions.",
+    typicalOriginalCreditors: ["SoFi Personal Loans", "SoFi Credit Card", "SoFi Private Student Loan Refinance"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Filing breach-of-contract suits through national collection firms on high-balance unsecured personal loans",
+      "Relying on electronically signed promissory notes and automated payment ledgers",
+      "Seeking full balance judgments that can trigger substantial wage garnishments or real-property liens"
+    ],
+    defenses: [
+      "File a formal Answer within 30 days to stop default judgment and protect income and bank accounts",
+      "Examine the electronic loan agreement for binding arbitration clauses and exact fee/interest terms",
+      "Audit the complete payment history and confirm chain of ownership if securitized or transferred to a trust",
+      "Use litigation defense leverage to negotiate a reduced lump-sum or structured settlement"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 412.20",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Navy Federal Credit Union",
+    slug: "navy-federal-credit-union",
+    type: "Original Creditor Litigation",
+    headquarters: "Vienna, VA (Retains California collection counsel)",
+    description: "Navy Federal Credit Union serves military members, veterans, and their families with credit cards, personal loans, and auto financing. Delinquent California accounts are frequently litigated through retained collection law firms.",
+    typicalOriginalCreditors: ["Navy Federal Credit Cards", "Navy Federal Personal Loans", "Navy Federal Auto Loans"],
+    californiaCourts: ["San Diego County Superior Court", "Orange County Superior Court", "Los Angeles County Superior Court", "Riverside County Superior Court", "Statewide Superior Courts"],
+    tactics: [
+      "Filing breach-of-contract suits in California counties with large military and veteran communities such as San Diego and Riverside",
+      "Exercising cross-collateralization or statutory setoff clauses across linked deposit accounts",
+      "Pursuing auto deficiency claims after vehicle repossession"
+    ],
+    defenses: [
+      "Check active-duty Servicemembers Civil Relief Act (SCRA) protections, interest caps, and default-judgment bars",
+      "Verify VA disability and protected military benefit exemptions against bank levies and garnishments",
+      "Audit auto-loan deficiency notices strictly under California's Rees-Levering Act (Cal. Civ. Code § 2983.2)",
+      "File an Answer within 30 days and negotiate reduced resolution terms before judgment"
+    ],
+    californiaStatuteViolations: [
+      "50 U.S.C. § 3901 et seq. (Servicemembers Civil Relief Act)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Auto Deficiency Notice)"
+    ]
+  },
+  {
+    name: "Ally Financial",
+    slug: "ally-financial",
+    type: "Original Creditor Litigation",
+    parentCompany: "Ally Financial Inc. (NYSE: ALLY)",
+    headquarters: "Detroit, MI (Files statewide in California)",
+    description: "Ally Financial is one of the largest auto lenders in the United States. In California, Ally frequently files deficiency lawsuits after repossessing and auctioning a financed vehicle, seeking the difference between the loan balance and auction proceeds.",
+    typicalOriginalCreditors: ["Ally Auto Finance", "Ally Bank Credit Cards", "Ally Personal Loans"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Suing California drivers for auto loan deficiency balances months or years after repossession",
+      "Adding repossession, storage, auction, and attorney fees onto the claimed deficiency",
+      "Seeking default judgments to garnish wages or freeze bank accounts"
+    ],
+    defenses: [
+      "Audit Ally's post-repossession Notice of Intent to Dispose under California's Rees-Levering Motor Vehicle Sales Finance Act (Cal. Civ. Code § 2983.2) — any statutory defect can bar a deficiency judgment completely",
+      "Challenge commercial reasonableness of the vehicle auction sale and itemized repossession fees",
+      "Verify the four-year statute of limitations (Cal. Civ. Proc. Code § 337)",
+      "File a timely Answer within 30 days and leverage statutory defects for dismissal or steep reduction"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Act — strict deficiency bar for defective notices)",
+      "Cal. Com. Code § 9610 (Commercially reasonable disposition of collateral)",
+      "Cal. Civ. Code § 1788.2(c)"
+    ]
+  },
+  {
+    name: "Santander Consumer USA",
+    slug: "santander-consumer-usa",
+    type: "Original Creditor Litigation",
+    parentCompany: "Santander Holdings USA",
+    headquarters: "Dallas, TX (Files statewide in California)",
+    description: "Santander Consumer USA is a major subprime and near-prime auto finance lender. California lawsuits involving Santander — or debt buyers that purchased Santander accounts — commonly center on post-repossession auto deficiency balances.",
+    typicalOriginalCreditors: ["Santander Auto Finance", "Chrysler Capital", "RoadLoans"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Filing deficiency lawsuits after voluntary surrenders or involuntary vehicle repossessions",
+      "Selling charged-off auto deficiency accounts to debt buyers such as LVNV Funding or Jefferson Capital",
+      "Seeking default judgments when borrowers assume surrendering the car ended their liability"
+    ],
+    defenses: [
+      "Audit the Notice of Intent to Dispose strictly under California's Rees-Levering Act (Cal. Civ. Code § 2983.2) — defective notices eliminate the right to collect a deficiency",
+      "If sued by a debt buyer instead of Santander, enforce Cal. Civ. Code § 1788.58 chain-of-title requirements",
+      "Challenge inflated repossession, transport, and auction fees as well as GAP insurance credit omissions",
+      "Respond within 30 days to block default and negotiate dismissal or reduced settlement"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Act)",
+      "Cal. Civ. Code § 1788.58 (when assigned to a debt buyer)",
+      "Cal. Civ. Code § 1788.2(c)"
+    ]
+  },
+  {
+    name: "Credit Acceptance Corporation",
+    slug: "credit-acceptance",
+    type: "Original Creditor Litigation",
+    parentCompany: "Credit Acceptance Corporation (NASDAQ: CACC)",
+    headquarters: "Southfield, MI (Files statewide in California)",
+    description: "Credit Acceptance Corporation finances subprime auto retail installment contracts through independent California dealerships and actively litigates post-repossession deficiency claims through California collection counsel.",
+    typicalOriginalCreditors: ["Credit Acceptance Auto Contracts"],
+    californiaCourts: ["Los Angeles County Superior Court", "San Bernardino County Superior Court", "Riverside County Superior Court", "Sacramento County Superior Court", "Statewide Superior Courts"],
+    tactics: [
+      "Filing auto deficiency lawsuits shortly after vehicle repossession and wholesale auction",
+      "Pursuing wage garnishments and bank levies promptly after obtaining default judgments",
+      "Reliance on dealership-assigned retail installment sale contracts"
+    ],
+    defenses: [
+      "Inspect the post-repossession notice line-by-line under Cal. Civ. Code § 2983.2 (Rees-Levering Act) for mandatory disclosures and timing",
+      "Review the underlying retail installment contract for arbitration clauses and dealership disclosure errors",
+      "Verify full credit for unearned finance charges, service contracts, and GAP refunds",
+      "File a timely Answer within 30 days to prevent default judgment and build settlement leverage"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Act)",
+      "Cal. Civ. Code § 2981 et seq. (Automobile Sales Finance Act)",
+      "Cal. Civ. Code § 1788.2(c)"
+    ]
+  },
+  {
+    name: "Westlake Financial Services",
+    slug: "westlake-financial",
+    type: "Original Creditor Litigation",
+    parentCompany: "Nowlake Technology / Hankey Group",
+    headquarters: "Los Angeles, CA",
+    description: "Westlake Financial Services is a Los Angeles-headquartered auto finance company that purchases retail installment contracts from California dealers and pursues deficiency lawsuits and judgment enforcement statewide.",
+    typicalOriginalCreditors: ["Westlake Financial Auto Loans", "Western Funding", "LoanCenter"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "Riverside County Superior Court", "San Bernardino County Superior Court", "Statewide Superior Courts"],
+    tactics: [
+      "Litigating auto loan deficiency balances in Los Angeles and across California Superior Courts",
+      "Using in-house legal teams and outside collection firms to seek rapid defaults",
+      "Enforcing entered judgments via wage garnishment and bank levies"
+    ],
+    defenses: [
+      "Enforce California's strict Rees-Levering post-repossession notice rules (Cal. Civ. Code § 2983.2)",
+      "Audit contract disclosures, add-on cancellation credits (GAP/warranty), and auction accounting",
+      "Verify the four-year statute of limitations and whether an arbitration clause applies",
+      "Respond within 30 days to protect paychecks and bank accounts while negotiating resolution"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Act)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "LendingClub Corporation",
+    slug: "lendingclub",
+    type: "Original Creditor Litigation",
+    parentCompany: "LendingClub Bank, N.A. (NYSE: LC)",
+    headquarters: "San Francisco, CA",
+    description: "LendingClub originates unsecured online personal loans and debt consolidation loans. Delinquent California accounts are either litigated by retained counsel or sold in bulk to third-party debt buyers such as Velocity Investments, Crown Asset Management, or LVNV Funding.",
+    typicalOriginalCreditors: ["LendingClub Personal Loans", "WebBank / LendingClub Platform Loans"],
+    californiaCourts: ["Statewide Superior Courts"],
+    tactics: [
+      "Assigning charged-off online personal loans through WebBank -> LendingClub -> third-party debt buyers",
+      "Relying on digital borrower agreements and electronic certificates of loan sale",
+      "Pursuing high-balance personal loan claims where default leads quickly to wage garnishment"
+    ],
+    defenses: [
+      "Check the named plaintiff: because many LendingClub loans pass through WebBank and multiple buyers, demand unbroken chain-of-title proof under Cal. Civ. Code § 1788.58",
+      "Challenge authentication of electronic loan agreements and computerized transfer logs under Cal. Evid. Code § 1271",
+      "Review the borrower agreement for binding arbitration provisions and verify the 4-year statute of limitations",
+      "File a timely Answer within 30 days to stop default judgment and negotiate a discounted resolution"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (when sued by a debt buyer)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 337"
+    ]
   }
 ];

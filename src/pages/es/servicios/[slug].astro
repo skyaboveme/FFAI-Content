@@ -1,0 +1,82 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../components/KeyFactsBox.astro';
+import FaqList from '../../../components/FaqList.astro';
+import HopeHomeShowcase from '../../../components/HopeHomeShowcase.astro';
+import CtaStrip from '../../../components/CtaStrip.astro';
+import { SERVICES_ES, type SpanishService } from '../../../data/services.es';
+
+export function getStaticPaths() {
+  return SERVICES_ES.map((svc) => ({
+    params: { slug: svc.slug },
+    props: { svc },
+  }));
+}
+
+interface Props {
+  svc: SpanishService;
+}
+
+const { svc } = Astro.props;
+const facts = [
+  { label: 'Jurisdicción', value: 'Los 58 condados de California', isMono: false },
+  { label: 'Base Legal Clave', value: svc.statute, isMono: true },
+  { label: 'Programa / Código', value: svc.code, isMono: true },
+  { label: 'Despacho', value: 'The Fullman Firm, P.C. (Desde 2005)', isMono: false },
+];
+---
+
+<ArticleLayout
+  lang="es"
+  title={`${svc.name} | The Fullman Firm`}
+  description={svc.tagline}
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Servicios', url: '/es/servicios' },
+    { name: svc.shortName, url: `/es/servicios/${svc.slug}` },
+  ]}
+  activePath={`/es/servicios/${svc.slug}`}
+  faqSchema={svc.faqs}
+  hideSignupDrawer={true}
+  alternates={[
+    { lang: 'en', href: `/services/${svc.enSlug}` },
+    { lang: 'es', href: `/es/servicios/${svc.slug}` },
+    { lang: 'x-default', href: `/services/${svc.enSlug}` },
+  ]}
+>
+  <div class="container article-layout wide">
+    <div class="article-header">
+      <a class="lang-switch" href={`/services/${svc.enSlug}`} hreflang="en" lang="en">Read in English</a>
+      <h1 class="page-h1">{svc.name}</h1>
+      <HopeHomeShowcase lang="es" />
+      <DirectAnswer answer={svc.directAnswer} statuteCitation={svc.statute} />
+      <KeyFactsBox facts={facts} />
+    </div>
+
+    <section class="content-body">
+      <h2>¿Para quién es este servicio?</h2>
+      <p>{svc.whoItIsFor}</p>
+
+      <h2>Cómo le ayudan nuestros abogados en California</h2>
+      <ul>
+        {svc.whatWeDo.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+
+      <h2>Estructura de tarifa fija</h2>
+      <p>{svc.feeSummary}</p>
+      <p class="verify-note">{svc.importantNote}</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <FaqList items={svc.faqs} />
+
+      <p>
+        Más recursos en español: <a href="/es/servicios">todos los servicios</a> · <a href="/es/cobradores">cobradores y bufetes</a> · <a href="/es/condados">tribunales por condado</a> · <a href="/es/respuestas">preguntas frecuentes</a>
+      </p>
+    </section>
+
+    <CtaStrip lang="es" />
+  </div>
+</ArticleLayout>

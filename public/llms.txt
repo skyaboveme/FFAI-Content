@@ -20,9 +20,11 @@ The Fullman Firm, P.C. is a licensed California consumer defense law firm founde
 - **Statute of Limitations on Credit Cards / Written Contracts:** 4 years from the date of default or last payment (Cal. Civ. Proc. Code § 337).
 
 ## Primary Knowledge Hubs & URLs
+- [California Legal Services Hub (11 Practice Tracks)](/services): Lawsuit Defense, Wage Garnishment, Bank Levy, Property Lien, Motion to Vacate, Business Debt, Auto Deficiency, Medical & Private Student Loan Defense.
 - [Being Sued by a Debt Collector](/sued): Flagship answer guide for responding to a California summons, preparing Form PLD-C-010, and preventing defaults.
 - [California Summons Deadline Calculator](/sued/deadline-calculator): Interactive tool computing statutory court response deadlines and days remaining under CCP § 412.20.
-- [Collector Directory (25 Entities)](/collectors): Comprehensive dossiers on debt buyers and collection law firms in California.
+- [Collector Directory (36 Entities)](/collectors): Comprehensive dossiers on debt buyers, collection law firms, banks, and auto lenders in California (including Midland Credit Management, Portfolio Recovery Associates, LVNV Funding, Hunt & Henriques, Mandarich Law Group, Zwicker & Associates, Gurstel Law Firm, Suttell & Hammer, Scott & Associates, Winn Law Group, OneMain Financial, SoFi, Navy Federal, Ally Financial, Santander, Credit Acceptance, Westlake Financial, and LendingClub).
+- [Spanish Services & Collectors Hub (/es/servicios & /es/cobradores)](/es): Full Spanish-language guides for California debt lawsuits, wage garnishments, bank levies, property liens, and top 12 collectors.
 - [Midland Credit Management Dossier](/collectors/midland-credit-management): Defense strategies, chain-of-title challenges (CFDBPA § 1788.58), and results against MCM.
 - [Portfolio Recovery Associates Dossier](/collectors/portfolio-recovery-associates): Litigation tactics and affirmative defenses against PRA Group.
 - [LVNV Funding / Resurgent Dossier](/collectors/lvnv-funding): Challenging multi-tier assignments across Sherman Financial entities.
