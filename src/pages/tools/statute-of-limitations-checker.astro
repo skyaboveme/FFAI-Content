@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const faqs = [
+  {
+    question: 'What is the statute of limitations on credit card debt in California?',
+    answer:
+      'Under California Code of Civil Procedure § 337, the statute of limitations on written contracts — including credit cards, personal installment loans, and auto loan contracts — is 4 years from the date of breach/default or the last payment.',
+  },
+  {
+    question: 'If a debt is past 4 years old, can I ignore a California lawsuit?',
+    answer:
+      'Never ignore a lawsuit even if the debt is time-barred. The statute of limitations is an affirmative defense that must be asserted in your Answer (Form PLD-C-010). If you ignore the court papers, the collector can still obtain a default judgment against you.',
+  },
+  {
+    question: 'Can making a small payment reset the 4-year statute of limitations in California?',
+    answer:
+      'Yes. In California, making a partial payment or signing a written acknowledgment of the debt can potentially revive or restart the statute of limitations (CCP § 360), and certain out-of-state absences or bankruptcy stays can pause (“toll”) the clock. Always have a California attorney review the exact timeline before paying or acknowledging an old debt.',
+  },
+];
+---
+
+<BaseLayout
+  title="California 4-Year Statute of Limitations Debt Checker (CCP § 337)"
+  description="Check whether a California credit card, personal loan, auto deficiency, or written debt may be past the 4-year statute of limitations under Cal. Civ. Proc. Code § 337."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Calculators', url: '/tools' },
+    { name: 'Statute of Limitations Checker', url: '/tools/statute-of-limitations-checker' },
+  ]}
+  activePath="/tools/statute-of-limitations-checker"
+  faqSchema={faqs}
+>
+  <div class="container tool-page">
+    <span class="badge badge-emergency">Cal. Civ. Proc. Code § 337 &amp; § 339</span>
+    <h1 class="page-h1">California Debt Statute of Limitations Checker</h1>
+    <DirectAnswer
+      answer="In California, creditors and debt buyers generally have 4 years from the date of default or last payment to file a lawsuit on a credit card, personal loan, or written contract (Cal. Civ. Proc. Code § 337), and 2 years on an oral agreement (CCP § 339). Suing on a time-barred consumer debt may violate both the California Rosenthal Act and CFDBPA."
+      statuteCitation="Cal. Civ. Proc. Code § 337 & Cal. Civ. Code § 1788.56"
+    />
+
+    <section class="calc-card" aria-label="California Statute of Limitations Checker">
+      <div class="calc-grid">
+        <div class="field-group">
+          <label for="sol-type">Type of California Debt</label>
+          <select id="sol-type">
+            <option value="4" selected>Credit Card / Written Contract / Personal Loan (4 Years — CCP § 337)</option>
+            <option value="4-auto">Auto Loan / Repossession Deficiency (4 Years — Comm. Code § 2725 / CCP § 337)</option>
+            <option value="2">Oral Agreement (2 Years — CCP § 339)</option>
+            <option value="10">Existing California Court Judgment (10 Years, Renewable — CCP § 683.020)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="sol-date">Date of Last Payment or Default</label>
+          <input type="date" id="sol-date" value="2021-06-15" />
+          <span class="field-hint">Use your last payment date (or date judgment was entered for an existing judgment)</span>
+        </div>
+      </div>
+
+      <button type="button" id="sol-btn" class="btn btn-gold calc-submit">Check Statutory Window</button>
+
+      <div id="sol-result" class="result-panel" aria-live="polite">
+        <div class="sol-status-badge" id="sol-badge">—</div>
+        <div class="sol-headline" id="sol-headline">—</div>
+        <p id="sol-detail" class="rule-note"></p>
+        <div class="result-cta-row">
+          <a href="/forms/sum-100" class="btn btn-primary">Review My Case With California Attorneys →</a>
+          <a href="tel:+18772272872" class="btn btn-outline">Call 877-227-2872</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-body">
+      <h2>Critical Rules About California “Zombie Debt” &amp; Tolling</h2>
+      <ul>
+        <li><strong>Filing Date Controls:</strong> A lawsuit is timely if filed in Superior Court *before* the 4-year window expires, even if papers are handed to you shortly afterward.</li>
+        <li><strong>Choice-of-Law Borrowing (CCP § 361):</strong> Some out-of-state bank agreements carry shorter 3-year statutes (such as Delaware) that California courts may borrow under CCP § 361 — another defense attorneys audit.</li>
+        <li><strong>Tolling &amp; Revival:</strong> Time spent in bankruptcy, out of state, or a later signed written acknowledgment/payment can alter the cutoff date. Every timeline requires licensed California attorney review.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <FaqList items={faqs} />
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Christopher J. Peters"
+      barNumber="259843"
+      role="Partner & Senior Litigator"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<script is:inline>
+(() => {
+  const typeEl = document.getElementById('sol-type');
+  const dateEl = document.getElementById('sol-date');
+  const btnEl = document.getElementById('sol-btn');
+  const badgeEl = document.getElementById('sol-badge');
+  const headEl = document.getElementById('sol-headline');
+  const detailEl = document.getElementById('sol-detail');
+
+  function compute() {
+    if (!dateEl.value) return;
+    const raw = typeEl.value;
+    const years = raw.startsWith('4') ? 4 : Number(raw) || 4;
+    const start = new Date(dateEl.value + 'T00:00:00');
+    const expiry = new Date(start);
+    expiry.setFullYear(expiry.getFullYear() + years);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const fmtExp = expiry.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    if (diffDays < 0) {
+      badgeEl.textContent = 'POSSIBLY TIME-BARRED (EXPIRED ' + Math.abs(diffDays) + ' DAYS AGO)';
+      badgeEl.className = 'sol-status-badge is-expired';
+      headEl.textContent = 'Estimated ' + years + '-year statutory cutoff passed on ' + fmtExp + '.';
+      detailEl.textContent =
+        raw === '10'
+          ? 'California judgments expire after 10 years unless formally renewed before expiration. An attorney should check the Superior Court docket to confirm whether a renewal was timely filed.'
+          : 'Based solely on the date entered, the ' + years + '-year filing window appears to have passed (subject to tolling, partial payments, or choice-of-law rules). If a collector sues you anyway, you MUST still file a timely Answer raising the statute of limitations as an affirmative defense.';
+    } else {
+      badgeEl.textContent = 'WITHIN STATUTORY WINDOW (' + diffDays + ' DAYS REMAINING)';
+      badgeEl.className = 'sol-status-badge is-active';
+      headEl.textContent = 'Estimated ' + years + '-year statutory cutoff is ' + fmtExp + '.';
+      detailEl.textContent =
+        'The creditor or debt buyer may still be within the general California filing window. Note that some bank contracts apply shorter 3-year out-of-state statutes under CCP § 361. If you have been handed legal papers, act before your 30-day court deadline.';
+    }
+  }
+
+  btnEl?.addEventListener('click', compute);
+  typeEl?.addEventListener('change', compute);
+  dateEl?.addEventListener('change', compute);
+  compute();
+})();
+</script>
+
+<style>
+  .tool-page {
+    max-width: 860px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .calc-card {
+    margin: 1.75rem 0 2.25rem;
+    padding: 1.65rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid #084b52;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 26px rgba(8, 75, 82, 0.07);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field-group label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .field-group input,
+  .field-group select {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    background: #ffffff;
+  }
+
+  .field-hint {
+    font-size: 0.76rem;
+    color: #64748b;
+  }
+
+  .calc-submit {
+    margin-bottom: 1.35rem;
+  }
+
+  .result-panel {
+    padding: 1.3rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .sol-status-badge {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+  }
+
+  .sol-status-badge.is-expired {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+
+  .sol-status-badge.is-active {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+  }
+
+  .sol-headline {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.5rem;
+  }
+
+  .rule-note {
+    margin: 0 0 1rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  .result-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid #084b52;
+    color: #084b52;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.35rem;
+    margin: 2.25rem 0 0.8rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.45rem;
+  }
+
+  .content-body li {
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-bottom: 0.55rem;
+  }
+</style>

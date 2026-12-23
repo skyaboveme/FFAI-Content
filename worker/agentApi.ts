@@ -603,14 +603,14 @@ const MCP_TOOLS = [
   {
     name: 'get_collector_profile',
     description:
-      'Look up California litigation dossiers for tracked debt buyers, collection law firms, banks, and auto lenders (36 entities including Midland Credit Management, Portfolio Recovery Associates, LVNV Funding, Hunt & Henriques, Mandarich Law Group, Zwicker & Associates, Gurstel Law Firm, Suttell & Hammer, and more).',
+      'Look up California litigation dossiers for tracked debt buyers, collection law firms, banks, online lenders, and auto lenders (51 entities including Midland Credit Management, Portfolio Recovery Associates, LVNV Funding, Hunt & Henriques, Mandarich Law Group, Zwicker & Associates, Rausch Sturm, Nelson & Kennard, Bank of America, Wells Fargo, Ford Motor Credit, and more).',
     inputSchema: {
       type: 'object',
       properties: {
         collector_name_or_slug: {
           type: 'string',
           description:
-            "Collector name, keyword, or slug (e.g., 'midland', 'hunt-and-henriques', 'zwicker'). Leave omitted to list all 36 entities.",
+            "Collector name, keyword, or slug (e.g., 'midland', 'hunt-and-henriques', 'rausch-sturm'). Leave omitted to list all 51 entities.",
         },
         type: {
           type: 'string',

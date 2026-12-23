@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { COMPARISONS } from '../../data/comparisons';
+---
+
+<BaseLayout
+  title="California Debt Defense Comparisons — Attorney vs. Settlement, Bankruptcy & DIY"
+  description="Side-by-side California legal comparisons: Debt Defense Attorney vs. Debt Settlement Company, Lawsuit Defense vs. Chapter 7 Bankruptcy, DIY Answer vs. Attorney, and Flat Fee vs. Hourly."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Comparisons', url: '/compare' },
+  ]}
+  activePath="/compare"
+>
+  <div class="container compare-hub">
+    <div class="compare-header">
+      <span class="badge badge-emergency">California Decision Guides</span>
+      <h1 class="page-h1">Compare Your California Debt Defense Options</h1>
+      <p class="hub-lead">
+        Clear, statutory side-by-side comparisons to help California consumers and small business owners evaluate legal defense, bankruptcy, settlement companies, DIY filings, and flat-fee pricing.
+      </p>
+    </div>
+
+    <div class="compare-grid">
+      {COMPARISONS.map((item) => (
+        <a href={`/compare/${item.slug}`} class="compare-card">
+          <div class="compare-vs-row">
+            <span>{item.optionALabel}</span>
+            <span class="vs-pill">VS</span>
+            <span>{item.optionBLabel}</span>
+          </div>
+          <h2>{item.title}</h2>
+          <p>{item.directAnswer}</p>
+          <span class="compare-link-cta">Read full side-by-side comparison →</span>
+        </a>
+      ))}
+    </div>
+
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="194249"
+      role="Founding Partner & Managing Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .compare-hub {
+    max-width: 960px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 0.9rem;
+  }
+
+  .hub-lead {
+    font-size: 1.08rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 760px;
+    margin-bottom: 2.25rem;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .compare-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.45rem 1.55rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  }
+
+  .compare-card:hover {
+    border-color: #084b52;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(8, 75, 82, 0.08);
+  }
+
+  .compare-vs-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #084b52;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .vs-pill {
+    background: #084b52;
+    color: #ffffff;
+    padding: 0.14rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+  }
+
+  .compare-card h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #0f172a;
+  }
+
+  .compare-card p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: #475569;
+  }
+
+  .compare-link-cta {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #084b52;
+  }
+</style>

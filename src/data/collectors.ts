@@ -893,5 +893,379 @@ export const COLLECTORS: CollectorProfile[] = [
       "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
       "Cal. Civ. Proc. Code § 337"
     ]
+  },
+  {
+    name: "Rausch Sturm LLP",
+    slug: "rausch-sturm",
+    type: "Collection Law Firm",
+    headquarters: "Brookfield, WI (California Litigation Offices)",
+    description: "Rausch Sturm LLP is a high-volume national creditors' rights law firm that files thousands of limited and unlimited civil collection lawsuits across California Superior Courts on behalf of major banks and debt buyers.",
+    typicalOriginalCreditors: ["TD Bank / Target Card", "Capital One", "Bank of America", "Midland Credit Management", "Discover Bank"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court", "Riverside County Superior Court", "Sacramento County Superior Court"],
+    tactics: [
+      "Filing standardized breach-of-contract and account-stated complaints across California courts",
+      "Moving rapidly for default judgment if no formal Answer is filed within 30 calendar days",
+      "Using post-judgment wage garnishments and bank levies when consumers fail to respond"
+    ],
+    defenses: [
+      "File a timely Judicial Council Answer (Form PLD-C-010) within 30 days to prevent default judgment",
+      "Demand authenticated account statements, signed agreements, and complete chain-of-title exhibits in discovery",
+      "Audit compliance with California Fair Debt Buying Practices Act (Cal. Civ. Code § 1788.58) when suing for a debt buyer",
+      "Leverage litigation defenses to negotiate a reduced settlement or pursue dismissal where supported by the record"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (CFDBPA pleading requirements for debt buyer clients)",
+      "Cal. Civ. Code § 1788.17 (Rosenthal Act)",
+      "15 U.S.C. § 1692e"
+    ]
+  },
+  {
+    name: "Persolve Legal Group, LLP",
+    slug: "persolve-legal-group",
+    type: "Collection Law Firm",
+    headquarters: "Chatsworth, CA",
+    description: "Persolve Legal Group, LLP is a California-based collection law firm focused on consumer debt buyer litigation, credit card balances, and auto loan deficiency lawsuits across California Superior Courts.",
+    typicalOriginalCreditors: ["Persolve Recoveries, LLC", "Auto Finance Companies", "Regional Credit Unions", "Third-Party Debt Buyers"],
+    californiaCourts: ["Los Angeles County Superior Court", "San Bernardino County Superior Court", "Riverside County Superior Court", "Orange County Superior Court"],
+    tactics: [
+      "Litigating assigned auto deficiency and credit card accounts purchased by affiliated debt buyers",
+      "Relying on standardized declarations and account summaries to support default or summary judgment",
+      "Enforcing entered judgments through California wage garnishments and bank levies"
+    ],
+    defenses: [
+      "Challenge debt-buyer documentation and unbroken chain of title under Cal. Civ. Code § 1788.58",
+      "Audit auto deficiency claims for strict Rees-Levering post-repossession notice compliance (Cal. Civ. Code § 2983.2)",
+      "Verify the California 4-year statute of limitations (Cal. Civ. Proc. Code § 337)",
+      "File an Answer on time to protect paychecks and bank accounts while negotiating from leverage"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (CFDBPA)",
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Act for auto claims)",
+      "Cal. Civ. Code § 1788.17"
+    ]
+  },
+  {
+    name: "Nelson & Kennard, Attorneys at Law",
+    slug: "nelson-and-kennard",
+    type: "Collection Law Firm",
+    headquarters: "McClellan (Sacramento), CA",
+    description: "Nelson & Kennard is one of California's largest collection law firms, filing high-volume consumer credit card and debt buyer lawsuits statewide from Northern California to Southern California.",
+    typicalOriginalCreditors: ["Bank of America", "Capital One", "Cavalry SPV I", "Citibank", "OneMain Financial"],
+    californiaCourts: ["Sacramento County Superior Court", "Los Angeles County Superior Court", "Alameda County Superior Court", "Santa Clara County Superior Court", "Orange County Superior Court"],
+    tactics: [
+      "High-volume statewide civil filings with rapid default requests after Day 30",
+      "Serving form discovery and motions for summary judgment on unrepresented defendants",
+      "Recording Abstracts of Judgment and issuing Earnings Withholding Orders after judgment"
+    ],
+    defenses: [
+      "File a formal Answer within 30 calendar days under Cal. Civ. Proc. Code § 412.20",
+      "Serve targeted discovery demanding admissible account records and assignment documentation",
+      "Inspect proof of service for improper delivery if a default judgment was entered without actual notice",
+      "Use California statutory defenses to negotiate reduced payoffs or structured resolution"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.17 (Rosenthal Act)",
+      "Cal. Civ. Code § 1788.58 (when representing debt buyers)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "Stenger & Stenger, P.C.",
+    slug: "stenger-and-stenger",
+    type: "Collection Law Firm",
+    headquarters: "Grand Rapids, MI (California Litigation Practice)",
+    description: "Stenger & Stenger, P.C. is a multi-state creditors' rights firm that prosecutes consumer credit card, personal loan, and debt buyer lawsuits in California Superior Courts.",
+    typicalOriginalCreditors: ["Midland Credit Management", "LVNV Funding", "Citibank", "Capital One", "Synchrony Bank"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court", "San Bernardino County Superior Court"],
+    tactics: [
+      "Filing automated limited civil complaints relying on computerized account summaries",
+      "Seeking default judgments with court costs and statutory interest when consumers miss the 30-day window",
+      "Initiating bank levies and wage garnishments promptly after judgment entry"
+    ],
+    defenses: [
+      "Respond within 30 calendar days (Form PLD-C-010) to block default judgment",
+      "Require strict evidentiary foundation under Cal. Evid. Code § 1271 for third-party billing spreadsheets",
+      "Verify CFDBPA § 1788.58 attachments on every debt-buyer complaint",
+      "Negotiate structured reductions through California defense counsel"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58",
+      "Cal. Civ. Code § 1788.17",
+      "15 U.S.C. § 1692g"
+    ]
+  },
+  {
+    name: "Law Offices of Kenosian & Miele, LLP",
+    slug: "kenosian-and-miele",
+    type: "Collection Law Firm",
+    headquarters: "Los Angeles, CA",
+    description: "Law Offices of Kenosian & Miele, LLP is a Southern California collection litigation firm representing debt buyers and commercial assignees across California Superior Courts.",
+    typicalOriginalCreditors: ["Unifund CCR", "Debt Management Partners", "PMAB", "Third-Party Debt Buyers"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "Ventura County Superior Court", "Riverside County Superior Court"],
+    tactics: [
+      "Filing high-volume debt buyer complaints based on purchased charge-off portfolios",
+      "Pursuing post-judgment renewals, property liens, and wage garnishments",
+      "Relying on boilerplate custodian declarations to prove assigned balances"
+    ],
+    defenses: [
+      "Demand complete chain-of-title records and original account statements under Cal. Civ. Code § 1788.58",
+      "Check judgment renewal timelines and service records if facing an older judgment",
+      "Raise the California 4-year statute of limitations (CCP § 337) where applicable",
+      "Engage licensed California counsel to handle negotiations and court appearances"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (CFDBPA)",
+      "Cal. Civ. Code § 1788.17",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Lippmann Recupero, LLC",
+    slug: "lippmann-recupero",
+    type: "Collection Law Firm",
+    headquarters: "Tucson, AZ (California Litigation Practice)",
+    description: "Lippmann Recupero, LLC is a creditors' rights law firm that files collection lawsuits in California Superior Courts for personal lenders, banks, and debt buyers.",
+    typicalOriginalCreditors: ["Personal Loan Lenders", "Credit Card Issuers", "Debt Buyers"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court", "Riverside County Superior Court"],
+    tactics: [
+      "Filing civil complaints seeking full charged-off balances plus court costs",
+      "Requesting entry of default rapidly when defendants do not file an Answer within 30 days",
+      "Pursuing enforcement remedies once judgment is entered"
+    ],
+    defenses: [
+      "File a timely responsive pleading (Form PLD-C-010) before the 30-day statutory deadline",
+      "Audit assignment documentation, electronic loan agreements, and payment histories",
+      "Check cardholder or loan agreements for arbitration provisions and fee-shifting terms",
+      "Use litigation posture to seek a discounted resolution"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.17",
+      "Cal. Civ. Code § 1788.58 (for debt-buyer claims)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "Credit One Bank, N.A.",
+    slug: "credit-one-bank",
+    type: "Original Creditor Litigation",
+    headquarters: "Las Vegas, NV (Litigates & Sells Accounts in California)",
+    description: "Credit One Bank is a high-volume credit card issuer whose charged-off California accounts are frequently litigated or sold in large portfolios to debt buyers including LVNV Funding, Midland Credit Management, and Sherman Originator.",
+    typicalOriginalCreditors: ["Credit One Bank Credit Cards"],
+    californiaCourts: ["Statewide California Superior Courts"],
+    tactics: [
+      "Accumulating high interest and annual/monthly fee charges before charge-off",
+      "Assigning accounts through multi-tier debt-buyer chains (MHC Receivables -> FNBM -> Sherman -> LVNV)",
+      "Relying on standardized monthly statements without signed original cardholder contracts"
+    ],
+    defenses: [
+      "Scrutinize multi-entity assignment chains (MHC Receivables / FNBM / Sherman) for gaps under Cal. Civ. Code § 1788.58",
+      "Audit balance calculations for disputed post-default fees and interest",
+      "Review the cardholder agreement for arbitration provisions and verify the 4-year statute of limitations",
+      "File a timely Answer within 30 days to block default judgment and wage garnishment"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (when sued by a debt buyer)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Wells Fargo Bank, N.A.",
+    slug: "wells-fargo-bank",
+    type: "Original Creditor Litigation",
+    headquarters: "San Francisco, CA",
+    description: "Wells Fargo Bank files direct collection lawsuits in California Superior Courts over unpaid personal credit cards, personal lines of credit, and small-business credit accounts through retained California collection counsel.",
+    typicalOriginalCreditors: ["Wells Fargo Credit Cards", "Wells Fargo Personal Loans", "Wells Fargo Business Lines of Credit"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Francisco County Superior Court", "Sacramento County Superior Court", "Santa Clara County Superior Court"],
+    tactics: [
+      "Retaining high-volume California collection law firms to file breach-of-contract and account-stated complaints",
+      "Moving for default judgment on Day 31 or summary judgment on undisputed balances",
+      "Enforcing judgments via wage garnishments, bank levies, and Abstracts of Judgment"
+    ],
+    defenses: [
+      "File a formal Answer within 30 days to halt default judgment",
+      "Audit full billing history, interest rate adjustments, and account-stated elements under California law",
+      "Evaluate business vs. personal guarantee liability on commercial credit lines",
+      "Negotiate structured reductions or manageable installment terms directly with bank counsel"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act coverage of original creditors)",
+      "Cal. Civ. Proc. Code § 337 (4-year statute of limitations)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "Bank of America, N.A.",
+    slug: "bank-of-america",
+    type: "Original Creditor Litigation",
+    headquarters: "Charlotte, NC (Litigates Statewide in California)",
+    description: "Bank of America frequently sues California consumers and small business owners through retained California collection firms such as Hunt & Henriques, Nelson & Kennard, and Winn Law Group.",
+    typicalOriginalCreditors: ["Bank of America Credit Cards", "Bank of America Business Advantage Accounts"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court", "Alameda County Superior Court", "Sacramento County Superior Court"],
+    tactics: [
+      "Delegating California dockets to high-volume collection law firms that file rapidly upon default",
+      "Seeking full balance plus court costs and post-judgment statutory interest",
+      "Enforcing default judgments with wage garnishments and real property liens"
+    ],
+    defenses: [
+      "File a timely California Superior Court Answer (Form PLD-C-010) within 30 calendar days",
+      "Demand complete account documentation and verify all credits, disputes, and interest charges",
+      "Assess personal vs. business entity defenses for Business Advantage claims",
+      "Use litigation defense leverage to pursue discounted lump-sum or structured settlements"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 337",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
+  },
+  {
+    name: "Upgrade, Inc.",
+    slug: "upgrade-inc",
+    type: "Original Creditor Litigation",
+    headquarters: "San Francisco, CA",
+    description: "Upgrade originates online personal installment loans and credit lines (often through bank partner Cross River Bank). Defaulted California accounts are either litigated directly or assigned to debt buyers.",
+    typicalOriginalCreditors: ["Upgrade Personal Loans", "Cross River Bank / Upgrade Credit Lines"],
+    californiaCourts: ["Statewide California Superior Courts"],
+    tactics: [
+      "Litigating electronically signed online loan notes and digital payment ledgers",
+      "Assigning charged-off balances to third-party debt buyers with electronic bills of sale",
+      "Moving quickly toward default judgment on mid-to-high personal loan balances"
+    ],
+    defenses: [
+      "Verify standing and chain of assignment between Cross River Bank, Upgrade, and any debt buyer",
+      "Challenge admissibility of electronic loan records under Cal. Evid. Code § 1271",
+      "Review loan contract arbitration clauses and statutory fee limits",
+      "File an Answer within 30 days to prevent default judgment and protect wages"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (when assigned to a debt buyer)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Upstart Network, Inc.",
+    slug: "upstart-network",
+    type: "Original Creditor Litigation",
+    headquarters: "San Mateo, CA",
+    description: "Upstart is a California-based online lending platform partnering with banks such as Cross River Bank and FinWise Bank. Defaulted loans are frequently transferred to securitized trusts or debt buyers who file lawsuits in California courts.",
+    typicalOriginalCreditors: ["Upstart Personal Loans", "Cross River Bank", "FinWise Bank"],
+    californiaCourts: ["Statewide California Superior Courts"],
+    tactics: [
+      "Complex transfers between originating partner bank, Upstart servicer, securitized trusts, and debt buyers",
+      "Relying on digital promissory notes and computerized servicing records",
+      "Seeking full principal plus accrued interest and court costs"
+    ],
+    defenses: [
+      "Audit every link in the chain of ownership from the originating partner bank to the named plaintiff",
+      "Enforce CFDBPA § 1788.58 documentation rules when sued by a debt buyer or assignee",
+      "Check electronic authentication and binding arbitration clauses in the promissory note",
+      "Respond within 30 days to avoid default judgment and negotiate reduced terms"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (for debt-buyer suits)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Prosper Funding LLC",
+    slug: "prosper-funding",
+    type: "Original Creditor Litigation",
+    headquarters: "San Francisco, CA",
+    description: "Prosper operates a peer-to-peer and marketplace lending platform with WebBank as originating lender. Charged-off California loans are frequently sold to debt buyers such as Velocity Investments, Crown Asset Management, or LVNV Funding.",
+    typicalOriginalCreditors: ["WebBank / Prosper Marketplace Personal Loans"],
+    californiaCourts: ["Statewide California Superior Courts"],
+    tactics: [
+      "Multi-step transfers from WebBank to Prosper Funding and onward to third-party debt buyers",
+      "Attaching generic electronic certificates of loan sale without individualized loan schedules",
+      "Seeking default judgments against borrowers who do not contest standing"
+    ],
+    defenses: [
+      "Demand complete, unredacted chain-of-title proof from WebBank through every subsequent assignee",
+      "Object to hearsay custodian declarations lacking personal knowledge of WebBank's records",
+      "Verify the 4-year California statute of limitations and arbitration options",
+      "File a timely Answer within 30 days to protect paychecks and bank accounts"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (CFDBPA)",
+      "Cal. Civ. Code § 1788.17",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Best Egg (Marlette Funding)",
+    slug: "best-egg",
+    type: "Original Creditor Litigation",
+    headquarters: "Wilmington, DE (Litigates & Assigns Loans in California)",
+    description: "Best Egg (operated by Marlette Funding with Cross River Bank / Blue Ridge Bank) issues online unsecured personal loans. Delinquent California accounts are frequently litigated by collection firms or assigned to debt buyers.",
+    typicalOriginalCreditors: ["Best Egg Personal Loans", "Cross River Bank", "Blue Ridge Bank"],
+    californiaCourts: ["Statewide California Superior Courts"],
+    tactics: [
+      "Assigning defaulted online installment loans to third-party buyers or collection law firms",
+      "Filing limited or unlimited civil actions on $10,000 to $50,000 loan balances",
+      "Moving rapidly for default judgment if no formal response is filed in 30 days"
+    ],
+    defenses: [
+      "Verify ownership and standing across the originating bank, Marlette Funding, and any assignee",
+      "Enforce California Evid. Code § 1271 and CFDBPA § 1788.58 documentation requirements",
+      "Inspect loan agreements for arbitration provisions and balance accuracy",
+      "Respond within 30 days through California counsel to build settlement leverage"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 1788.58 (when sued by a debt buyer)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 337"
+    ]
+  },
+  {
+    name: "Funding Circle / FC Marketplace, LLC",
+    slug: "funding-circle",
+    type: "Original Creditor Litigation",
+    headquarters: "San Francisco, CA",
+    description: "Funding Circle (FC Marketplace, LLC) originates commercial small-business term loans and lines of credit, frequently backed by personal guarantees from California business owners.",
+    typicalOriginalCreditors: ["FC Marketplace, LLC", "Funding Circle Small Business Loans"],
+    californiaCourts: ["San Francisco County Superior Court", "Los Angeles County Superior Court", "Orange County Superior Court", "San Diego County Superior Court"],
+    tactics: [
+      "Suing both the business entity (LLC or corporation) and individual owners under personal guarantees",
+      "Filing unlimited civil actions on commercial loan balances over $35,000",
+      "Pursuing UCC-1 filings, business bank levies, and property liens on guarantors"
+    ],
+    defenses: [
+      "Defend both the business entity and individual personal guarantors in California Superior Court (Business AFS)",
+      "Audit commercial loan accounting, default fees, and assignment standing",
+      "Negotiate pre-litigation business debt settlements (ANDS) before a lawsuit is filed where possible",
+      "Protect personal and business bank accounts from default judgment enforcement"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Proc. Code § 412.20 (30-day response window)",
+      "Cal. Civ. Proc. Code § 337 (4-year written contract statute of limitations)"
+    ]
+  },
+  {
+    name: "Ford Motor Credit Company LLC",
+    slug: "ford-motor-credit",
+    type: "Original Creditor Litigation",
+    headquarters: "Dearborn, MI (Litigates Statewide in California)",
+    description: "Ford Motor Credit finances vehicle purchases and leases across California and regularly files civil lawsuits seeking post-repossession or lease-turn-in deficiency balances.",
+    typicalOriginalCreditors: ["Ford Motor Credit", "Lincoln Automotive Financial Services"],
+    californiaCourts: ["Los Angeles County Superior Court", "Orange County Superior Court", "Riverside County Superior Court", "San Diego County Superior Court", "Sacramento County Superior Court"],
+    tactics: [
+      "Suing borrowers for thousands in claimed deficiency balances after auctioning a repossessed or returned vehicle",
+      "Adding repossession, storage, auction, and attorney-fee charges onto the claimed balance",
+      "Seeking default judgment and wage garnishment when borrowers do not respond within 30 days"
+    ],
+    defenses: [
+      "Audit the Notice of Intent to Dispose of Motor Vehicle under California's strict Rees-Levering Act (Cal. Civ. Code § 2983.2) — defective notices can bar a deficiency recovery",
+      "Verify commercial reasonableness of the auction sale and proper credits for GAP or extended warranty cancellations",
+      "Check the 4-year statute of limitations under California Commercial Code § 2725 / CCP § 337",
+      "File a timely Answer within 30 days to protect wages and negotiate from strong statutory leverage"
+    ],
+    californiaStatuteViolations: [
+      "Cal. Civ. Code § 2983.2 (Rees-Levering Automobile Sales Finance Act)",
+      "Cal. Civ. Code § 1788.2(c) (Rosenthal Act)",
+      "Cal. Civ. Proc. Code § 412.20"
+    ]
   }
 ];

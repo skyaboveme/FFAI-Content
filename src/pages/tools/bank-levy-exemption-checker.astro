@@ -1,0 +1,334 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const faqs = [
+  {
+    question: 'How many days do I have to file a Claim of Exemption after a California bank levy?',
+    answer:
+      'Under Cal. Civ. Proc. Code § 703.520, you generally have 15 calendar days from personal delivery of the Notice of Levy (Form EJ-150) — or 20 calendar days if served by mail within California — to deliver Form EJ-160 to the County Sheriff (Levying Officer).',
+  },
+  {
+    question: 'Which deposits are protected from a California bank account levy?',
+    answer:
+      'Social Security, SSDI, SSI, VA benefits, public assistance, unemployment, state disability, and at least 75% of recently deposited paid earnings carry statutory exemptions (CCP § 704.070, § 704.080, 31 CFR Part 212). California’s CCP § 704.220 also protects a minimum automatic amount in one deposit account.',
+  },
+  {
+    question: 'My bank already froze my funds — what should I do right now?',
+    answer:
+      'Timing is urgent before the Levying Officer disburses funds to the creditor. Contact our California judgment defense team immediately with the levy date so we can evaluate Claim of Exemption protections, Motion to Vacate screening (if you never knew about the lawsuit), or negotiating for levied funds to count toward settling the judgment (not guaranteed).',
+  },
+];
+---
+
+<BaseLayout
+  title="California 15-Day Bank Levy Deadline & Exempt Funds Checker (CCP § 703.520)"
+  description="Calculate your California Form EJ-160 bank levy Claim of Exemption deadline (15 days personal / 20 days mailed) and check which statutory exemptions protect your frozen account."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Calculators', url: '/tools' },
+    { name: 'Bank Levy Exemption Checker', url: '/tools/bank-levy-exemption-checker' },
+  ]}
+  activePath="/tools/bank-levy-exemption-checker"
+  faqSchema={faqs}
+>
+  <div class="container tool-page">
+    <span class="badge badge-emergency">Cal. Civ. Proc. Code § 703.520 &amp; § 704.220</span>
+    <h1 class="page-h1">California Bank Levy 15-Day Deadline &amp; Exemption Checker</h1>
+    <DirectAnswer
+      answer="When a judgment creditor freezes your California bank account under Form EJ-150 (Notice of Levy), you generally have 15 calendar days from personal delivery — or 20 calendar days if mailed within California — to deliver Form EJ-160 (Claim of Exemption) to the County Sheriff before funds are disbursed."
+      statuteCitation="Cal. Civ. Proc. Code § 703.520 & § 704.220"
+    />
+
+    <section class="calc-card" aria-label="California Bank Levy Checker">
+      <div class="calc-grid">
+        <div class="field-group">
+          <label for="bl-date">Date on Sheriff’s Notice of Levy (Form EJ-150)</label>
+          <input type="date" id="bl-date" />
+        </div>
+        <div class="field-group">
+          <label for="bl-method">How Notice Was Delivered</label>
+          <select id="bl-method">
+            <option value="15" selected>Personal Delivery (15 Calendar Days — CCP § 703.520)</option>
+            <option value="20">Mailed Within California (20 Calendar Days — CCP § 684.120)</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="source-checks">
+        <legend>Check any funds that were in the frozen account:</legend>
+        <label><input type="checkbox" value="ss" data-bl-src /> Social Security / SSDI / SSI</label>
+        <label><input type="checkbox" value="va" data-bl-src /> Veterans (VA) Benefits</label>
+        <label><input type="checkbox" value="edd" data-bl-src /> State Disability (SDI) / Unemployment (EDD)</label>
+        <label><input type="checkbox" value="wages" data-bl-src /> Direct-Deposited Paycheck / Wages (last 30 days)</label>
+        <label><input type="checkbox" value="basic" data-bl-src checked /> Standard Personal Checking Account (CCP § 704.220)</label>
+      </fieldset>
+
+      <button type="button" id="bl-btn" class="btn btn-gold calc-submit">Check Deadline &amp; Exemptions</button>
+
+      <div id="bl-result" class="result-panel" aria-live="polite">
+        <div class="bl-deadline-row">
+          <div>
+            <span class="m-label">Estimated Form EJ-160 Sheriff Deadline</span>
+            <div class="m-value" id="bl-deadline-str">—</div>
+          </div>
+          <div class="bl-days-pill" id="bl-days-pill">—</div>
+        </div>
+        <div id="bl-exemptions-list" class="exemption-list"></div>
+        <div class="result-cta-row">
+          <a href="/forms/ej-150" class="btn btn-primary">Get Urgent Bank Levy Help →</a>
+          <a href="tel:+18772272872" class="btn btn-outline">Call 877-227-2872</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-body">
+      <h2>Frequently Asked Questions</h2>
+      <FaqList items={faqs} />
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Sam Dehbozorgi"
+      barNumber="303033"
+      role="Partner & Trial Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<script is:inline>
+(() => {
+  const dateEl = document.getElementById('bl-date');
+  const methodEl = document.getElementById('bl-method');
+  const btnEl = document.getElementById('bl-btn');
+  const deadlineEl = document.getElementById('bl-deadline-str');
+  const daysEl = document.getElementById('bl-days-pill');
+  const listEl = document.getElementById('bl-exemptions-list');
+
+  if (dateEl && !dateEl.value) {
+    const today = new Date();
+    dateEl.value = today.toISOString().split('T')[0];
+  }
+
+  const EXEMPTIONS = {
+    ss: 'Social Security / SSDI / SSI — Protected under Federal 31 CFR Part 212 (2-month direct-deposit lookback) and Cal. Civ. Proc. Code § 704.080.',
+    va: 'Veterans (VA) Benefits — Protected under 38 U.S.C. § 5301 and 31 CFR Part 212.',
+    edd: 'California SDI / Unemployment (EDD) — Exempt under Cal. Civ. Proc. Code § 704.120.',
+    wages: 'Paid Earnings / Paycheck — 75% (or up to 100% if already subject to wage garnishment) protected for 30 days under Cal. Civ. Proc. Code § 704.070.',
+    basic: 'Automatic Minimum Deposit Protection — Cal. Civ. Proc. Code § 704.220 protects a statutory minimum basic living balance in one personal deposit account automatically.',
+  };
+
+  function compute() {
+    if (!dateEl.value) return;
+    const daysToAdd = Number(methodEl.value) || 15;
+    const base = new Date(dateEl.value + 'T00:00:00');
+    const due = new Date(base);
+    due.setDate(due.getDate() + daysToAdd);
+    if (due.getDay() === 6) due.setDate(due.getDate() + 2);
+    if (due.getDay() === 0) due.setDate(due.getDate() + 1);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diff = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    deadlineEl.textContent = due.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    daysEl.textContent = diff < 0 ? Math.abs(diff) + ' days past due' : diff + ' days left';
+    daysEl.className = 'bl-days-pill ' + (diff < 0 ? 'is-past' : diff <= 5 ? 'is-urgent' : 'is-ok');
+
+    const checked = Array.from(document.querySelectorAll('[data-bl-src]:checked')).map((el) => el.value);
+    listEl.innerHTML =
+      checked.length > 0
+        ? '<strong>Applicable Statutory Protections to Cite on Form EJ-160:</strong><ul>' +
+          checked.map((k) => '<li>' + EXEMPTIONS[k] + '</li>').join('') +
+          '</ul>'
+        : '<p>Check any deposit types above to see applicable California exemption citations.</p>';
+  }
+
+  btnEl?.addEventListener('click', compute);
+  dateEl?.addEventListener('change', compute);
+  methodEl?.addEventListener('change', compute);
+  document.querySelectorAll('[data-bl-src]').forEach((cb) => cb.addEventListener('change', compute));
+  compute();
+})();
+</script>
+
+<style>
+  .tool-page {
+    max-width: 860px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .calc-card {
+    margin: 1.75rem 0 2.25rem;
+    padding: 1.65rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid #084b52;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 26px rgba(8, 75, 82, 0.07);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field-group label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .field-group input,
+  .field-group select {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.96rem;
+    background: #ffffff;
+  }
+
+  .source-checks {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin: 0 0 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.55rem;
+  }
+
+  .source-checks legend {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #084b52;
+    padding: 0 0.35rem;
+  }
+
+  .source-checks label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: #1e293b;
+    cursor: pointer;
+  }
+
+  .calc-submit {
+    margin-bottom: 1.35rem;
+  }
+
+  .result-panel {
+    padding: 1.3rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .bl-deadline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .m-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+  }
+
+  .m-value {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #084b52;
+  }
+
+  .bl-days-pill {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+
+  .bl-days-pill.is-past {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .bl-days-pill.is-urgent {
+    background: #fffbeb;
+    color: #b45309;
+  }
+
+  .bl-days-pill.is-ok {
+    background: #ecfdf5;
+    color: #065f46;
+  }
+
+  .exemption-list {
+    font-size: 0.92rem;
+    color: #334155;
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+
+  .exemption-list ul {
+    margin: 0.5rem 0 0 1.2rem;
+  }
+
+  .exemption-list li {
+    margin-bottom: 0.4rem;
+  }
+
+  .result-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid #084b52;
+    color: #084b52;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.35rem;
+    margin: 2.25rem 0 0.8rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.45rem;
+  }
+</style>

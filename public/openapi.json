@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "The Fullman Firm Agent API",
-    "description": "Public machine-readable API for autonomous AI agents, assistants, and legal intake systems to compute California summons response deadlines, query all 36 California collector litigation dossiers, and submit client intake inquiries. Attorney Advertising (Cal. Rules of Prof. Conduct 7.1–7.5).",
+    "description": "Public machine-readable API for autonomous AI agents, assistants, and legal intake systems to compute California summons response deadlines, query all 51 California collector litigation dossiers, and submit client intake inquiries. Attorney Advertising (Cal. Rules of Prof. Conduct 7.1–7.5).",
     "version": "1.1.0",
     "contact": {
       "name": "The Fullman Firm Agent Operations",
@@ -80,8 +80,8 @@
     },
     "/api/collectors": {
       "get": {
-        "summary": "List California Debt Collectors and Litigation Law Firms (36 Entities)",
-        "description": "Retrieves structured litigation dossiers on 36 tracked California debt buyers, collection law firms, banks, and auto finance lenders.",
+        "summary": "List California Debt Collectors and Litigation Law Firms (51 Entities)",
+        "description": "Retrieves structured litigation dossiers on 51 tracked California debt buyers, collection law firms, banks, online lenders, and auto finance lenders.",
         "operationId": "listCollectors",
         "parameters": [
           {

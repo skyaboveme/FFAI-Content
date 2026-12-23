@@ -1,0 +1,319 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const faqs = [
+  {
+    question: 'What is the maximum consumer wage garnishment in California under SB 1477?',
+    answer:
+      'Under California Code of Civil Procedure § 706.050 (amended by SB 1477, operative September 1, 2023), a judgment creditor collecting consumer debt can garnish no more than the lesser of: (1) 20% of your weekly disposable earnings, OR (2) 40% of the amount by which your weekly disposable earnings exceed 48 times the applicable California state or local minimum hourly wage (whichever is higher).',
+  },
+  {
+    question: 'What counts as "disposable earnings" for California wage garnishment?',
+    answer:
+      'Disposable earnings are your gross pay minus legally required payroll deductions (federal/state income tax withholding, Social Security, Medicare, and California SDI). Voluntary deductions like 401(k) contributions, health insurance premiums, or union dues are generally not subtracted when computing disposable earnings.',
+  },
+  {
+    question: 'Can I lower or stop a wage garnishment below the statutory cap?',
+    answer:
+      'Yes. Under Cal. Civ. Proc. Code § 706.051, you may file a Claim of Exemption (Form WG-006 + WG-007) with the County Sheriff showing that the garnished earnings are necessary for the support of yourself or your family. For consumer debt judgments strictly below $7,000, The Fullman Firm offers a $299 flat-fee Claim of Exemption paperwork preparation program (self-represented). For judgments $7,000+, our attorneys handle Judgment Defense & Settlement (ANJS).',
+  },
+];
+---
+
+<BaseLayout
+  title="California Wage Garnishment Calculator (SB 1477 — 20% Cap & 48x Minimum Wage)"
+  description="Calculate the maximum legal paycheck deduction for a California consumer debt wage garnishment under CCP § 706.050 (SB 1477). Instant weekly, biweekly, semimonthly, and monthly math."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Calculators', url: '/tools' },
+    { name: 'Wage Garnishment Calculator', url: '/tools/wage-garnishment-calculator' },
+  ]}
+  activePath="/tools/wage-garnishment-calculator"
+  faqSchema={faqs}
+>
+  <div class="container tool-page">
+    <span class="badge badge-emergency">Cal. Civ. Proc. Code § 706.050 · SB 1477</span>
+    <h1 class="page-h1">California Wage Garnishment Calculator</h1>
+    <DirectAnswer
+      answer="Under California SB 1477 (Cal. Civ. Proc. Code § 706.050), consumer debt wage garnishments cannot exceed the lesser of 20% of your disposable earnings or 40% of the amount exceeding 48 times the applicable California state or local minimum hourly wage. Earnings below that 48× floor are 100% exempt."
+      statuteCitation="Cal. Civ. Proc. Code § 706.050 & § 706.051"
+    />
+
+    <section class="calc-card" aria-label="California Wage Garnishment Calculator">
+      <div class="calc-grid">
+        <div class="field-group">
+          <label for="wg-period">Pay Frequency</label>
+          <select id="wg-period">
+            <option value="weekly">Weekly (every week)</option>
+            <option value="biweekly" selected>Biweekly (every 2 weeks)</option>
+            <option value="semimonthly">Semimonthly (twice a month)</option>
+            <option value="monthly">Monthly (once a month)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="wg-pay">Disposable Earnings Per Paycheck ($)</label>
+          <input type="number" id="wg-pay" min="0" step="10" value="2200" placeholder="e.g. 2200" />
+          <span class="field-hint">Gross pay minus federal/state tax, Social Security, Medicare &amp; CA SDI</span>
+        </div>
+
+        <div class="field-group">
+          <label for="wg-minwage">Applicable CA Minimum Hourly Wage ($)</label>
+          <input type="number" id="wg-minwage" min="16" max="30" step="0.05" value="16.50" />
+          <span class="field-hint">Statewide floor is $16.50/hr (enter higher city rate if applicable, e.g. SF/LA/San Jose)</span>
+        </div>
+      </div>
+
+      <button type="button" id="wg-calc-btn" class="btn btn-gold calc-submit">Calculate Max Garnishment</button>
+
+      <div id="wg-result" class="result-panel" aria-live="polite">
+        <div class="result-metrics">
+          <div class="metric-box highlight">
+            <span class="m-label">Max Legal Deduction / Paycheck</span>
+            <span class="m-value" id="wg-max-paycheck">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Estimated Monthly Impact</span>
+            <span class="m-value" id="wg-max-monthly">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Protected Take-Home Pay</span>
+            <span class="m-value" id="wg-protected">—</span>
+          </div>
+        </div>
+        <p id="wg-rule-note" class="rule-note"></p>
+        <div class="result-cta-row">
+          <a href="/forms/wg-002" class="btn btn-primary">Fight My Wage Garnishment →</a>
+          <a href="tel:+18772272872" class="btn btn-outline">Call 877-227-2872</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-body">
+      <h2>How California Calculates Consumer Wage Garnishments</h2>
+      <p>
+        California Senate Bill 1477 significantly reduced consumer debt wage garnishments compared to federal limits. Employers receiving an Earnings Withholding Order (<a href="/forms/wg-002">Form WG-002</a>) must compare two numbers for each pay period and withhold whichever is <strong>lower</strong>:
+      </p>
+      <ul>
+        <li><strong>Option A (20% Cap):</strong> 20% of your disposable earnings for that pay period.</li>
+        <li><strong>Option B (48× Minimum Wage Floor):</strong> 40% of the amount by which your disposable earnings exceed 48 times the applicable hourly minimum wage per week (96× for biweekly, 104× for semimonthly, 208× for monthly).</li>
+      </ul>
+      <p>
+        <strong>Important Notice:</strong> This calculator covers consumer debt judgments only (not child support, spousal support, or IRS/FTB tax levies). Submitting a Claim of Exemption (<a href="/forms/wg-006">Form WG-006</a>) or retaining counsel does not stop payroll deductions overnight — acting before your next payroll cutoff preserves the most leverage.
+      </p>
+
+      <h2>Frequently Asked Questions</h2>
+      <FaqList items={faqs} />
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Sam Dehbozorgi"
+      barNumber="303033"
+      role="Partner & Trial Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<script is:inline>
+(() => {
+  const periodEl = document.getElementById('wg-period');
+  const payEl = document.getElementById('wg-pay');
+  const minEl = document.getElementById('wg-minwage');
+  const btnEl = document.getElementById('wg-calc-btn');
+  const outPaycheck = document.getElementById('wg-max-paycheck');
+  const outMonthly = document.getElementById('wg-max-monthly');
+  const outProtected = document.getElementById('wg-protected');
+  const noteEl = document.getElementById('wg-rule-note');
+
+  const PERIODS = {
+    weekly: { hours: 48, perMonth: 52 / 12, label: 'weekly' },
+    biweekly: { hours: 96, perMonth: 26 / 12, label: 'biweekly' },
+    semimonthly: { hours: 104, perMonth: 2, label: 'semimonthly' },
+    monthly: { hours: 208, perMonth: 1, label: 'monthly' },
+  };
+
+  function fmt(n) {
+    return '$' + Math.max(0, n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function compute() {
+    const p = PERIODS[periodEl.value] || PERIODS.biweekly;
+    const pay = Math.max(0, Number(payEl.value) || 0);
+    const mw = Math.max(16, Number(minEl.value) || 16.5);
+    const floor = p.hours * mw;
+    const cap20 = pay * 0.2;
+    const capExcess = Math.max(0, (pay - floor) * 0.4);
+    const maxDeduct = pay <= floor ? 0 : Math.min(cap20, capExcess);
+    const monthly = maxDeduct * p.perMonth;
+    const kept = Math.max(0, pay - maxDeduct);
+
+    outPaycheck.textContent = fmt(maxDeduct);
+    outMonthly.textContent = fmt(monthly) + '/mo';
+    outProtected.textContent = fmt(kept);
+
+    if (maxDeduct <= 0) {
+      noteEl.textContent =
+        'Your ' + p.label + ' disposable earnings (' + fmt(pay) + ') are at or below California’s protected floor (' + p.hours + ' hrs × ' + fmt(mw) + ' = ' + fmt(floor) + '). Under SB 1477, $0 may be legally garnished for a consumer debt judgment.';
+    } else if (capExcess < cap20) {
+      noteEl.textContent =
+        'Capped by California’s 48× minimum wage floor (' + fmt(floor) + ' protected base): 40% of the excess above ' + fmt(floor) + ' (' + fmt(capExcess) + ') is lower than 20% of disposable pay (' + fmt(cap20) + ').';
+    } else {
+      noteEl.textContent =
+        'Capped by California’s 20% SB 1477 ceiling (' + fmt(cap20) + ' per paycheck, compared to ' + fmt(capExcess) + ' under the 48× floor rule). You may still seek further reduction via Form WG-006 if needed for family support.';
+    }
+  }
+
+  btnEl?.addEventListener('click', compute);
+  periodEl?.addEventListener('change', compute);
+  payEl?.addEventListener('input', compute);
+  minEl?.addEventListener('input', compute);
+  compute();
+})();
+</script>
+
+<style>
+  .tool-page {
+    max-width: 860px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .calc-card {
+    margin: 1.75rem 0 2.25rem;
+    padding: 1.65rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid #084b52;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 26px rgba(8, 75, 82, 0.07);
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field-group label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .field-group input,
+  .field-group select {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    background: #ffffff;
+  }
+
+  .field-hint {
+    font-size: 0.76rem;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  .calc-submit {
+    margin-bottom: 1.35rem;
+  }
+
+  .result-panel {
+    padding: 1.25rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .result-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .metric-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .metric-box.highlight {
+    border-color: #084b52;
+    background: #f0fdfa;
+  }
+
+  .m-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+  }
+
+  .m-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #084b52;
+  }
+
+  .rule-note {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+    color: #334155;
+    line-height: 1.55;
+  }
+
+  .result-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid #084b52;
+    color: #084b52;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.35rem;
+    margin: 2.25rem 0 0.8rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.45rem;
+  }
+
+  .content-body p,
+  .content-body li {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+</style>

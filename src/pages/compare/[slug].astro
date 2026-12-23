@@ -1,0 +1,281 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { COMPARISONS, type ComparisonGuide } from '../../data/comparisons';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: ComparisonGuide;
+}
+
+const { guide } = Astro.props;
+const others = COMPARISONS.filter((c) => c.slug !== guide.slug);
+---
+
+<BaseLayout
+  title={`${guide.title} — The Fullman Firm`}
+  description={guide.metaDescription}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Comparisons', url: '/compare' },
+    { name: guide.shortTitle, url: `/compare/${guide.slug}` },
+  ]}
+  activePath={`/compare/${guide.slug}`}
+  faqSchema={guide.faqs}
+>
+  <div class="container compare-article">
+    <div class="article-header">
+      <span class="badge badge-emergency">California Legal Comparison</span>
+      <h1 class="page-h1">{guide.title}</h1>
+      <DirectAnswer answer={guide.directAnswer} statuteCitation={guide.statuteCitation} />
+      <p class="intro-copy">{guide.summaryIntro}</p>
+    </div>
+
+    <section class="content-body">
+      <h2>Side-by-Side Comparison</h2>
+      <div class="compare-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Factor</th>
+              <th>{guide.optionALabel}</th>
+              <th>{guide.optionBLabel}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {guide.rows.map((r) => (
+              <tr>
+                <td><strong>{r.factor}</strong></td>
+                <td class="col-a">{r.optionA}</td>
+                <td>{r.optionB}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="fit-grid">
+        <div class="fit-card is-primary">
+          <h3>When {guide.optionALabel} Fits Best</h3>
+          <ul>
+            {guide.whenOptionAFits.map((pt) => (
+              <li>{pt}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="fit-card">
+          <h3>When {guide.optionBLabel} Fits</h3>
+          <ul>
+            {guide.whenOptionBFits.map((pt) => (
+              <li>{pt}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <h2>California Legal Takeaway</h2>
+      <p>{guide.californiaTakeaway}</p>
+
+      <div class="compare-cta-box">
+        <div>
+          <h3>Want to see which California defense option fits your exact situation?</h3>
+          <p>Answer a few quick questions with The Fullman Firm to check your eligibility and flat-fee structure in ~60 seconds.</p>
+        </div>
+        <div class="compare-cta-btns">
+          <a href="/" class="btn btn-gold">Start Online Assessment →</a>
+          <a href="tel:+18772272872" class="btn btn-primary">Call 877-227-2872</a>
+        </div>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      <FaqList items={guide.faqs} />
+
+      <div class="more-comparisons">
+        <h3>More California Comparisons</h3>
+        <div class="more-links">
+          {others.map((o) => (
+            <a href={`/compare/${o.slug}`}>{o.shortTitle} →</a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="194249"
+      role="Founding Partner & Managing Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .compare-article {
+    max-width: 920px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.85rem, 3.8vw, 2.65rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .intro-copy {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin: 1.25rem 0 0;
+  }
+
+  .content-body h2 {
+    font-size: 1.38rem;
+    margin: 2.35rem 0 0.85rem;
+    color: var(--text-heading);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.45rem;
+  }
+
+  .compare-table-wrap {
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    margin: 1rem 0 1.75rem;
+  }
+
+  .compare-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .compare-table-wrap th,
+  .compare-table-wrap td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .compare-table-wrap th {
+    background: #084b52;
+    color: #ffffff;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .compare-table-wrap td.col-a {
+    background: #f0fdfa;
+    color: #0f172a;
+  }
+
+  .fit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .fit-card {
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.35rem;
+  }
+
+  .fit-card.is-primary {
+    border-top: 4px solid #084b52;
+  }
+
+  .fit-card h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.05rem;
+    color: #084b52;
+  }
+
+  .fit-card ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .fit-card li {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    margin-bottom: 0.45rem;
+  }
+
+  .compare-cta-box {
+    margin: 2.25rem 0;
+    padding: 1.5rem 1.65rem;
+    background: #084b52;
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .compare-cta-box h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.12rem;
+    color: #ffffff;
+  }
+
+  .compare-cta-box p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #e2e8f0;
+    max-width: 540px;
+  }
+
+  .compare-cta-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .more-comparisons {
+    margin: 2.25rem 0;
+    padding: 1.25rem 1.4rem;
+    background: #f8fafc;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .more-comparisons h3 {
+    margin: 0 0 0.7rem;
+    font-size: 0.96rem;
+    color: #084b52;
+  }
+
+  .more-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .more-links a {
+    color: #084b52;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .more-links a:hover {
+    text-decoration: underline;
+  }
+</style>

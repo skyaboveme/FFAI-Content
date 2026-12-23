@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { COURT_FORMS } from '../../data/forms';
+
+const categories = [
+  'Lawsuit & Summons',
+  'Default & Service',
+  'Wage Garnishment',
+  'Bank Levy & Property Lien',
+] as const;
+---
+
+<BaseLayout
+  title="California Debt Lawsuit & Judgment Court Forms Directory — The Fullman Firm"
+  description="Received a California Judicial Council court form (SUM-100, PLD-C-001, PLD-C-010, CIV-100, WG-002, WG-006, EJ-150, EJ-160, EJ-001, POS-010)? Look up what it means and your exact statutory deadline."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'California Court Forms', url: '/forms' },
+  ]}
+  activePath="/forms"
+>
+  <div class="container forms-hub">
+    <div class="forms-header">
+      <span class="badge badge-emergency">California Judicial Council Forms</span>
+      <h1 class="page-h1">California Debt Lawsuit &amp; Judgment Court Form Guides</h1>
+      <p class="hub-lead">
+        Check the code in the bottom-left corner of the court paper you received. Select any California Judicial Council form below to see what every section means, your exact statutory deadline, and how our defense attorneys handle it.
+      </p>
+    </div>
+
+    {categories.map((cat) => {
+      const items = COURT_FORMS.filter((f) => f.category === cat);
+      return (
+        <section class="forms-cat-section">
+          <h2>{cat}</h2>
+          <div class="forms-grid">
+            {items.map((form) => (
+              <a href={`/forms/${form.slug}`} class="form-card">
+                <div class="form-card-top">
+                  <span class="form-code-badge">{form.code}</span>
+                  <span class={`form-urgency is-${form.urgencyLevel.toLowerCase()}`}>{form.urgencyLevel}</span>
+                </div>
+                <h3>{form.officialName}</h3>
+                <p class="form-card-summary">{form.deadlineSummary}</p>
+                <span class="form-card-statute">{form.statute}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+
+    <div class="forms-tools-strip">
+      <div>
+        <h3>Need to calculate your exact California deadline or exemption?</h3>
+        <p>Use our free California statutory calculators for summons deadlines, SB 1477 wage garnishment caps, statute of limitations, and 15-day bank levies.</p>
+      </div>
+      <a href="/tools" class="btn btn-primary">Open California Calculators →</a>
+    </div>
+
+    <AttorneyReviewStamp
+      attorneyName="Christopher J. Peters"
+      barNumber="259843"
+      role="Partner & Senior Litigator"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .forms-hub {
+    max-width: 980px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .forms-header {
+    margin-bottom: 2.25rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 0.9rem;
+  }
+
+  .hub-lead {
+    font-size: 1.08rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 780px;
+  }
+
+  .forms-cat-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .forms-cat-section h2 {
+    font-size: 1.25rem;
+    color: var(--text-heading);
+    margin: 0 0 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .forms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .form-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .form-card:hover {
+    border-color: #084b52;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(8, 75, 82, 0.08);
+  }
+
+  .form-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .form-code-badge {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #084b52;
+    background: #f0fdfa;
+    border: 1px solid rgba(8, 75, 82, 0.2);
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+  }
+
+  .form-urgency {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  .form-urgency.is-critical {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .form-urgency.is-high {
+    background: #fffbeb;
+    color: #b45309;
+  }
+
+  .form-urgency.is-important {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .form-card h3 {
+    margin: 0.2rem 0 0;
+    font-size: 1.05rem;
+    color: #0f172a;
+  }
+
+  .form-card-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  .form-card-statute {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: #084b52;
+  }
+
+  .forms-tools-strip {
+    margin: 2.5rem 0;
+    padding: 1.4rem 1.6rem;
+    background: #f0fdfa;
+    border: 1px solid rgba(8, 75, 82, 0.2);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .forms-tools-strip h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.08rem;
+    color: #084b52;
+  }
+
+  .forms-tools-strip p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #334155;
+    max-width: 600px;
+  }
+</style>

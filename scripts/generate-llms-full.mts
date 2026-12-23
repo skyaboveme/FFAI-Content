@@ -10,6 +10,8 @@ import { ATTORNEYS } from '../src/data/attorneys.ts';
 import { COLLECTORS } from '../src/data/collectors.ts';
 import { FIRM_SERVICES } from '../src/data/services.ts';
 import { SERVICES_ES } from '../src/data/services.es.ts';
+import { COURT_FORMS } from '../src/data/forms.ts';
+import { COMPARISONS } from '../src/data/comparisons.ts';
 
 const SITE_URL = 'https://fullmanfirm.ai';
 const OUT_PATH = path.resolve(process.cwd(), 'public', 'llms-full.txt');
@@ -172,8 +174,30 @@ for (const c of COLLECTORS) {
 lines.push('---');
 lines.push('');
 
-// 6. Spanish Hubs
-lines.push('## 6. Spanish-Language California Debt Defense Hubs (/es)');
+// 6. California Judicial Council Court Form Guides & Calculators & Comparisons
+lines.push(`## 6. California Court Form Guides (${COURT_FORMS.length} Forms), Interactive Calculators & Decision Comparisons`);
+lines.push('');
+lines.push('### California Judicial Council Court Form Guides');
+for (const f of COURT_FORMS) {
+  lines.push(`- **Form ${f.code} (${f.officialName})** — ${SITE_URL}/forms/${f.slug} (${f.statute} | ${f.deadlineSummary}): ${f.directAnswer}`);
+}
+lines.push('');
+lines.push('### Free Interactive California Statutory Calculators');
+lines.push(`- **30-Day Summons Deadline Calculator:** ${SITE_URL}/sued/deadline-calculator`);
+lines.push(`- **SB 1477 Wage Garnishment Calculator (20% vs. 48x Minimum Wage):** ${SITE_URL}/tools/wage-garnishment-calculator`);
+lines.push(`- **4-Year Statute of Limitations Checker (CCP § 337):** ${SITE_URL}/tools/statute-of-limitations-checker`);
+lines.push(`- **15-Day Bank Levy Deadline & Exemption Checker (CCP § 703.520 & § 704.220):** ${SITE_URL}/tools/bank-levy-exemption-checker`);
+lines.push('');
+lines.push('### California Legal Decision Comparisons');
+for (const cmp of COMPARISONS) {
+  lines.push(`- **${cmp.title}** — ${SITE_URL}/compare/${cmp.slug}: ${cmp.directAnswer}`);
+}
+lines.push('');
+lines.push('---');
+lines.push('');
+
+// 7. Spanish Hubs
+lines.push('## 7. Spanish-Language California Debt Defense Hubs (/es)');
 lines.push('');
 lines.push(`- **Inicio en Español:** ${SITE_URL}/es (${SITE_URL}/es.md)`);
 lines.push(`- **Servicios Legales (${SERVICES_ES.length} Guías):** ${SITE_URL}/es/servicios`);
@@ -188,17 +212,17 @@ lines.push('');
 lines.push('---');
 lines.push('');
 
-// 7. Programmatic Agent & Machine Endpoints
-lines.push('## 7. Live Agent API, MCP Server & Markdown Twin Endpoints');
+// 8. Programmatic Agent & Machine Endpoints
+lines.push('## 8. Live Agent API, MCP Server & Markdown Twin Endpoints');
 lines.push('');
 lines.push('- **Markdown Twins (Every Public Page):** Append `.md` to any URL (e.g., `https://fullmanfirm.ai/sued.md`, `https://fullmanfirm.ai/index.md`) OR send `Accept: text/markdown` to any public URL.');
 lines.push('- **OpenAPI 3.1 Specification:** `GET https://fullmanfirm.ai/openapi.json`');
 lines.push('- **Model Context Protocol (MCP) Server (Streamable HTTP JSON-RPC 2.0):** `POST https://fullmanfirm.ai/mcp` (Discovery manifest: `GET https://fullmanfirm.ai/mcp`)');
 lines.push('  - Tools exposed: `calculate_california_deadline`, `get_collector_profile`, `get_fee_schedule`, `submit_lead_intake`');
 lines.push('- **California Summons Deadline API:** `GET https://fullmanfirm.ai/api/deadline?served_date=YYYY-MM-DD&service_method=personal|substituted|notice_ack`');
-lines.push('- **Collector Directory API (36 Entities):** `GET https://fullmanfirm.ai/api/collectors` (supports `?type=`, `?q=`, or `GET https://fullmanfirm.ai/api/collectors/{slug}`)');
+lines.push(`- **Collector Directory API (${COLLECTORS.length} Entities):** \`GET https://fullmanfirm.ai/api/collectors\` (supports \`?type=\`, \`?q=\`, or \`GET https://fullmanfirm.ai/api/collectors/{slug}\`)`);
 lines.push('- **Lead Intake API:** `POST https://fullmanfirm.ai/api/intake`');
-lines.push('- **Sitemap (249 Public URLs):** `GET https://fullmanfirm.ai/sitemap.xml`');
+lines.push('- **Sitemap (285 Public URLs):** `GET https://fullmanfirm.ai/sitemap.xml`');
 lines.push('');
 lines.push('---');
 lines.push('');

@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const tools = [
+  {
+    href: '/sued/deadline-calculator',
+    badge: 'CCP § 412.20 & § 415.20',
+    title: 'California 30-Day Summons Deadline Calculator',
+    desc: 'Compute your exact Superior Court Answer (Form PLD-C-010) deadline for personal service (30 days), substituted service (40 days), or Notice & Acknowledgment (20 days).',
+    cta: 'Calculate Court Deadline →',
+  },
+  {
+    href: '/tools/wage-garnishment-calculator',
+    badge: 'SB 1477 · CCP § 706.050',
+    title: 'California Wage Garnishment Calculator (SB 1477)',
+    desc: 'Calculate the maximum legal amount a consumer debt creditor can take per paycheck under California’s 20% cap and 48× minimum wage floor.',
+    cta: 'Calculate Max Garnishment →',
+  },
+  {
+    href: '/tools/statute-of-limitations-checker',
+    badge: 'CCP § 337 & § 339',
+    title: 'California 4-Year Statute of Limitations Checker',
+    desc: 'Check whether a credit card, personal loan, auto deficiency, or written debt may be past California’s 4-year legal filing deadline (“zombie debt”).',
+    cta: 'Check Statute of Limitations →',
+  },
+  {
+    href: '/tools/bank-levy-exemption-checker',
+    badge: 'CCP § 703.520 & § 704.220',
+    title: 'California 15-Day Bank Levy & Exemption Checker',
+    desc: 'Calculate your Form EJ-160 filing window from a Sheriff’s Notice of Levy and identify which California and federal exemptions may protect your frozen funds.',
+    cta: 'Check Bank Levy Exemptions →',
+  },
+];
+---
+
+<BaseLayout
+  title="Free California Debt Lawsuit & Garnishment Calculators — The Fullman Firm"
+  description="Interactive California statutory calculators for 30-day summons deadlines, SB 1477 wage garnishment caps, 4-year statute of limitations, and 15-day bank levy exemptions."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'California Calculators', url: '/tools' },
+  ]}
+  activePath="/tools"
+>
+  <div class="container tools-hub">
+    <span class="badge badge-emergency">California Statutory Engines</span>
+    <h1 class="page-h1">Free California Debt Defense Calculators</h1>
+    <p class="hub-lead">
+      Instant statutory calculations built specifically for California Code of Civil Procedure rules. Enter your dates or figures below to understand your exact legal window before taking action.
+    </p>
+
+    <div class="tools-grid">
+      {tools.map((t) => (
+        <a href={t.href} class="tool-card">
+          <span class="tool-statute">{t.badge}</span>
+          <h2>{t.title}</h2>
+          <p>{t.desc}</p>
+          <span class="tool-cta">{t.cta}</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="tools-extra-links">
+      <span>Also helpful:</span>
+      <a href="/forms">California Court Form Guides (SUM-100, WG-002, EJ-150)</a>
+      <span>·</span>
+      <a href="/compare">Compare Debt Defense Options</a>
+      <span>·</span>
+      <a href="/collectors">Search 51 California Collectors &amp; Law Firms</a>
+    </div>
+
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="194249"
+      role="Founding Partner & Managing Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .tools-hub {
+    max-width: 960px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 0.9rem;
+  }
+
+  .hub-lead {
+    font-size: 1.08rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 760px;
+    margin-bottom: 2.25rem;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1.15rem;
+    margin-bottom: 2rem;
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.45rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid #084b52;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .tool-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(8, 75, 82, 0.09);
+  }
+
+  .tool-statute {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #084b52;
+  }
+
+  .tool-card h2 {
+    margin: 0;
+    font-size: 1.18rem;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+
+  .tool-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #475569;
+    line-height: 1.55;
+  }
+
+  .tool-cta {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #084b52;
+  }
+
+  .tools-extra-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .tools-extra-links a {
+    color: #084b52;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tools-extra-links a:hover {
+    text-decoration: underline;
+  }
+</style>

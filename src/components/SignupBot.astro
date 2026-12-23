@@ -6,11 +6,12 @@ interface Props {
   lang?: 'en' | 'es';
   creditor?: string;
   creditorType?: string;
+  defaultAction?: string;
   minimal?: boolean;
   directStart?: boolean;
 }
 
-const { mode = 'drawer', lang = 'en', creditor, creditorType, minimal = false, directStart = false } = Astro.props;
+const { mode = 'drawer', lang = 'en', creditor, creditorType, defaultAction, minimal = false, directStart = false } = Astro.props;
 const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bot';
 ---
 
@@ -50,6 +51,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   data-lang={lang}
   data-default-creditor={creditor || ''}
   data-default-creditor-type={creditorType || ''}
+  data-default-action={defaultAction || ''}
   data-direct-start={directStart ? 'true' : 'false'}
   data-started="false"
   data-open={mode === 'page' ? 'true' : 'false'}
@@ -459,9 +461,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     const defaultCreditorRaw = (root.getAttribute('data-default-creditor') || '').trim();
     const defaultCreditor = defaultCreditorRaw.replace(/\s*\([^)]*\)\s*/g, '').trim() || defaultCreditorRaw;
     const defaultCreditorType = (root.getAttribute('data-default-creditor-type') || '').trim();
+    const defaultAction = (root.getAttribute('data-default-action') || '').trim();
     const directStart = root.getAttribute('data-direct-start') === 'true';
-    const instanceStorageKey = defaultCreditor
-      ? `${STORAGE_KEY}:${defaultCreditor.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
+    const scopeKeyPart = defaultCreditor || defaultAction;
+    const instanceStorageKey = scopeKeyPart
+      ? `${STORAGE_KEY}:${scopeKeyPart.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`
       : STORAGE_KEY;
 
     function buildWelcomeForLang(lang) {
@@ -516,10 +520,11 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
     function defaultState(lang) {
       const initialIntake = { lawsuitState: 'California' };
       if (defaultCreditor) initialIntake.creditor = defaultCreditor;
+      if (defaultAction) initialIntake.debtCollectorAction = defaultAction;
       return {
         sessionId: makeSessionId(),
         lang,
-        stage: 'issue',
+        stage: directStart && defaultAction && !defaultCreditor ? 'california' : 'issue',
         intake: initialIntake,
         messages: directStart ? [] : [{ role: 'assistant', content: buildWelcomeForLang(lang) }],
         quickReplies: (INITIAL_ISSUE_REPLIES[lang] || INITIAL_ISSUE_REPLIES.en).slice(),
