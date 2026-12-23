@@ -403,9 +403,14 @@ export default {
       const merged: SignupIntake = { lawsuitState: 'California', ...intakeIn, ...docExtractedWithFlags };
       const nextStage = getConversationStage(merged);
       const serviceHint = inferServiceHint(merged);
-      const reply = doc.ok
-        ? buildPostDocumentReply(doc.summary, nextStage, merged, locale)
-        : doc.summary;
+      const isPostSignupUpload = verifiedLead?.status === 'accepted';
+      const reply = isPostSignupUpload
+        ? locale === 'es'
+          ? '¡Listo! Adjuntamos su documento a su expediente y lo enviamos directamente a nuestro equipo legal. Puede subir páginas adicionales o continuar al pago en LawPay abajo.'
+          : "Got it — we've attached your document to your case file and sent it directly to our legal team. You can upload additional pages anytime or proceed to LawPay below."
+        : doc.ok
+          ? buildPostDocumentReply(doc.summary, nextStage, merged, locale)
+          : doc.summary;
 
       const sessionId =
         typeof body.sessionId === 'string' && body.sessionId.trim().length >= 4
@@ -461,9 +466,8 @@ export default {
             )
             .run();
         }
-        // If the upload doesn't immediately proceed to /api/signup/quote, send a staff email with the attachment now
-        // so staff receive the uploaded court paper even if the visitor drops off before completing intake.
-        if (!readyForQuoteNow) {
+        // Send a staff email with the attachment immediately for pre-quote uploads OR post-signup document uploads
+        if (!readyForQuoteNow || isPostSignupUpload) {
           const refreshedLead = await env.DB.prepare('SELECT * FROM signup_leads WHERE id = ?')
             .bind(verifiedLead.id)
             .first<LeadRecord>();

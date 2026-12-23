@@ -386,7 +386,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
       return 'declinedPreLitPersonal';
     }
     if (!hasAmount) return 'amount';
-    if (!intake.docUploadPrompted && !intake.docUploaded) return 'docUpload';
     if (!hasCreditor) return 'creditor';
     if (!intake.feeExplained) return 'feeFraming';
     return 'readyForQuote';
@@ -395,7 +394,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   // Branch B: Pending Lawsuit (Summons & Complaint)
   if (isLawsuitAction(action)) {
     if (!hasAmount) return 'amount';
-    if (!intake.docUploadPrompted && !intake.docUploaded) return 'docUpload';
     if (!hasCreditor) return 'creditor';
 
     // Mandatory §9 CSD gate for lawsuits strictly below $7,000
@@ -419,7 +417,6 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
 
   // Branch C: Existing Judgment (Wage Garnishment, Bank Levy, Property Lien, or Motion to Vacate)
   if (!hasAmount) return 'amount';
-  if (!intake.docUploadPrompted && !intake.docUploaded) return 'docUpload';
   if (!hasCreditor) return 'creditor';
   if (!hasDetails && priorNotice === 'unknown') return 'papers';
 

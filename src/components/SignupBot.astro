@@ -528,6 +528,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         leadAccessToken: null,
         quote: null,
         accepted: null,
+        uploadedDocs: [],
         scalesIntermission: false,
         scalesShown: false,
         error: null,
@@ -542,7 +543,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         const parsed = JSON.parse(saved);
         if (parsed && parsed.intake && Array.isArray(parsed.messages)) {
           const hasUserHistory = parsed.messages.some((m) => m && m.role === 'user');
-          const hasDeprecatedStage = parsed.stage === 'permission' || parsed.stage === 'solutionPitch';
+          const hasDeprecatedStage =
+            parsed.stage === 'permission' || parsed.stage === 'solutionPitch' || parsed.stage === 'docUpload';
           if (hasUserHistory && !hasDeprecatedStage) {
             state = {
               ...defaultState(initialLang),
@@ -579,6 +581,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             leadAccessToken: state.leadAccessToken,
             quote: state.quote,
             accepted: state.accepted,
+            uploadedDocs: Array.isArray(state.uploadedDocs) ? state.uploadedDocs.slice(-10) : [],
             scalesShown: state.scalesShown,
           })
         );
@@ -815,9 +818,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         chatSend.setAttribute('title', c.ask);
         chatSend.disabled = state.busy;
       }
-      const allowDocUploadInComposer =
-        Boolean(state.intake.debtAmount) ||
-        ['docUpload', 'creditor', 'papers', 'debtType', 'feeFraming', 'readyForQuote'].includes(state.stage);
+      // Only allow document uploads AFTER the client has signed up (accepted their agreement)
+      const allowDocUploadInComposer = Boolean(state.accepted);
       if (docBtn) {
         docBtn.disabled = state.busy;
         docBtn.hidden = !allowDocUploadInComposer;
@@ -2036,6 +2038,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           ? 'Continuar al pago en LawPay →'
           : 'Proceed to payment on LawPay →';
 
+        const uploadedList = Array.isArray(state.uploadedDocs) ? state.uploadedDocs : [];
+        const uploadedListHtml = uploadedList.length
+          ? `<div style="margin-top:0.65rem;display:flex;flex-direction:column;gap:0.35rem;">${uploadedList
+              .map(
+                (fn) =>
+                  `<div style="font-size:0.84rem;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:0.45rem 0.7rem;font-weight:600;">✓ ${esc(fn)} — ${
+                    isEs ? 'adjunto a su expediente' : 'attached to your case file'
+                  }</div>`
+              )
+              .join('')}</div>`
+          : '';
+
         cardEl.innerHTML = `
           <div class="ff-quote-banner">
             <h4>${esc(acceptedHeading)}</h4>
@@ -2051,6 +2065,27 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
                   ? 'Consejo: En la pantalla de LawPay, seleccione <strong>Pay Later</strong> para dividir esto en pagos mensuales cómodos.'
                   : 'Tip: On the LawPay screen, choose <strong>Pay Later</strong> to split this into affordable monthly payments.'
               }
+            </div>
+            <div class="ff-doc-upload-panel" style="margin-top:0.5rem;">
+              <p style="margin:0 0 0.65rem;font-size:0.86rem;line-height:1.45;color:#334155;">
+                ${
+                  isEs
+                    ? 'Por favor suba una foto o copia de cualquier demanda o documento judicial que haya recibido. Si no tiene sus documentos a la mano, no se preocupe — puede continuar y enviarlos después.'
+                    : "Please upload a photo or copy of any lawsuit or court documents you have received. If you don't have your documents readily available, don't worry — you can still proceed and send them anytime."
+                }
+              </p>
+              <button type="button" class="ff-doc-upload-primary" data-ff-post-signup-upload>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span>${
+                  isEs
+                    ? uploadedList.length ? 'Subir otra foto o documento' : 'Subir foto o copia de sus documentos'
+                    : uploadedList.length ? 'Upload another photo or document' : 'Upload photo or copy of documents'
+                }</span>
+              </button>
+              ${uploadedListHtml}
             </div>
             <div class="ff-quote-share-row">
               <a class="ff-share-btn" href="${esc(state.accepted.summaryUrl || q.summaryUrl)}" target="_blank" rel="noopener noreferrer">
@@ -2070,6 +2105,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             </ol>
           </div>
         `;
+        cardEl.querySelector('[data-ff-post-signup-upload]')?.addEventListener('click', () => {
+          if (state.busy) return;
+          docInput?.click();
+        });
         return;
       }
 
@@ -2384,8 +2423,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           const firstName = state.intake.firstName || name.split(' ')[0];
           const handoffMsg =
             state.lang === 'es'
-              ? `Está en buenas manos, ${firstName}. Abrimos una nueva ventana segura en LawPay con su tarifa fija de $${totalPayable} prellenada (pago completo o Pay Later). Si no se abrió automáticamente, haga clic en el botón abajo.`
-              : `You're in good hands, ${firstName}! We opened a new secure LawPay window pre-filled with your $${totalPayable} flat fee (flat fee in full or Pay Later). If it didn't open automatically, just click the button below.`;
+              ? `Está en buenas manos, ${firstName}. Abrimos una nueva ventana segura en LawPay con su tarifa fija de $${totalPayable} prellenada (pago completo o Pay Later). Si tiene una foto o copia de sus papeles legales a la mano, ahora puede subirla abajo para adjuntarla directo a su expediente.`
+              : `You're in good hands, ${firstName}! We opened a new secure LawPay window pre-filled with your $${totalPayable} flat fee (flat fee in full or Pay Later). Whenever you're ready, you can also upload a photo or copy of your lawsuit or court papers below to attach them straight to your case file.`;
           await streamAssistantMessage(handoffMsg, { thinkingMs: 220 });
           render();
           scrollCardIntoView('smooth');
@@ -2437,6 +2476,25 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         });
         const data = await res.json();
         const elapsedMs = Date.now() - reqStart;
+        if (state.accepted) {
+          if (!Array.isArray(state.uploadedDocs)) state.uploadedDocs = [];
+          if (!state.uploadedDocs.includes(shortName)) state.uploadedDocs.push(shortName);
+          const postReply =
+            data.reply ||
+            (isEs
+              ? `¡Listo! Adjuntamos "${shortName}" a su expediente y lo enviamos a nuestro equipo legal.`
+              : `Got it — we attached "${shortName}" to your case file and sent it directly to our legal team.`);
+          await streamAssistantMessage(postReply, {
+            thinkingMs: 0,
+            indicatorEl: thinkingEl,
+          });
+          state.busy = false;
+          persist();
+          render();
+          scrollCardIntoView('smooth');
+          return;
+        }
+
         if (data.extracted && typeof data.extracted === 'object') {
           state.intake = { ...state.intake, ...data.extracted };
         }
@@ -2671,6 +2729,25 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             document_type: String(data.documentType || 'unknown').slice(0, 60),
           });
         }
+        if (state.accepted) {
+          if (!Array.isArray(state.uploadedDocs)) state.uploadedDocs = [];
+          if (!state.uploadedDocs.includes(shortName)) state.uploadedDocs.push(shortName);
+          const postReply =
+            data.reply ||
+            (isEs
+              ? `¡Listo! Adjuntamos "${shortName}" a su expediente y lo enviamos a nuestro equipo legal.`
+              : `Got it — we attached "${shortName}" to your case file and sent it directly to our legal team.`);
+          await streamAssistantMessage(postReply, {
+            thinkingMs: 0,
+            indicatorEl: thinkingEl,
+          });
+          state.busy = false;
+          persist();
+          render();
+          scrollCardIntoView('smooth');
+          return;
+        }
+
         if (data.extracted && typeof data.extracted === 'object') {
           state.intake = { ...state.intake, ...data.extracted };
         }
@@ -3044,11 +3121,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const hasAmt = amt > 1;
       if (!hasAmt) {
         state.stage = 'amount';
-        state.quickReplies = [];
-        return;
-      }
-      if (!i.docUploadPrompted && !i.docUploaded) {
-        state.stage = 'docUpload';
         state.quickReplies = [];
         return;
       }
