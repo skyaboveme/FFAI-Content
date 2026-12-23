@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/generate-llms-full.mts && astro build && node scripts/generate-markdown-twins.mjs",
+    "gen:llms": "node --experimental-strip-types scripts/generate-llms-full.mts",
+    "build": "astro build && node scripts/generate-markdown-twins.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
