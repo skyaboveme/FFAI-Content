@@ -41,11 +41,11 @@ import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
         <span class="spec-sub">Complete text dump for RAG embeddings</span>
       </a>
 
-      <div class="spec-card">
+      <a href="/mcp" target="_blank" class="spec-card">
         <span class="spec-title">MCP Server Endpoint</span>
         <code>/mcp</code>
-        <span class="spec-sub">Model Context Protocol tool server</span>
-      </div>
+        <span class="spec-sub">Live Streamable HTTP JSON-RPC 2.0 tool server</span>
+      </a>
     </div>
 
     <!-- Endpoint Documentation -->
@@ -81,13 +81,13 @@ import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
 &#125;</code></pre>
       </div>
 
-      <h3>B. Query Collector Litigation Profiles</h3>
+      <h3>B. Query Collector Litigation Profiles (36 Entities)</h3>
       <div class="code-block-wrap">
         <div class="code-header">
           <span class="method">GET</span>
-          <code>https://fullmanfirm.ai/api/collectors.json</code>
+          <code>https://fullmanfirm.ai/api/collectors?q=midland</code>
         </div>
-        <p class="code-desc">Returns structured profiles of all 30+ California debt buyers and litigation law firms, including their typical creditors, court venues, and defenses.</p>
+        <p class="code-desc">Returns structured profiles of all 36 California debt buyers, collection law firms, banks, and auto lenders — including typical creditors, court venues, tactics, and statutory defenses. Supports <code>?type=</code>, <code>?q=</code>, single lookup at <code>/api/collectors/&#123;slug&#125;</code>, and static snapshot at <code>/api/collectors.json</code>.</p>
       </div>
 
       <h2>3. Model Context Protocol (MCP) Integration</h2>

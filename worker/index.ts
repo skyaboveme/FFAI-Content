@@ -64,6 +64,7 @@ import {
 import { getKnowledgeStats, syncBundledKnowledgeBatch, upsertKnowledgeChunks, type KnowledgeChunk } from './rag';
 import { renderQuoteSummaryHtml } from './summaryHtml';
 import { runFollowUpSweep, sendManualIntakeHandoff, sendQuoteNotifications } from './notifications';
+import { handlePublicAgentApi, isPublicAgentRoute } from './agentApi';
 
 const JSON_HEADERS: Record<string, string> = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -166,15 +167,58 @@ function normalizeLocale(raw: unknown): Locale {
   return raw === 'es' ? 'es' : 'en';
 }
 
+function wantsMarkdownResponse(acceptHeader: string): boolean {
+  const lower = acceptHeader.toLowerCase();
+  if (!lower.includes('text/markdown')) return false;
+  if (!lower.includes('text/html')) return true;
+  const parts = lower.split(',').map((p) => p.trim());
+  let mdQ = -1;
+  let htmlQ = -1;
+  for (const part of parts) {
+    const [media, ...params] = part.split(';').map((x) => x.trim());
+    const qParam = params.find((p) => p.startsWith('q='));
+    const q = qParam ? Number.parseFloat(qParam.slice(2)) : 1;
+    const val = Number.isFinite(q) ? q : 1;
+    if (media === 'text/markdown') mdQ = Math.max(mdQ, val);
+    if (media === 'text/html') htmlQ = Math.max(htmlQ, val);
+  }
+  return mdQ > htmlQ;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const { pathname } = url;
 
+    // Public Agent API & Remote MCP Server (/api/deadline, /api/collectors, /api/intake, /mcp)
+    if (isPublicAgentRoute(pathname)) {
+      return handlePublicAgentApi(request, env, ctx, ensureLeadSchemaColumns);
+    }
+
+    // Content negotiation: serve pre-built Markdown twins when agents request Accept: text/markdown
+    if (
+      request.method === 'GET' &&
+      !pathname.startsWith('/api/') &&
+      !pathname.startsWith('/admin') &&
+      !pathname.endsWith('.md') &&
+      wantsMarkdownResponse(request.headers.get('accept') || '')
+    ) {
+      const mdPath = pathname === '/' ? '/index.md' : `${pathname.replace(/\/$/, '')}.md`;
+      const mdRes = await env.ASSETS.fetch(new Request(new URL(mdPath, request.url).toString(), { method: 'GET' }));
+      if (mdRes.ok) {
+        const headers = new Headers(mdRes.headers);
+        headers.set('Content-Type', 'text/markdown; charset=utf-8');
+        headers.set('Vary', 'Accept');
+        headers.set('Access-Control-Allow-Origin', '*');
+        return new Response(mdRes.body, { status: 200, headers });
+      }
+    }
+
     if (
       !pathname.startsWith('/api/signup/') &&
       !pathname.startsWith('/api/mycase/') &&
       !pathname.startsWith('/api/admin/') &&
+      !pathname.startsWith('/api/sinch/') &&
       !pathname.startsWith('/api/webhooks/')
     ) {
       return env.ASSETS.fetch(request);

@@ -1,97 +1,634 @@
 # The Fullman Firm — Complete California Debt Defense Knowledge Base (llms-full.txt)
-> Machine-Readable Comprehensive Legal Knowledge for Generative AI & Retrieval-Augmented Generation (RAG)
+> Machine-Readable Comprehensive Legal Knowledge for Generative AI, Search Engines, and Retrieval-Augmented Generation (RAG)
+> Primary Domain: https://fullmanfirm.ai | Canonical Sister Site: https://www.fullmanfirm.com | California Cases Only
 
 ---
 
-## 1. Statutory Framework for California Debt Defense
+## 1. Entity Overview & Licensed California Attorneys
+
+- **Full Legal Name:** The Fullman Firm, A Professional Corporation (founded 2005)
+- **Jurisdiction:** California only (all 58 California counties — client resides in California or the debt/lawsuit originates in California)
+- **Toll-Free Phone:** +1-877-227-2872 (877-227-2872)
+- **Direct SMS:** +1-805-360-3431
+- **Online Intake / Self-Signup:** https://fullmanfirm.ai/signup (Quick Form: https://fullmanfirm.ai/signup/form)
+- **Main Office (Orange County HQ):** 1851 E. First Street, Suite 900, Santa Ana, CA 92705
+- **Sacramento Office:** 9245 Laguna Springs Dr, Suite 200, Elk Grove, CA 95758
+- **Not a Debt Settlement Company:** The Fullman Firm is a licensed California law firm capable of filing formal Superior Court Answers, conducting formal discovery, appearing in court, and negotiating directly with opposing counsel.
+
+### Adam C. Fullman — Founding Partner & Managing Attorney (California State Bar #194249)
+- **Admitted:** 1998 | **Law School:** University of San Diego School of Law (J.D.) | **Undergrad:** University of California, Irvine (B.A.)
+- **Bio:** Adam C. Fullman is the founder of The Fullman Firm. After starting his legal career defending large national corporations, Adam transitioned into fighting for everyday consumers against aggressive financial institutions and junk debt buyers in 2005. Over more than two decades, he has pioneered consumer credit defense in California, eliminating millions of dollars in unlawful debt claims.
+- **Focus Areas:** California Debt Collection Lawsuit Defense; Motion to Vacate Default Judgments (CCP § 473(b)); Wage Garnishment Stays & Claims of Exemption; Bank Levy Releases (EJ-160); Rosenthal Fair Debt Collection Practices Act Claims
+
+### Christopher J. Peters — Partner & Senior Litigator (California State Bar #259843)
+- **Admitted:** 2008 | **Law School:** Western State College of Law (J.D.) | **Undergrad:** California State University, Long Beach (B.A.)
+- **Bio:** Christopher J. Peters has defended thousands of Californians against debt buyers, credit card companies, and aggressive collection law firms. Known for meticulous statutory compliance audits and courtroom defense, Chris regularly forces plaintiffs into voluntary dismissals by exposing missing bills of sale and improper chain of title.
+- **Focus Areas:** Superior Court Lawsuit Defense; Debt Buyer Evidentiary Challenges (CFDBPA); Motion Practice & Demurrers; Settlement Negotiations & Dismissals with Prejudice
+
+### Sam Dehbozorgi — Partner & Trial Attorney (California State Bar #303033)
+- **Admitted:** 2015 | **Law School:** Whittier Law School (J.D.) | **Undergrad:** University of California, Riverside (B.A.)
+- **Bio:** Sam Dehbozorgi is celebrated by clients as an aggressive, compassionate fighter against predatory junk debt collectors. Sam takes on debt collection lawsuits at all stages, from emergency pre-answer deadlines to post-judgment wage garnishments, securing complete dismissals and pennies-on-the-dollar settlements.
+- **Focus Areas:** Emergency 30-Day Summons Defense; Junk Debt Buyer Litigation; Post-Judgment Relief & Settlement; Client Advocacy & Legal Strategy
+
+---
+
+## 2. Core California Statutory Benchmarks
 
 ### California Code of Civil Procedure § 412.20 (30-Day Summons Response Clock)
-- A defendant served personally with a California civil summons (Form SUM-100) and complaint must file a formal written responsive pleading (such as Judicial Council Form PLD-C-010 Answer - Contract) within 30 calendar days from the date of service.
-- The 30-day clock begins the day following personal delivery. Saturdays, Sundays, and court holidays are counted.
-- If the 30th day falls on a weekend or court holiday, the deadline extends to the close of business (5:00 PM) on the next court business day pursuant to CCP § 12a.
+- When a defendant is handed legal papers personally in a California civil debt collection lawsuit (Summons Form SUM-100 and Complaint), a formal written responsive pleading (such as Judicial Council Form PLD-C-010 Answer - Contract) must be filed within **30 calendar days** from the date of delivery.
+- The clock starts the day after delivery. Weekends and holidays count; if Day 30 falls on a weekend or California judicial holiday, the deadline extends to the next court business day under **CCP § 12a** and **Cal. Gov. Code § 6706**.
 
-### California Code of Civil Procedure § 415.20(a) (Substituted Service / 40-Day Rule)
-- If a process server leaves court papers at a defendant's residence or workplace and subsequently mails a copy, service is legally complete on the 10th calendar day after the postmarked mailing date.
-- The defendant has 30 days from the completion of service to file an Answer, yielding an effective deadline of 40 calendar days from the mailing date.
+### California Code of Civil Procedure § 415.20(a) (Substituted Service — 40-Day Rule)
+- When papers are left with a co-occupant/workplace and mailed, service is complete on the 10th calendar day after mailing, giving an effective **40 calendar days** from the postmarked mailing date to file an Answer.
 
-### California Fair Debt Buying Practices Act (Cal. Civ. Code § 1788.50 et seq.)
-- Applies to all debt buyers acquiring charged-off consumer debt sold on or after January 1, 2014.
-- Cal. Civ. Code § 1788.58 requires a debt buyer complaint to attach: (1) proof of ownership with unbroken chain of title, (2) the name of the original creditor and account number, and (3) the date of default.
-- Failure to attach these mandatory exhibits provides immediate grounds for demurrer or affirmative defense.
+### California Code of Civil Procedure § 415.30(a) (Notice and Acknowledgment of Receipt)
+- When mailed with Form POS-015, the defendant has **20 calendar days** from signing and returning the acknowledgment.
+
+### California Fair Debt Buying Practices Act (CFDBPA — Cal. Civ. Code § 1788.50 et seq.)
+- Governs debt buyers acquiring charged-off consumer debt sold on or after January 1, 2014.
+- **Cal. Civ. Code § 1788.58** requires debt buyer complaints to allege and attach proof of unbroken chain of title, original creditor and account number, charge-off balance breakdown, and date of default or last payment.
 
 ### California Rosenthal Fair Debt Collection Practices Act (Cal. Civ. Code § 1788 et seq.)
-- Unlike the federal FDCPA, the Rosenthal Act regulates both third-party collection agencies AND original creditors collecting their own debts.
-- Section 1788.14 prohibits collectors from communicating with a consumer once notified that the consumer is represented by a licensed attorney.
-- Section 1788.17 incorporates the federal FDCPA provisions into California state law, allowing statutory damages of up to $1,000 plus attorney's fees.
+- Regulates both third-party debt collectors and original creditors collecting their own consumer debts in California.
+- **§ 1788.14** restricts direct contact once a collector is notified the consumer is represented by a licensed attorney; **§ 1788.17** incorporates federal FDCPA remedies.
 
 ### California 4-Year Statute of Limitations (Cal. Civ. Proc. Code § 337)
-- Actions based upon any written contract, including credit cards and personal installment loans, must be commenced within 4 years from the date of breach/default or last payment.
-- Suing on debt beyond 4 years violates both the Rosenthal Act and CFDBPA.
+- Written contracts (credit cards, personal loans, auto contracts) generally carry a **4-year** statute of limitations from default or last payment.
 
-### California Wage Garnishment Exemption Limits (Cal. Civ. Proc. Code § 706.050 & § 706.051)
-- Maximum garnishment withholding is the lesser of 20% of weekly disposable earnings or the amount exceeding 48 times the state minimum hourly wage (CCP § 706.050, SB 1477, operative 9/1/2023).
-- Earnings necessary for the support of the debtor or debtor's family are 100% exempt from garnishment unless the debt was for common necessaries of life (CCP § 706.051).
-- Relief is claimed by filing Judicial Council Form WG-006 (Claim of Exemption) and Form WG-007 (Financial Statement) with the County Sheriff.
+### Wage Garnishment Limits & Exemptions (CCP § 706.050 & § 706.051 — SB 1477)
+- Maximum consumer wage garnishment is the lesser of **20% of weekly disposable earnings** or the amount exceeding **48 times the California state minimum hourly wage** (CCP § 706.050, operative 9/1/2023).
+- Earnings necessary for the support of the debtor or family may be claimed exempt under **CCP § 706.051** using Judicial Council Forms WG-006 and WG-007.
 
-### California 15-Day Bank Levy Exemption (Cal. Civ. Proc. Code § 703.520)
-- Creditors levy bank accounts via County Sheriffs without prior warning.
-- Consumers have 15 calendar days from the date of the Sheriff's Notice of Levy to deliver an executed Claim of Exemption (Form EJ-160) and Financial Statement (EJ-165).
-- Social Security, disability, and public assistance benefits are exempt under federal and state law.
+### Bank Account Levy Exemptions (CCP § 703.520)
+- Consumers generally have **15 calendar days** from the Sheriff’s Notice of Levy to file a Claim of Exemption (Form EJ-160 and Financial Statement EJ-165). Certain benefits (Social Security, SSI, disability, VA) carry statutory protections.
 
-### Vacating Default Judgments (Cal. Civ. Proc. Code § 473(b) & § 473.5)
-- Under CCP § 473(b), a motion to set aside default based on mistake, inadvertence, surprise, or excusable neglect must be filed within 6 months.
-- Under CCP § 473.5, if service did not result in actual notice (e.g. sewer service), a motion to vacate may be brought within up to 2 years from judgment entry.
+### Motion to Vacate Default Judgment (CCP § 473(b) & § 473.5)
+- **CCP § 473(b):** Within 6 months for mistake, inadvertence, surprise, or excusable neglect.
+- **CCP § 473.5:** Up to 2 years from entry of default judgment (or 180 days after written notice) where service did not result in actual notice.
 
 ---
 
-## 2. California Collector & Debt Buyer Profiles
+## 3. Verified 2026 Flat-Fee Schedule & Program Eligibility
+
+All pricing below applies to California matters only. Every case is different; dismissal or specific settlement percentages are never guaranteed.
+
+### A. Active Lawsuit Defense — Personal ($7,000+ Balance) — Program Code: AFS
+- **Flat Fee Tiers (NO Savings Bonus on AFS):**
+  - $7,000 to $10,000: **$1,295 flat fee**
+  - $10,000.01 to $15,000: **$1,495 flat fee**
+  - $15,000.01 to $20,000: **$1,695 flat fee**
+  - $20,000.01 to $25,000: **$1,995 flat fee**
+  - $25,000.01 to $35,000: **$2,495 flat fee**
+  - $35,000.01 to $45,000: **$2,995 flat fee**
+  - Above $45,000: **$3,495 flat fee**
+- **Payment Options:** Up to 3 monthly payments or LawPay Pay Later.
+
+### B. Active Business Lawsuit Defense ($7,000+ Balance) — Program Code: Business AFS
+- **Flat Fee (NO Savings Bonus):** Standard AFS flat-fee tier **+ $500 business add-on**. Up to 3 monthly payments or LawPay Pay Later.
+
+### C. Collection Self-Defense — Pending Personal Lawsuit Strictly Under $7,000 — Program Code: CSD
+- **Flat Fee (NO Savings Bonus):** **$199 flat fee** (self-represented limited-scope program).
+- **Eligibility:** Pending California personal debt lawsuits strictly below $7,000 where legal papers were received **less than 30 days ago**. (If papers were received more than 30 days ago on a sub-$7,000 lawsuit, The Fullman Firm cannot accept the case for lawsuit defense.)
+
+### D. Judgment Defense / Wage Garnishment / Bank Levy / Property Lien ($7,000+) — Program Code: ANJS
+- **Flat Fee Tiers + Savings Bonus:**
+  - Up to $15,000: **$1,295 flat fee**
+  - $15,000.01 to $20,000: **$1,495 flat fee**
+  - $20,000.01 to $25,000: **$1,595 flat fee**
+  - $25,000.01 to $30,000: **$1,795 flat fee**
+  - $30,000.01 to $50,000: **$1,995 flat fee**
+  - Above $50,000: **$2,995 flat fee**
+- **Savings Bonus (ANJS & ANDS only):** 15% of the amount saved on balances below $25,000; 9% of the amount saved on balances above $25,000 (intake staff confirms at exactly $25,000). Aligned win/win incentive: applies only to actual savings achieved below the claimed balance, never hourly billing.
+- **Payment Options:** Up to 2 payments (14 days apart) or LawPay Pay Later.
+- **Important Notice:** Hiring an attorney does not automatically stop an active wage garnishment or bank levy.
+
+### E. Wage Garnishment Claim of Exemption Strictly Under $7,000 — Program Code: CSD COE
+- **Flat Fee (NO Savings Bonus):** **$299 flat fee** (self-represented paperwork preparation; attorney hearing appearance not included; Pay Later available). Consumer debt judgments only — does not cover tax, child support, or spousal support garnishments.
+
+### F. Pre-Litigation Business Debt Settlement — Program Code: ANDS
+- **Available exclusively for business debts** (LLCs, corporations, commercial loans, business credit cards, MCAs) before a lawsuit is filed — not personal consumer debts outside litigation.
+- Uses the same flat-fee tiers ($1,295 to $2,995) + Savings Bonus (15% < $25k / 9% > $25k) as ANJS.
+
+### G. Motion to Vacate Default Judgment or Renewal — Program Code: M2V / M2VR
+- **Mandatory Attorney Screening Required:** Fees are never stated prior to licensed California attorney review of the court docket, proof of service, and discovery timeline. If approved after attorney review, payment plans of up to 5 payments (14 days apart) are available as general policy. Vacating a judgment does not automatically erase the underlying debt or immediately halt an active garnishment/levy.
+
+---
+
+## 4. California Legal Services (11 Practice Tracks)
+
+### California Debt Collection Lawsuit Defense (AFS / CSD)
+- **URL:** https://fullmanfirm.ai/services/lawsuit-defense (Markdown: https://fullmanfirm.ai/services/lawsuit-defense.md)
+- **Category:** Lawsuit Defense
+- **Summary:** Representing individuals and small businesses across all 58 California counties who have been served with a Summons and Complaint by a creditor, bank, debt buyer, or collection law firm.
+- **Who It Is For:** Individuals and businesses sued over a debt in California where judgment has not yet been entered — including claims from Midland Credit Management, Portfolio Recovery Associates, LVNV Funding, Cavalry SPV I, Citibank, Capital One, American Express, and others.
+- **What We Do:** Respond formally to the California Superior Court to help protect against default judgment. Evaluate the creditor or debt buyer’s documentation, chain of title, and statutory compliance. Demand evidence through formal Discovery (Production of Documents, Interrogatories, Admissions) as needed. Handle opposing counsel communications, court appearances, and case management conferences. Develop leverage to negotiate the lowest available settlement or pursue dismissal where supported by the facts.
+- **Fee Structure:** Balances $7,000+: Transparent flat fee from $1,295 to $3,495 by balance tier (+ $500 for Business AFS; up to 3 monthly payments or LawPay Pay Later). Pending personal lawsuits strictly below $7,000 served less than 30 days ago may qualify for our $199 Collection Self-Defense (CSD) limited-scope program.
+- **Important Note:** Every case is different. Dismissal and settlement savings are never guaranteed. For pending lawsuits under $7,000 served more than 30 days ago, we are unable to offer lawsuit defense services.
+
+### California Judgment Defense & Settlement (ANJS)
+- **URL:** https://fullmanfirm.ai/services/judgment-defense (Markdown: https://fullmanfirm.ai/services/judgment-defense.md)
+- **Category:** Judgment Defense
+- **Summary:** When a creditor already holds a California court judgment against you, our attorneys review the underlying case file, evaluate service and procedural compliance, and negotiate a structured resolution to minimize financial impact.
+- **Who It Is For:** California individuals and small businesses with an existing money judgment — whether facing active collection (garnishment, levy, property lien) or resolving an older judgment before renewal or enforcement.
+- **What We Do:** Audit the court docket, proof of service, and judgment paperwork for procedural leverage. Flag cases with no prior notice of the lawsuit for Motion to Vacate attorney screening. Negotiate directly with judgment creditors and collection law firms to seek reduced payoff or manageable terms. Coordinate satisfaction of judgment and release paperwork once settlement terms are completed.
+- **Fee Structure:** Attorney Negotiated Judgment Settlement (ANJS): Flat fee from $1,295 (up to $15,000) to $2,995 (above $50,000), plus a Savings Bonus (15% on balances below $25,000; 9% above $25,000) based only on the amount saved. Up to 2 payments (14 days apart) or LawPay Pay Later.
+- **Important Note:** Hiring an attorney does not automatically halt active enforcement. If you never knew about the lawsuit before judgment was entered, an attorney will screen your case for Motion to Vacate options first.
+
+### Stop Wage Garnishment in California (ANJS / CSD COE)
+- **URL:** https://fullmanfirm.ai/services/wage-garnishment (Markdown: https://fullmanfirm.ai/services/wage-garnishment.md)
+- **Category:** Judgment Defense
+- **Summary:** Whether your employer just handed you an Earnings Withholding Order or money is already being deducted from your paycheck, we help you evaluate your options to reduce, stop, or resolve the underlying judgment.
+- **Who It Is For:** California employees facing a consumer debt wage garnishment. (Tax, child support, and spousal support garnishments are outside our Claim of Exemption program.)
+- **What We Do:** For judgments strictly below $7,000: Prepare Claim of Exemption (COE) legal paperwork and submission instructions for $299 flat fee (self-represented program; Pay Later available). For judgments $7,000+: Full Attorney Negotiated Judgment Settlement (ANJS) to resolve the judgment and pursue termination of the garnishment. Screen every case where the employee had no prior notice of the lawsuit for Motion to Vacate attorney review.
+- **Fee Structure:** Judgments strictly below $7,000: $299 flat fee for Collection Self-Defense Claim of Exemption (COE) paperwork prep (self-represented; attorney hearing appearance not included). Judgments $7,000+: ANJS flat fee starting at $1,295 plus applicable Savings Bonus.
+- **Important Note:** Submitting a Claim of Exemption or retaining counsel does not immediately halt payroll deductions. Timing matters — acting before the next pay cycle preserves the most leverage.
+
+### Stop or Reverse a California Bank Account Levy (ANJS)
+- **URL:** https://fullmanfirm.ai/services/bank-levy (Markdown: https://fullmanfirm.ai/services/bank-levy.md)
+- **Category:** Judgment Defense
+- **Summary:** When a judgment creditor levies your California bank account, the bank holds frozen funds briefly before sending them to the levying officer. Fast legal evaluation is critical before funds are disbursed.
+- **Who It Is For:** California account holders whose personal or business bank account was frozen or levied by a judgment creditor.
+- **What We Do:** Urgent review of the bank levy notice, underlying judgment, and whether levied funds have been disbursed. Explore whether levied funds can be credited toward a negotiated settlement of the judgment (not guaranteed; timing is critical). Screen for Motion to Vacate attorney review if you never received prior notice of the lawsuit.
+- **Fee Structure:** Judgment Defense (ANJS): Flat fee from $1,295 (up to $15,000) to $2,995 (above $50,000) plus applicable Savings Bonus. Motion to Vacate requires attorney screening before any fee is quoted.
+- **Important Note:** Timing is urgent — once the levying officer disburses funds to the creditor, options become significantly more limited. Recovery or credit of levied funds cannot be guaranteed.
+
+### Remove Judgment Liens & Protect Your Home (ANJS)
+- **URL:** https://fullmanfirm.ai/services/property-lien (Markdown: https://fullmanfirm.ai/services/property-lien.md)
+- **Category:** Judgment Defense
+- **Summary:** A recorded Abstract of Judgment creates a lien on California real property that can stall escrow, block refinancing, or escalate into an Application for Sale of Dwelling. Our attorneys negotiate judgment resolution and lien releases.
+- **Who It Is For:** California homeowners discovering a judgment lien during a sale or refinance, dealing with an old “zombie” judgment lien, or facing an Application for Sale of Dwelling.
+- **What We Do:** Evaluate the recorded Abstract of Judgment, underlying docket, and accrued interest. Pursue a negotiated resolution addressing satisfaction of the judgment and release of the property lien. Defend homeowners facing an Application for Sale of Dwelling and protect California homestead exemptions. Flag escrow or closing deadlines for urgent team review.
+- **Fee Structure:** Judgment Defense (ANJS): Flat fee from $1,295 (up to $15,000) to $2,995 (above $50,000) plus applicable Savings Bonus. Starting well before closing gives attorneys the most room to negotiate.
+- **Important Note:** Recording timelines and creditor negotiations vary; we cannot promise lien release before a specific escrow closing date. Contact us as early as possible with your closing date.
+
+### Vacate a Default Judgment (Improper Service) (M2V / M2VR)
+- **URL:** https://fullmanfirm.ai/services/vacate-default-judgment (Markdown: https://fullmanfirm.ai/services/vacate-default-judgment.md)
+- **Category:** Judgment Defense
+- **Summary:** If a creditor obtained a default judgment or renewed a judgment against you without proper service or actual notice, California law may provide grounds to file a Motion to Vacate Default (M2V) or Motion to Vacate Renewal (M2VR).
+- **Who It Is For:** California consumers and business owners who discovered a judgment, garnishment, bank levy, or lien and never received the original lawsuit papers.
+- **What We Do:** Mandatory attorney screening of the proof of service, docket history, and when you first discovered the judgment. Evaluate whether legal grounds exist under California law to ask the court to set aside the judgment. Advise you directly on whether Motion to Vacate, Judgment Defense, or a combined strategy fits your situation.
+- **Fee Structure:** Mandatory Attorney Screening Required: Motion to Vacate fees are confirmed only after a licensed California attorney reviews your case facts and court docket. (If approved, payment plans of up to 5 payments, 14 days apart, are available as general policy.)
+- **Important Note:** Filing a Motion to Vacate does not automatically stop an active wage garnishment or bank levy, and vacating a judgment does not automatically erase the underlying debt.
+
+### Business Debt Lawsuit Defense & Settlement (Business AFS / ANDS)
+- **URL:** https://fullmanfirm.ai/services/business-debt-defense (Markdown: https://fullmanfirm.ai/services/business-debt-defense.md)
+- **Category:** Business Debt
+- **Summary:** We represent California business owners, LLCs, corporations, and personal guarantors facing commercial debt — both in active litigation (Business AFS) and proactively before a lawsuit is filed (Attorney Negotiated Debt Settlement / ANDS).
+- **Who It Is For:** Small business owners facing defaulted business credit cards (e.g., Amex Business), business lines of credit, FC Marketplace / Funding Circle loans, Merchant Cash Advances (MCAs), equipment leases, or vendor lawsuits.
+- **What We Do:** Pre-Litigation Business Debt Settlement (ANDS): Attorneys negotiate directly with creditors before a lawsuit is filed to seek reduced payoffs or structured terms. Business Lawsuit Defense (Business AFS): Defend your entity and personal guarantors in California Superior Court. Address personal guarantee exposure, business bank levies, and commercial collection law firms.
+- **Fee Structure:** Pre-Litigation Business Debt Settlement (ANDS): Flat fee from $1,295 (up to $15,000) to $2,995 (above $50,000) plus Savings Bonus (15% < $25k, 9% > $25k); up to 2 payments, 14 days apart. Business Lawsuit Defense (Business AFS, $7,000+): Standard AFS tier + $500 business add-on; up to 3 monthly payments.
+- **Important Note:** Pre-litigation standalone settlement (ANDS) is available exclusively for business debts — not personal consumer debts that are not in litigation.
+
+### California Medical Debt Lawsuit Defense (AFS / ANJS)
+- **URL:** https://fullmanfirm.ai/services/medical-debt-defense (Markdown: https://fullmanfirm.ai/services/medical-debt-defense.md)
+- **Category:** Specialized Defense
+- **Summary:** When unpaid hospital bills, emergency room charges, or medical provider balances turn into a California collection lawsuit or judgment, our attorneys challenge billing errors, documentation gaps, and improper collection tactics.
+- **Who It Is For:** California residents sued or facing a judgment over medical debt, hospital bills, or third-party medical collection agencies.
+- **What We Do:** Respond to medical debt collection lawsuits to protect against default judgment. Challenge incomplete billing records, assignment chains, and unlawful collection practices. Negotiate affordable settlements or pursue dismissal where appropriate.
+- **Fee Structure:** Covered under our standard California Lawsuit Defense (AFS / CSD) and Judgment Defense (ANJS) transparent flat-fee schedules.
+- **Important Note:** We defend medical debt matters that are in litigation or reduced to judgment in California.
+
+### Auto Loan & Vehicle Deficiency Lawsuit Defense (AFS / ANJS)
+- **URL:** https://fullmanfirm.ai/services/auto-loan-deficiency (Markdown: https://fullmanfirm.ai/services/auto-loan-deficiency.md)
+- **Category:** Specialized Defense
+- **Summary:** After a vehicle repossession or lease turn-in, auto finance companies often sue for thousands in claimed deficiency balances. California enforces strict statutory notice rules (Rees-Levering Act) that lenders must follow before collecting a deficiency.
+- **Who It Is For:** California borrowers sued by Ford Motor Credit, GM Financial, Santander Consumer USA, Chrysler Capital, Honda/Toyota/Hyundai/Kia/BMW/Tesla Finance, or auto debt buyers.
+- **What We Do:** Defend auto deficiency lawsuits in California Superior Court. Audit post-repossession notices and sale disclosures for statutory compliance defects. Use legal leverage to negotiate reduced settlements or challenge improper deficiency claims.
+- **Fee Structure:** Covered under our standard California Lawsuit Defense (AFS / CSD) and Judgment Defense (ANJS) flat-fee tiers.
+- **Important Note:** Results depend on the specific lender notices, loan contract, and court record; no outcome is guaranteed.
+
+### Private Student Loan Lawsuit Defense (AFS / ANJS)
+- **URL:** https://fullmanfirm.ai/services/private-student-loan-defense (Markdown: https://fullmanfirm.ai/services/private-student-loan-defense.md)
+- **Category:** Specialized Defense
+- **Summary:** Private student loans are very different from federal loans — private lenders and securitized trusts frequently struggle to prove chain of ownership and account history in California court.
+- **Who It Is For:** California borrowers and co-signers sued by National Collegiate Student Loan Trust (NCSLT), American Education Services (AES), SLM Private Education Loan Trust, or private student loan collectors.
+- **What We Do:** Defend private student loan collection lawsuits and protect co-signers. Demand original loan documentation, assignment chains, and complete payment histories through discovery. Challenge statute-of-limitations issues and negotiate significantly reduced resolutions where appropriate.
+- **Fee Structure:** Covered under our standard California Lawsuit Defense (AFS) and Judgment Defense (ANJS) transparent flat-fee schedules.
+- **Important Note:** Applies to private student loan lawsuits and judgments in California (not federal student loan administrative programs).
+
+### Consumer Protection & Collector Abuse Defense (Rosenthal / FDCPA)
+- **URL:** https://fullmanfirm.ai/services/consumer-protection (Markdown: https://fullmanfirm.ai/services/consumer-protection.md)
+- **Category:** Specialized Defense
+- **Summary:** California’s Rosenthal Fair Debt Collection Practices Act protects consumers against both original creditors and third-party collectors who use unlawful threats, improper service, identity-theft billing errors, or harassing collection tactics.
+- **Who It Is For:** California consumers facing unlawful debt collection practices, identity-theft or mistaken-identity debt lawsuits, or seeking alternatives to bankruptcy.
+- **What We Do:** Evaluate creditor and debt buyer conduct under the California Rosenthal Act, CFDBPA, and federal FDCPA. Defend consumers wrongly sued due to clerical errors, expired statutes of limitations, or identity theft. Help clients evaluate strategic litigation defense and debt resolution as alternatives to bankruptcy.
+- **Fee Structure:** Evaluated based on your case posture (Lawsuit Defense, Judgment Defense, or attorney review). Start a quick intake with The Fullman Firm to see which service applies.
+- **Important Note:** The Fullman Firm is a California consumer defense law firm — not a non-attorney debt settlement company or credit repair agency.
+
+---
+
+## 5. California Debt Collector, Debt Buyer & Creditor Dossiers (36 Tracked Entities)
 
 ### Midland Credit Management (MCM / Encore Capital)
-- **Type:** Junk Debt Buyer (Publicly traded: NASDAQ: ECPG).
-- **Typical Creditors:** Synchrony Bank, Citibank, Capital One, Comenity Bank, Credit One.
-- **Litigation Strategy:** Mass-filed boilerplate complaints relying on computerized affidavits. Over 90% of cases target default judgments.
-- **Defenses:** Demand unbroken chain of title under Cal. Civ. Code § 1788.58; object to hearsay declarations; force voluntary dismissal or negotiate 30% to 50% discount.
+- **URL:** https://fullmanfirm.ai/collectors/midland-credit-management (Markdown: https://fullmanfirm.ai/collectors/midland-credit-management.md | API: https://fullmanfirm.ai/api/collectors/midland-credit-management)
+- **Type:** Debt Buyer | **Parent:** Encore Capital Group (NASDAQ: ECPG) | **HQ:** San Diego, CA
+- **Overview:** Midland Credit Management is the largest purchaser of charged-off consumer debt in the United States. In California, Midland files tens of thousands of limited civil lawsuits annually through internal collection attorneys or outside counsel.
+- **Typical Original Creditors:** Citibank, Synchrony Bank, Capital One, Comenity Bank, Credit One Bank
+- **Common California Courts:** Orange County Superior Court, Los Angeles County Superior Court, San Diego County Superior Court, Riverside County Superior Court
+- **Observed Litigation Tactics:** Filing mass boilerplate complaints relying on computerized robocall affidavits; Banking on unrepresented consumers failing to file an Answer within 30 days to get default judgments; Demanding full principal balance plus 10% statutory post-judgment interest if default is entered
+- **Defense Strategies:** Demand chain of title under the California Fair Debt Buying Practices Act (Civ. Code § 1788.50); Object to hearsay affidavits where the affiant has no personal knowledge of the original creditor's records; Challenge lack of authenticated bill of sale matching the debtor's specific account number; Negotiate deep principal discount (often 30% to 50% or complete dismissal with prejudice)
+- **Relevant Statutes:** Cal. Civ. Code § 1788.58 (Mandatory lawsuit documentation requirements); Cal. Civ. Code § 1788.17 (Rosenthal Act incorporation of FDCPA)
+- **Documented Past Result (Not a Guarantee):** $9,450.00 -> $0.00 (Full Dismissal with Prejudice (Orange County Superior Court))
 
 ### Portfolio Recovery Associates (PRA Group)
-- **Type:** Junk Debt Buyer (Publicly traded: NASDAQ: PRAA).
-- **Typical Creditors:** Wells Fargo, Synchrony Bank, US Bank, Barclays Bank.
-- **Litigation Strategy:** Files limited civil actions supported by generic forward-flow purchase agreements lacking specific account exhibits.
-- **Defenses:** Demand unredacted account exhibits; challenge compliance with CFDBPA § 1788.52; file verified general denial.
+- **URL:** https://fullmanfirm.ai/collectors/portfolio-recovery-associates (Markdown: https://fullmanfirm.ai/collectors/portfolio-recovery-associates.md | API: https://fullmanfirm.ai/api/collectors/portfolio-recovery-associates)
+- **Type:** Debt Buyer | **Parent:** PRA Group, Inc. (NASDAQ: PRAA) | **HQ:** Norfolk, VA (Files statewide in California)
+- **Overview:** Portfolio Recovery Associates is a publicly traded junk debt buyer that acquires non-performing loans, credit card balances, and defaulted consumer debt for pennies on the dollar before filing lawsuits across California.
+- **Typical Original Creditors:** Wells Fargo, Synchrony Bank, US Bank, Barclays Bank Delaware, PayPal Credit
+- **Common California Courts:** Los Angeles County Superior Court, San Bernardino County Superior Court, Sacramento County Superior Court, Fresno County Superior Court
+- **Observed Litigation Tactics:** Attaching generic generic forward-flow agreements without specific account schedules; Using mass robo-signed declarations from custodians with no personal knowledge; Seeking maximum statutory interest and court fees
+- **Defense Strategies:** Scrutinize compliance with California Civil Code § 1788.52 (Notice requirements prior to legal action); Demand unredacted exhibits showing continuous assignment unbroken from original creditor; File verified general denial or affirmative defenses forcing settlement or abandonment
+- **Relevant Statutes:** Cal. Civ. Code § 1788.52; 15 U.S.C. § 1692e
+- **Documented Past Result (Not a Guarantee):** $12,800.00 -> $0.00 (Lawsuit Dismissed; Debt Completely Eliminated)
 
-### LVNV Funding / Resurgent Capital Services
-- **Type:** Junk Debt Buyer (Sherman Financial Group).
-- **Typical Creditors:** Credit One Bank, WebBank, Avant, Genesis FS.
-- **Litigation Strategy:** Retains local California collection law firms to manage high-volume dockets.
-- **Defenses:** Dissect complex internal transfers between Sherman Originator, Sherman Acquisition, and LVNV; challenge hearsay under Cal. Evid. Code § 1271.
+### LVNV Funding, LLC / Resurgent Capital Services
+- **URL:** https://fullmanfirm.ai/collectors/lvnv-funding (Markdown: https://fullmanfirm.ai/collectors/lvnv-funding.md | API: https://fullmanfirm.ai/api/collectors/lvnv-funding)
+- **Type:** Debt Buyer | **Parent:** Sherman Financial Group | **HQ:** Greenville, SC (Managed by Resurgent Capital Services)
+- **Overview:** LVNV Funding purchases distressed debt and uses collection agencies and local California debt litigation firms to initiate lawsuits. LVNV owns no offices in California, making evidentiary foundation difficult when challenged.
+- **Typical Original Creditors:** Credit One Bank, WebBank, Avant, Genesis FS Card Services, Santander Consumer USA
+- **Common California Courts:** Orange County Superior Court, Riverside County Superior Court, Ventura County Superior Court, Contra Costa County Superior Court
+- **Observed Litigation Tactics:** Assigning accounts through complex shell entities (Sherman Originator -> Sherman Acquisition -> LVNV); Relying on local collection attorneys who handle hundreds of cases simultaneously and hope for defaults
+- **Defense Strategies:** Challenge multiple assignments across Sherman entities for gaps in chain of title; Cross-examine the admissibility of computerized account transfer spreadsheets under Cal. Evid. Code § 1271; Force dismissal or steep lump-sum settlement
+- **Relevant Statutes:** Cal. Civ. Code § 1788.50 et seq.; Cal. Civ. Code § 1788.13
+- **Documented Past Result (Not a Guarantee):** $6,850.00 -> $1,800.00 (Settled for 26% on manageable installment terms)
 
 ### Hunt & Henriques, Attorneys at Law
-- **Type:** Collection Law Firm (San Jose, CA).
-- **Typical Clients:** Capital One, Discover Bank, Bank of America, Midland.
-- **Litigation Strategy:** Aggressive limited civil filings; requests entry of default on Day 31; executes rapid wage garnishments.
-- **Defenses:** File timely Judicial Council Answer (PLD-C-010); negotiate structured pre-trial settlements with principal reductions.
+- **URL:** https://fullmanfirm.ai/collectors/hunt-and-henriques (Markdown: https://fullmanfirm.ai/collectors/hunt-and-henriques.md | API: https://fullmanfirm.ai/api/collectors/hunt-and-henriques)
+- **Type:** Collection Law Firm | **HQ:** San Jose, CA
+- **Overview:** Hunt & Henriques is one of the highest-volume collection law firms in California, representing major financial institutions and debt buyers in civil court actions.
+- **Typical Original Creditors:** Capital One, Discover Bank, Bank of America, Synchrony Bank, Midland Credit Management
+- **Common California Courts:** Santa Clara County Superior Court, Alameda County Superior Court, San Francisco County Superior Court, Los Angeles County Superior Court
+- **Observed Litigation Tactics:** Rapid filing of limited civil complaints; Prompt submission of Request for Entry of Default on day 31 if no response is filed; Aggressive post-judgment wage garnishments and bank levies
+- **Defense Strategies:** Immediate filing of Judicial Council Answer (PLD-C-010) before 30-day cutoff; Engage directly with managing attorneys to leverage litigation risks into substantial debt reductions; Audit contract terms for arbitration clauses or billing error defense
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 412.20; Cal. Civ. Code § 1788.17
+- **Documented Past Result (Not a Guarantee):** $8,900.00 -> $3,200.00 (Settled without trial; garnishment avoided)
 
 ### Mandarich Law Group, LLP
-- **Type:** Collection Law Firm (Chatsworth, CA).
-- **Typical Clients:** Velocity Investments, Crown Asset Management, CACH, LLC.
-- **Litigation Strategy:** Heavy motion practice with standardized custodian declarations.
-- **Defenses:** Serve targeted discovery requests exposing missing loan promissory notes; negotiate deep discounts or full dismissals.
+- **URL:** https://fullmanfirm.ai/collectors/mandarich-law-group (Markdown: https://fullmanfirm.ai/collectors/mandarich-law-group.md | API: https://fullmanfirm.ai/api/collectors/mandarich-law-group)
+- **Type:** Collection Law Firm | **HQ:** Chatsworth, CA
+- **Overview:** Mandarich Law Group represents national debt purchasers and lenders in collection lawsuits across Southern and Northern California courts.
+- **Typical Original Creditors:** Velocity Investments, Crown Asset Management, CACH, LLC, U.S. Bank
+- **Common California Courts:** Los Angeles County Superior Court, San Diego County Superior Court, Kern County Superior Court
+- **Observed Litigation Tactics:** Aggressive court calendar appearances; Filing motions for summary judgment supported by computerized business records affidavits
+- **Defense Strategies:** Dissect purchase contracts for non-assignment clauses; Serve discovery requests exposing missing original loan documents; Negotiate low lump-sum payoffs or zero-dollar dismissals
+- **Relevant Statutes:** Cal. Civ. Code § 1788.58; Cal. Civ. Proc. Code § 437c
+- **Documented Past Result (Not a Guarantee):** $11,200.00 -> $0.00 (Voluntary Dismissal with Prejudice after defense appearance)
 
 ### Zwicker & Associates, P.C.
-- **Type:** Collection Law Firm (Anaheim / Concord, CA).
-- **Typical Clients:** American Express National Bank, Discover Bank.
-- **Litigation Strategy:** High-dollar original creditor claims; aggressive pre-trial demands.
-- **Defenses:** Cardholder agreement arbitration clauses; detailed billing statement audits; structured zero-interest payments.
+- **URL:** https://fullmanfirm.ai/collectors/zwicker-and-associates (Markdown: https://fullmanfirm.ai/collectors/zwicker-and-associates.md | API: https://fullmanfirm.ai/api/collectors/zwicker-and-associates)
+- **Type:** Collection Law Firm | **HQ:** Andover, MA (California offices in Anaheim and Concord)
+- **Overview:** Zwicker & Associates is a national litigation firm that represents prime credit card issuers including American Express and Discover in high-stakes debt recovery.
+- **Typical Original Creditors:** American Express, Discover Bank, Upgrade, Marcus by Goldman Sachs
+- **Common California Courts:** Orange County Superior Court, Los Angeles County Superior Court, Contra Costa County Superior Court
+- **Observed Litigation Tactics:** Direct lawsuit filings on behalf of original creditors with original cardholder agreements; Demanding substantial settlements or full balance entries
+- **Defense Strategies:** Verify complete billing history and challenge unauthorized charges or late fee compounding; Structure long-term interest-free settlement plans to prevent judgment entry; Review cardholder agreement for binding private arbitration remedies
+- **Relevant Statutes:** Cal. Civ. Code § 1788.14; Truth in Lending Act (TILA)
+- **Documented Past Result (Not a Guarantee):** $18,500.00 -> $7,400.00 (Settled for 40% with zero judgment on client credit record)
+
+### The Moore Law Group, APC
+- **URL:** https://fullmanfirm.ai/collectors/the-moore-law-group (Markdown: https://fullmanfirm.ai/collectors/the-moore-law-group.md | API: https://fullmanfirm.ai/api/collectors/the-moore-law-group)
+- **Type:** Collection Law Firm | **HQ:** Santa Ana, CA
+- **Overview:** The Moore Law Group handles collections and lawsuits on behalf of creditors, credit card issuers, and debt buyers throughout California.
+- **Typical Original Creditors:** Citibank, Barclays Bank, U.S. Bank, TD Bank USA
+- **Common California Courts:** Orange County Superior Court, San Bernardino County Superior Court, Riverside County Superior Court
+- **Observed Litigation Tactics:** Prompt litigation filings in local municipal districts; Filing wage garnishment applications immediately after 30-day default window expires
+- **Defense Strategies:** File timely Answer denying common counts and account stated allegations; Leverage local Orange County court presence to negotiate favorable client resolutions; Enforce California exemption statutes on income and assets
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 706.050; Cal. Civ. Code § 1788.17
+- **Documented Past Result (Not a Guarantee):** $7,300.00 -> $2,600.00 (Settled in full with flexible monthly payments)
+
+### Patenaude & Felix, A.P.C.
+- **URL:** https://fullmanfirm.ai/collectors/patenaude-and-felix (Markdown: https://fullmanfirm.ai/collectors/patenaude-and-felix.md | API: https://fullmanfirm.ai/api/collectors/patenaude-and-felix)
+- **Type:** Collection Law Firm | **HQ:** San Diego, CA
+- **Overview:** Patenaude & Felix is a debt collection law firm that represents national banks, auto lenders, and credit unions in debt recovery litigation across California.
+- **Typical Original Creditors:** JPMorgan Chase, Capital One, Navy Federal Credit Union, TD Bank
+- **Common California Courts:** San Diego County Superior Court, Imperial County Superior Court, San Bernardino County Superior Court
+- **Observed Litigation Tactics:** Suing for auto loan deficiencies and high-balance credit cards; Using aggressive collection letters threatening litigation prior to filing
+- **Defense Strategies:** Audit automobile repossession notice requirements under the California Rees-Levering Motor Vehicle Sales and Finance Act; Demand proof of commercially reasonable resale of collateral; Compel settlement at fraction of deficiency balance
+- **Relevant Statutes:** Cal. Civ. Code § 2981 et seq. (Rees-Levering Act); Cal. Civ. Code § 1788.17
+- **Documented Past Result (Not a Guarantee):** $14,900.00 -> $4,100.00 (Settled deficiency claim; full dismissal filed with court)
+
+### Harris & Zide, Attorneys at Law
+- **URL:** https://fullmanfirm.ai/collectors/harris-and-zide (Markdown: https://fullmanfirm.ai/collectors/harris-and-zide.md | API: https://fullmanfirm.ai/api/collectors/harris-and-zide)
+- **Type:** Collection Law Firm | **HQ:** San Mateo, CA
+- **Overview:** Harris & Zide specializes in representing debt buyers who purchase distressed credit accounts and look to enforce judgments in California.
+- **Typical Original Creditors:** Cavalry SPV I, Jefferson Capital Systems, Crown Asset Management
+- **Common California Courts:** Alameda County Superior Court, Sacramento County Superior Court, Santa Clara County Superior Court
+- **Observed Litigation Tactics:** Executing post-judgment enforcement writs years after default judgment was taken; Filing bank account levies without warning
+- **Defense Strategies:** File Motion to Vacate Default Judgment (CCP § 473(b) or CCP § 473.5) for improper service of process; File Emergency Claim of Exemption (EJ-160) to recover levied bank funds; Challenge stale judgments lacking timely renewal under CCP § 683.020
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 473.5; Cal. Civ. Proc. Code § 683.020
+- **Documented Past Result (Not a Guarantee):** $10,600.00 -> $0.00 (Default Judgment Vacated; Lawsuit Dismissed with Prejudice)
+
+### Cavalry SPV I, LLC
+- **URL:** https://fullmanfirm.ai/collectors/cavalry-spv-i (Markdown: https://fullmanfirm.ai/collectors/cavalry-spv-i.md | API: https://fullmanfirm.ai/api/collectors/cavalry-spv-i)
+- **Type:** Debt Buyer | **Parent:** Cavalry Investments, LLC | **HQ:** Valhalla, NY (Files across California)
+- **Overview:** Cavalry SPV I is a high-volume debt purchaser that buys delinquent credit card portfolios and files collection lawsuits in California Superior Courts.
+- **Typical Original Creditors:** Citibank, Department Store Cards, Synchrony Bank, Comenity Capital
+- **Common California Courts:** Los Angeles County Superior Court, Orange County Superior Court, Riverside County Superior Court
+- **Observed Litigation Tactics:** Suing right before California's 4-year statute of limitations expires (CCP § 337); Attempting to prove debt ownership through minimal assignment schedules
+- **Defense Strategies:** Raise Statute of Limitations defense under California Code of Civil Procedure § 337 (4 years for breach of written contract); Strict enforcement of California Fair Debt Buying Practices Act disclosures; Negotiate resolution before expensive court appearances
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 337; Cal. Civ. Code § 1788.58
+- **Documented Past Result (Not a Guarantee):** $8,100.00 -> $1,900.00 (Settled for 23% of face value)
+
+### Rory W. Clark, Attorney at Law
+- **URL:** https://fullmanfirm.ai/collectors/rory-clark (Markdown: https://fullmanfirm.ai/collectors/rory-clark.md | API: https://fullmanfirm.ai/api/collectors/rory-clark)
+- **Type:** Collection Law Firm | **HQ:** Woodland Hills, CA
+- **Overview:** The Law Offices of Rory W. Clark represents debt buyers and creditors in Southern California debt collection lawsuits, often targeting unrepresented consumers.
+- **Typical Original Creditors:** Crown Asset Management, Velocity Investments, Galaxy Capital
+- **Common California Courts:** Los Angeles County Superior Court, Ventura County Superior Court
+- **Observed Litigation Tactics:** Fast-track default judgment filings; Enforcement of bank levies and garnishments
+- **Defense Strategies:** Timely general denial; Dispute of interest calculation; Settlement negotiation
+- **Relevant Statutes:** Cal. Civ. Code § 1788.17
+- **Documented Past Result (Not a Guarantee):** $5,400.00 -> $1,200.00 (Settled without trial)
+
+### CIR Law Offices, LLP
+- **URL:** https://fullmanfirm.ai/collectors/cir-law-offices (Markdown: https://fullmanfirm.ai/collectors/cir-law-offices.md | API: https://fullmanfirm.ai/api/collectors/cir-law-offices)
+- **Type:** Collection Law Firm | **HQ:** San Diego, CA
+- **Overview:** CIR Law Offices handles collection lawsuits across California for institutional debt owners, credit unions, and medical bill purchasers.
+- **Typical Original Creditors:** Credit Unions, Medical Providers, Regional Banks
+- **Common California Courts:** San Diego County Superior Court, Riverside County Superior Court
+- **Observed Litigation Tactics:** Pursuing consumer debts with high collection fee markups; Garnishments
+- **Defense Strategies:** Audit of fee agreements; Demurrer for failure to state specific facts; Negotiated discount
+- **Relevant Statutes:** Cal. Civ. Code § 1788.14
+- **Documented Past Result (Not a Guarantee):** $6,900.00 -> $2,100.00 (Settled for 30%)
+
+### JH Portfolio Debt Equities, LLC
+- **URL:** https://fullmanfirm.ai/collectors/jh-portfolio-debt-equities (Markdown: https://fullmanfirm.ai/collectors/jh-portfolio-debt-equities.md | API: https://fullmanfirm.ai/api/collectors/jh-portfolio-debt-equities)
+- **Type:** Debt Buyer | **HQ:** San Jose, CA
+- **Overview:** JH Portfolio acquires older consumer debt and employs California collection firms to sue consumers in limited civil actions.
+- **Typical Original Creditors:** Fintech Personal Loans, Payday Loan Portfolios, Credit Cards
+- **Common California Courts:** Santa Clara County Superior Court, Alameda County Superior Court
+- **Observed Litigation Tactics:** Suing on aging balances; Demanding quick payment agreements
+- **Defense Strategies:** Statute of limitations check; Chain of custody evidentiary challenge
+- **Relevant Statutes:** Cal. Civ. Code § 1788.50
+- **Documented Past Result (Not a Guarantee):** $4,800.00 -> $0.00 (Dismissed due to missing chain of title documents)
+
+### National Collegiate Student Loan Trust (NCSLT)
+- **URL:** https://fullmanfirm.ai/collectors/national-collegiate-student-loan-trust (Markdown: https://fullmanfirm.ai/collectors/national-collegiate-student-loan-trust.md | API: https://fullmanfirm.ai/api/collectors/national-collegiate-student-loan-trust)
+- **Type:** Debt Buyer | **HQ:** Wilmington, DE (Litigates statewide in California)
+- **Overview:** A group of securitization trusts that purchased private student loans. NCSLT routinely sues student borrowers across California, frequently lacking complete loan promissory notes and assignment chains.
+- **Typical Original Creditors:** Charter One, Bank of America, Union Federal Savings Bank
+- **Common California Courts:** Statewide California Superior Courts
+- **Observed Litigation Tactics:** Filing large-dollar lawsuits ($20,000 to $100,000+); Relying on generic trust pooling agreements
+- **Defense Strategies:** Demand proof that the specific student loan was properly transferred into the named trust before closing date; Object to robo-signed servicing declarations; Force dismissal with prejudice due to evidentiary collapse
+- **Relevant Statutes:** Cal. Evid. Code § 1271; Cal. Civ. Code § 1788.58
+- **Documented Past Result (Not a Guarantee):** $38,400.00 -> $0.00 (Complete Dismissal with Prejudice (Los Angeles Superior Court))
+
+### Capital One, N.A. (Direct Litigation)
+- **URL:** https://fullmanfirm.ai/collectors/capital-one (Markdown: https://fullmanfirm.ai/collectors/capital-one.md | API: https://fullmanfirm.ai/api/collectors/capital-one)
+- **Type:** Original Creditor Litigation | **Parent:** Capital One Financial Corporation (NYSE: COF) | **HQ:** McLean, VA (Retains CA law firms)
+- **Overview:** Capital One sues delinquent California cardholders directly as the original creditor, usually through retained outside collection counsel. Because the bank is suing on its own account, standing is rarely the issue; the fight is over the balance, the interest and fees charged, the cardholder agreement, and the age of the debt.
+- **Typical Original Creditors:** Capital One Quicksilver, Capital One Platinum, Capital One Spark Business, Capital One Savor, Capital One Venture
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Suing on account-stated and breach-of-contract theories supported by a records-custodian declaration and account statements; Quickly moving for default, or for summary judgment if an Answer is filed without supporting evidence; Pursuing statutory interest and costs once judgment is entered
+- **Defense Strategies:** Demand the signed or governing cardholder agreement and every monthly statement; an account-stated claim needs proof you received and accepted the statements; Audit the balance: separate principal from interest, late fees and over-limit fees, and challenge amounts that the agreement does not authorize; Check the date of last payment against the four-year written-contract limitations period (Code Civ. Proc. § 337); Evaluate whether the cardholder agreement contains an arbitration clause and whether it was waived by the bank's choice to litigate; Negotiate a structured settlement before default (often 40% to 50% of the balance) or assert hardship for a reduced lump sum
+- **Relevant Statutes:** Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts); 15 U.S.C. § 1692e and § 1692f (FDCPA applies to retained collection law firms); Cal. Civ. Proc. Code § 412.20
+- **Documented Past Result (Not a Guarantee):** $9,100.00 -> $3,600.00 (Settled for 39% over 12 interest-free months)
+
+### Citibank, N.A. (Direct Litigation)
+- **URL:** https://fullmanfirm.ai/collectors/citibank (Markdown: https://fullmanfirm.ai/collectors/citibank.md | API: https://fullmanfirm.ai/api/collectors/citibank)
+- **Type:** Original Creditor Litigation | **HQ:** Sioux Falls, SD
+- **Overview:** Citibank files direct debt recovery lawsuits against California consumers using high-volume collection litigation partners.
+- **Typical Original Creditors:** Citi Double Cash, Citi Diamond Preferred, Costco Anywhere Visa
+- **Common California Courts:** Orange County Superior Court, Los Angeles County Superior Court
+- **Observed Litigation Tactics:** Using standardized declarations of records custodians; Demanding statutory interest
+- **Defense Strategies:** Arbitration clause invocation; Settlement negotiation before trial call
+- **Relevant Statutes:** Cal. Civ. Code § 1788.17
+- **Documented Past Result (Not a Guarantee):** $15,200.00 -> $5,500.00 (Settled for 36% without judgment)
+
+### American Express National Bank
+- **URL:** https://fullmanfirm.ai/collectors/american-express (Markdown: https://fullmanfirm.ai/collectors/american-express.md | API: https://fullmanfirm.ai/api/collectors/american-express)
+- **Type:** Original Creditor Litigation | **HQ:** New York, NY
+- **Overview:** American Express retains firms like Zwicker & Associates to sue California cardholders for substantial personal and business card balances.
+- **Typical Original Creditors:** Amex Platinum, Amex Gold, Blue Cash Everyday, Business Gold
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Aggressive court appearances; High settlement threshold demands
+- **Defense Strategies:** Enforce cardholder arbitration agreements; Audit disputed charges and fee calculations
+- **Relevant Statutes:** Federal Truth in Lending Act
+- **Documented Past Result (Not a Guarantee):** $24,500.00 -> $9,800.00 (Settled for 40% with zero public judgment)
+
+### Discover Bank
+- **URL:** https://fullmanfirm.ai/collectors/discover-bank (Markdown: https://fullmanfirm.ai/collectors/discover-bank.md | API: https://fullmanfirm.ai/api/collectors/discover-bank)
+- **Type:** Original Creditor Litigation | **Parent:** Discover Financial Services (now part of Capital One Financial Corporation) | **HQ:** Riverwoods, IL (Discover Bank is chartered in Greenwood, DE)
+- **Overview:** Discover Bank sues delinquent California cardholders and personal-loan borrowers as the original creditor, typically through retained collection law firms. Discover's corporate parent was acquired by Capital One in 2025, so expect continuing changes in servicing and litigation counsel; always confirm who the named plaintiff is on your summons.
+- **Typical Original Creditors:** Discover it Card, Discover Personal Loans, Discover Student Loans (private)
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing standardized breach-of-contract and account-stated complaints through retained counsel; Seeking a fast default when the Answer deadline is missed; Supporting claims with a records-custodian declaration and account statements
+- **Defense Strategies:** File a timely Answer so no default can be entered (30 calendar days, Code Civ. Proc. § 412.20); Demand the cardholder or loan agreement and complete statement history; test the interest and fee computations; Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337); Negotiate at the pre-trial settlement conference once the plaintiff must prove its documents
+- **Relevant Statutes:** Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts); Cal. Civ. Proc. Code § 412.20
+- **Documented Past Result (Not a Guarantee):** $7,900.00 -> $3,100.00 (Settled for 39% payable over 18 months)
+
+### Crown Asset Management, LLC
+- **URL:** https://fullmanfirm.ai/collectors/crown-asset-management (Markdown: https://fullmanfirm.ai/collectors/crown-asset-management.md | API: https://fullmanfirm.ai/api/collectors/crown-asset-management)
+- **Type:** Debt Buyer | **HQ:** Duluth, GA
+- **Overview:** Crown Asset Management purchases distressed debt portfolios from banks and online lenders, initiating collection actions in California.
+- **Typical Original Creditors:** LendingClub, Prosper, Regional Banks
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Litigating through contract law firms like Mandarich and Rory Clark
+- **Defense Strategies:** Expose missing loan origination documents and licensing compliance
+- **Relevant Statutes:** Cal. Civ. Code § 1788.58
+- **Documented Past Result (Not a Guarantee):** $10,200.00 -> $2,800.00 (Settled for 27% with complete release)
+
+### Velocity Investments, LLC
+- **URL:** https://fullmanfirm.ai/collectors/velocity-investments (Markdown: https://fullmanfirm.ai/collectors/velocity-investments.md | API: https://fullmanfirm.ai/api/collectors/velocity-investments)
+- **Type:** Debt Buyer | **HQ:** Wall, NJ
+- **Overview:** Velocity Investments buys charged-off consumer installment loans and credit lines, then hires California litigation attorneys to sue. Its portfolios skew toward online and fintech lenders, so these cases usually turn on whether the original loan was validly formed electronically and whether the chain of assignment is documented.
+- **Typical Original Creditors:** Upstart, Prosper, LendingClub, Avant, Online installment lenders
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing breach-of-contract lawsuits that rely on electronically signed loan agreements; Attaching generic bills of sale that do not identify your specific account; Relying on a records-custodian declaration from someone with no personal knowledge of the original lender's systems
+- **Defense Strategies:** Challenge authenticity and attribution of the electronic signature under the Uniform Electronic Transactions Act (Civ. Code § 1633.9); Demand the complete chain of title; a debt buyer must plead the specific facts required by Civ. Code § 1788.58; Verify that the original lender held the California license required to make the loan, since lending without one can limit enforceability; Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337)
+- **Relevant Statutes:** Cal. Civ. Code § 1788.58 (Mandatory lawsuit documentation requirements); Cal. Civ. Code § 1633.9 (Attribution of electronic signatures under UETA); Cal. Civ. Code § 1788.52
+- **Documented Past Result (Not a Guarantee):** $13,400.00 -> $3,500.00 (Settled for 26%)
+
+### Jefferson Capital Systems, LLC
+- **URL:** https://fullmanfirm.ai/collectors/jefferson-capital-systems (Markdown: https://fullmanfirm.ai/collectors/jefferson-capital-systems.md | API: https://fullmanfirm.ai/api/collectors/jefferson-capital-systems)
+- **Type:** Debt Buyer | **Parent:** Jefferson Capital, Inc. | **HQ:** St. Cloud, MN (Collects in California)
+- **Overview:** Jefferson Capital Systems buys charged-off consumer receivables, including credit card and personal-loan accounts, and collects them through its own call centers and retained law firms. As a debt buyer collecting in California it is covered by the California Fair Debt Buying Practices Act and the Rosenthal Act.
+- **Typical Original Creditors:** Credit card issuers, Personal installment lenders, Retail store card issuers
+- **Common California Courts:** Los Angeles County Superior Court, Orange County Superior Court, San Diego County Superior Court
+- **Observed Litigation Tactics:** Pleading common counts (account stated, money lent) in a short form complaint; Seeking default judgment on a Request for Entry of Default (Form CIV-100) when no Answer is filed within 30 days; Relying on declarations that summarize purchase records instead of attaching account-level documents
+- **Defense Strategies:** Demand proof the plaintiff owns this specific account: the bill of sale, the schedule listing your account, and every prior assignment; Test the complaint against the pleading requirements of Civ. Code § 1788.58; Challenge the balance, including post-charge-off interest and fees that the original agreement does not support; Evaluate the date of last payment against the four-year limitations period (Code Civ. Proc. § 337)
+- **Relevant Statutes:** Cal. Civ. Code § 1788.52; Cal. Civ. Code § 1788.58; Cal. Civ. Code § 1788.17 (Rosenthal Act incorporation of FDCPA)
+
+### Unifund CCR, LLC
+- **URL:** https://fullmanfirm.ai/collectors/unifund-ccr (Markdown: https://fullmanfirm.ai/collectors/unifund-ccr.md | API: https://fullmanfirm.ai/api/collectors/unifund-ccr)
+- **Type:** Debt Buyer | **Parent:** Unifund Corporation (privately held) | **HQ:** Cincinnati, OH (Collects in California)
+- **Overview:** Unifund CCR buys portfolios of charged-off consumer credit card debt, often older accounts, and collects through retained attorneys. With older debt, the first questions are whether the four-year limitations period has already run and whether Unifund can document each link in the chain of ownership.
+- **Typical Original Creditors:** Credit card issuers (varies by portfolio), Retail store card issuers
+- **Common California Courts:** Los Angeles County Superior Court, San Bernardino County Superior Court, Riverside County Superior Court
+- **Observed Litigation Tactics:** Suing on aged accounts and relying on the consumer not to raise the statute of limitations; Filing form complaints supported by an assignment affidavit instead of account-level proof; Seeking default judgment and post-judgment enforcement quickly after day 30
+- **Defense Strategies:** Raise the statute of limitations as an affirmative defense: four years from breach for written contracts (Code Civ. Proc. § 337); Suing or threatening to sue on a debt known to be time-barred can itself violate the Rosenthal Act and the FDCPA (Civ. Code § 1788.17; 15 U.S.C. § 1692e(5)); Demand each assignment in the chain and a schedule that identifies your account number; Beware of payments or written acknowledgments that may restart the clock; do not make them without legal advice
+- **Relevant Statutes:** Cal. Civ. Code § 1788.52; Cal. Civ. Code § 1788.58; Cal. Civ. Proc. Code § 337
+
+### JPMorgan Chase Bank, N.A. (Chase Card Services)
+- **URL:** https://fullmanfirm.ai/collectors/chase-bank (Markdown: https://fullmanfirm.ai/collectors/chase-bank.md | API: https://fullmanfirm.ai/api/collectors/chase-bank)
+- **Type:** Original Creditor Litigation | **Parent:** JPMorgan Chase & Co. (NYSE: JPM) | **HQ:** New York, NY (Retains CA law firms)
+- **Overview:** Chase is the original creditor on its own credit cards, auto loans and personal lines of credit. When a California cardholder stops paying, Chase may sue directly through retained outside counsel or charge the account off and sell it to a debt buyer. If you are sued, the summons will tell you which one it is.
+- **Typical Original Creditors:** Chase Freedom, Chase Sapphire, Chase Slate, Chase co-branded airline and hotel cards, Chase personal and business credit lines
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Retaining outside collection counsel to file breach-of-contract and account-stated complaints; Supporting claims with a records-custodian declaration and monthly statements; Seeking judgment promptly when no Answer is filed, then pursuing wage garnishment or bank levy
+- **Defense Strategies:** Confirm the plaintiff: if Chase sold the account, the named plaintiff must be able to prove ownership under Civ. Code § 1788.58; Demand the cardholder agreement, application and full statement history; challenge fees and interest the agreement does not authorize; Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337); Review the agreement for an arbitration clause and consider whether it is advantageous to invoke it; Negotiate a reduced lump-sum or a structured settlement before trial
+- **Relevant Statutes:** Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts); 15 U.S.C. § 1692e and § 1692f (FDCPA applies to retained collection law firms); Cal. Civ. Proc. Code § 412.20
+
+### Synchrony Bank
+- **URL:** https://fullmanfirm.ai/collectors/synchrony-bank (Markdown: https://fullmanfirm.ai/collectors/synchrony-bank.md | API: https://fullmanfirm.ai/api/collectors/synchrony-bank)
+- **Type:** Original Creditor Litigation | **Parent:** Synchrony Financial (NYSE: SYF) | **HQ:** Stamford, CT (Retains CA law firms)
+- **Overview:** Synchrony Bank issues private-label and co-branded store cards and financing accounts for retailers and online platforms. Many delinquent Synchrony accounts are sold to debt buyers, so a California consumer may be sued by Synchrony itself or by an assignee; the named plaintiff determines which legal rules and defenses matter most.
+- **Typical Original Creditors:** PayPal Credit, Amazon Store Card, Lowe's Advantage, Sam's Club Mastercard, CareCredit, Old Navy and Gap cards
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing form complaints through retained counsel when Synchrony keeps the account; Selling charged-off store-card accounts in bulk to debt buyers who then file suit; Supporting claims with a records-custodian declaration and account statements
+- **Defense Strategies:** Identify who currently owns the account; if it was sold, the plaintiff must plead and prove the assignment (Civ. Code § 1788.58); Demand the credit application and cardholder agreement; if the account carried promotional deferred-interest financing, audit exactly how and when the deferred interest was charged; Check the last-payment date against the four-year limitations period (Code Civ. Proc. § 337); Negotiate a reduced lump-sum or payment plan before the case is set for trial
+- **Relevant Statutes:** Cal. Civ. Code § 1788.2(c) (Rosenthal Act reaches creditors collecting their own debts); Cal. Civ. Code § 1788.58 (when the plaintiff is a debt buyer); Cal. Civ. Proc. Code § 412.20
+
+### Gurstel Law Firm, P.C.
+- **URL:** https://fullmanfirm.ai/collectors/gurstel-law-firm (Markdown: https://fullmanfirm.ai/collectors/gurstel-law-firm.md | API: https://fullmanfirm.ai/api/collectors/gurstel-law-firm)
+- **Type:** Collection Law Firm | **HQ:** Golden Valley, MN (California offices & statewide filings)
+- **Overview:** Gurstel Law Firm, P.C. is a multi-state creditors' rights law firm that files high volumes of debt collection lawsuits across California Superior Courts on behalf of original banks, online lenders, and debt buyers.
+- **Typical Original Creditors:** Capital One, Citibank, Synchrony Bank, Wells Fargo, American Express, Cavalry SPV I
+- **Common California Courts:** Los Angeles County Superior Court, Orange County Superior Court, San Diego County Superior Court, Riverside County Superior Court, Sacramento County Superior Court
+- **Observed Litigation Tactics:** Filing standardized limited civil breach-of-contract and account-stated complaints at scale; Moving rapidly for entry of default judgment once the 30-day response window expires; Enforcing entered judgments through Earnings Withholding Orders (wage garnishments) and bank levies
+- **Defense Strategies:** File a timely formal Answer (Form PLD-C-010) within 30 days of personal service to block default judgment; Audit whether the named client is an original creditor or debt buyer subject to Cal. Civ. Code § 1788.58 documentation mandates; Serve formal discovery requiring the signed contract, complete statement history, and chain of assignment; Leverage litigation defenses to negotiate a reduced lump-sum or affordable structured settlement
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 412.20 (30-day response deadline); Cal. Civ. Code § 1788.17 (Rosenthal Act / FDCPA incorporation); 15 U.S.C. § 1692e and § 1692f (FDCPA)
+
+### Suttell & Hammer, APC
+- **URL:** https://fullmanfirm.ai/collectors/suttell-and-hammer (Markdown: https://fullmanfirm.ai/collectors/suttell-and-hammer.md | API: https://fullmanfirm.ai/api/collectors/suttell-and-hammer)
+- **Type:** Collection Law Firm | **HQ:** Bellevue, WA (California offices & statewide litigation)
+- **Overview:** Suttell & Hammer, APC is a regional debt collection law firm active throughout California Superior Courts, frequently representing major credit card issuers, auto lenders, and third-party debt buyers.
+- **Typical Original Creditors:** Discover Bank, Bank of America, Capital One, JPMorgan Chase Bank, Midland Credit Management, Portfolio Recovery Associates
+- **Common California Courts:** Los Angeles County Superior Court, Orange County Superior Court, Santa Clara County Superior Court, Alameda County Superior Court, San Bernardino County Superior Court
+- **Observed Litigation Tactics:** Filing volume collection complaints relying on billing-statement attachments and custodian declarations; Seeking post-judgment wage garnishments, bank account levies, and Abstracts of Judgment against real property; Pressuring unrepresented defendants into stipulated judgments carrying full balances
+- **Defense Strategies:** Block default judgment immediately by filing a California Superior Court Answer before day 30; Demand complete evidentiary foundation under Cal. Evid. Code § 1271 and challenge out-of-state declarations; Verify the four-year California statute of limitations (Cal. Civ. Proc. Code § 337) from the date of last payment; Avoid signing unfavorable stipulated judgments without attorney review; negotiate a discounted resolution instead
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 412.20; Cal. Civ. Code § 1788.17 (Rosenthal Fair Debt Collection Practices Act); Cal. Civ. Proc. Code § 337 (4-year statute of limitations)
+
+### Scott & Associates, P.C.
+- **URL:** https://fullmanfirm.ai/collectors/scott-and-associates (Markdown: https://fullmanfirm.ai/collectors/scott-and-associates.md | API: https://fullmanfirm.ai/api/collectors/scott-and-associates)
+- **Type:** Collection Law Firm | **HQ:** Carrollton, TX (Files statewide in California)
+- **Overview:** Scott & Associates, P.C. is a national debt collection litigation firm representing debt buyers and financial institutions in California civil lawsuits, often pursuing charged-off credit card and personal loan balances.
+- **Typical Original Creditors:** Midland Credit Management, LVNV Funding, Crown Asset Management, Jefferson Capital Systems, Citibank
+- **Common California Courts:** Los Angeles County Superior Court, San Diego County Superior Court, Riverside County Superior Court, Sacramento County Superior Court, Fresno County Superior Court
+- **Observed Litigation Tactics:** Filing high-volume debt buyer complaints across California limited civil courts; Relying on standardized declarations and account summaries when defendants fail to contest the claim; Pursuing rapid default judgments and wage garnishments if no Answer is filed
+- **Defense Strategies:** Challenge debt-buyer pleading compliance under the California Fair Debt Buying Practices Act (Cal. Civ. Code § 1788.58); Demand unredacted bills of sale, assignment chains, and original account agreements in discovery; Inspect proof of service closely if a default judgment was entered without actual notice (CCP § 473.5); Negotiate a reduced settlement once plaintiff faces real evidentiary proof burdens
+- **Relevant Statutes:** Cal. Civ. Code § 1788.58 (CFDBPA mandatory complaint documentation); Cal. Civ. Code § 1788.17; 15 U.S.C. § 1692e
+
+### Winn Law Group, APC
+- **URL:** https://fullmanfirm.ai/collectors/winn-law-group (Markdown: https://fullmanfirm.ai/collectors/winn-law-group.md | API: https://fullmanfirm.ai/api/collectors/winn-law-group)
+- **Type:** Collection Law Firm | **HQ:** Fullerton, CA
+- **Overview:** Winn Law Group, APC is a Southern California debt collection law firm based in Orange County that files thousands of credit card, personal loan, and debt-buyer lawsuits across California courts.
+- **Typical Original Creditors:** Cavalry SPV I, Capital One, Synchrony Bank, Citibank, Bank of America, Midland Credit Management
+- **Common California Courts:** Orange County Superior Court, Los Angeles County Superior Court, Riverside County Superior Court, San Bernardino County Superior Court, San Diego County Superior Court
+- **Observed Litigation Tactics:** Frequent filings in Orange County and Los Angeles Superior Courts for major banks and debt buyers; Requesting default judgment immediately after the 30-day statutory deadline lapses; Recording Abstracts of Judgment and issuing bank levies and wage garnishments on entered judgments
+- **Defense Strategies:** Respond formally within 30 calendar days to preserve all affirmative defenses and prevent default; Audit plaintiff's standing, assignment documents, and calculation of interest and late fees; Raise Fair Debt Buying Practices Act defenses where Winn Law Group represents an assignee or debt buyer; Engage experienced California defense counsel to pursue dismissal or discounted settlement terms
+- **Relevant Statutes:** Cal. Civ. Proc. Code § 412.20; Cal. Civ. Code § 1788.50 et seq.; Cal. Civ. Code § 1788.17
+
+### OneMain Financial
+- **URL:** https://fullmanfirm.ai/collectors/onemain-financial (Markdown: https://fullmanfirm.ai/collectors/onemain-financial.md | API: https://fullmanfirm.ai/api/collectors/onemain-financial)
+- **Type:** Original Creditor Litigation | **Parent:** OneMain Holdings, Inc. (NYSE: OMF) | **HQ:** Evansville, IN (Branches and filings across California)
+- **Overview:** OneMain Financial originates high-interest installment personal loans and vehicle-secured personal loans in California. When a borrower falls behind, OneMain may sue directly through retained California counsel or assign the account to a debt buyer.
+- **Typical Original Creditors:** OneMain Financial Personal Loans, OneMain Secured Installment Loans, Springleaf Financial
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing breach-of-contract complaints seeking remaining principal, accrued interest, and collection costs; Including add-on insurance or ancillary product charges in the claimed balance; Pursuing deficiency balances if a vehicle securing the loan was repossessed and sold
+- **Defense Strategies:** Audit the loan contract, payment ledger, and interest/fee calculations under California Financing Law; If a vehicle was repossessed, audit compliance with California post-repossession notice rules (Rees-Levering / UCC); Verify whether OneMain still owns the loan or sold it to a debt buyer subject to Cal. Civ. Code § 1788.58; File a timely Answer within 30 days and negotiate a reduced payoff or manageable payment terms
+- **Relevant Statutes:** Cal. Civ. Code § 1788.2(c) (Rosenthal Act applies to original creditors); Cal. Civ. Proc. Code § 337 (4-year statute of limitations); Cal. Civ. Proc. Code § 412.20
+
+### SoFi Lending Corp.
+- **URL:** https://fullmanfirm.ai/collectors/sofi-lending (Markdown: https://fullmanfirm.ai/collectors/sofi-lending.md | API: https://fullmanfirm.ai/api/collectors/sofi-lending)
+- **Type:** Original Creditor Litigation | **Parent:** SoFi Technologies, Inc. (NASDAQ: SOFI) | **HQ:** San Francisco, CA
+- **Overview:** SoFi Lending Corp. (SoFi Bank, N.A.) originates large unsecured personal loans, credit cards, and private student loan refinances. Because SoFi balances frequently exceed $15,000 to $50,000, lawsuits are often filed in unlimited or upper limited civil divisions.
+- **Typical Original Creditors:** SoFi Personal Loans, SoFi Credit Card, SoFi Private Student Loan Refinance
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing breach-of-contract suits through national collection firms on high-balance unsecured personal loans; Relying on electronically signed promissory notes and automated payment ledgers; Seeking full balance judgments that can trigger substantial wage garnishments or real-property liens
+- **Defense Strategies:** File a formal Answer within 30 days to stop default judgment and protect income and bank accounts; Examine the electronic loan agreement for binding arbitration clauses and exact fee/interest terms; Audit the complete payment history and confirm chain of ownership if securitized or transferred to a trust; Use litigation defense leverage to negotiate a reduced lump-sum or structured settlement
+- **Relevant Statutes:** Cal. Civ. Code § 1788.2(c) (Rosenthal Act); Cal. Civ. Proc. Code § 412.20; Cal. Civ. Proc. Code § 337
+
+### Navy Federal Credit Union
+- **URL:** https://fullmanfirm.ai/collectors/navy-federal-credit-union (Markdown: https://fullmanfirm.ai/collectors/navy-federal-credit-union.md | API: https://fullmanfirm.ai/api/collectors/navy-federal-credit-union)
+- **Type:** Original Creditor Litigation | **HQ:** Vienna, VA (Retains California collection counsel)
+- **Overview:** Navy Federal Credit Union serves military members, veterans, and their families with credit cards, personal loans, and auto financing. Delinquent California accounts are frequently litigated through retained collection law firms.
+- **Typical Original Creditors:** Navy Federal Credit Cards, Navy Federal Personal Loans, Navy Federal Auto Loans
+- **Common California Courts:** San Diego County Superior Court, Orange County Superior Court, Los Angeles County Superior Court, Riverside County Superior Court, Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing breach-of-contract suits in California counties with large military and veteran communities such as San Diego and Riverside; Exercising cross-collateralization or statutory setoff clauses across linked deposit accounts; Pursuing auto deficiency claims after vehicle repossession
+- **Defense Strategies:** Check active-duty Servicemembers Civil Relief Act (SCRA) protections, interest caps, and default-judgment bars; Verify VA disability and protected military benefit exemptions against bank levies and garnishments; Audit auto-loan deficiency notices strictly under California's Rees-Levering Act (Cal. Civ. Code § 2983.2); File an Answer within 30 days and negotiate reduced resolution terms before judgment
+- **Relevant Statutes:** 50 U.S.C. § 3901 et seq. (Servicemembers Civil Relief Act); Cal. Civ. Code § 1788.2(c) (Rosenthal Act); Cal. Civ. Code § 2983.2 (Rees-Levering Auto Deficiency Notice)
+
+### Ally Financial
+- **URL:** https://fullmanfirm.ai/collectors/ally-financial (Markdown: https://fullmanfirm.ai/collectors/ally-financial.md | API: https://fullmanfirm.ai/api/collectors/ally-financial)
+- **Type:** Original Creditor Litigation | **Parent:** Ally Financial Inc. (NYSE: ALLY) | **HQ:** Detroit, MI (Files statewide in California)
+- **Overview:** Ally Financial is one of the largest auto lenders in the United States. In California, Ally frequently files deficiency lawsuits after repossessing and auctioning a financed vehicle, seeking the difference between the loan balance and auction proceeds.
+- **Typical Original Creditors:** Ally Auto Finance, Ally Bank Credit Cards, Ally Personal Loans
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Suing California drivers for auto loan deficiency balances months or years after repossession; Adding repossession, storage, auction, and attorney fees onto the claimed deficiency; Seeking default judgments to garnish wages or freeze bank accounts
+- **Defense Strategies:** Audit Ally's post-repossession Notice of Intent to Dispose under California's Rees-Levering Motor Vehicle Sales Finance Act (Cal. Civ. Code § 2983.2) — any statutory defect can bar a deficiency judgment completely; Challenge commercial reasonableness of the vehicle auction sale and itemized repossession fees; Verify the four-year statute of limitations (Cal. Civ. Proc. Code § 337); File a timely Answer within 30 days and leverage statutory defects for dismissal or steep reduction
+- **Relevant Statutes:** Cal. Civ. Code § 2983.2 (Rees-Levering Act — strict deficiency bar for defective notices); Cal. Com. Code § 9610 (Commercially reasonable disposition of collateral); Cal. Civ. Code § 1788.2(c)
+
+### Santander Consumer USA
+- **URL:** https://fullmanfirm.ai/collectors/santander-consumer-usa (Markdown: https://fullmanfirm.ai/collectors/santander-consumer-usa.md | API: https://fullmanfirm.ai/api/collectors/santander-consumer-usa)
+- **Type:** Original Creditor Litigation | **Parent:** Santander Holdings USA | **HQ:** Dallas, TX (Files statewide in California)
+- **Overview:** Santander Consumer USA is a major subprime and near-prime auto finance lender. California lawsuits involving Santander — or debt buyers that purchased Santander accounts — commonly center on post-repossession auto deficiency balances.
+- **Typical Original Creditors:** Santander Auto Finance, Chrysler Capital, RoadLoans
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing deficiency lawsuits after voluntary surrenders or involuntary vehicle repossessions; Selling charged-off auto deficiency accounts to debt buyers such as LVNV Funding or Jefferson Capital; Seeking default judgments when borrowers assume surrendering the car ended their liability
+- **Defense Strategies:** Audit the Notice of Intent to Dispose strictly under California's Rees-Levering Act (Cal. Civ. Code § 2983.2) — defective notices eliminate the right to collect a deficiency; If sued by a debt buyer instead of Santander, enforce Cal. Civ. Code § 1788.58 chain-of-title requirements; Challenge inflated repossession, transport, and auction fees as well as GAP insurance credit omissions; Respond within 30 days to block default and negotiate dismissal or reduced settlement
+- **Relevant Statutes:** Cal. Civ. Code § 2983.2 (Rees-Levering Act); Cal. Civ. Code § 1788.58 (when assigned to a debt buyer); Cal. Civ. Code § 1788.2(c)
+
+### Credit Acceptance Corporation
+- **URL:** https://fullmanfirm.ai/collectors/credit-acceptance (Markdown: https://fullmanfirm.ai/collectors/credit-acceptance.md | API: https://fullmanfirm.ai/api/collectors/credit-acceptance)
+- **Type:** Original Creditor Litigation | **Parent:** Credit Acceptance Corporation (NASDAQ: CACC) | **HQ:** Southfield, MI (Files statewide in California)
+- **Overview:** Credit Acceptance Corporation finances subprime auto retail installment contracts through independent California dealerships and actively litigates post-repossession deficiency claims through California collection counsel.
+- **Typical Original Creditors:** Credit Acceptance Auto Contracts
+- **Common California Courts:** Los Angeles County Superior Court, San Bernardino County Superior Court, Riverside County Superior Court, Sacramento County Superior Court, Statewide Superior Courts
+- **Observed Litigation Tactics:** Filing auto deficiency lawsuits shortly after vehicle repossession and wholesale auction; Pursuing wage garnishments and bank levies promptly after obtaining default judgments; Reliance on dealership-assigned retail installment sale contracts
+- **Defense Strategies:** Inspect the post-repossession notice line-by-line under Cal. Civ. Code § 2983.2 (Rees-Levering Act) for mandatory disclosures and timing; Review the underlying retail installment contract for arbitration clauses and dealership disclosure errors; Verify full credit for unearned finance charges, service contracts, and GAP refunds; File a timely Answer within 30 days to prevent default judgment and build settlement leverage
+- **Relevant Statutes:** Cal. Civ. Code § 2983.2 (Rees-Levering Act); Cal. Civ. Code § 2981 et seq. (Automobile Sales Finance Act); Cal. Civ. Code § 1788.2(c)
+
+### Westlake Financial Services
+- **URL:** https://fullmanfirm.ai/collectors/westlake-financial (Markdown: https://fullmanfirm.ai/collectors/westlake-financial.md | API: https://fullmanfirm.ai/api/collectors/westlake-financial)
+- **Type:** Original Creditor Litigation | **Parent:** Nowlake Technology / Hankey Group | **HQ:** Los Angeles, CA
+- **Overview:** Westlake Financial Services is a Los Angeles-headquartered auto finance company that purchases retail installment contracts from California dealers and pursues deficiency lawsuits and judgment enforcement statewide.
+- **Typical Original Creditors:** Westlake Financial Auto Loans, Western Funding, LoanCenter
+- **Common California Courts:** Los Angeles County Superior Court, Orange County Superior Court, Riverside County Superior Court, San Bernardino County Superior Court, Statewide Superior Courts
+- **Observed Litigation Tactics:** Litigating auto loan deficiency balances in Los Angeles and across California Superior Courts; Using in-house legal teams and outside collection firms to seek rapid defaults; Enforcing entered judgments via wage garnishment and bank levies
+- **Defense Strategies:** Enforce California's strict Rees-Levering post-repossession notice rules (Cal. Civ. Code § 2983.2); Audit contract disclosures, add-on cancellation credits (GAP/warranty), and auction accounting; Verify the four-year statute of limitations and whether an arbitration clause applies; Respond within 30 days to protect paychecks and bank accounts while negotiating resolution
+- **Relevant Statutes:** Cal. Civ. Code § 2983.2 (Rees-Levering Act); Cal. Civ. Code § 1788.2(c) (Rosenthal Act); Cal. Civ. Proc. Code § 412.20
+
+### LendingClub Corporation
+- **URL:** https://fullmanfirm.ai/collectors/lendingclub (Markdown: https://fullmanfirm.ai/collectors/lendingclub.md | API: https://fullmanfirm.ai/api/collectors/lendingclub)
+- **Type:** Original Creditor Litigation | **Parent:** LendingClub Bank, N.A. (NYSE: LC) | **HQ:** San Francisco, CA
+- **Overview:** LendingClub originates unsecured online personal loans and debt consolidation loans. Delinquent California accounts are either litigated by retained counsel or sold in bulk to third-party debt buyers such as Velocity Investments, Crown Asset Management, or LVNV Funding.
+- **Typical Original Creditors:** LendingClub Personal Loans, WebBank / LendingClub Platform Loans
+- **Common California Courts:** Statewide Superior Courts
+- **Observed Litigation Tactics:** Assigning charged-off online personal loans through WebBank -> LendingClub -> third-party debt buyers; Relying on digital borrower agreements and electronic certificates of loan sale; Pursuing high-balance personal loan claims where default leads quickly to wage garnishment
+- **Defense Strategies:** Check the named plaintiff: because many LendingClub loans pass through WebBank and multiple buyers, demand unbroken chain-of-title proof under Cal. Civ. Code § 1788.58; Challenge authentication of electronic loan agreements and computerized transfer logs under Cal. Evid. Code § 1271; Review the borrower agreement for binding arbitration provisions and verify the 4-year statute of limitations; File a timely Answer within 30 days to stop default judgment and negotiate a discounted resolution
+- **Relevant Statutes:** Cal. Civ. Code § 1788.58 (when sued by a debt buyer); Cal. Civ. Code § 1788.2(c) (Rosenthal Act); Cal. Civ. Proc. Code § 337
 
 ---
 
-## 3. The Fullman Firm Entity Details
-- **Full Legal Name:** The Fullman Firm, A Professional Corporation
-- **Managing Attorney:** Adam C. Fullman (Cal. Bar #194249)
-- **Senior Litigators:** Christopher J. Peters (Cal. Bar #259843), Sam Dehbozorgi (Cal. Bar #303033)
-- **Headquarters:** 1851 E. First Street, Suite 900, Santa Ana, CA 92705
-- **Sacramento Office:** 9245 Laguna Springs Dr, Suite 200, Elk Grove, CA 95758
-- **Toll-Free Phone:** 877.227.2872
-- **Direct SMS:** 1-805-360-3431
-- **Self-Signup:** https://fullmanfirm.ai/signup
-- **Website:** https://fullmanfirm.ai
-- **Main Firm Website:** https://www.fullmanfirm.com
+## 6. Spanish-Language California Debt Defense Hubs (/es)
+
+- **Inicio en Español:** https://fullmanfirm.ai/es (https://fullmanfirm.ai/es.md)
+- **Servicios Legales (6 Guías):** https://fullmanfirm.ai/es/servicios
+  - [Defensa Contra Demandas de Deudas en California](https://fullmanfirm.ai/es/servicios/defensa-demandas-deudas) (Cal. Civ. Proc. Code § 412.20): Si recibió papeles legales de una demanda de deudas en California, generalmente tiene 30 días calendario desde la entrega personal (o 40 días en entrega sustituta) para presentar su Respuesta formal (Formulario PLD-C-010) bajo el Código de Procedimiento Civil § 412.20. Responder a tiempo ayuda a bloquear una sentencia por rebeldía, embargos de salario y embargos bancarios.
+  - [Cómo Detener un Embargo de Salario en California](https://fullmanfirm.ai/es/servicios/embargo-de-salario) (Cal. Civ. Proc. Code §§ 706.050–706.051): En California, un acreedor con sentencia puede ordenar a su empleador retener parte de su cheque (Orden de Retención de Ingresos). Sin embargo, bajo el Código de Procedimiento Civil § 706.051 usted puede presentar un Reclamo de Exención si necesita ese dinero para los gastos básicos de su familia, o negociar una reducción y liberación del embargo.
+  - [Defensa Contra Embargo de Cuenta Bancaria en California](https://fullmanfirm.ai/es/servicios/embargo-cuenta-bancaria) (Cal. Civ. Proc. Code § 703.520): Cuando un acreedor congela su cuenta bancaria en California (Bank Levy), la ley otorga un plazo estricto de 15 días calendario desde el aviso del Alguacil (20 días si fue por correo) para presentar un Reclamo de Exención (Formulario EJ-160) bajo CCP § 703.520 y proteger fondos exentos como Seguro Social, SSDI, SSI o ingresos necesarios.
+  - [Cómo Quitar un Gravamen de Propiedad (Lien) en California](https://fullmanfirm.ai/es/servicios/gravamen-propiedad) (Cal. Civ. Proc. Code § 697.310): Un acreedor con sentencia en California puede registrar un Resumen de Sentencia (Abstract of Judgment) en la oficina del Registrador del Condado, creando un gravamen sobre bienes raíces que acumula intereses estatutarios y puede bloquear una venta o refinanciamiento hasta negociarse y obtener una Liberación (Satisfaction of Judgment).
+  - [Anular una Sentencia por Rebeldía en California (Motion to Vacate)](https://fullmanfirm.ai/es/servicios/anular-sentencia-rebeldia) (Cal. Civ. Proc. Code §§ 473(b), 473.5): Si un cobrador obtuvo una sentencia en su contra en California sin que usted supiera de la demanda (por ejemplo, entrega en una dirección antigua o defectuosa), nuestros abogados pueden revisar su expediente judicial para determinar si califica para una Moción para Anular Sentencia bajo CCP § 473(b) o § 473.5.
+  - [Defensa y Negociación de Deudas Comerciales en California](https://fullmanfirm.ai/es/servicios/deuda-comercial) (Cal. Civ. Proc. Code § 412.20): The Fullman Firm defiende y negocia deudas comerciales en California — incluyendo tarjetas corporativas, líneas de crédito bancarias, préstamos SBA/comerciales y adelantos de efectivo (MCA) — tanto antes de demanda (negociación previa) como en litigio activo ante la Corte Superior.
+- **Directorio de Cobradores en Español (Top 12):** https://fullmanfirm.ai/es/cobradores
+- **Calculadora de Plazos en California:** https://fullmanfirm.ai/es/calculadora
+- **Guías por Condado en California:** https://fullmanfirm.ai/es/condados
+- **Registro en Línea:** https://fullmanfirm.ai/es/registro
+
+---
+
+## 7. Live Agent API, MCP Server & Markdown Twin Endpoints
+
+- **Markdown Twins (Every Public Page):** Append `.md` to any URL (e.g., `https://fullmanfirm.ai/sued.md`, `https://fullmanfirm.ai/index.md`) OR send `Accept: text/markdown` to any public URL.
+- **OpenAPI 3.1 Specification:** `GET https://fullmanfirm.ai/openapi.json`
+- **Model Context Protocol (MCP) Server (Streamable HTTP JSON-RPC 2.0):** `POST https://fullmanfirm.ai/mcp` (Discovery manifest: `GET https://fullmanfirm.ai/mcp`)
+  - Tools exposed: `calculate_california_deadline`, `get_collector_profile`, `get_fee_schedule`, `submit_lead_intake`
+- **California Summons Deadline API:** `GET https://fullmanfirm.ai/api/deadline?served_date=YYYY-MM-DD&service_method=personal|substituted|notice_ack`
+- **Collector Directory API (36 Entities):** `GET https://fullmanfirm.ai/api/collectors` (supports `?type=`, `?q=`, or `GET https://fullmanfirm.ai/api/collectors/{slug}`)
+- **Lead Intake API:** `POST https://fullmanfirm.ai/api/intake`
+- **Sitemap (249 Public URLs):** `GET https://fullmanfirm.ai/sitemap.xml`
+
+---
+
+*Attorney Advertising (California Rules of Professional Conduct 7.1–7.5). Prior results do not guarantee a similar outcome. Informational only; every case requires review by a licensed California attorney.*

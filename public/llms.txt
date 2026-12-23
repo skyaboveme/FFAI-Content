@@ -42,8 +42,10 @@ The Fullman Firm, P.C. is a licensed California consumer defense law firm founde
 
 ## Agent & Machine Layer Endpoints
 - **OpenAPI 3.1 Specification:** https://fullmanfirm.ai/openapi.json
-- **Full Text LLM Dump:** https://fullmanfirm.ai/llms-full.txt
-- **Model Context Protocol (MCP) Server:** https://fullmanfirm.ai/mcp
+- **Full Text LLM Dump (All 36 Collectors + 11 Services + 2026 Flat Fees):** https://fullmanfirm.ai/llms-full.txt
+- **Model Context Protocol (MCP) Server (Streamable HTTP JSON-RPC 2.0):** https://fullmanfirm.ai/mcp
 - **Agent Developer Docs:** https://fullmanfirm.ai/agents
-- **Calculate Deadline Endpoint:** `GET https://fullmanfirm.ai/api/deadline?served_date=YYYY-MM-DD&service_method=personal|substituted`
-- **List Collectors Endpoint:** `GET https://fullmanfirm.ai/api/collectors`
+- **Markdown Twins (Every Public Page):** Append `.md` to any URL (e.g., `https://fullmanfirm.ai/sued.md`, `https://fullmanfirm.ai/index.md`) or send `Accept: text/markdown`
+- **Calculate Deadline Endpoint:** `GET https://fullmanfirm.ai/api/deadline?served_date=YYYY-MM-DD&service_method=personal|substituted|notice_ack`
+- **List / Search Collectors Endpoint (36 Entities):** `GET https://fullmanfirm.ai/api/collectors` (supports `?type=`, `?q=`, or `/api/collectors/{slug}`)
+- **Submit Lead Intake Endpoint:** `POST https://fullmanfirm.ai/api/intake`

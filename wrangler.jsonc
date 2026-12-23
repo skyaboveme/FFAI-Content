@@ -8,7 +8,34 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "run_worker_first": ["/api/signup/*", "/api/mycase/*", "/api/admin/*", "/api/sinch/*"]
+    "run_worker_first": [
+      "/api/signup/*",
+      "/api/mycase/*",
+      "/api/admin/*",
+      "/api/sinch/*",
+      "/api/webhooks/*",
+      "/api/deadline",
+      "/api/collectors",
+      "/api/collectors/*",
+      "/api/intake",
+      "/mcp",
+      "/*",
+      "!/_astro/*",
+      "!/images/*",
+      "!/*.css",
+      "!/*.js",
+      "!/*.png",
+      "!/*.ico",
+      "!/*.svg",
+      "!/*.jpg",
+      "!/*.jpeg",
+      "!/*.webp",
+      "!/*.woff2",
+      "!/*.xml",
+      "!/*.txt",
+      "!/*.json",
+      "!/*.md"
+    ]
   },
   "ai": {
     "binding": "AI"

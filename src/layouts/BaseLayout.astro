@@ -289,7 +289,14 @@ const jsonLdString = JSON.stringify({
     ))}
     
     <!-- Machine-readable twin link for agents & LLMs -->
-    <link rel="alternate" type="text/markdown" href={`${canonicalUrl.replace(/\/$/, '')}.md`} title="Plain Markdown Twin" />
+    {!noindex && !activePath.startsWith('/admin') && (
+      <link
+        rel="alternate"
+        type="text/markdown"
+        href={canonicalUrl.replace(/\/$/, '') === SITE.url ? `${SITE.url}/index.md` : `${canonicalUrl.replace(/\/$/, '')}.md`}
+        title="Plain Markdown Twin"
+      />
+    )}
     <link rel="llms-txt" href="/llms.txt" />
 
     <!-- Open Graph / Facebook -->
