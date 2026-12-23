@@ -186,6 +186,12 @@
   display: none;
 }
 
+[data-ff-bot][data-chat-disabled="true"] .ff-bot-composer,
+[data-ff-bot][data-chat-disabled="true"] .ff-quick-chips,
+[data-ff-bot][data-chat-disabled="true"] .ff-cred-typeahead {
+  display: none !important;
+}
+
 .ff-bot-direct-start[data-started="false"] .ff-bot-body {
   padding: 0;
   gap: 12px;

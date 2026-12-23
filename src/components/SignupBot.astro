@@ -679,8 +679,22 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       return { label: '', items: [], more: [] };
     }
 
+    function isChatDisabled() {
+      return (
+        state.stage === 'attorneyReviewM2v' ||
+        state.stage === 'staffReviewCsdBoundary' ||
+        state.stage === 'unknownPlaintiffReview' ||
+        Boolean(state.quote && (state.quote.serviceCode === 'M2V_REVIEW' || state.quote.reviewFlag))
+      );
+    }
+
     function renderQuickChips() {
       if (!chipsEl) return;
+      if (isChatDisabled()) {
+        chipsEl.innerHTML = '';
+        chipsEl.hidden = true;
+        return;
+      }
       const isEs = state.lang === 'es';
       const ctx = getContextualChips();
       const visibleItems = chipsExpanded && ctx.more.length ? ctx.items.concat(ctx.more) : ctx.items;
@@ -817,14 +831,24 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (talkEl) talkEl.textContent = c.talk;
       if (secureEl) secureEl.textContent = c.secure;
       if (resetBtn) resetBtn.setAttribute('title', c.resetTip);
-      if (chatInput) chatInput.placeholder = getDynamicPlaceholder();
+      const chatDisabled = isChatDisabled();
+      root.setAttribute('data-chat-disabled', chatDisabled ? 'true' : 'false');
+      if (chatForm) chatForm.hidden = chatDisabled;
+      if (chatInput) {
+        chatInput.placeholder = getDynamicPlaceholder();
+        chatInput.disabled = chatDisabled;
+        if (chatDisabled) {
+          chatInput.blur();
+          hideCreditorSuggestions();
+        }
+      }
       if (chatSend) {
         chatSend.setAttribute('aria-label', c.ask);
         chatSend.setAttribute('title', c.ask);
-        chatSend.disabled = state.busy;
+        chatSend.disabled = state.busy || chatDisabled;
       }
       // Only allow document uploads AFTER the client has signed up (accepted their agreement)
-      const allowDocUploadInComposer = Boolean(state.accepted);
+      const allowDocUploadInComposer = Boolean(state.accepted) && !chatDisabled;
       if (docBtn) {
         docBtn.disabled = state.busy;
         docBtn.hidden = !allowDocUploadInComposer;
@@ -2450,7 +2474,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     async function sendChatMessage(rawText) {
       const text = String(rawText || '').trim();
-      if (!text || state.busy) return;
+      if (!text || state.busy || isChatDisabled()) return;
       pushMessage('user', text);
 
       state.busy = true;
@@ -2606,7 +2630,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         state.busy = false;
         persist();
         render();
-        if (state.stage === 'contactInfo') {
+        if (state.stage === 'contactInfo' || isChatDisabled()) {
           scrollCardIntoView('smooth');
         } else {
           scrollBottom();
