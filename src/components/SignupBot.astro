@@ -456,7 +456,8 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
   function initBotRoot(root) {
     const mode = root.getAttribute('data-mode') || 'drawer';
     const initialLang = root.getAttribute('data-lang') === 'es' ? 'es' : 'en';
-    const defaultCreditor = (root.getAttribute('data-default-creditor') || '').trim();
+    const defaultCreditorRaw = (root.getAttribute('data-default-creditor') || '').trim();
+    const defaultCreditor = defaultCreditorRaw.replace(/\s*\([^)]*\)\s*/g, '').trim() || defaultCreditorRaw;
     const defaultCreditorType = (root.getAttribute('data-default-creditor-type') || '').trim();
     const directStart = root.getAttribute('data-direct-start') === 'true';
     const instanceStorageKey = defaultCreditor
@@ -520,7 +521,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         lang,
         stage: 'issue',
         intake: initialIntake,
-        messages: directStart && !defaultCreditor ? [] : [{ role: 'assistant', content: buildWelcomeForLang(lang) }],
+        messages: directStart ? [] : [{ role: 'assistant', content: buildWelcomeForLang(lang) }],
         quickReplies: (INITIAL_ISSUE_REPLIES[lang] || INITIAL_ISSUE_REPLIES.en).slice(),
         showCreditorHelper: false,
         leadId: null,
@@ -830,11 +831,10 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       if (langToggle) langToggle.textContent = state.lang === 'es' ? 'EN' : 'ES';
       const launcherLabel = document.querySelector('[data-ff-launcher-label]');
       if (launcherLabel) launcherLabel.textContent = c.launcher;
-      // Delay chatbot interaction until after the user enters their name on directStart homepages
+      // Delay chatbot interaction until after the user enters their name on directStart pages (home & collector pages)
       const hasEnteredName = Boolean(state.intake.firstName && String(state.intake.firstName).trim().length >= 1);
       const isPreChatStage =
         directStart &&
-        !defaultCreditor &&
         !hasEnteredName &&
         ['issue', 'california', 'askName', 'outsideCalifornia'].includes(state.stage);
       const hasStarted = !isPreChatStage && (
@@ -1159,7 +1159,6 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
       const hasEnteredName = Boolean(state.intake.firstName && String(state.intake.firstName).trim().length >= 1);
       const isPreChatDirect =
         directStart &&
-        !defaultCreditor &&
         !hasEnteredName &&
         ['issue', 'california', 'askName', 'outsideCalifornia'].includes(state.stage);
 
@@ -1171,9 +1170,18 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
       // Pre-chat guided entry (Issue -> Residency -> Name): NO chatbot interaction until after name is entered!
       if (isPreChatDirect) {
+        const activeCreditor = state.intake.creditor || defaultCreditor;
         if (state.stage === 'issue') {
           const items = INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en;
+          const creditorIntro = activeCreditor
+            ? `<div class="ff-prechat-kicker" style="margin-bottom:0.65rem;text-align:center;">${esc(
+                isEs
+                  ? `Acreedor preseleccionado: ${activeCreditor} · ¿Qué está pasando?`
+                  : `${activeCreditor} already selected · What's happening?`
+              )}</div>`
+            : '';
           helpersEl.innerHTML = `
+            ${creditorIntro}
             <div class="ff-reply-pills">
               ${items
                 .map(
@@ -1204,9 +1212,12 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         }
 
         if (state.stage === 'california') {
+          const caKicker = activeCreditor
+            ? `${activeCreditor} · ${state.intake.debtCollectorAction || ''}`
+            : state.intake.debtCollectorAction || '';
           helpersEl.innerHTML = `
             <div class="ff-prechat-card">
-              <div class="ff-prechat-kicker">${esc(state.intake.debtCollectorAction || '')}</div>
+              <div class="ff-prechat-kicker">${esc(caKicker)}</div>
               <div class="ff-prechat-prompt">${
                 isEs ? '¿Dónde se encuentra usted?' : 'Where are you located?'
               }</div>
@@ -1279,11 +1290,16 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         }
 
         if (state.stage === 'askName') {
+          const nameKicker = activeCreditor
+            ? isEs
+              ? `Podemos ayudarle con ${activeCreditor}.`
+              : `We can help with ${activeCreditor}.`
+            : isEs
+              ? 'Podemos ayudarle con eso.'
+              : 'We can help with that.';
           helpersEl.innerHTML = `
             <form class="ff-prechat-card" data-pre-name-form>
-              <div class="ff-prechat-kicker">${
-                isEs ? 'Podemos ayudarle con eso.' : 'We can help with that.'
-              }</div>
+              <div class="ff-prechat-kicker">${esc(nameKicker)}</div>
               <div class="ff-prechat-prompt">${
                 isEs ? '¿Cuál es su nombre?' : "What's your name?"
               }</div>
@@ -2936,13 +2952,22 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
 
     function resolveCreditorName(rawName) {
       if (!rawName) return '';
-      const norm = String(rawName).trim().toLowerCase();
-      if (!norm || !creditors.length) return String(rawName).trim();
+      const cleaned = String(rawName).replace(/\s*\([^)]*\)\s*/g, '').trim();
+      const norm = cleaned.toLowerCase();
+      if (!norm || !creditors.length) return cleaned || String(rawName).trim();
       const exact = creditors.find((cr) => cr.toLowerCase() === norm);
       if (exact) return exact;
-      const starts = creditors.find((cr) => cr.toLowerCase().startsWith(norm));
+      const starts = creditors.find((cr) => {
+        const cl = cr.toLowerCase();
+        return cl.startsWith(norm) || norm.startsWith(cl);
+      });
       if (starts) return starts;
-      return String(rawName).trim();
+      const includes = creditors.find((cr) => {
+        const cl = cr.toLowerCase();
+        return cl.includes(norm) || norm.includes(cl);
+      });
+      if (includes) return includes;
+      return cleaned || String(rawName).trim();
     }
 
     let openUi = () => {

@@ -195,6 +195,19 @@ export default {
       return handlePublicAgentApi(request, env, ctx, ensureLeadSchemaColumns);
     }
 
+    // Serve pre-built static .md Markdown twins with clean Content-Type & CORS headers
+    if (request.method === 'GET' && pathname.endsWith('.md') && !pathname.startsWith('/admin')) {
+      const mdRes = await env.ASSETS.fetch(request);
+      if (mdRes.ok) {
+        const headers = new Headers(mdRes.headers);
+        headers.set('Content-Type', 'text/markdown; charset=utf-8');
+        headers.set('Access-Control-Allow-Origin', '*');
+        headers.set('Cache-Control', 'public, max-age=3600');
+        return new Response(mdRes.body, { status: 200, headers });
+      }
+      return mdRes;
+    }
+
     // Content negotiation: serve pre-built Markdown twins when agents request Accept: text/markdown
     if (
       request.method === 'GET' &&

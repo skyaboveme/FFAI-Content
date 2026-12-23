@@ -28,8 +28,10 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD nodes appended to the @graph (DefinedTermSet, Place, etc.). */
   extraSchema?: any[];
-  /** Hide the floating Hope drawer on pages that already embed Hope inline. */
+  /** Hide the floating drawer on pages that already embed the bot inline. */
   hideSignupDrawer?: boolean;
+  /** Render the clean homepage-style chatbot header & bottom navigation menu. */
+  botHeroLayout?: boolean;
 }
 
 const {
@@ -44,8 +46,19 @@ const {
   alternates = [],
   noindex = false,
   extraSchema = [],
-  hideSignupDrawer = false
+  hideSignupDrawer = false,
+  botHeroLayout = false
 } = Astro.props;
+
+const isFlowCanvasPage =
+  botHeroLayout ||
+  activePath === '/' ||
+  activePath === '/es' ||
+  activePath === '/signup' ||
+  activePath === '/signup/form' ||
+  activePath === '/es/registro' ||
+  activePath === '/es/registro/formulario';
+const showBottomNav = botHeroLayout || activePath === '/' || activePath === '/es';
 
 const absolute = (href: string) => (href.startsWith("http") ? href : `${SITE.url}${href}`);
 
@@ -315,16 +328,16 @@ const jsonLdString = JSON.stringify({
     <!-- High-Fidelity Schema.org JSON-LD -->
     <script type="application/ld+json" set:html={jsonLdString} />
   </head>
-  <body class={activePath === '/' || activePath === '/es' || activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? 'ff-flow-canvas' : ''}>
-    <Header activePath={activePath} lang={lang} altHref={alternates.find((a) => a.lang === (lang === 'es' ? 'en' : 'es'))?.href} />
+  <body class={isFlowCanvasPage ? 'ff-flow-canvas' : ''}>
+    <Header activePath={activePath} lang={lang} altHref={alternates.find((a) => a.lang === (lang === 'es' ? 'en' : 'es'))?.href} cleanHome={botHeroLayout} />
     
     <main id="main-content">
       <slot />
     </main>
 
-    {activePath === '/' || activePath === '/es' || activePath === '/signup' || activePath === '/signup/form' || activePath === '/es/registro' || activePath === '/es/registro/formulario' ? (
+    {isFlowCanvasPage ? (
       <footer class="ff-flow-micro-footer">
-        {(activePath === '/' || activePath === '/es') && (
+        {showBottomNav && (
           <nav class="ff-home-bottom-nav" aria-label={lang === 'es' ? 'Navegación principal' : 'Primary Navigation'}>
             {lang === 'es' ? (
               <>

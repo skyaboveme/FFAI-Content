@@ -346,8 +346,9 @@ export function getConversationStage(intake: SignupIntake, minAmount = 7000): Co
   }
 
   // Mandatory California eligibility gate: strictly "I'm in California" vs "I'm outside of California"
+  // Note: do NOT treat pre-seeded `hasCreditor` alone as skipping the California residency check.
   const hasLaterProgress = Boolean(
-    hasFirstName || hasCreditor || hasDetails || intake.docUploadPrompted || intake.feeExplained || hasContact
+    hasFirstName || hasDetails || intake.docUploadPrompted || intake.feeExplained || hasContact
   );
   if (!intake.californiaConfirmed && !hasLaterProgress) {
     return 'california';
@@ -2029,48 +2030,53 @@ function canonicalQuestionForStage(stage: ConversationStage, intake: SignupIntak
 function buildOrganicPermissionReply(intake: SignupIntake, locale: Locale): string {
   const isEs = locale === 'es';
   const action = (intake.debtCollectorAction || '').toLowerCase();
+  const creditor = (intake.creditor || '').trim();
+  const withCredEn = creditor ? ` with ${creditor}` : '';
+  const againstCredEn = creditor ? ` against ${creditor}` : '';
+  const withCredEs = creditor ? ` con ${creditor}` : '';
+  const againstCredEs = creditor ? ` contra ${creditor}` : '';
 
   if (isEs) {
     if (action.includes('wage garnishment')) {
-      return 'Podemos ayudarle con eso. Hay una salida clara y nuestros abogados en California manejan embargos de salario todos los días para proteger su ingreso.';
+      return `Podemos ayudarle${withCredEs}. Hay una salida clara y nuestros abogados en California manejan embargos de salario${againstCredEs} todos los días para proteger su ingreso.`;
     }
     if (action.includes('bank levy')) {
-      return 'Podemos ayudarle con eso. Una cuenta congelada es urgente, y nuestros abogados en California manejan embargos bancarios todos los días para proteger sus fondos.';
+      return `Podemos ayudarle${withCredEs}. Una cuenta congelada es urgente, y nuestros abogados en California manejan embargos bancarios${againstCredEs} todos los días para proteger sus fondos.`;
     }
     if (action.includes('lien')) {
-      return 'Podemos ayudarle con eso. Nuestros abogados en California negocian y liberan gravámenes de propiedad todos los días para proteger su patrimonio.';
+      return `Podemos ayudarle${withCredEs}. Nuestros abogados en California negocian y liberan gravámenes de propiedad${againstCredEs} todos los días para proteger su patrimonio.`;
     }
     if (action.includes('vacate')) {
-      return 'Podemos ayudarle con eso. Nuestros abogados en California revisan cómo se entregaron los papeles para ver si podemos impugnar la sentencia con una Moción para Anular.';
+      return `Podemos ayudarle${withCredEs}. Nuestros abogados en California revisan cómo se entregaron los papeles para ver si podemos impugnar la sentencia${againstCredEs} con una Moción para Anular.`;
     }
     if (action.includes('business debt')) {
-      return 'Podemos ayudarle con eso. Actuar antes de una demanda le da ventaja, y nuestros abogados negocian directamente con acreedores comerciales para proteger su flujo de efectivo.';
+      return `Podemos ayudarle${withCredEs}. Actuar antes de una demanda le da ventaja, y nuestros abogados negocian directamente${withCredEs || ' con acreedores comerciales'} para proteger su flujo de efectivo.`;
     }
     if (action.includes('collection phone calls') || action.includes('letters')) {
-      return 'Veamos de inmediato si nuestros abogados en California pueden ayudarle.';
+      return `Veamos de inmediato si nuestros abogados en California pueden ayudarle${withCredEs}.`;
     }
-    return 'Podemos ayudarle con eso. Hay un camino claro y actuar a tiempo nos permite presentar una respuesta oportuna a la demanda y ayudar a protegerle contra embargos de salario y embargos bancarios.';
+    return `Podemos ayudarle${withCredEs}. Hay un camino claro y actuar a tiempo nos permite presentar una respuesta oportuna a la demanda${againstCredEs} y ayudar a protegerle contra embargos de salario y embargos bancarios.`;
   }
 
   if (action.includes('wage garnishment')) {
-    return 'We can help with that. There is a clear path forward, and our California attorneys handle wage garnishments every day to protect your income.';
+    return `We can help${withCredEn}. There is a clear path forward, and our California attorneys handle wage garnishments${againstCredEn} every day to protect your income.`;
   }
   if (action.includes('bank levy')) {
-    return 'We can help with that. A frozen bank account is urgent, and our California attorneys handle bank levies every day to protect your accounts.';
+    return `We can help${withCredEn}. A frozen bank account is urgent, and our California attorneys handle bank levies${againstCredEn} every day to protect your accounts.`;
   }
   if (action.includes('lien')) {
-    return 'We can help with that. Our California attorneys negotiate and clear property liens every day to protect your equity.';
+    return `We can help${withCredEn}. Our California attorneys negotiate and clear property liens${againstCredEn} every day to protect your equity.`;
   }
   if (action.includes('vacate')) {
-    return 'We can help with that. Our California attorneys check how those papers were delivered to see if we can challenge the default judgment with a Motion to Vacate.';
+    return `We can help${withCredEn}. Our California attorneys check how those papers were delivered to see if we can challenge the default judgment${againstCredEn} with a Motion to Vacate.`;
   }
   if (action.includes('business debt')) {
-    return 'We can help with that. Reaching out before a lawsuit is filed puts you in a stronger position, and our California attorneys negotiate directly with commercial creditors to protect your cash flow.';
+    return `We can help${withCredEn}. Reaching out before a lawsuit is filed puts you in a stronger position, and our California attorneys negotiate directly${withCredEn || ' with commercial creditors'} to protect your cash flow.`;
   }
   if (action.includes('collection phone calls') || action.includes('letters')) {
-    return "Let's check right away if our California attorneys can help.";
+    return `Let's check right away if our California attorneys can help${withCredEn}.`;
   }
-  return 'We can help with that. Acting early lets our California attorneys file a timely lawsuit response and help protect you from wage garnishments and bank levies.';
+  return `We can help${withCredEn}. Acting early lets our California attorneys file a timely lawsuit response${againstCredEn} and help protect you from wage garnishments and bank levies.`;
 }
 
 function isDeclineOrSkipMessage(msg: string): boolean {
@@ -2595,7 +2601,9 @@ function stageInstructionForPrompt(
       return `NEXT GOAL (QUALIFICATION PITCH & DIRECT FLAT-FEE CLOSE, ONE QUESTION ONLY): Explicitly mention filing a timely lawsuit response and protecting clients from wage garnishments and bank levies! NEVER use the word "quote" or "upfront" (use "Flat fee" instead). Follow this exact compliant framing in 2 crisp paragraphs: "${feeGuide}"`;
     }
     case 'askPhone':
-      return 'NEXT GOAL (EARLY CONTACT CAPTURE - PHONE, ONE QUESTION ONLY): Greet them by name warmly with brief tailored reassurance (NO paperwork upload mention yet!) and ask ONLY for the best 10-digit phone number to reach them.';
+      return intake.creditor
+        ? `NEXT GOAL (EARLY CONTACT CAPTURE - PHONE, ONE QUESTION ONLY): Greet them by name warmly and explicitly acknowledge that we already know they are dealing with ${intake.creditor} and that our California attorneys handle ${intake.creditor} cases every day (NO paperwork upload mention yet, and DO NOT ask who is suing them since we already know it is ${intake.creditor}!). Ask ONLY for the best 10-digit phone number to reach them.`
+        : 'NEXT GOAL (EARLY CONTACT CAPTURE - PHONE, ONE QUESTION ONLY): Greet them by name warmly with brief tailored reassurance (NO paperwork upload mention yet!) and ask ONLY for the best 10-digit phone number to reach them.';
     case 'askEmail':
       return 'NEXT GOAL (EARLY CONTACT CAPTURE - EMAIL, ONE QUESTION ONLY): Thank them briefly and ask ONLY for the best email address for their case details.';
     case 'declinedCsdLate':

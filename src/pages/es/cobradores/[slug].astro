@@ -3,7 +3,7 @@ import ArticleLayout from '../../../layouts/ArticleLayout.astro';
 import DirectAnswer from '../../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../../components/KeyFactsBox.astro';
 import FaqList from '../../../components/FaqList.astro';
-import HopeHomeShowcase from '../../../components/HopeHomeShowcase.astro';
+import SignupBot from '../../../components/SignupBot.astro';
 import CtaStrip from '../../../components/CtaStrip.astro';
 import { COLLECTORS, type CollectorProfile } from '../../../data/collectors';
 
@@ -76,7 +76,7 @@ const facts = [
 <ArticleLayout
   lang="es"
   title={`¿Lo Demandó ${shortName} en California? Plazo de 30 Días y Defensas`}
-  description={`Guía en español si ${shortName} lo demandó en California: cómo responder a tiempo, bloquear embargos de salario o cuenta bancaria y revisar sus opciones con The Fullman Firm.`}
+  description={`Guía en español si ${shortName} lo demandó en California: comience con nuestros abogados de defensa de deudas — ${shortName} ya preseleccionado.`}
   breadcrumbs={[
     { name: 'Inicio', url: '/es' },
     { name: 'Cobradores', url: '/es/cobradores' },
@@ -85,50 +85,148 @@ const facts = [
   activePath={`/es/cobradores/${collector.slug}`}
   faqSchema={faqs}
   hideSignupDrawer={true}
+  botHeroLayout={true}
   alternates={[
     { lang: 'en', href: `/collectors/${collector.slug}` },
     { lang: 'es', href: `/es/cobradores/${collector.slug}` },
     { lang: 'x-default', href: `/collectors/${collector.slug}` },
   ]}
 >
-  <div class="container article-layout wide">
-    <div class="article-header">
-      <a class="lang-switch" href={`/collectors/${collector.slug}`} hreflang="en" lang="en">Read in English</a>
-      <h1 class="page-h1">¿Lo demandó {shortName} en California? Cómo defenderse</h1>
-      <HopeHomeShowcase lang="es" creditor={collector.name} creditorType={collector.type} />
-      <DirectAnswer answer={directAnswer} statuteCitation="Cal. Civ. Proc. Code § 412.20" />
-      <KeyFactsBox facts={facts} />
+  <section
+    id="meet-hope-section"
+    class="ff-collector-bot-hero"
+    aria-label={`¿Cómo pueden ayudarle nuestros abogados con ${shortName}?`}
+  >
+    <div class="ff-collector-bot-inner">
+      <div class="ff-collector-bot-kicker">
+        <span class="ff-collector-kicker-dot" aria-hidden="true"></span>
+        <span>{typeEs} · Defensa en California</span>
+      </div>
+      <h1 class="ff-collector-bot-title">
+        ¿Cómo pueden ayudarle nuestros abogados con {shortName}?
+      </h1>
+
+      <SignupBot
+        mode="page"
+        minimal={true}
+        directStart={true}
+        lang="es"
+        creditor={shortName}
+        creditorType={collector.type}
+      />
     </div>
+  </section>
 
-    <section class="content-body">
-      <h2>¿Quién es {shortName}?</h2>
-      <p>
-        {shortName} opera como <strong>{typeEs}</strong> ({collector.headquarters}) y presenta demandas civiles de cobro en tribunales superiores de California, incluyendo {collector.californiaCourts.slice(0, 4).join(', ')}. Entre las cuentas originales frecuentes asociadas se incluyen: {collector.typicalOriginalCreditors.join(', ')}.
-      </p>
+  <section class="ff-collector-dossier-band" aria-label={`Guía de defensa contra ${shortName}`}>
+    <div class="container article-layout wide">
+      <div class="article-header">
+        <a class="lang-switch" href={`/collectors/${collector.slug}`} hreflang="en" lang="en">Read in English</a>
+        <h2 class="dossier-h2">¿Lo demandó {shortName} en California? Cómo defenderse</h2>
+        <DirectAnswer answer={directAnswer} statuteCitation="Cal. Civ. Proc. Code § 412.20" />
+        <KeyFactsBox facts={facts} />
+      </div>
 
-      <h2>Pasos clave si recibió papeles legales de {shortName}</h2>
-      <ul>
-        <li><strong>Actúe antes de los 30 días:</strong> Presentar una Respuesta formal ante la Corte Superior bloquea el fallo automático por rebeldía.</li>
-        <li><strong>No llame al cobrador sin asesoría:</strong> Evite hacer promesas de pago o firmar sentencias estipuladas sin revisar sus defensas legales primero.</li>
-        <li><strong>Exija pruebas y documentación:</strong> En California, el demandante tiene la carga legal de probar el monto exacto, el contrato y su derecho legal a cobrar (Cal. Civ. Code § 1788.58 para compradores de deudas).</li>
-        <li><strong>Verifique el límite de 4 años:</strong> Bajo Cal. Civ. Proc. Code § 337, muchas deudas escritas y tarjetas de crédito en California tienen un plazo de prescripción de 4 años.</li>
-      </ul>
+      <section class="content-body">
+        <h2>¿Quién es {shortName}?</h2>
+        <p>
+          {shortName} opera como <strong>{typeEs}</strong> ({collector.headquarters}) y presenta demandas civiles de cobro en tribunales superiores de California, incluyendo {collector.californiaCourts.slice(0, 4).join(', ')}. Entre las cuentas originales frecuentes asociadas se incluyen: {collector.typicalOriginalCreditors.join(', ')}.
+        </p>
 
-      <h2>Leyes de California aplicables</h2>
-      <ul>
-        {collector.californiaStatuteViolations.map((s) => (
-          <li><code>{s}</code></li>
-        ))}
-      </ul>
+        <h2>Pasos clave si recibió papeles legales de {shortName}</h2>
+        <ul>
+          <li><strong>Actúe antes de los 30 días:</strong> Presentar una Respuesta formal ante la Corte Superior bloquea el fallo automático por rebeldía.</li>
+          <li><strong>No llame al cobrador sin asesoría:</strong> Evite hacer promesas de pago o firmar sentencias estipuladas sin revisar sus defensas legales primero.</li>
+          <li><strong>Exija pruebas y documentación:</strong> En California, el demandante tiene la carga legal de probar el monto exacto, el contrato y su derecho legal a cobrar (Cal. Civ. Code § 1788.58 para compradores de deudas).</li>
+          <li><strong>Verifique el límite de 4 años:</strong> Bajo Cal. Civ. Proc. Code § 337, muchas deudas escritas y tarjetas de crédito en California tienen un plazo de prescripción de 4 años.</li>
+        </ul>
 
-      <h2>Preguntas frecuentes sobre {shortName}</h2>
-      <FaqList items={faqs} />
+        <h2>Leyes de California aplicables</h2>
+        <ul>
+          {collector.californiaStatuteViolations.map((s) => (
+            <li><code>{s}</code></li>
+          ))}
+        </ul>
 
-      <p>
-        Más recursos en español: <a href="/es/cobradores">todos los cobradores</a> · <a href="/es/servicios/defensa-demandas-deudas">defensa contra demandas</a> · <a href="/es/condados">tribunales por condado</a> · <a href="/es">evaluar su caso gratis ahora</a>
-      </p>
-    </section>
+        <h2>Preguntas frecuentes sobre {shortName}</h2>
+        <FaqList items={faqs} />
 
-    <CtaStrip lang="es" />
-  </div>
+        <p>
+          Más recursos en español: <a href="/es/cobradores">todos los cobradores</a> · <a href="/es/servicios/defensa-demandas-deudas">defensa contra demandas</a> · <a href="/es/condados">tribunales por condado</a> · <a href="/es">evaluar su caso gratis ahora</a>
+        </p>
+      </section>
+
+      <CtaStrip lang="es" />
+    </div>
+  </section>
 </ArticleLayout>
+
+<style>
+  .ff-collector-bot-hero {
+    background: #ffffff;
+    padding: 3rem 20px 3rem;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    scroll-margin-top: 84px;
+  }
+
+  .ff-collector-bot-inner {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .ff-collector-bot-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #084b52;
+  }
+
+  .ff-collector-kicker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+  }
+
+  .ff-collector-bot-title {
+    margin: 0 0 1.6rem;
+    text-align: center;
+    font-family: var(--font-heading, "Outfit", "Inter", system-ui, sans-serif);
+    font-size: clamp(1.75rem, 3.8vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: #3d3d3d;
+  }
+
+  .ff-collector-dossier-band {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 2.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .dossier-h2 {
+    font-size: clamp(1.6rem, 3vw, 2.15rem);
+    line-height: 1.25;
+    margin: 0.75rem 0 1.35rem;
+    color: var(--text-heading);
+  }
+
+  @media (max-width: 767px) {
+    .ff-collector-bot-hero {
+      padding: 2rem 18px 2.5rem;
+      min-height: calc(100vh - 110px);
+    }
+  }
+</style>

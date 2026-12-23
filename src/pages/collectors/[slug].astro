@@ -4,7 +4,7 @@ import DirectAnswer from '../../components/DirectAnswer.astro';
 import KeyFactsBox from '../../components/KeyFactsBox.astro';
 import DeadlineCalculator from '../../components/DeadlineCalculator.astro';
 import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
-import HopeHomeShowcase from '../../components/HopeHomeShowcase.astro';
+import SignupBot from '../../components/SignupBot.astro';
 
 import { COLLECTORS, type CollectorProfile } from '../../data/collectors';
 import { CASE_RESULTS } from '../../data/results';
@@ -21,190 +21,271 @@ interface Props {
 }
 
 const { collector } = Astro.props;
+const shortName = collector.name.replace(/\s*\([^)]*\)\s*/g, '').trim();
 
 // Filter results for this collector or provide recent matching results
-const collectorResults = CASE_RESULTS.filter(r => r.collectorSlug === collector.slug || r.plaintiff.toLowerCase().includes(collector.name.toLowerCase().split(' ')[0]));
+const collectorResults = CASE_RESULTS.filter(
+  (r) =>
+    r.collectorSlug === collector.slug ||
+    r.plaintiff.toLowerCase().includes(shortName.toLowerCase().split(' ')[0])
+);
 const displayResults = collectorResults.length > 0 ? collectorResults : CASE_RESULTS.slice(0, 3);
 
 const collectorFacts = [
-  { label: "Entity Type", value: collector.type, isMono: false },
-  { label: "Headquarters", value: collector.headquarters, isMono: false },
-  { label: "Governing Statute", value: collector.californiaStatuteViolations[0] || "Cal. Civ. Code § 1788.17", isMono: true },
-  { label: "California Response Clock", value: "30 Calendar Days (CCP § 412.20)", isMono: false }
+  { label: 'Entity Type', value: collector.type, isMono: false },
+  { label: 'Headquarters', value: collector.headquarters, isMono: false },
+  { label: 'Governing Statute', value: collector.californiaStatuteViolations[0] || 'Cal. Civ. Code § 1788.17', isMono: true },
+  { label: 'California Response Clock', value: '30 Calendar Days (CCP § 412.20)', isMono: false },
 ];
 ---
 
 <BaseLayout
-  title={`Sued by ${collector.name} in California? Lawsuit Defense Guide & Results`}
-  description={`Facing a lawsuit from ${collector.name} in California? Learn their litigation tactics, courts, debt defenses, and how The Fullman Firm eliminates debt.`}
+  title={`Sued by ${shortName} in California? Lawsuit Defense Guide & Results`}
+  description={`Facing a lawsuit, garnishment, or judgment from ${shortName} in California? Start with The Fullman Firm's debt defense attorneys — ${shortName} already selected.`}
   breadcrumbs={[
-    { name: "Home", url: "/" },
-    { name: "Collectors", url: "/collectors" },
-    { name: collector.name, url: `/collectors/${collector.slug}` }
+    { name: 'Home', url: '/' },
+    { name: 'Collectors', url: '/collectors' },
+    { name: collector.name, url: `/collectors/${collector.slug}` },
   ]}
   activePath={`/collectors/${collector.slug}`}
   hideSignupDrawer={true}
+  botHeroLayout={true}
 >
-  <div class="container article-layout wide">
-    <div class="article-header">
-      <div class="header-pills">
-        <span class="badge badge-emergency">{collector.type} Profile</span>
-        <span class="badge">California Civil Litigation</span>
+  <!-- Above-the-fold: clean homepage chatbot experience pre-seeded with this creditor/collector -->
+  <section
+    id="meet-hope-section"
+    class="ff-collector-bot-hero"
+    aria-label={`How can our debt attorneys help with ${shortName}?`}
+  >
+    <div class="ff-collector-bot-inner">
+      <div class="ff-collector-bot-kicker">
+        <span class="ff-collector-kicker-dot" aria-hidden="true"></span>
+        <span>{collector.type} · California Defense</span>
       </div>
-
-      <h1 class="page-h1">
-        Sued by {collector.name} in California: How to Fight &amp; Win
+      <h1 class="ff-collector-bot-title">
+        How can our debt attorneys help with {shortName}?
       </h1>
 
-      <!-- Embedded Hope Chat pre-selected with this collector -->
-      <HopeHomeShowcase lang="en" creditor={collector.name} creditorType={collector.type} />
+      <SignupBot
+        mode="page"
+        minimal={true}
+        directStart={true}
+        lang="en"
+        creditor={shortName}
+        creditorType={collector.type}
+      />
+    </div>
+  </section>
 
-      <!-- Answer First Box: tailored specifically to this collector -->
-      <DirectAnswer
-        answer={`If ${collector.name} has sued you in California Superior Court, you have exactly 30 calendar days from service to file an official Answer (Form PLD-C-010) under Cal. Civ. Proc. Code § 412.20. Failing to respond triggers an automatic default judgment, enabling them to garnish 25% of your wages and freeze your bank accounts.`}
-        statuteCitation="Cal. Civ. Proc. Code § 412.20"
+  <!-- Below-the-fold: full California litigation dossier for Google & AI Search -->
+  <section class="ff-collector-dossier-band" aria-label={`${shortName} California Defense Guide`}>
+    <div class="container article-layout wide">
+      <div class="article-header">
+        <div class="header-pills">
+          <span class="badge badge-emergency">{collector.type} Profile</span>
+          <span class="badge">California Civil Litigation</span>
+        </div>
+
+        <h2 class="dossier-h2">
+          Sued by {collector.name} in California: How to Defend Your Case
+        </h2>
+
+        <DirectAnswer
+          answer={`If ${shortName} has sued you in California Superior Court, you generally have 30 calendar days from personal delivery of legal papers to file an official Answer (Form PLD-C-010) under Cal. Civ. Proc. Code § 412.20. Failing to respond can lead to a default judgment, enabling wage garnishments (up to 20% of weekly disposable earnings under SB 1477) and bank account levies.`}
+          statuteCitation="Cal. Civ. Proc. Code § 412.20"
+        />
+
+        <KeyFactsBox facts={collectorFacts} />
+      </div>
+
+      <DeadlineCalculator
+        headline={`Calculate Your ${shortName.split(' ')[0]} Response Deadline`}
+        subhead="Enter the date you received the legal papers to find your court deadline and remaining days."
       />
 
-      <!-- Key Facts Definition List -->
-      <KeyFactsBox facts={collectorFacts} />
-    </div>
-
-    <!-- Above the fold summons deadline calculator -->
-    <DeadlineCalculator
-      headline={`Calculate Your ${collector.name.split(' ')[0]} Response Deadline`}
-      subhead="Enter the date you received the summons to find your exact court deadline and remaining days."
-    />
-
-    <!-- Urgency action strip -->
-    <div class="urgency-strip">
-      <div class="urgency-content">
-        <h3>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          We Fight {collector.name.split(' ')[0]} in California Courts
-        </h3>
-        <p>The Fullman Firm audits complaints for missing bills of sale, improper affidavits, and expired statutes of limitation.</p>
+      <div class="urgency-strip">
+        <div class="urgency-content">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            We Fight {shortName.split(' ')[0]} in California Courts
+          </h3>
+          <p>The Fullman Firm audits complaints for missing bills of sale, improper affidavits, and expired statutes of limitation.</p>
+        </div>
+        <div class="urgency-actions">
+          <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
+          <a href="#meet-hope-section" class="btn btn-gold">Start My {shortName.split(' ')[0]} Defense →</a>
+        </div>
       </div>
-      <div class="urgency-actions">
-        <a href="tel:877.227.2872" class="btn btn-primary">Call 877.227.2872</a>
-        <a href="/signup" data-open-signup-bot data-creditor={collector.name} class="btn btn-gold">Get My Flat-Fee Quote →</a>
-      </div>
-    </div>
 
-    <!-- Sub-question sections -->
-    <section class="content-body">
-      <h2>1. Who is {collector.name}?</h2>
-      <p>{collector.description}</p>
-      {collector.parentCompany && (
+      <section class="content-body">
+        <h2>1. Who is {collector.name}?</h2>
+        <p>{collector.description}</p>
+        {collector.parentCompany && (
+          <p>
+            Corporate Structure: <strong>{collector.name}</strong> operates as a subsidiary or affiliate of <strong>{collector.parentCompany}</strong>.
+          </p>
+        )}
+
+        <h2>2. What Original Creditors Does {shortName} Commonly Represent or Buy From?</h2>
         <p>
-          Corporate Structure: <strong>{collector.name}</strong> operates as a subsidiary or affiliate of <strong>{collector.parentCompany}</strong>.
+          In California, lawsuits initiated by or on behalf of {collector.name} frequently involve defaulted consumer accounts originating from:
         </p>
-      )}
+        <ul>
+          {collector.typicalOriginalCreditors.map((creditor) => (
+            <li><strong>{creditor}</strong></li>
+          ))}
+        </ul>
 
-      <h2>2. What Original Creditors Does {collector.name} Commonly Represent or Buy From?</h2>
-      <p>
-        In California, lawsuits initiated by or on behalf of {collector.name} frequently involve defaulted consumer accounts originating from:
-      </p>
-      <ul>
-        {collector.typicalOriginalCreditors.map(creditor => (
-          <li><strong>{creditor}</strong></li>
-        ))}
-      </ul>
+        <h2>3. Where Does {shortName} File Lawsuits in California?</h2>
+        <p>
+          {collector.name} files lawsuits across California Superior Courts, including high concentrations in:
+        </p>
+        <ul>
+          {collector.californiaCourts.map((court) => (
+            <li>{court}</li>
+          ))}
+        </ul>
 
-      <h2>3. Where Does {collector.name} File Lawsuits in California?</h2>
-      <p>
-        {collector.name} files lawsuits across California Superior Courts, including high concentrations in:
-      </p>
-      <ul>
-        {collector.californiaCourts.map(court => (
-          <li>{court}</li>
-        ))}
-      </ul>
+        <h2>4. Typical Litigation Tactics Used by {shortName}</h2>
+        <ul>
+          {collector.tactics.map((tactic) => (
+            <li>{tactic}</li>
+          ))}
+        </ul>
 
-      <h2>4. Typical Litigation Tactics Used by {collector.name}</h2>
-      <ul>
-        {collector.tactics.map(tactic => (
-          <li>{tactic}</li>
-        ))}
-      </ul>
+        <h2>5. How The Fullman Firm Defends Against {shortName}</h2>
+        <p>
+          Our California consumer defense attorneys use multi-tiered strategies to challenge claims brought by {collector.name}:
+        </p>
+        <ul>
+          {collector.defenses.map((defense) => (
+            <li>{defense}</li>
+          ))}
+        </ul>
 
-      <h2>5. How The Fullman Firm Defends Against {collector.name}</h2>
-      <p>
-        Our California consumer defense attorneys utilize aggressive, multi-tiered strategies to defeat or heavily discount claims brought by {collector.name}:
-      </p>
-      <ul>
-        {collector.defenses.map(defense => (
-          <li>{defense}</li>
-        ))}
-      </ul>
+        <h2>6. Governing California Statutes</h2>
+        <p>
+          Lawsuits by debt collectors in California are governed by strict consumer protection laws:
+        </p>
+        <ul>
+          {collector.californiaStatuteViolations.map((statute) => (
+            <li><code>{statute}</code></li>
+          ))}
+          <li><code>Cal. Civ. Proc. Code § 337 (California 4-Year Written Contract Statute of Limitations)</code></li>
+          <li><code>Cal. Civ. Code § 1788 et seq. (California Rosenthal Fair Debt Collection Practices Act)</code></li>
+        </ul>
+      </section>
 
-      <h2>6. Governing California Statutes</h2>
-      <p>
-        Lawsuits by debt collectors in California are governed by strict consumer protection laws:
-      </p>
-      <ul>
-        {collector.californiaStatuteViolations.map(statute => (
-          <li><code>{statute}</code></li>
-        ))}
-        <li><code>Cal. Civ. Proc. Code § 337 (California 4-Year Written Contract Statute of Limitations)</code></li>
-        <li><code>Cal. Civ. Code § 1788 et seq. (California Rosenthal Fair Debt Collection Practices Act)</code></li>
-      </ul>
-    </section>
-
-    <!-- Relevant Case Results -->
-    <section class="page-results-section">
-      <h3>Verified Results Against {collector.name.split(' ')[0]} &amp; Similar Plaintiffs</h3>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Plaintiff</th>
-              <th>Claim Amount</th>
-              <th>Final Outcome</th>
-              <th>Court Venue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {displayResults.map(r => (
+      <section class="page-results-section">
+        <h3>Verified Results Against {shortName.split(' ')[0]} &amp; Similar Plaintiffs</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
               <tr>
-                <td><strong>{r.plaintiff}</strong></td>
-                <td><s>${r.originalDebt.toLocaleString()}</s></td>
-                <td><strong style="color: #10b981;">{r.outcome} (${r.resolvedAmount.toLocaleString()})</strong></td>
-                <td>{r.countyCourt}</td>
+                <th>Plaintiff</th>
+                <th>Claim Amount</th>
+                <th>Final Outcome</th>
+                <th>Court Venue</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </thead>
+            <tbody>
+              {displayResults.map((r) => (
+                <tr>
+                  <td><strong>{r.plaintiff}</strong></td>
+                  <td><s>${r.originalDebt.toLocaleString()}</s></td>
+                  <td><strong style="color: #10b981;">{r.outcome} (${r.resolvedAmount.toLocaleString()})</strong></td>
+                  <td>{r.countyCourt}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <!-- Attorney Verification -->
-    <AttorneyReviewStamp
-      attorneyName="Sam Dehbozorgi"
-      barNumber="303033"
-      role="Partner & Trial Attorney"
-      lastReviewedDate="October 2026"
-    />
-  </div>
+      <AttorneyReviewStamp
+        attorneyName="Sam Dehbozorgi"
+        barNumber="303033"
+        role="Partner & Trial Attorney"
+        lastReviewedDate="October 2026"
+      />
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
+  .ff-collector-bot-hero {
+    background: #ffffff;
+    padding: 3rem 20px 3rem;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    scroll-margin-top: 84px;
+  }
+
+  .ff-collector-bot-inner {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .ff-collector-bot-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #084b52;
+  }
+
+  .ff-collector-kicker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+  }
+
+  .ff-collector-bot-title {
+    margin: 0 0 1.6rem;
+    text-align: center;
+    font-family: var(--font-heading, "Outfit", "Inter", system-ui, sans-serif);
+    font-size: clamp(1.75rem, 3.8vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: #3d3d3d;
+  }
+
+  .ff-collector-dossier-band {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 2.5rem;
+    padding-bottom: 1rem;
+  }
+
   .article-layout {
     max-width: 860px;
-    padding-top: 2rem;
-    padding-bottom: 4rem;
+    padding-top: 0;
+    padding-bottom: 3rem;
   }
 
   .header-pills {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
   }
 
-  .page-h1 {
-    font-size: clamp(2rem, 3.8vw, 2.9rem);
-    line-height: 1.2;
-    margin-bottom: 1.5rem;
+  .dossier-h2 {
+    font-size: clamp(1.6rem, 3vw, 2.15rem);
+    line-height: 1.25;
+    margin: 0 0 1.35rem;
+    color: var(--text-heading);
   }
 
   .content-body {
@@ -255,5 +336,12 @@ const collectorFacts = [
   .page-results-section h3 {
     margin-top: 0;
     margin-bottom: 1rem;
+  }
+
+  @media (max-width: 767px) {
+    .ff-collector-bot-hero {
+      padding: 2rem 18px 2.5rem;
+      min-height: calc(100vh - 110px);
+    }
   }
 </style>

@@ -6,9 +6,11 @@ interface Props {
   altHref?: string;
   /** Distraction-free funnel header (logo, language toggle & direct phone only). */
   minimal?: boolean;
+  /** Clean homepage-style header (menu lives at the bottom of the page). */
+  cleanHome?: boolean;
 }
 
-const { activePath = "", lang = "en", altHref, minimal = false } = Astro.props;
+const { activePath = "", lang = "en", altHref, minimal = false, cleanHome = false } = Astro.props;
 const es = lang === "es";
 const toggleHref = altHref ?? (es ? "/" : "/es");
 const homeHref = es ? "/es" : "/";
@@ -18,7 +20,7 @@ const isFunnelHeader =
   activePath === "/signup/form" ||
   activePath === "/es/registro" ||
   activePath === "/es/registro/formulario";
-const isCleanHomeHeader = activePath === "/" || activePath === "/es";
+const isCleanHomeHeader = cleanHome || activePath === "/" || activePath === "/es";
 const esNav = [
   { href: "/es", label: "Inicio", match: (p: string) => p === "/es" },
   { href: "/es/situaciones", label: "Su situación", match: (p: string) => p.startsWith("/es/situaciones") },
