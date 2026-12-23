@@ -531,6 +531,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         showCreditorHelper: false,
         leadId: null,
         leadAccessToken: null,
+        selectedIssueLabel: '',
         quote: null,
         accepted: null,
         uploadedDocs: [],
@@ -584,6 +585,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
             showCreditorHelper: state.showCreditorHelper,
             leadId: state.leadId,
             leadAccessToken: state.leadAccessToken,
+            selectedIssueLabel: state.selectedIssueLabel || '',
             quote: state.quote,
             accepted: state.accepted,
             uploadedDocs: Array.isArray(state.uploadedDocs) ? state.uploadedDocs.slice(-10) : [],
@@ -1231,6 +1233,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
               if (chosen.patch && typeof chosen.patch === 'object') {
                 state.intake = { ...state.intake, ...chosen.patch };
               }
+              state.selectedIssueLabel = chosen.label || '';
               trackBotEvent('bot_issue_selected', {
                 issue: String(state.intake.debtCollectorAction || chosen.label || '').slice(0, 60),
               });
@@ -1243,9 +1246,14 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
         }
 
         if (state.stage === 'california') {
+          const langItems = INITIAL_ISSUE_REPLIES[state.lang] || INITIAL_ISSUE_REPLIES.en;
+          const matchedItem = langItems.find(
+            (item) => item.patch && item.patch.debtCollectorAction === state.intake.debtCollectorAction
+          );
+          const displayIssue = state.selectedIssueLabel || matchedItem?.label || state.intake.debtCollectorAction || '';
           const caKicker = activeCreditor
-            ? `${activeCreditor} · ${state.intake.debtCollectorAction || ''}`
-            : state.intake.debtCollectorAction || '';
+            ? `${activeCreditor} · ${displayIssue}`
+            : displayIssue;
           helpersEl.innerHTML = `
             <div class="ff-prechat-card">
               <div class="ff-prechat-kicker">${esc(caKicker)}</div>
@@ -1287,6 +1295,7 @@ const instanceId = mode === 'page' ? 'ff-signup-page-bot' : 'ff-signup-drawer-bo
           });
           helpersEl.querySelector('[data-pre-back="issue"]')?.addEventListener('click', () => {
             delete state.intake.debtCollectorAction;
+            state.selectedIssueLabel = '';
             state.stage = 'issue';
             persist();
             render();
