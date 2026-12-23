@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import FaqList from '../../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../../components/AttorneyReviewStamp.astro';
+
+const faqs = [
+  {
+    question: '¿Cuánto es el máximo que pueden embargar de mi cheque en California bajo SB 1477?',
+    answer:
+      'Bajo el Código de Procedimiento Civil de California § 706.050 (enmendado por SB 1477), un acreedor de deuda de consumo no puede retener más del monto menor entre: (1) el 20% de sus ingresos disponibles semanales, o (2) el 40% del monto que exceda 48 veces el salario mínimo aplicable de California o local.',
+  },
+  {
+    question: '¿Cómo puedo reducir o detener un embargo de salario en California?',
+    answer:
+      'Puede presentar un Reclamo de Exención (Formularios WG-006 y WG-007) ante el Sheriff del condado demostrando que necesita ese salario para cubrir gastos básicos de su familia (CCP § 706.051). Para sentencias de deudas de consumo estrictamente menores a $7,000 ofrecemos preparación de documentos por tarifa fija de $299 (programa auto-representado). Para sentencias de $7,000+, nuestros abogados negocian la resolución de la sentencia (ANJS).',
+  },
+];
+---
+
+<BaseLayout
+  lang="es"
+  title="Calculadora de Embargo de Salario en California (SB 1477 — Límite del 20%)"
+  description="Calcule el descuento máximo legal por embargo de salario en California bajo CCP § 706.050 (SB 1477). Resultados al instante para pagos semanales, quincenales y mensuales."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Calculadora de Embargo de Salario', url: '/es/herramientas/calculadora-embargo-salario' },
+  ]}
+  activePath="/es/herramientas/calculadora-embargo-salario"
+  faqSchema={faqs}
+  alternates={[
+    { lang: 'en', href: '/tools/wage-garnishment-calculator' },
+    { lang: 'es', href: '/es/herramientas/calculadora-embargo-salario' },
+    { lang: 'x-default', href: '/tools/wage-garnishment-calculator' },
+  ]}
+>
+  <div class="container tool-page">
+    <span class="badge badge-emergency">Cal. Civ. Proc. Code § 706.050 · SB 1477</span>
+    <h1 class="page-h1">Calculadora de Embargo de Salario en California</h1>
+    <DirectAnswer
+      answer="Bajo la ley SB 1477 de California (CCP § 706.050), el embargo de salario por deudas de consumo tiene un tope legal: lo que sea menor entre el 20% de su ingreso disponible o el 40% de lo que exceda 48 veces el salario mínimo estatal o local por semana."
+      statuteCitation="Cal. Civ. Proc. Code § 706.050 & § 706.051"
+    />
+
+    <section class="calc-card" aria-label="Calculadora de Embargo de Salario en California">
+      <div class="calc-grid">
+        <div class="field-group">
+          <label for="es-wg-period">Frecuencia de Pago</label>
+          <select id="es-wg-period">
+            <option value="weekly">Semanal (cada semana)</option>
+            <option value="biweekly" selected>Cada 2 semanas (biweekly)</option>
+            <option value="semimonthly">Quincenal (dos veces al mes)</option>
+            <option value="monthly">Mensual (una vez al mes)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="es-wg-pay">Ingreso Disponible por Cheque ($)</label>
+          <input type="number" id="es-wg-pay" min="0" step="10" value="2200" />
+          <span class="field-hint">Pago bruto menos impuestos obligatorios, Seguro Social, Medicare y CA SDI</span>
+        </div>
+
+        <div class="field-group">
+          <label for="es-wg-minwage">Salario Mínimo Aplicable por Hora ($)</label>
+          <input type="number" id="es-wg-minwage" min="16" max="30" step="0.05" value="16.50" />
+          <span class="field-hint">Base estatal $16.50/hr (ingrese una tarifa local mayor si aplica en su ciudad)</span>
+        </div>
+      </div>
+
+      <button type="button" id="es-wg-btn" class="btn btn-gold calc-submit">Calcular Embargo Máximo</button>
+
+      <div class="result-panel" aria-live="polite">
+        <div class="result-metrics">
+          <div class="metric-box highlight">
+            <span class="m-label">Deducción Máxima / Cheque</span>
+            <span class="m-value" id="es-wg-max">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Impacto Mensual Estimado</span>
+            <span class="m-value" id="es-wg-mo">—</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-label">Ingreso Protegido</span>
+            <span class="m-value" id="es-wg-keep">—</span>
+          </div>
+        </div>
+        <p id="es-wg-note" class="rule-note"></p>
+        <div class="result-cta-row">
+          <a href="/es/servicios/embargo-de-salario" class="btn btn-primary">Ver Opciones Contra Embargo →</a>
+          <a href="tel:+18772272872" class="btn btn-outline">Llamar 877-227-2872</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-body">
+      <h2>Preguntas Frecuentes</h2>
+      <FaqList items={faqs} />
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Sam Dehbozorgi"
+      barNumber="303033"
+      role="Partner & Trial Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<script is:inline>
+(() => {
+  const periodEl = document.getElementById('es-wg-period');
+  const payEl = document.getElementById('es-wg-pay');
+  const minEl = document.getElementById('es-wg-minwage');
+  const btnEl = document.getElementById('es-wg-btn');
+  const outMax = document.getElementById('es-wg-max');
+  const outMo = document.getElementById('es-wg-mo');
+  const outKeep = document.getElementById('es-wg-keep');
+  const noteEl = document.getElementById('es-wg-note');
+
+  const PERIODS = {
+    weekly: { hours: 48, perMonth: 52 / 12 },
+    biweekly: { hours: 96, perMonth: 26 / 12 },
+    semimonthly: { hours: 104, perMonth: 2 },
+    monthly: { hours: 208, perMonth: 1 },
+  };
+  const fmt = (n) => '$' + Math.max(0, n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function compute() {
+    const p = PERIODS[periodEl.value] || PERIODS.biweekly;
+    const pay = Math.max(0, Number(payEl.value) || 0);
+    const mw = Math.max(16, Number(minEl.value) || 16.5);
+    const floor = p.hours * mw;
+    const cap20 = pay * 0.2;
+    const capExcess = Math.max(0, (pay - floor) * 0.4);
+    const maxDeduct = pay <= floor ? 0 : Math.min(cap20, capExcess);
+    outMax.textContent = fmt(maxDeduct);
+    outMo.textContent = fmt(maxDeduct * p.perMonth) + '/mes';
+    outKeep.textContent = fmt(Math.max(0, pay - maxDeduct));
+
+    if (maxDeduct <= 0) {
+      noteEl.textContent = 'Su ingreso disponible (' + fmt(pay) + ') está por debajo del piso protegido en California (' + fmt(floor) + '). Bajo SB 1477, $0 puede ser embargado por una deuda de consumo.';
+    } else if (capExcess < cap20) {
+      noteEl.textContent = 'Limitado por el piso de salario mínimo (' + fmt(floor) + '): el 40% del excedente (' + fmt(capExcess) + ') es menor que el 20% de su ingreso disponible (' + fmt(cap20) + ').';
+    } else {
+      noteEl.textContent = 'Limitado por el tope del 20% de SB 1477 (' + fmt(cap20) + ' por cheque). Aún puede solicitar una reducción adicional con el Formulario WG-006 si necesita el dinero para el sustento familiar.';
+    }
+  }
+
+  btnEl?.addEventListener('click', compute);
+  periodEl?.addEventListener('change', compute);
+  payEl?.addEventListener('input', compute);
+  minEl?.addEventListener('input', compute);
+  compute();
+})();
+</script>
+
+<style>
+  .tool-page { max-width: 860px; padding-top: 2.25rem; padding-bottom: 4rem; }
+  .page-h1 { font-size: clamp(1.9rem, 3.8vw, 2.6rem); line-height: 1.2; margin: 0.75rem 0 1.25rem; }
+  .calc-card { margin: 1.75rem 0 2.25rem; padding: 1.65rem; background: #fff; border: 1px solid var(--border-subtle); border-top: 4px solid #084b52; border-radius: var(--radius-md); }
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.1rem; margin-bottom: 1.25rem; }
+  .field-group { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field-group label { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
+  .field-group input, .field-group select { padding: 0.7rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.96rem; background: #fff; }
+  .field-hint { font-size: 0.76rem; color: #64748b; }
+  .calc-submit { margin-bottom: 1.35rem; }
+  .result-panel { padding: 1.25rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+  .result-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+  .metric-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+  .metric-box.highlight { border-color: #084b52; background: #f0fdfa; }
+  .m-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: #475569; }
+  .m-value { font-size: 1.45rem; font-weight: 800; color: #084b52; }
+  .rule-note { margin: 0 0 1rem; font-size: 0.92rem; color: #334155; line-height: 1.55; }
+  .result-cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+  .btn-outline { display: inline-flex; align-items: center; padding: 0.65rem 1.15rem; border: 1px solid #084b52; color: #084b52; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+  .content-body h2 { font-size: 1.35rem; margin: 2.25rem 0 0.8rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.45rem; }
+</style>

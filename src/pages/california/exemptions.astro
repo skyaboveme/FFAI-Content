@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+
+const statutoryExemptions = [
+  {
+    asset: 'Primary Residence (Homestead)',
+    statute: 'Cal. Civ. Proc. Code § 704.730 (AB 1885)',
+    protection: 'Automatic protection equal to the county’s prior-year median single-family home sale price, with an inflation-indexed floor (~$360,000+) and ceiling (~$720,000+ in high-cost Bay Area & Southern California counties).',
+    howClaimed: 'Automatic against forced judicial sale (Form EJ-001 liens still attach to title until satisfied).',
+  },
+  {
+    asset: 'Wages / Paycheck (Consumer Debt)',
+    statute: 'Cal. Civ. Proc. Code § 706.050 & § 706.051 (SB 1477)',
+    protection: 'At least 80% of disposable earnings protected (or 100% up to 48× applicable CA/local minimum wage per week); up to 100% exempt if necessary for family support.',
+    howClaimed: 'Statutory cap applied by employer; hardship exemption claimed via Form WG-006 + WG-007 delivered to County Sheriff.',
+  },
+  {
+    asset: 'Bank Account — Automatic Minimum Balance',
+    statute: 'Cal. Civ. Proc. Code § 704.220',
+    protection: 'Automatic protection for a statutory minimum basic living amount (indexed annually by the Judicial Council of California) in one personal deposit account.',
+    howClaimed: 'Applied automatically by bank upon receipt of levy (no Claim of Exemption needed for the automatic floor).',
+  },
+  {
+    asset: 'Bank Account — Direct-Deposited Wages',
+    statute: 'Cal. Civ. Proc. Code § 704.070',
+    protection: '75% of paid earnings deposited within the past 30 days (or 100% if wages were already subject to an Earnings Withholding Order).',
+    howClaimed: 'Form EJ-160 delivered to County Sheriff within 15 days personal / 20 days mailed.',
+  },
+  {
+    asset: 'Social Security, SSDI, SSI & VA Benefits',
+    statute: '31 CFR Part 212 & Cal. Civ. Proc. Code § 704.080',
+    protection: '100% protected for 2-month federal direct-deposit lookback and traceable exempt benefit deposits.',
+    howClaimed: '2-month federal lookback automatic; additional traceable deposits claimed via Form EJ-160.',
+  },
+  {
+    asset: 'California SDI, Unemployment & Workers’ Comp',
+    statute: 'Cal. Civ. Proc. Code § 704.120 & § 704.160',
+    protection: '100% exempt from consumer judgment enforcement.',
+    howClaimed: 'Form EJ-160 with bank tracing statements.',
+  },
+  {
+    asset: 'Motor Vehicle Equity',
+    statute: 'Cal. Civ. Proc. Code § 704.010',
+    protection: 'Inflation-indexed equity exemption in motor vehicles (adjusted triennially by the California Judicial Council under CCP § 703.150 — over $7,500+ aggregate equity).',
+    howClaimed: 'Form EJ-160 if a vehicle is levied.',
+  },
+  {
+    asset: '401(k), Pension, IRA & Public Retirement',
+    statute: 'Cal. Civ. Proc. Code § 704.115 & ERISA',
+    protection: 'ERISA-qualified plans (401(k), pensions) are broadly exempt; IRAs exempt to the extent necessary for retirement support.',
+    howClaimed: 'Form EJ-160 if levied; ERISA plans carry strong federal anti-alienation protection.',
+  },
+];
+
+const countyHomesteadGuide = [
+  { county: 'San Francisco, San Mateo, Santa Clara, Marin, Orange', tier: 'Top Ceiling Tier (~$720,000+ indexed)', note: 'High median home prices hit the statutory ceiling under CCP § 704.730.' },
+  { county: 'Los Angeles, San Diego, Alameda, Ventura, Contra Costa, Monterey, Sonoma', tier: 'High / Ceiling Tier (~$650,000–$720,000+)', note: 'Tracks each county’s prior-year median single-family sale price up to the statutory cap.' },
+  { county: 'Sacramento, Riverside, San Bernardino, San Joaquin', tier: 'Mid-to-Upper Tier (~$500,000–$620,000+)', note: 'Indexed annually to county median price and California CPI.' },
+  { county: 'Fresno, Kern & Lower-Cost Central Valley Counties', tier: 'Floor-to-Mid Tier (~$360,000–$450,000+)', note: 'Never drops below the statewide inflation-adjusted statutory floor.' },
+];
+
+const faqs = [
+  {
+    question: 'Do California debt exemptions update for inflation automatically?',
+    answer:
+      'Yes. Under Cal. Civ. Proc. Code § 703.150 (triennial CPI adjustments for personal property exemptions like vehicles and tools) and § 704.730 (annual CPI indexing of the homestead floor/ceiling), Judicial Council exemption figures adjust periodically. Always verify the exact current Judicial Council Form EJ-156 table with California counsel before relying on a specific dollar cap.',
+  },
+  {
+    question: 'Does being "judgment-proof" or exempt mean I can ignore a California debt lawsuit?',
+    answer:
+      'No. Even if your current wages or benefits are exempt, ignoring a lawsuit hands the collector a 10-year (renewable) judgment accruing statutory interest that can attach a lien to future real estate, non-exempt savings, or higher future earnings.',
+  },
+];
+---
+
+<BaseLayout
+  title="2026 California Consumer Debt Exemptions Reference Sheet (CCP § 704 & SB 1477)"
+  description="Complete 2026 California statutory exemption reference table: county homestead limits (CCP § 704.730), SB 1477 wage garnishment caps, CCP § 704.220 bank floor, Social Security, vehicles, and retirement accounts."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'California Law', url: '/california' },
+    { name: '2026 Exemptions Reference Sheet', url: '/california/exemptions' },
+  ]}
+  activePath="/california/exemptions"
+  faqSchema={faqs}
+>
+  <div class="container ex-page">
+    <span class="badge badge-emergency">2026 California Statutory Reference · CCP § 703–706</span>
+    <h1 class="page-h1">2026 California Consumer Debt Exemptions Reference Sheet</h1>
+    <DirectAnswer
+      answer="California law protects core household income and assets from consumer debt judgment enforcement — including county-indexed home equity (~$360k to $720k+ under CCP § 704.730), at least 80% of disposable wages or 48× minimum wage (SB 1477 / CCP § 706.050), an automatic minimum bank balance (CCP § 704.220), and 100% of Social Security, SSDI, SSI, and VA benefits."
+      statuteCitation="Cal. Civ. Proc. Code § 703.150, § 704.220, § 704.730 & § 706.050"
+    />
+
+    <section class="content-body">
+      <h2>1. Core California Judgment Enforcement Exemptions (Quick Table)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protected Asset / Income</th>
+              <th>California / Federal Statute</th>
+              <th>Statutory Protection</th>
+              <th>How It Is Claimed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {statutoryExemptions.map((row) => (
+              <tr>
+                <td><strong>{row.asset}</strong></td>
+                <td><code>{row.statute}</code></td>
+                <td>{row.protection}</td>
+                <td>{row.howClaimed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. California Homestead Exemption Tiers by County Region (CCP § 704.730)</h2>
+      <p>
+        Under AB 1885 (CCP § 704.730), California’s homestead exemption equals the prior-year median sale price of a single-family home in your county — never below the inflation-indexed statewide floor and capped at the inflation-indexed ceiling (published annually by the Judicial Council of California on Form EJ-156):
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>California Counties</th>
+              <th>Indexed Protection Range</th>
+              <th>Statutory Basis</th>
+            </tr>
+          </thead>
+          <tbody>
+            {countyHomesteadGuide.map((c) => (
+              <tr>
+                <td><strong>{c.county}</strong></td>
+                <td><strong>{c.tier}</strong></td>
+                <td>{c.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Key California Statutory Deadlines at a Glance</h2>
+      <ul>
+        <li><strong>Lawsuit Answer (Personal Service):</strong> 30 calendar days — Form PLD-C-010 (CCP § 412.20)</li>
+        <li><strong>Lawsuit Answer (Substituted Service):</strong> 40 calendar days from mailing — CCP § 415.20(a)</li>
+        <li><strong>Bank Account Levy Exemption:</strong> 15 calendar days personal / 20 days mailed — Form EJ-160 (CCP § 703.520)</li>
+        <li><strong>Motion to Vacate Default (Mistake / Neglect):</strong> Within 6 months — CCP § 473(b)</li>
+        <li><strong>Motion to Vacate Default (No Actual Notice):</strong> Up to 2 years from entry (180 days from written notice) — CCP § 473.5</li>
+        <li><strong>Motion to Vacate Judgment Renewal:</strong> 60 calendar days from service of Form EJ-195 — CCP § 683.170</li>
+        <li><strong>Credit Card / Written Contract Statute of Limitations:</strong> 4 years — CCP § 337</li>
+      </ul>
+
+      <div class="cta-box">
+        <div>
+          <h3>Want a licensed California attorney to evaluate your exact exemptions and defense?</h3>
+          <p>Check your options online in ~60 seconds or call our California defense team directly.</p>
+        </div>
+        <div class="cta-btns">
+          <a href="/" class="btn btn-gold">Start Online Assessment →</a>
+          <a href="/tools" class="btn btn-primary">Open Calculators</a>
+        </div>
+      </div>
+
+      <h2>Frequently Asked Questions</h2>
+      <FaqList items={faqs} />
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="194249"
+      role="Founding Partner & Managing Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .ex-page {
+    max-width: 960px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.65rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 1.25rem;
+  }
+
+  .content-body h2 {
+    font-size: 1.38rem;
+    margin: 2.35rem 0 0.85rem;
+    color: var(--text-heading);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.45rem;
+  }
+
+  .content-body p,
+  .content-body li {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .content-body ul {
+    margin: 0.85rem 0 1.5rem 1.4rem;
+  }
+
+  .content-body li {
+    margin-bottom: 0.45rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    margin: 1rem 0 1.75rem;
+  }
+
+  .table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table-wrap th,
+  .table-wrap td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 0.95rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .table-wrap th {
+    background: #084b52;
+    color: #ffffff;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .table-wrap code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: #084b52;
+    background: #f0fdfa;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+  }
+
+  .cta-box {
+    margin: 2.25rem 0;
+    padding: 1.45rem 1.6rem;
+    background: #084b52;
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .cta-box h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+    color: #ffffff;
+  }
+
+  .cta-box p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #e2e8f0;
+  }
+
+  .cta-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+</style>

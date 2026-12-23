@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import FaqList from '../../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../../components/AttorneyReviewStamp.astro';
+
+const faqs = [
+  {
+    question: '¿Cuál es el límite de tiempo para demandar una deuda de tarjeta de crédito en California?',
+    answer:
+      'Bajo el Código de Procedimiento Civil de California § 337, el plazo de prescripción (statute of limitations) para contratos escritos — incluyendo tarjetas de crédito, préstamos personales y contratos de auto — es de 4 años desde el incumplimiento o el último pago.',
+  },
+  {
+    question: '¿Puedo ignorar una demanda si la deuda tiene más de 4 años?',
+    answer:
+      'Nunca ignore una demanda aunque la deuda esté prescrita. La prescripción es una defensa afirmativa que debe presentarse en su Respuesta formal (Formulario PLD-C-010); si no responde en 30 días, el cobrador aún puede obtener una sentencia por rebeldía.',
+  },
+];
+---
+
+<BaseLayout
+  lang="es"
+  title="Verificador de Prescripción de Deudas de 4 Años en California (CCP § 337)"
+  description="Verifique si una deuda de tarjeta de crédito, préstamo personal o contrato escrito en California superó el plazo legal de 4 años bajo Cal. Civ. Proc. Code § 337."
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: 'Verificador de Prescripción (4 Años)', url: '/es/herramientas/verificador-prescripcion' },
+  ]}
+  activePath="/es/herramientas/verificador-prescripcion"
+  faqSchema={faqs}
+  alternates={[
+    { lang: 'en', href: '/tools/statute-of-limitations-checker' },
+    { lang: 'es', href: '/es/herramientas/verificador-prescripcion' },
+    { lang: 'x-default', href: '/tools/statute-of-limitations-checker' },
+  ]}
+>
+  <div class="container tool-page">
+    <span class="badge badge-emergency">Cal. Civ. Proc. Code § 337 &amp; § 339</span>
+    <h1 class="page-h1">Verificador de Prescripción de Deudas en California (4 Años)</h1>
+    <DirectAnswer
+      answer="En California, los bancos y compradores de deudas generalmente tienen 4 años desde el incumplimiento o último pago para demandar una tarjeta de crédito o contrato escrito (CCP § 337), y 2 años para acuerdos verbales (CCP § 339)."
+      statuteCitation="Cal. Civ. Proc. Code § 337 & Cal. Civ. Code § 1788.56"
+    />
+
+    <section class="calc-card" aria-label="Verificador de Prescripción en California">
+      <div class="calc-grid">
+        <div class="field-group">
+          <label for="es-sol-type">Tipo de Deuda en California</label>
+          <select id="es-sol-type">
+            <option value="4" selected>Tarjeta de Crédito / Préstamo / Contrato Escrito (4 Años — CCP § 337)</option>
+            <option value="2">Acuerdo Verbal (2 Años — CCP § 339)</option>
+            <option value="10">Sentencia Judicial Existente (10 Años, Renovable — CCP § 683.020)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="es-sol-date">Fecha del Último Pago o Incumplimiento</label>
+          <input type="date" id="es-sol-date" value="2021-06-15" />
+        </div>
+      </div>
+
+      <button type="button" id="es-sol-btn" class="btn btn-gold calc-submit">Verificar Plazo Legal</button>
+
+      <div class="result-panel" aria-live="polite">
+        <div class="sol-badge" id="es-sol-badge">—</div>
+        <div class="sol-head" id="es-sol-head">—</div>
+        <p id="es-sol-detail" class="rule-note"></p>
+        <div class="result-cta-row">
+          <a href="/es" class="btn btn-primary">Evaluar Mi Caso con Abogados →</a>
+          <a href="tel:+18772272872" class="btn btn-outline">Llamar 877-227-2872</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-body">
+      <h2>Preguntas Frecuentes</h2>
+      <FaqList items={faqs} />
+    </section>
+
+    <AttorneyReviewStamp
+      attorneyName="Christopher J. Peters"
+      barNumber="259843"
+      role="Partner & Senior Litigator"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<script is:inline>
+(() => {
+  const typeEl = document.getElementById('es-sol-type');
+  const dateEl = document.getElementById('es-sol-date');
+  const btnEl = document.getElementById('es-sol-btn');
+  const badgeEl = document.getElementById('es-sol-badge');
+  const headEl = document.getElementById('es-sol-head');
+  const detailEl = document.getElementById('es-sol-detail');
+
+  function compute() {
+    if (!dateEl.value) return;
+    const years = Number(typeEl.value) || 4;
+    const start = new Date(dateEl.value + 'T00:00:00');
+    const expiry = new Date(start);
+    expiry.setFullYear(expiry.getFullYear() + years);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diff = Math.round((expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const fmt = expiry.toLocaleDateString('es-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    if (diff < 0) {
+      badgeEl.textContent = 'POSIBLEMENTE PRESCRITA (VENCIDA HACE ' + Math.abs(diff) + ' DÍAS)';
+      badgeEl.className = 'sol-badge is-exp';
+      headEl.textContent = 'El plazo estimado de ' + years + ' años venció el ' + fmt + '.';
+      detailEl.textContent = 'Según la fecha ingresada, el plazo legal podría haber expirado (sujeto a pagos parciales o pausas legales). Si lo demandan de todos modos, debe presentar su Respuesta a tiempo para hacer valer esta defensa.';
+    } else {
+      badgeEl.textContent = 'DENTRO DEL PLAZO LEGAL (' + diff + ' DÍAS RESTANTES)';
+      badgeEl.className = 'sol-badge is-act';
+      headEl.textContent = 'Fecha límite estimada de ' + years + ' años: ' + fmt + '.';
+      detailEl.textContent = 'El acreedor podría seguir dentro del plazo general de California. Si recibió papeles legales, actúe antes de los 30 días.';
+    }
+  }
+
+  btnEl?.addEventListener('click', compute);
+  typeEl?.addEventListener('change', compute);
+  dateEl?.addEventListener('change', compute);
+  compute();
+})();
+</script>
+
+<style>
+  .tool-page { max-width: 860px; padding-top: 2.25rem; padding-bottom: 4rem; }
+  .page-h1 { font-size: clamp(1.9rem, 3.8vw, 2.6rem); line-height: 1.2; margin: 0.75rem 0 1.25rem; }
+  .calc-card { margin: 1.75rem 0 2.25rem; padding: 1.65rem; background: #fff; border: 1px solid var(--border-subtle); border-top: 4px solid #084b52; border-radius: var(--radius-md); }
+  .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.1rem; margin-bottom: 1.25rem; }
+  .field-group { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field-group label { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
+  .field-group input, .field-group select { padding: 0.7rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.96rem; background: #fff; }
+  .calc-submit { margin-bottom: 1.35rem; }
+  .result-panel { padding: 1.25rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+  .sol-badge { display: inline-block; font-size: 0.76rem; font-weight: 800; padding: 0.28rem 0.7rem; border-radius: 999px; margin-bottom: 0.6rem; }
+  .sol-badge.is-exp { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .sol-badge.is-act { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .sol-head { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-bottom: 0.45rem; }
+  .rule-note { margin: 0 0 1rem; font-size: 0.92rem; color: #334155; line-height: 1.55; }
+  .result-cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+  .btn-outline { display: inline-flex; align-items: center; padding: 0.65rem 1.15rem; border: 1px solid #084b52; color: #084b52; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.92rem; }
+  .content-body h2 { font-size: 1.35rem; margin: 2.25rem 0 0.8rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.45rem; }
+</style>

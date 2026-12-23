@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../../components/KeyFactsBox.astro';
+import FaqList from '../../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../../components/AttorneyReviewStamp.astro';
+import SignupBot from '../../../components/SignupBot.astro';
+
+interface EsFormDef {
+  slug: string;
+  code: string;
+  officialName: string;
+  statute: string;
+  deadline: string;
+  botAction: string;
+  headline: string;
+  directAnswer: string;
+  steps: string[];
+  faqs: Array<{ question: string; answer: string }>;
+}
+
+export function getStaticPaths() {
+  const ES_FORMS: EsFormDef[] = [
+    {
+      slug: 'sum-100',
+      code: 'SUM-100',
+      officialName: 'Citatorio Civil de California (Summons)',
+      statute: 'Cal. Civ. Proc. Code § 412.20',
+      deadline: '30 días calendario desde entrega personal (40 días en entrega sustituta)',
+      botAction: 'Sent me a new lawsuit (Summons)',
+      headline: '¿Recibió el Formulario SUM-100 en California? ¿Cómo podemos ayudarle?',
+      directAnswer:
+        'El Formulario SUM-100 es el Citatorio oficial de la Corte Superior de California que le notifica una demanda de cobro de deudas. Bajo CCP § 412.20, generalmente tiene 30 días calendario desde la entrega personal (o 40 días desde el correo en entrega sustituta) para presentar su Respuesta (Formulario PLD-C-010) y evitar una sentencia por rebeldía.',
+      steps: [
+        'Anote la fecha exacta en que le entregaron o dejaron los papeles legales.',
+        'Revise el nombre del demandante (banco o comprador de deudas) y el número de caso.',
+        'No llame al abogado cobrador para reconocer la deuda antes de conocer sus defensas.',
+        'Presente su Respuesta formal (Formulario PLD-C-010) antes del día 30 con abogados licenciados en California.',
+      ],
+      faqs: [
+        {
+          question: '¿Qué pasa si no respondo al Formulario SUM-100 en 30 días?',
+          answer:
+            'Al día 31 el cobrador puede solicitar una sentencia por rebeldía (Formulario CIV-100), lo que le permite buscar embargos de salario, congelación de cuentas bancarias y gravámenes sobre propiedad.',
+        },
+      ],
+    },
+    {
+      slug: 'pld-c-010',
+      code: 'PLD-C-010',
+      officialName: 'Respuesta — Contrato (Answer — Contract)',
+      statute: 'Cal. Civ. Proc. Code § 431.30',
+      deadline: 'Debe presentarse y notificarse antes de vencer los 30 días',
+      botAction: 'Sent me a new lawsuit (Summons)',
+      headline: '¿Necesita presentar el Formulario PLD-C-010 en California?',
+      directAnswer:
+        'El Formulario Judicial PLD-C-010 es el documento formal que se presenta ante la Corte Superior de California para negar los reclamos del cobrador, incluir sus defensas afirmativas (prescripción de 4 años, falta de titularidad bajo CFDBPA § 1788.58) y bloquear una sentencia por rebeldía.',
+      steps: [
+        'Confirme si la demanda está verificada y preserve todas las defensas afirmativas aplicables.',
+        'Notifique una copia formal al abogado del demandante mediante prueba de entrega.',
+        'Presente el Formulario PLD-C-010 ante la corte antes del vencimiento de su plazo legal.',
+      ],
+      faqs: [
+        {
+          question: '¿Puede The Fullman Firm preparar y presentar el Formulario PLD-C-010 por mí?',
+          answer:
+            'Sí. Para demandas calificadas de $7,000 o más, nuestros abogados manejan toda su defensa por una tarifa fija clara desde $1,295. Para demandas personales pendientes menores a $7,000 recibidas hace menos de 30 días, también ofrecemos el programa Collection Self-Defense por $199.',
+        },
+      ],
+    },
+    {
+      slug: 'wg-002',
+      code: 'WG-002',
+      officialName: 'Orden de Retención de Salario (Earnings Withholding Order)',
+      statute: 'Cal. Civ. Proc. Code § 706.050 (SB 1477)',
+      deadline: 'Su empleador empieza a descontar en el primer periodo de pago tras 10 días',
+      botAction: 'Garnishing my paycheck (Wage Garnishment)',
+      headline: '¿Su empleador recibió el Formulario WG-002? Proteja su cheque',
+      directAnswer:
+        'El Formulario WG-002 es la orden oficial de embargo de salario en California. Bajo SB 1477 (CCP § 706.050), el descuento máximo es lo menor entre el 20% del ingreso disponible o el 40% sobre 48 veces el salario mínimo — y puede presentar un Reclamo de Exención (WG-006) para pedir reducción adicional o negociar la sentencia.',
+      steps: [
+        'Verifique si alguna vez recibió aviso de la demanda original (si no, un abogado evaluará una Moción para Anular).',
+        'Calcule su tope legal bajo SB 1477 y reúna los últimos 2 meses de talones de pago y gastos familiares.',
+        'Actúe antes de su próximo corte de nómina para evaluar Reclamo de Exención (WG-006) o resolución de sentencia (ANJS).',
+      ],
+      faqs: [
+        {
+          question: '¿Contratar un abogado detiene el embargo del Formulario WG-002 al día siguiente?',
+          answer:
+            'No de inmediato. Su empleador debe continuar reteniendo hasta recibir una orden de modificación o terminación formal del Sheriff o la corte, por lo que actuar rápido es fundamental.',
+        },
+      ],
+    },
+    {
+      slug: 'ej-150',
+      code: 'EJ-150',
+      officialName: 'Aviso de Embargo Bancario (Notice of Levy)',
+      statute: 'Cal. Civ. Proc. Code § 703.520 & § 704.220',
+      deadline: '15 días calendario desde entrega personal (20 días por correo en California)',
+      botAction: 'Taking money from my bank account (Bank Levy)',
+      headline: '¿Recibió el Formulario EJ-150 (Embargo Bancario) en California?',
+      directAnswer:
+        'El Formulario EJ-150 le avisa que el Sheriff congeló fondos en su cuenta bancaria de California bajo una sentencia. Generalmente tiene solo 15 días calendario (20 días si llegó por correo) para entregar un Reclamo de Exención (Formulario EJ-160) al Sheriff antes de que el dinero sea entregado al acreedor.',
+      steps: [
+        'Anote la fecha exacta del aviso y verifique si el banco aún retiene los fondos.',
+        'Identifique fondos exentos (Seguro Social, SSDI, SSI, incapacidad, desempleo o 75%+ de salarios depositados recientemente).',
+        'Comuníquese de inmediato para evaluar un Reclamo de Exención (EJ-160), Moción para Anular o resolución de la sentencia.',
+      ],
+      faqs: [
+        {
+          question: '¿El Seguro Social está protegido contra el Formulario EJ-150?',
+          answer:
+            'Sí. La ley federal y de California protegen depósitos directos de Seguro Social, SSDI, SSI y beneficios de veteranos, además de un piso mínimo automático bajo CCP § 704.220.',
+        },
+      ],
+    },
+  ];
+
+  return ES_FORMS.map((form) => ({
+    params: { slug: form.slug },
+    props: { form },
+  }));
+}
+
+interface Props {
+  form: EsFormDef;
+}
+
+const { form } = Astro.props;
+const facts = [
+  { label: 'Formulario Judicial', value: `${form.code} (${form.officialName})`, isMono: true },
+  { label: 'Ley de California', value: form.statute, isMono: true },
+  { label: 'Plazo Legal', value: form.deadline, isMono: false },
+];
+---
+
+<BaseLayout
+  lang="es"
+  title={`Formulario ${form.code} en California (${form.officialName}) — Plazo y Defensa`}
+  description={`¿Recibió el Formulario ${form.code} en California? Conozca su plazo exacto bajo ${form.statute} y cómo nuestros abogados defienden su salario y cuenta bancaria.`}
+  breadcrumbs={[
+    { name: 'Inicio', url: '/es' },
+    { name: `Formulario ${form.code}`, url: `/es/formularios/${form.slug}` },
+  ]}
+  activePath={`/es/formularios/${form.slug}`}
+  faqSchema={form.faqs}
+  hideSignupDrawer={true}
+  botHeroLayout={true}
+  alternates={[
+    { lang: 'en', href: `/forms/${form.slug}` },
+    { lang: 'es', href: `/es/formularios/${form.slug}` },
+    { lang: 'x-default', href: `/forms/${form.slug}` },
+  ]}
+>
+  <section id="meet-hope-section" class="ff-form-bot-hero" aria-label={form.headline}>
+    <div class="ff-form-bot-inner">
+      <div class="ff-form-bot-kicker">
+        <span class="ff-form-kicker-dot" aria-hidden="true"></span>
+        <span>Formulario {form.code} · Defensa en California</span>
+      </div>
+      <h1 class="ff-form-bot-title">{form.headline}</h1>
+      <SignupBot mode="page" minimal={true} directStart={true} lang="es" defaultAction={form.botAction} />
+    </div>
+  </section>
+
+  <section class="ff-form-dossier-band">
+    <div class="container article-layout">
+      <span class="badge badge-emergency">Formulario {form.code}</span>
+      <h2 class="dossier-h2">Formulario {form.code}: {form.officialName}</h2>
+      <DirectAnswer answer={form.directAnswer} statuteCitation={form.statute} />
+      <KeyFactsBox facts={facts} />
+
+      <section class="content-body">
+        <h2>Qué Hacer Paso a Paso</h2>
+        <ol>
+          {form.steps.map((s) => (
+            <li>{s}</li>
+          ))}
+        </ol>
+
+        <h2>Preguntas Frecuentes</h2>
+        <FaqList items={form.faqs} />
+      </section>
+
+      <AttorneyReviewStamp
+        attorneyName="Christopher J. Peters"
+        barNumber="259843"
+        role="Partner & Senior Litigator"
+        lastReviewedDate="October 2026"
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ff-form-bot-hero { background: #fff; padding: 3rem 20px 3rem; min-height: calc(100vh - 120px); display: flex; align-items: flex-start; justify-content: center; }
+  .ff-form-bot-inner { width: 100%; max-width: 560px; margin: 0 auto; }
+  .ff-form-bot-kicker { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 0.75rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #084b52; }
+  .ff-form-kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
+  .ff-form-bot-title { margin: 0 0 1.6rem; text-align: center; font-family: var(--font-heading, "Outfit", sans-serif); font-size: clamp(1.7rem, 3.8vw, 2.25rem); font-weight: 700; line-height: 1.2; color: #3d3d3d; }
+  .ff-form-dossier-band { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 2.5rem 0 2rem; }
+  .article-layout { max-width: 860px; }
+  .dossier-h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); margin: 0.75rem 0 1.2rem; color: var(--text-heading); }
+  .content-body h2 { font-size: 1.32rem; margin: 2rem 0 0.75rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.4rem; }
+  .content-body li { font-size: 1rem; line-height: 1.65; margin-bottom: 0.5rem; }
+</style>

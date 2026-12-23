@@ -12,6 +12,8 @@ import { FIRM_SERVICES } from '../src/data/services.ts';
 import { SERVICES_ES } from '../src/data/services.es.ts';
 import { COURT_FORMS } from '../src/data/forms.ts';
 import { COMPARISONS } from '../src/data/comparisons.ts';
+import { URGENT_GUIDES } from '../src/data/guides.ts';
+import { COUNTIES } from '../src/data/counties.ts';
 
 const SITE_URL = 'https://fullmanfirm.ai';
 const OUT_PATH = path.resolve(process.cwd(), 'public', 'llms-full.txt');
@@ -193,6 +195,15 @@ for (const cmp of COMPARISONS) {
   lines.push(`- **${cmp.title}** — ${SITE_URL}/compare/${cmp.slug}: ${cmp.directAnswer}`);
 }
 lines.push('');
+lines.push(`### Urgent California Defense Guides (${URGENT_GUIDES.length} Guides) & 2026 Exemptions Reference`);
+lines.push(`- **2026 California Consumer Debt Exemptions Reference Sheet:** ${SITE_URL}/california/exemptions (CCP § 704.730 county homestead tiers, SB 1477 wage caps, CCP § 704.220 automatic bank floor, Social Security, vehicles, retirement)`);
+for (const g of URGENT_GUIDES) {
+  lines.push(`- **${g.title}** — ${SITE_URL}/guides/${g.slug} (${g.statute}): ${g.directAnswer}`);
+}
+lines.push('');
+lines.push(`### California County Superior Court Guides (${COUNTIES.length} Major Counties — EN & ES)`);
+lines.push(COUNTIES.map((c) => `${c.name} (${SITE_URL}/california/${c.slug})`).join(' · '));
+lines.push('');
 lines.push('---');
 lines.push('');
 
@@ -204,9 +215,10 @@ lines.push(`- **Servicios Legales (${SERVICES_ES.length} Guías):** ${SITE_URL}/
 for (const es of SERVICES_ES) {
   lines.push(`  - [${es.name}](${SITE_URL}/es/servicios/${es.slug}) (${es.statute}): ${es.directAnswer}`);
 }
-lines.push(`- **Directorio de Cobradores en Español (Top 12):** ${SITE_URL}/es/cobradores`);
-lines.push(`- **Calculadora de Plazos en California:** ${SITE_URL}/es/calculadora`);
-lines.push(`- **Guías por Condado en California:** ${SITE_URL}/es/condados`);
+lines.push(`- **Directorio de Cobradores en Español (Todos los ${COLLECTORS.length} Cobradores):** ${SITE_URL}/es/cobradores`);
+lines.push(`- **Calculadoras en Español:** ${SITE_URL}/es/herramientas/calculadora-embargo-salario · ${SITE_URL}/es/herramientas/verificador-prescripcion`);
+lines.push(`- **Formularios Judiciales en Español:** ${SITE_URL}/es/formularios/sum-100 · /es/formularios/pld-c-010 · /es/formularios/wg-002 · /es/formularios/ej-150`);
+lines.push(`- **Guías por Condado (${COUNTIES.length} Condados de California):** ${SITE_URL}/es/condados`);
 lines.push(`- **Registro en Línea:** ${SITE_URL}/es/registro`);
 lines.push('');
 lines.push('---');
@@ -222,7 +234,7 @@ lines.push('  - Tools exposed: `calculate_california_deadline`, `get_collector_p
 lines.push('- **California Summons Deadline API:** `GET https://fullmanfirm.ai/api/deadline?served_date=YYYY-MM-DD&service_method=personal|substituted|notice_ack`');
 lines.push(`- **Collector Directory API (${COLLECTORS.length} Entities):** \`GET https://fullmanfirm.ai/api/collectors\` (supports \`?type=\`, \`?q=\`, or \`GET https://fullmanfirm.ai/api/collectors/{slug}\`)`);
 lines.push('- **Lead Intake API:** `POST https://fullmanfirm.ai/api/intake`');
-lines.push('- **Sitemap (285 Public URLs):** `GET https://fullmanfirm.ai/sitemap.xml`');
+lines.push('- **Sitemap (All Public EN & ES URLs):** `GET https://fullmanfirm.ai/sitemap.xml`');
 lines.push('');
 lines.push('---');
 lines.push('');

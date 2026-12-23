@@ -3,22 +3,7 @@ import ArticleLayout from '../../../layouts/ArticleLayout.astro';
 import CtaStrip from '../../../components/CtaStrip.astro';
 import { COLLECTORS } from '../../../data/collectors';
 
-const TOP_ES_SLUGS = new Set([
-  'midland-credit-management',
-  'portfolio-recovery-associates',
-  'lvnv-funding',
-  'hunt-and-henriques',
-  'mandarich-law-group',
-  'zwicker-and-associates',
-  'cavalry-spv-i',
-  'capital-one',
-  'citibank',
-  'gurstel-law-firm',
-  'suttell-and-hammer',
-  'winn-law-group',
-]);
-
-const featuredCollectors = COLLECTORS.filter((c) => TOP_ES_SLUGS.has(c.slug));
+const featuredCollectors = COLLECTORS;
 
 const typeEs = (t: string) =>
   t === 'Debt Buyer'

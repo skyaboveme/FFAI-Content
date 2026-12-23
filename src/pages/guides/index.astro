@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import { URGENT_GUIDES } from '../../data/guides';
+---
+
+<BaseLayout
+  title="Urgent California Debt Lawsuit & Judgment Defense Guides — The Fullman Firm"
+  description="Clear California legal answers for urgent moments: missed 30-day deadlines, doorstep or roommate service, 10-year judgment renewals, homestead exemptions, frozen joint accounts, and business MCA claims."
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Urgent Guides', url: '/guides' },
+  ]}
+  activePath="/guides"
+>
+  <div class="container guides-hub">
+    <span class="badge badge-emergency">California Emergency Legal Guides</span>
+    <h1 class="page-h1">Urgent California Debt Defense Guides</h1>
+    <p class="hub-lead">
+      Direct, statute-backed California answers for the high-stress situations that happen right after you receive legal papers, discover an old judgment, or see a frozen bank account.
+    </p>
+
+    <div class="guides-grid">
+      {URGENT_GUIDES.map((g) => (
+        <a href={`/guides/${g.slug}`} class="guide-card">
+          <span class="guide-badge">{g.badge}</span>
+          <h2>{g.title}</h2>
+          <p>{g.directAnswer}</p>
+          <span class="guide-statute">{g.statute}</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="exemptions-banner">
+      <div>
+        <h3>Looking for 2026 California Homestead, Wage &amp; Bank Exemption Numbers?</h3>
+        <p>Check our complete 2026 California Consumer Debt Exemptions Reference Sheet with county homestead rules and SB 1477 math.</p>
+      </div>
+      <a href="/california/exemptions" class="btn btn-primary">Open 2026 Exemptions Sheet →</a>
+    </div>
+
+    <AttorneyReviewStamp
+      attorneyName="Adam C. Fullman"
+      barNumber="194249"
+      role="Founding Partner & Managing Attorney"
+      lastReviewedDate="October 2026"
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .guides-hub {
+    max-width: 960px;
+    padding-top: 2.25rem;
+    padding-bottom: 4rem;
+  }
+
+  .page-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 0.9rem;
+  }
+
+  .hub-lead {
+    font-size: 1.08rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 760px;
+    margin-bottom: 2.25rem;
+  }
+
+  .guides-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.15rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.4rem 1.5rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid #084b52;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .guide-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(8, 75, 82, 0.08);
+  }
+
+  .guide-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #084b52;
+  }
+
+  .guide-card h2 {
+    margin: 0;
+    font-size: 1.22rem;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: #475569;
+    line-height: 1.55;
+  }
+
+  .guide-statute {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: #084b52;
+    margin-top: 0.25rem;
+  }
+
+  .exemptions-banner {
+    margin: 2rem 0 2.5rem;
+    padding: 1.4rem 1.6rem;
+    background: #f0fdfa;
+    border: 1px solid rgba(8, 75, 82, 0.2);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .exemptions-banner h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.06rem;
+    color: #084b52;
+  }
+
+  .exemptions-banner p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #334155;
+    max-width: 580px;
+  }
+</style>

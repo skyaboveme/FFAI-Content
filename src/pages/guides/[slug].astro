@@ -1,0 +1,230 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DirectAnswer from '../../components/DirectAnswer.astro';
+import KeyFactsBox from '../../components/KeyFactsBox.astro';
+import FaqList from '../../components/FaqList.astro';
+import AttorneyReviewStamp from '../../components/AttorneyReviewStamp.astro';
+import SignupBot from '../../components/SignupBot.astro';
+import { URGENT_GUIDES, type UrgentGuide } from '../../data/guides';
+
+export function getStaticPaths() {
+  return URGENT_GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: UrgentGuide;
+}
+
+const { guide } = Astro.props;
+const others = URGENT_GUIDES.filter((g) => g.slug !== guide.slug);
+---
+
+<BaseLayout
+  title={`${guide.title} — The Fullman Firm`}
+  description={guide.metaDescription}
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Urgent Guides', url: '/guides' },
+    { name: guide.shortTitle, url: `/guides/${guide.slug}` },
+  ]}
+  activePath={`/guides/${guide.slug}`}
+  faqSchema={guide.faqs}
+  hideSignupDrawer={true}
+  botHeroLayout={true}
+>
+  <section id="meet-hope-section" class="ff-guide-bot-hero" aria-label={guide.botHeadline}>
+    <div class="ff-guide-bot-inner">
+      <div class="ff-guide-bot-kicker">
+        <span class="ff-guide-kicker-dot" aria-hidden="true"></span>
+        <span>{guide.botKicker}</span>
+      </div>
+      <h1 class="ff-guide-bot-title">{guide.botHeadline}</h1>
+      <SignupBot
+        mode="page"
+        minimal={true}
+        directStart={true}
+        lang="en"
+        defaultAction={guide.botAction}
+      />
+    </div>
+  </section>
+
+  <section class="ff-guide-dossier-band" aria-label={guide.title}>
+    <div class="container article-layout">
+      <div class="article-header">
+        <span class="badge badge-emergency">{guide.badge}</span>
+        <h2 class="dossier-h2">{guide.title}</h2>
+        <DirectAnswer answer={guide.directAnswer} statuteCitation={guide.statute} />
+        <KeyFactsBox facts={guide.facts} />
+      </div>
+
+      <section class="content-body">
+        {guide.sections.map((sec) => (
+          <>
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {sec.bullets && (
+              <ul>
+                {sec.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+          </>
+        ))}
+
+        <h2>Frequently Asked Questions</h2>
+        <FaqList items={guide.faqs} />
+
+        <div class="related-guides-box">
+          <h3>More Urgent California Defense Guides</h3>
+          <div class="related-links">
+            {others.map((o) => (
+              <a href={`/guides/${o.slug}`}>{o.shortTitle} →</a>
+            ))}
+            <a href="/california/exemptions">2026 California Debt Exemptions Cheat Sheet →</a>
+          </div>
+        </div>
+      </section>
+
+      <AttorneyReviewStamp
+        attorneyName="Christopher J. Peters"
+        barNumber="259843"
+        role="Partner & Senior Litigator"
+        lastReviewedDate="October 2026"
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ff-guide-bot-hero {
+    background: #ffffff;
+    padding: 3rem 20px 3rem;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .ff-guide-bot-inner {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .ff-guide-bot-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #084b52;
+  }
+
+  .ff-guide-kicker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+  }
+
+  .ff-guide-bot-title {
+    margin: 0 0 1.6rem;
+    text-align: center;
+    font-family: var(--font-heading, "Outfit", "Inter", system-ui, sans-serif);
+    font-size: clamp(1.7rem, 3.8vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: #3d3d3d;
+  }
+
+  .ff-guide-dossier-band {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 2.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .article-layout {
+    max-width: 860px;
+    padding-bottom: 2rem;
+  }
+
+  .dossier-h2 {
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    margin: 0.75rem 0 1.25rem;
+    color: var(--text-heading);
+  }
+
+  .content-body h2 {
+    font-size: 1.35rem;
+    margin: 2.25rem 0 0.8rem;
+    color: var(--text-heading);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.45rem;
+  }
+
+  .content-body p,
+  .content-body li {
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  .content-body ul {
+    margin: 0.85rem 0 1.5rem 1.4rem;
+  }
+
+  .content-body li {
+    margin-bottom: 0.55rem;
+  }
+
+  .related-guides-box {
+    margin: 2.25rem 0;
+    padding: 1.3rem 1.45rem;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .related-guides-box h3 {
+    margin: 0 0 0.7rem;
+    font-size: 0.98rem;
+    color: #084b52;
+  }
+
+  .related-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .related-links a {
+    color: #084b52;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .related-links a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .ff-guide-bot-hero {
+      padding: 2rem 18px 2.5rem;
+      min-height: calc(100vh - 110px);
+    }
+  }
+</style>

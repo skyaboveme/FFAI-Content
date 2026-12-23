@@ -8,21 +8,7 @@ import CtaStrip from '../../../components/CtaStrip.astro';
 import { COLLECTORS, type CollectorProfile } from '../../../data/collectors';
 
 export function getStaticPaths() {
-  const TOP_ES_SLUGS = new Set([
-    'midland-credit-management',
-    'portfolio-recovery-associates',
-    'lvnv-funding',
-    'hunt-and-henriques',
-    'mandarich-law-group',
-    'zwicker-and-associates',
-    'cavalry-spv-i',
-    'capital-one',
-    'citibank',
-    'gurstel-law-firm',
-    'suttell-and-hammer',
-    'winn-law-group',
-  ]);
-  return COLLECTORS.filter((c) => TOP_ES_SLUGS.has(c.slug)).map((collector) => ({
+  return COLLECTORS.map((collector) => ({
     params: { slug: collector.slug },
     props: { collector },
   }));
